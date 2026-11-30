@@ -277,3 +277,19 @@ function drawBattleDryad(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
     ctx.translate(x,y-4*S+bob);ctx.transform(1,0,sw+lean,1,0,0);ctx.scale(-1,1);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hb,w,Hb);ctx.filter='none';}}   /* floats, her branches swaying */
   ctx.restore();
   if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
+
+/* ---- the Rock Dragon (placeholder stats; meant for the goblin fortress, not placed yet). The designer's watercolours: the large
+   painting `rockdragon_hd` (faces left) at rest, breathing slowly, and the sheet `rockdragon` (three 700x660 cells drawn by `rdFrame`, all
+   facing right, so flipped: rear = rearing up and roaring, pounce = leaping, stomp = landing in a burst of shattered rock). Each turn it
+   either bashes one hero or stomps, shaking the whole party (`f.mode` 'bash'/'stomp' in 11's foeLeap). Masters `art/hq/rockdragon_*` ---- */
+FOE_TYPES.rockdragon={name:'Rock Dragon',hp:80,atk:7,def:3,drop:null};
+function rdFrame(i,x,y,h,al,fl){const im=IMG.rockdragon;if(!ready(im))return;const cw=700,ch=660,w=h*cw/ch;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(-1,1);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,i*cw,0,cw,ch,-w/2,-h*.985,w,h);ctx.filter='none';ctx.restore();}   /* flipped to face left */
+function drawBattleRockDragon(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
+  const Wd=Math.min(W*.56,380*S)*(f.s||1),im=IMG.rockdragon_hd,Hb=ready(im)?Wd*im.naturalHeight/im.naturalWidth:Wd*.74,hs=Wd*1.08;
+  let al=1;if(f.dead){al=Math.max(0,1-f.dead/1.1);if(al<=0)return;}
+  bshadow(x,y,Wd*.34,Wd*.06,.3*al);
+  if(!f.dead&&me&&ph==='foeWind'){const sh=Math.sin(T*40)*2*S;rdFrame(0,x+sh,y,hs*1.04,al,fl);}   /* rears up and roars */
+  else if(!f.dead&&me&&ph==='foeLeap'){const u=clamp(B.t/(B.leapD||.4),0,1);rdFrame(u<.85?1:2,x,y-Math.sin(Math.PI*u)*30*S,hs,al,fl);}   /* leaps, and crashes down */
+  else if(!f.dead&&me&&ph==='foeBack'&&B.t<.35)rdFrame(2,x,y,hs,al,fl);   /* the stomp, rock flying */
+  else if(ready(im)){const br=1+Math.sin(T*1.6+(f.ph||0))*.012;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(1,br);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,-Wd*.52,-Hb*.99,Wd,Hb);ctx.filter='none';ctx.restore();}   /* at rest: faces left, breathing */
+  if(f.showHp>0&&!f.dead){const bw=90*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
