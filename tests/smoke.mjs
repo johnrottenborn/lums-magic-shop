@@ -1581,20 +1581,46 @@ const CASES = {
     check(await g_(() => /stops/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should find the trail gives out');
     await p.screenshot({ path: path.join(SHOTS, `mt-lost-${vp}.png`) }); await end();
     await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_POOL.x - 420; g.lum.y = g.MTY + 760; let k = 0; while (!g.mtFree(g.lum.x, g.lum.y) && k++ < 60) g.lum.y -= 10; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(800);
-    check(await g_(() => /waterfall/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should find the waterfall');
+    await wait(1200); await p.screenshot({ path: path.join(SHOTS, `mt-gobos-run-${vp}.png`) });
+    for (let i = 0; i < 40 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    check(await g_(() => /behind the waterfall/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should see the gobos go behind the waterfall');
     await end(); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `mt-falls-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_DOOR.x; g.lum.y = g.MTY + g.MT_DOOR.y + 22; }); await wait(700);
     await p.screenshot({ path: path.join(SHOTS, `mt-behind-falls-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
     check(await g_(() => window.__g.SCENE === 'dun' && window.__g.DUNX.room === 42 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'behind the falls should lead to the fortress yard');
+    // the yard: the gobos lose to the Rock Dragon, which chases the last one into the cave
+    await wait(1300); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fight-${vp}.png`) });
+    for (let i = 0; i < 60 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    check(await g_(() => /rock dragon/i.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should watch the dragon beat the gobos');
+    await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 668; g.lum.y = 455; }); await wait(600);
-    await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
+    await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
     check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the cave should lead into the fortress hall');
-    await p.keyboard.down('ArrowRight'); await wait(1500); await p.keyboard.up('ArrowRight'); await wait(600);
+    // the hall: the dragon rampages, gobo sentries keep watch
+    check(await g_(() => !!window.__g.GF.dr && window.__g.GF.gobos.length === 2), 'the dragon and two gobo sentries should be in the hall');
+    await wait(1500); await end();
     await p.screenshot({ path: path.join(SHOTS, `fortress-hall-${vp}.png`) });
+    // too close to the dragon: swatted back to the door
+    await g_(() => { const g = window.__g; g.lum.x = g.GF.dr.x; g.lum.y = g.GF.dr.y + 4; }); await wait(1800); await end();
+    check(await g_(() => window.__g.DUNX.room === 43 && window.__g.lum.x < 260), 'the dragon should swat the party back to the door');
+    // seen by a gobo: a battle with a pack of gobos
+    await g_(() => { const g = window.__g, s = g.GF.gobos[0]; g.GF.dr.x = 1100; g.GF.dr.y = 720; g.lum.x = s.x + s.face * 70; g.lum.y = s.y + 4; }); await wait(1200);
+    check(await g_(() => window.__g.BATTLE.pending || window.__g.BATTLE.on), 'a gobo that sees Lum should start a battle');
+    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
+    await wait(1800); await p.screenshot({ path: path.join(SHOTS, `fortress-gobo-battle-${vp}.png`) });
+    check(await g_(() => window.__g.BATTLE.foes.map(f => f.name).join() === 'Gobo Rock Thrower,Patchwork Gobo'), 'the gobos should be a mixed pack: ' + await g_(() => window.__g.BATTLE.foes.map(f => f.name).join()));
+    await g_(() => { const B = window.__g.BATTLE; for (const f of B.foes) f.hp = 0; B.phase = 'win'; B.t = 0; B.rewarded = 0; }); await wait(1500);
+    for (let i = 0; i < 20 && await g_(() => window.__g.BATTLE.on); i++) { await p.keyboard.press('Space'); await wait(300); }
+    await wait(1500); await end();
+    check(await g_(() => window.__g.GF.gobos.length === 1), 'the beaten gobo should be gone: ' + await g_(() => JSON.stringify({ n: window.__g.GF.gobos.length, f: window.__g.GF.gobos.map(g => [g.fought, g.gone]), beat: window.__g.C3.gfBeat, room: window.__g.DUNX.room, b: window.__g.BATTLE.on })));
+    // the tunnel at the back: through
+    await g_(() => { const g = window.__g; g.GF.dr.x = 300; g.GF.dr.y = 720; g.GF.gobos.length = 0; g.lum.x = 955; g.lum.y = 515; }); await wait(800);
+    check(await g_(() => window.__g.C3.gfDone), 'reaching the tunnel should get the party through');
+    await end();
     await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 600; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
     check(await g_(() => window.__g.DUNX.room === 42), 'the hall gate should lead back to the yard');

@@ -245,7 +245,7 @@ function drawBattleViper(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
    `goblin_hd` (faces right, so flipped) at rest, and the sheet `goblin` (`C1ATL.goblin`, 260x250 cells, all facing right so flipped:
    walk 4, run 4, act 6 = two dagger slashes, a lunge, a startled flinch, knocked back, sitting dazed) ---- */
 C1ATL.goblin={"cw":260,"ch":250,"rows":{"walk":[0,4],"run":[1,4],"act":[2,6]}};
-FOE_TYPES.goblin={name:'Patchwork Goblin',hp:14,atk:4,def:1,drop:null};
+FOE_TYPES.goblin={name:'Patchwork Gobo',hp:14,atk:4,def:1,drop:null};
 function drawBattleGoblin(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*(f.s||1);const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
   let an=null,fi=0,flip=true,al=1;
   if(f.dead){an='act';fi=f.dead<.25?4:5;al=Math.max(0,1-Math.max(0,f.dead-.35)/.6);if(al<=0)return;}   /* knocked back, then sits down dazed and fades */
@@ -302,7 +302,7 @@ function drawBattleRockDragon(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f
    Masters `art/hq/goblinarcher_*` ---- */
 C1ATL.goblinarcher={"cw":320,"ch":380,"rows":{"shoot":[0,6]}};
 C1ATL.goblinarcher_map={"cw":220,"ch":240,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
-FOE_TYPES.garcher={name:'Goblin Archer',hp:12,atk:4,def:0,drop:null};
+FOE_TYPES.garcher={name:'Gobo Archer',hp:12,atk:4,def:0,drop:null};
 function drawBattleGoblinArcher(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(128*S,W*.29)*(f.s||1),fl=f.hit>0?Math.min(1,f.hit*3):0;
   let al=1;if(f.dead){al=Math.max(0,1-f.dead/.8);if(al<=0)return;}
   const hs=Hb*380/345,sh=f.hit>0?Math.sin(f.hit*50)*4:0;bshadow(x,y,Hb*.2,Hb*.05,.28*al);
@@ -327,7 +327,7 @@ function drawBattleGoblinArcher(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x
    Masters `art/hq/goblinrock_*` ---- */
 C1ATL.goblinrock={"cw":720,"ch":380,"rows":{"throw":[0,6]}};
 C1ATL.goblinrock_map={"cw":240,"ch":250,"rows":{"up":[0,4],"side":[1,4],"run":[2,6],"down":[3,6]}};
-FOE_TYPES.grock={name:'Goblin Rock Thrower',hp:14,atk:5,def:0,drop:null};
+FOE_TYPES.grock={name:'Gobo Rock Thrower',hp:14,atk:5,def:0,drop:null};
 function drawBattleGoblinRock(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*(f.s||1),fl=f.hit>0?Math.min(1,f.hit*3):0;
   let al=1;if(f.dead){al=Math.max(0,1-f.dead/.8);if(al<=0)return;}
   const hs=Hb*380/300,sh=f.hit>0?Math.sin(f.hit*50)*4:0;bshadow(x,y,Hb*.26,Hb*.06,.28*al);

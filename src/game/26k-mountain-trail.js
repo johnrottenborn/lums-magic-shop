@@ -1,7 +1,7 @@
 /* ---------- Chapter 3: the Mountainside Trail, east of Amroth's home ----------
    A first layout pass (no sketch yet). The party set out on a trail they believe follows the river to the harbor town. It runs along
    the river's north bank up a valley under a grey mountain, then fades away and they are lost; they keep to the river, which ends at a
-   waterfall pouring off the cliff into a pool. A ledge round the pool leads behind the falls, the way on (for now, to the goblin
+   waterfall pouring off the cliff into a pool. A ledge round the pool leads behind the falls, the way on (for now, to the gobo
    fortress: room 42 its yard, room 43 the first hall, the designer's paintings in the room engine, 26).
    Walkable: the valley floor on the river's north bank (`mtFree`), less the crags; the ledge round the pool. Foes: Jade Vipers,
    Forest Dryads and Tidegold Turtles. Built as another region of the Stranglethorn world, east of the Island Ruins. Placeholder lines. */
@@ -76,7 +76,7 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
   const P=MT_POOL,px=MTX+P.x,py=MTY+P.y;const pool=o=>{ctx.beginPath();ctx.ellipse(px,py,P.rx+o,P.ry+o,0,0,TAU);};
   pool(24);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();pool(10);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();pool(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
   ctx.save();pool(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.4)';ctx.lineWidth=1.6;for(let i=0;i<10;i++){const q=(T*.6+i/10)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(px,py-P.ry+30,40+q*200,14+q*70,0,0,TAU);ctx.stroke();}ctx.restore();   /* rings spreading from the falls */
-  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
 /* thin cloud drifting over the valley */
 function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
   for(let i=0;i<16;i++){const sp=10+MTH_(i,30)*16,x=MTX+((MTH_(i,31)*MTW+T*sp)%(MTW+1200))-600,y=MTY+400+MTH_(i,32)*1200+Math.sin(T*.25+i)*30,r=260+MTH_(i,33)*240;
@@ -85,10 +85,19 @@ function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
 function drawMTTitle(){if(!inMT()||MTT.t>=4.5||SCENE!=='thorn')return;MTT.t+=1/60;const a=Math.min(1,MTT.t*1.5,(4.5-MTT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Mountainside Trail',W/2,H*.3+10);ctx.restore();}
 /* the story on the trail (placeholder lines): setting out along the river; the trail gives out and they are lost; the waterfall */
-function updateMT(dt){if(inMT())MTS.t=(MTS.t||0)+(dt||0);if(!inMT()||SCENE!=='thorn'||CH<3||DLG.active||FADE.dir||BATTLE.on||BATTLE.pending||WEVENT.on||MENU.open)return;const lx=lum.x-MTX,ly=lum.y-MTY;
+function updateMT(dt){if(inMT())MTS.t=(MTS.t||0)+(dt||0);updateMTGobos(dt||0);if(!inMT()||SCENE!=='thorn'||CH<3||DLG.active||FADE.dir||BATTLE.on||BATTLE.pending||WEVENT.on||MENU.open)return;const lx=lum.x-MTX,ly=lum.y-MTY;
   if(!C3.mtIn&&MTS.t>1.8){C3.mtIn=1;talk([['Amroth',"There's the river. This trail follows it all the way down to the harbor town."],['Alma',"Then we'll be there in no time."],['Sariel',"Race you!"]],false,()=>hsGoal('Follow the river trail to the harbor town'));return;}
   if(!C3.mtLost&&lx>MT_LOST-60){C3.mtLost=1;talk([['Lum',"The trail… it just stops."],['Amroth',"It was right here. I was sure of it."],['Alma',"Are we lost?"],['Amroth',"…We're not lost. We're exploring."],['Alma',"Then let's keep to the river. It has to lead somewhere."]],false,()=>hsGoal('Follow the river'));return;}
-  if(!C3.mtFalls&&lx>MT_POOL.x-650){C3.mtFalls=1;talk([['Sariel',"Whoa! Look at that!"],['Amroth',"A waterfall. This river doesn't run to the harbor at all… it runs down from the mountain."],['Lum',"Look, there's a ledge going behind the water!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Find out what lies behind the waterfall'));}}
+  if(!C3.mtFalls&&lx>MT_POOL.x-650){C3.mtFalls=1;mtGoboRun();}}
+/* at the falls: a little band of gobos scurries along the ledge and vanishes behind the water, showing the party the secret way (placeholder lines) */
+const MTG={on:0,t:0,g:[]};const MTG_PATH=[[3020,900],[3160,810],[3270,730],[3380,688],[3450,672]];
+function mtGoboRun(){MTG.on=1;MTG.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idle';lum.face=1;
+  MTG.g=['garcher','grock','garcher'].map((look,i)=>({look,i:0,x:MTX+MTG_PATH[0][0],y:MTY+MTG_PATH[0][1],a:0,ph:i*.3,delay:i*.7,face:1}));}
+function updateMTGobos(dt){if(!MTG.on)return;MTG.t+=dt;let left=0;
+  for(const g of MTG.g){g.ph+=dt;if(MTG.t<g.delay)continue;if(g.i<MTG_PATH.length){left++;g.a=Math.min(1,g.a+dt*3);const [tx,ty]=MTG_PATH[g.i],dx=MTX+tx-g.x,dy=MTY+ty-g.y,L=Math.hypot(dx,dy);g.face=dx<0?-1:1;if(L<8)g.i++;else{g.x+=dx/L*230*dt;g.y+=dy/L*230*dt;}}
+    else if(g.a>0){left++;g.a=Math.max(0,g.a-dt*2.5);}}   /* behind the falls they fade from sight */
+  if(!left&&MTG.on===1){MTG.on=2;WEVENT.on=false;talk([['Sariel',"Whoa! Little green fellows!"],['Amroth',"Gobos… and they went straight behind the waterfall."],['Lum',"There must be a secret passage back there!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobos behind the waterfall'));}}
+function drawMTGobos(){if(MTG.on!==1)return;for(const g of MTG.g){if(g.a<=0)continue;const [sh,ch,fh]=GOBO_SH[g.look];ctx.save();ctx.globalAlpha=g.a;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,22,6,0,0,TAU);ctx.fill();c1Frame(ctx,sh,'run',Math.floor(g.ph*11)%6,g.x,g.y,80*ch/fh,g.face<0,g.a,0);ctx.restore();}}
 function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-40;lum.y=MTY+MT_DOOR.y+40;lum.dir='down';lum.face=-1;}else{lum.x=MTX+MT_IN.x+80;lum.y=MTY+MT_IN.y;lum.dir='side';lum.face=1;}lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MTT.t=fromFalls?99:0;MTS.t=0;}
 function enterHomeFromMT(){SCENE='thorn';lum.x=HOMEX+C3EAST[0]-80;lum.y=HOMEY+C3EAST[1];lum.face=-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;}
 function leaveFortressYard(){enterMT(true);}
