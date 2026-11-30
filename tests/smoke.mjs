@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const URL_ = `http://localhost:${server.address().port}/index.html`;
 
-const VIEWPORTS = { phone: { width: 390, height: 780 }, desktop: { width: 1280, height: 760 } };
+const VIEWPORTS = Object.fromEntries(Object.entries({ phone: { width: 390, height: 780 }, desktop: { width: 1280, height: 760 } }).filter(([k]) => !process.argv.includes('--vp') || process.argv[process.argv.indexOf('--vp') + 1] === k));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, msg) => { if (!ok) throw new Error(msg); };
 
@@ -1628,6 +1628,91 @@ const CASES = {
     await g_(() => window.__g.startEncounter({ kind: 'dryad', scene: 'thorn', x: 0, y: 0, s: 1, pack: 1, calm: 0 }, 'normal'));
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
     await wait(1800); await p.screenshot({ path: path.join(SHOTS, `mt-battle-${vp}.png`) });
+  },
+  async 'gobo-rooms'(p) {
+    // Chapter 3: the rooms deeper in the gobo fortress, a stealth mission: every room's puzzle gets rid of its gobos; pebbles, shadows, Nib the prisoner, the ladder out
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    const go = async (r) => { await g_(r => { const g = window.__g, [x, y] = g.GFR[r].entry; g.enterDun(r, x, y, 1); }, r); await wait(1400); await end(); await wait(300); };
+    const use = async (x, y) => { await g_(([x, y]) => { const g = window.__g, d = g.DUNINT.find(d => d.x === x && d.y === y); if (!d) throw new Error('no spot ' + x + ',' + y); d.onInteract(); }, [x, y]); await wait(400); };
+    const until = async (f, n = 60) => { for (let i = 0; i < n; i++) { await end(); if (await g_(f)) return true; await wait(200); } return false; };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); Object.assign(g.C3, { gfYard: 1, gfHall: 1, gfDone: 1 }); }); await wait(500); await end();
+    // every door in every room can be walked to from where the party comes in
+    for (const r of [44, 45, 46, 47, 48, 49, 50, 51, 52]) {
+      await go(r);
+      const bad = await g_(() => { const g = window.__g, S = 10, [ex, ey] = g.GFR[g.DUNX.room].entry, seen = new Set(), q = [[Math.round(ex / S), Math.round(ey / S)]], out = [];
+        if (!g.dunFree(ex, ey)) return ['entry not on the floor'];
+        while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.dunFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
+        for (const d of g.DUNINT) { if (d.reach < 0) continue; let ok = false; for (const k of seen) { const [x, y] = k.split(',').map(Number); if (Math.hypot(x * S - d.x, y * S - d.y) < d.reach - 6) { ok = true; break; } } if (!ok) out.push(d.x + ',' + d.y); }
+        for (const [x, y] of g.GFR[g.DUNX.room].hides) if (!g.dunFree(x, y)) out.push('hide ' + x + ',' + y);
+        return out; });
+      check(bad.length === 0, `room ${r}: spots out of reach: ${bad.join(' ')}`);
+      check(await g_(() => !window.__g.BATTLE.pending && !window.__g.BATTLE.on), `room ${r}: no gobo should see the party as it comes in`);
+      await p.screenshot({ path: path.join(SHOTS, `gf-room${r}-${vp}.png`) });
+    }
+    // mess hall: a pebble turns a gobo's head; the shadows hide the party
+    await go(44);
+    check(await g_(() => window.__g.GF.gobos.length === 2 && !!window.__g.GF.nib), 'the mess hall should have two gobos and Nib in the cell');
+    await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 700; g.lum.aimx = 1; g.lum.aimy = -.4; g.gfThrow(); }); await wait(900);
+    check(await g_(() => window.__g.GF.gobos.some(g => g.st === 'inv')), 'a pebble should make a gobo go and look');
+    await p.screenshot({ path: path.join(SHOTS, `gf-pebble-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 508; }); await wait(400);
+    check(await g_(() => window.__g.gfHidden()), 'standing in a shadow should hide the party');
+    await p.screenshot({ path: path.join(SHOTS, `gf-hidden-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = 640; g.lum.y = 735; }); await wait(300);
+    for (const [x, y] of [[520, 476], [662, 462], [118, 506]]) await use(x, y);
+    check(await until(() => window.__g.C3.gf_mess && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'dousing the torches should send the mess-hall gobos running');
+    await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-mess-dark-${vp}.png`) });
+    // kitchen: the Snoozecaps in the stew, then the roast
+    await go(45); await use(510, 530); await end(); await use(760, 682); await end();
+    check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
+    await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
+    await use(922, 472); await end(); check(await g_(() => window.__g.C3.gf_roast), 'the roast should be taken');
+    // bridges hall: untie the rope
+    await go(46); await use(548, 524);
+    check(await until(() => window.__g.C3.gf_bridge && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the archer should fall and both gobos flee');
+    // dungeon: pebble into the cell, slam the door on the jailer
+    await go(51);
+    await g_(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; g.lum.aimx = 0; g.lum.aimy = -1; g.gfThrow(); }); await wait(300);
+    await g_(() => { const g = window.__g; g.lum.x = 300; g.lum.y = 705; });
+    check(await until(() => { const j = window.__g.GF.gobos[0]; return j && j.x < 520 && j.y < 500; }, 80), 'the jailer should go into the cell to look: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.tx, g.ty]).concat([window.__g.GF.rings.length, window.__g.lum.x, window.__g.lum.y]))));
+    await g_(() => { const g = window.__g; g.lum.x = 525; g.lum.y = 560; }); await use(520, 524); await end();
+    check(await g_(() => window.__g.C3.gf_dungeon && window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in and drop the cell key');
+    await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
+    // free Nib
+    await go(44); await use(572, 480); await end();
+    check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');
+    // barracks: the roast lures the dragon through the wall
+    await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432);
+    check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
+    check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
+    await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
+    // forge: steal the hammer, take the key ring
+    await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
+    check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
+    await wait(1500); await use(1000, 714); await end();
+    check(await g_(() => window.__g.BAG.includes('gfkeys')), "the chief's key ring should be on the map table");
+    // armory: the net, then the cage
+    await go(49); await use(930, 522); await end();
+    check(await until(() => window.__g.C3.gf_armory), 'the net should trap the armory gobos');
+    check(await g_(() => window.__g.GF.gobos.filter(g => g.st === 'trapped').length === 2), 'both armory gobos should be under the net: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.a, g.hide, g.look]))));
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-net-${vp}.png`) });
+    await use(1010, 586); await end(); check(await g_(() => window.__g.BAG.includes('gfsword')), 'the cage should hold a sword');
+    // treasure: tip the gold, open the vault
+    await go(50); await use(800, 540); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
+    check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
+    await use(365, 626); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch');
+    // throne room: the horn, then Nib drops the ladder
+    await go(52); await use(560, 538); await end();
+    check(await until(() => window.__g.C3.gf_ladder, 100), 'the guards should leave and Nib drop the ladder');
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
+    await use(1022, 484); check(await g_(() => /far side/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the ladder should lead out');
+    await end(); check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
+    // a gobo that spots the party starts a battle
+    await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; }); await go(52);
+    await g_(() => { const g = window.__g, s = g.GF.gobos[1]; g.lum.x = s.x + s.face * 60; g.lum.y = s.y + 2; }); await wait(1000);
+    check(await g_(() => window.__g.BATTLE.pending || window.__g.BATTLE.on), 'a gobo that sees the party should start a battle');
   },
   async 'turtle-foe'(p) {
     // the turtle enemy: the detailed painting at rest, sheet frames when it lunges or pulls into its shell (placeholder stats; not on a map yet)

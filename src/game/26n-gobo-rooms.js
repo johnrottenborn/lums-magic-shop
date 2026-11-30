@@ -1,0 +1,269 @@
+/* ---------- Chapter 3: deeper inside the gobo fortress (rooms 44–52, the designer's paintings) ----------
+   A stealth mission: the Rock Dragon is wrecking the fortress and the gobos are fighting back. The party must get through
+   unseen. Every room has its own puzzle that gets rid of its gobos:
+   44 mess hall: douse the three torches, the gobos think the dragon is coming and run. A gobo prisoner (Nib) is locked in its cell.
+   45 kitchen: drop a jar of Snoozecaps in the stew; the cook and the scullion taste it and fall asleep. Then take the roast off the spit.
+   46 bridges hall: untie the bridge rope; the archer on the bridge tumbles onto the gobo below and both flee.
+   47 barracks: leave the roast by the barred back passage; the dragon smells it and smashes through the wall (dun47b), the gobos flee.
+   48 forge: steal the smith's hammer while he studies the map; he storms off to find it. The chief's key ring is on the map table.
+      The dragon prowls the back of the forge.
+   49 armory: pull the chain and the net drops over the two gobos at the workbench. The key ring opens the weapon cage (a sword).
+   50 treasure room: tip the sack of gold; the coins roll down the tunnel and the gobos chase them. The key ring opens the vault (a pouch).
+   51 dungeon: throw a pebble into the open cell, and when the jailer goes to look, slam the door on him. He drops the cell key.
+   52 throne room: blow the chief's war horn and the guards run off to answer it. If Nib was freed, he drops the rope ladder: the way out.
+   Tools: pebbles (the pebble button, or Q / F) make a noise where they land and gobos go to look; standing in a shadow (`hides`) hides
+   the party. A gobo that sees Lum starts a battle (beaten gobos stay gone, `C3.gfb<id>`); losing or fleeing restarts the room.
+   Rocks shaken loose by the dragon fall now and then everywhere. Puzzle flags are `C3.gf_<name>`. Placeholder lines. */
+const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
+const GFR={
+  44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
+    gobos:[{id:440,look:'grock',beat:[560,1000],y:628,sp:50},{id:441,look:'goblin',x:965,y:488,post:1,turn:3.5,face:-1}],torches:[[497,382,520,476],[655,367,662,462],[40,402,118,506]]},
+  45:{key:'kitchen',entry:[430,735],hides:[[365,700,55,24],[1060,650,42,22]],asleep:1,
+    gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45}]},
+  46:{key:'bridge',entry:[560,615],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
+    gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
+  47:{key:'smash',entry:[640,735],hides:[[175,575,58,26],[930,470,45,18]],
+    gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1080,y:550,st:'sleep',wake:95,face:-1},{id:472,look:'grock',x:1185,y:590,st:'sleep',wake:95,face:-1}]},
+  48:{key:'forge',entry:[300,700],hides:[[290,640,42,20],[650,745,42,18]],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
+    gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
+  49:{key:'armory',entry:[1080,735],hides:[[1240,700,50,22],[900,705,40,18]],trapped:1,
+    gobos:[{id:490,look:'goblin',beat:[575,705],y:478,sp:30},{id:491,look:'goblin',beat:[665,792],y:484,sp:34}]},
+  50:{key:'treasure',entry:[640,740],hides:[[425,645,40,18],[935,705,40,18]],
+    gobos:[{id:500,look:'grock',beat:[520,860],y:612,sp:40},{id:501,look:'garcher',x:940,y:470,post:1,turn:4,face:-1}]},
+  51:{key:'dungeon',entry:[330,735],hides:[[300,705,45,20],[1055,565,40,18],[870,520,40,16]],caged:1,
+    gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
+  52:{key:'horn',entry:[1000,735],hides:[[328,585,30,18],[1220,700,45,20]],
+    gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
+const GF_CELL={x0:383,x1:550,y0:430,y1:504};   /* the open cell in the dungeon */
+const GOBO_MAP={garcher:['goblinarcher_map',240,206,'side','run',4,6],grock:['goblinrock_map',250,222,'side','run',4,6],goblin:['goblin',250,225,'walk','run',4,4]};
+const gfFree=()=>!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE.on&&!BATTLE.pending&&!WEVENT.on&&!CHOICE.on;
+const gfBridgeY=x=>250+28*Math.sin(Math.PI*clamp((x-520)/420,0,1));
+function gfHidden(){const R=GFR[DUN.room];if(!R)return false;return R.hides.some(([x,y,rx,ry])=>((lum.x-x)/rx)**2+((lum.y-y)/ry)**2<1);}
+function gfHurtAll(n){for(const id of PARTY_ORDER){const H_=HEROES[id];H_.hp=Math.max(1,H_.hp-n);}}
+
+/* ---- setting a room up ---- */
+function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
+  const solved=C3['gf_'+R.key];
+  GF.gobos=R.gobos.filter(d=>!C3['gfb'+d.id]).map(d=>{const g=Object.assign({ph:Math.random(),a:1,mv:0,wait:0,alert:0,q:0,face:d.face||1,st:d.st||'patrol',pi:0},d);
+    if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
+    g.hx=g.x;g.hy=g.y;return g;});
+  if(solved){if(R.asleep)for(const g of GF.gobos){g.st='sleep';g.deep=1;g.mv=0;}
+    else if(R.trapped)for(const g of GF.gobos){g.st='trapped';g.mv=0;}
+    else if(R.caged)for(const g of GF.gobos){g.st='caged';g.x=465;g.y=470;g.mv=0;}
+    else GF.gobos=[];}
+  if(r===44&&!C3.gf_nib)GF.nib={x:575,y:452,a:1,out:0};else GF.nib=null;
+  if(r===48)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
+  if(r===52)GF.lad=C3.gf_ladder?1:0;
+  GF.c1=GF.c2=0;for(let i=1;i<=6;i++)GF['s'+i]=0;GF.net=0;GF.roast=null;GF.smA=0;
+  if(r===52&&C3.gf_horn&&C3.gf_nib&&!C3.gf_ladder){GF.cut=3;GF.ct=0;}
+  const first='gfin'+r;if(!C3[first]){C3[first]=1;const lines=GF_FIRST()[r];if(lines)setTimeout(()=>{if(DUN.room===r&&!DLG.active)talk(lines);},650);}}
+const GF_FIRST=()=>({
+  44:[['Lum',"(Two gobos… and someone locked in that cell.)"],['Amroth',"(Gobos look wherever they hear a noise. A thrown pebble would turn their heads.)"],['Alma',"(And keep to the shadows. They won't see us there.)"],['Lum',STICKUI.touch?"(I can throw pebbles with the pebble button.)":"(I can throw pebbles with Q.)"]],
+  45:[['Lum',"(The kitchen. Something in that pot smells… awful.)"]],
+  46:[['Amroth',"(An archer up on the bridge, watching the floor. Keep out of its gaze.)"]],
+  47:[['Lum',"(The barracks… some of them are asleep. Don't wake them.)"]],
+  48:[['Alma',"(The dragon! It's in here too…)"],['Amroth',"(Stay well away from it.)"]],
+  49:[['Lum',"(The armory. Those two are busy at the workbench.)"]],
+  50:[['Sariel',"(Treasure! Look at all that gold!)"],['Amroth',"(Quietly, Sariel.)"]],
+  51:[['Lum',"(The dungeon… One of those cells is still open.)"]],
+  52:[['Lum',"(The chief's hall. That ladder… daylight up there!)"]]});
+
+/* ---- the gobos: patrols, posts, looking at noises, leaving, sleeping ---- */
+function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,sp*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}
+function gfSees(g){const k=goboK(g.x,g.y),hid=gfHidden(),d=Math.hypot(lum.x-g.x,lum.y-g.y);
+  if(g.st==='sleep')return !hid&&!g.deep&&d<(g.wake||90)*k;
+  if(g.st!=='patrol'&&g.st!=='inv'&&g.st!=='back')return false;
+  if(g.bridge)return !hid&&((lum.x-g.lx)/95)**2+((lum.y-g.ly)/34)**2<1;
+  if(d<30*k)return true;if(hid)return false;return goboSees(g);}
+function gfNoise(x,y){if(DUN.room===51){const g=GF.gobos.find(g=>g.id===510&&g.st!=='caged');if(g&&x>GF_CELL.x0&&x<GF_CELL.x1&&y>GF_CELL.y0&&y<GF_CELL.y1){g.st='inv';g.tx=465;g.ty=470;g.lookT=4.5;g.q=1.2;return;}}
+  for(const g of GF.gobos){if(g.st!=='patrol'&&g.st!=='back'&&g.st!=='inv')continue;const k=goboK(g.x,g.y);if(Math.hypot(x-g.x,y-g.y)>520*k&&!g.bridge)continue;
+    g.st='inv';g.q=1.2;g.lookT=2.6;g.tx=x;g.ty=y;if(!g.bridge){let tx=x,ty=y;for(let i=0;i<10&&!dunFree(tx,ty);i++){tx+=(g.x-tx)*.2;ty+=(g.y-ty)*.2;}g.tx=tx;g.ty=ty;}}}
+function gfGoboStep(g,dt){g.ph+=dt;g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0,g.q-dt);if(g.st==='cut')return;
+  if(g.st==='leave'){g.run=1;if(gfWalkTo(g,g.ex,g.ey,150,dt)){g.a=Math.max(0,g.a-dt*3);if(g.a<=0)g.st='gone';}return;}
+  if(g.st==='sleep'||g.st==='trapped'||g.st==='caged'||g.st==='gone'){g.mv=0;return;}
+  g.run=0;
+  if(g.bridge){   /* the archer on the bridge: walks the deck, its gaze a pool of light on the floor below */
+    if(g.st==='inv'){g.mv=0;g.lx+=(g.tx-g.lx)*Math.min(1,dt*3);g.ly+=(g.ty-g.ly)*Math.min(1,dt*3);g.face=g.tx<g.x?-1:1;g.lookT-=dt;if(g.lookT<=0)g.st='patrol';return;}
+    if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}
+    g.y=gfBridgeY(g.x);const lx=g.x+g.face*40;g.lx+=(lx-g.lx)*Math.min(1,dt*2.5);g.ly+=(565-g.ly)*Math.min(1,dt*2.5);return;}
+  if(g.st==='inv'){if(gfWalkTo(g,g.tx,g.ty,g.sp*1.4,dt)){g.lookT-=dt;if(Math.floor(g.lookT/.8)%2)g.face=-g.face,g.lookT-=.0001;if(g.lookT<=0)g.st='back';}return;}
+  if(g.st==='back'){if(gfWalkTo(g,g.hx,g.hy,g.sp,dt)){g.st='patrol';if(g.post)g.face=g.face0||g.face;}return;}
+  if(g.beat){if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}g.hx=g.x;g.hy=g.y;return;}
+  if(g.posts){const P=g.posts[g.pi];if(g.wait>0){g.wait-=dt;g.mv=0;g.face=P[2];if(g.wait<=0)g.pi=(g.pi+1)%g.posts.length;}else{if(gfWalkTo(g,P[0],P[1],g.sp,dt)){g.wait=P[3];g.face=P[2];}}g.hx=g.x;g.hy=g.y;return;}
+  if(g.post){g.face0=g.face0||g.face;g.wait-=dt;if(g.wait<=0){g.wait=g.turn;g.face=-g.face;}}}
+function gfFight(g){g.alert=.6;g.fought=1;GF.fightT=GF.t;lum.vx=lum.vy=0;try{sfxEncounter&&sfxEncounter();}catch(e){}
+  if(g.st==='sleep'){g.st='patrol';g.hx=g.x;g.hy=g.y;}
+  const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};setTimeout(()=>startEncounter(gg,'normal'),450);}
+function gfLeave(gs,ex,ey){for(const g of gs){if(g.st==='gone')continue;g.st='leave';g.ex=ex;g.ey=ey;g.wait=0;}}
+
+/* ---- the dragon's rampage: rocks shaken loose everywhere, the dragon itself in the forge ---- */
+function gfHit(){if(GF.hurtT>0)return;GF.hurtT=1.2;GF.stun=.5;shake=8;gfHurtAll(1);try{sfxCrumble();}catch(e){}}
+function gfQuake(dt){GF.qT-=dt;if(GF.qT<=0&&!GF.cut){GF.qT=rnd(7,11);shake=Math.max(shake,7);try{sfxRumble(.35,.45);}catch(e){}
+    const n=Math.random()<.5?1:2;for(let i=0;i<n;i++){let x=lum.x+rnd(-150,150),y=lum.y+rnd(-50,50);if(!dunFree(x,y)){x=lum.x+rnd(-60,60);y=lum.y+rnd(-20,20);}GF.falls.push({x,y,t:0,max:1.2});}}
+  for(const f of GF.falls){f.t+=dt;if(!f.hit&&f.t>=f.max*.82){f.hit=1;shake=Math.max(shake,5);if(Math.hypot(lum.x-f.x,(lum.y-f.y)*1.6)<34)gfHit();}}
+  GF.falls=GF.falls.filter(f=>f.t<f.max+1.4);
+  for(const r of GF.rocks){r.x+=r.vx*dt;r.rot+=r.vx*dt/26;if(Math.abs(lum.x-r.x)<30&&Math.abs(lum.y-r.y)<22){gfHit();r.vx*=.4;lum.y+=r.y<lum.y?14:-14;}}
+  GF.rocks=GF.rocks.filter(r=>r.x>200&&r.x<1320);}
+function gfDragon(dt){const d=GF.dr,P=GFR[DUN.room].dragon;if(!d||!P)return;d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);
+  if(d.wait>0){d.wait-=dt;d.mv=0;}else{const [tx,ty]=P[d.wp],dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);d.mv=1;if(Math.abs(dx)>4)d.face=dx<0?-1:1;if(L>6){d.x+=dx/L*70*dt;d.y+=dy/L*70*dt;}else{d.wp=(d.wp+1)%P.length;d.wait=rnd(.8,1.6);}}
+  d.next-=dt;if(d.next<=0){d.next=rnd(3.5,5);d.stomp=.5;shake=10;try{sfxRumble(.4,.5);}catch(e){}
+    if(Math.random()<.55){const y=rnd(560,700),dir=d.x<lum.x?1:-1;GF.rocks.push({x:d.x+dir*70,y,vx:dir*rnd(190,240),rot:0,s:46});}}
+  const k=goboK(d.x,d.y)*d.s;if(Math.abs(lum.x-d.x)<150*k&&Math.abs(lum.y-d.y)<40*k){GF.swat=1;shake=16;try{sfxRumble(.5,.7);}catch(e){}gfHurtAll(3);
+    const [ex,ey]=GFR[DUN.room].entry;goScene(()=>{enterDun(DUN.room,ex,ey,1);setTimeout(()=>talk([['Lum',"(Ow…! It swatted us right across the room.)"]]),700);});}}
+
+/* ---- pebbles ---- */
+function gfPebOn(){return CH>=3&&SCENE==='dun'&&GF_ROOMS.includes(DUN.room)&&GF.room===DUN.room;}
+function gfThrow(){if(!gfPebOn()||!gfFree()||GF.cut||(GF.pcd||0)>0)return;GF.pcd=.9;const k=dunH(lum.y,lum.x)/151;let ax=lum.aimx||0,ay=lum.aimy||0;if(!ax&&!ay)ax=lum.face||1;const L=Math.hypot(ax,ay)||1;ax/=L;ay/=L;
+  let d=240*k,tx,ty;for(;d>20;d-=20){tx=lum.x+ax*d;ty=lum.y+ay*d*.7;if(dunFree(tx,ty))break;}if(d<=20){tx=lum.x+ax*20;ty=lum.y;}
+  GF.peb.push({x0:lum.x,y0:lum.y-50*k,x1:tx,y1:ty,t:0});lum.state='interact';lum.at=0;}
+function gfPebStep(dt){GF.pcd=Math.max(0,(GF.pcd||0)-dt);for(const p of GF.peb){p.t+=dt/.45;if(p.t>=1&&!p.done){p.done=1;try{sfxPebble();}catch(e){}GF.rings.push({x:p.x1,y:p.y1,t:0});gfNoise(p.x1,p.y1);}}
+  GF.peb=GF.peb.filter(p=>!p.done);for(const r of GF.rings)r.t+=dt;GF.rings=GF.rings.filter(r=>r.t<.9);}
+function gfBtn(){const r=clamp(W*.07,24,32);return {x:W-r-16,y:H-r*2-150,r};}
+function gfBtnHit(x,y){if(!gfPebOn()||MENU.open||DLG.active)return false;const b=gfBtn();return Math.hypot(x-b.x,y-b.y)<b.r+8;}
+function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('crockegg'),cd=(GF.pcd||0)/.9;ctx.save();ctx.globalAlpha=DLG.active?.35:.92;
+  ctx.fillStyle='rgba(20,18,26,.62)';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.stroke();
+  if(im)ctx.drawImage(im,b.x-b.r*.55,b.y-b.r*.62,b.r*1.1,b.r*1.0);if(cd>0){ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,b.r,-Math.PI/2,-Math.PI/2+TAU*cd);ctx.fill();}
+  ctx.fillStyle='#f2ead8';ctx.font=`700 ${Math.round(b.r*.36)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText(STICKUI.touch?'Pebble':'Pebble (Q)',b.x,b.y+b.r+14);ctx.restore();}
+
+/* ---- the update for rooms 44–52 ---- */
+function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);
+  lum.alpha=gfHidden()?.55:1;
+  if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
+  GF.gobos=GF.gobos.filter(g=>{if(g.gone){C3['gfb'+g.id]=1;return false;}return true;});
+  for(const f of GF.fly){f.vz-=620*dt;f.z+=f.vz*dt;f.x+=f.vx*dt;f.y+=(f.vy||0)*dt;f.rot+=dt*9;if(f.z<=0&&f.vz<0){f.z=0;f.done=1;}}
+  for(const c of GF.coins){c.t+=dt;}GF.coins=GF.coins.filter(c=>c.t<c.max);
+  (GF_UPD[r]||(()=>{}))(dt,free);
+  if(!free||GF.swat||GF.gobos.some(g=>g.fought))return;
+  gfQuake(dt);gfDragon(dt);if(GF.swat)return;
+  GF.stun=Math.max(0,GF.stun-dt);GF.hurtT=Math.max(0,GF.hurtT-dt);if(GF.stun>0){lum.vx*=.5;lum.vy*=.5;}
+  for(const g of GF.gobos){gfGoboStep(g,dt);if(!GF.cut&&!g.fought&&lum.bumpT<=0&&gfSees(g)){gfFight(g);break;}}}
+const GF_UPD={
+  44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.x-=dt*120;n.y+=(500-n.y)*Math.min(1,dt*2);n.a=Math.max(0,n.a-dt*.6);if(n.a<=0)GF.nib=null;}
+    if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"Oi! Who put the lights out?!"],['Gobo',"It's the dragon! It's coming! RUN!"]],false,()=>{gfLeave(GF.gobos,748,456);GF.cut=0;});}}},
+  45:(dt)=>{if(GF.cut===1){GF.ct+=dt;const cook=GF.gobos.find(g=>g.id===450),sc=GF.gobos.find(g=>g.id===451);
+      if(cook)gfWalkTo(cook,575,650,70,dt);if(sc)gfWalkTo(sc,950,655,70,dt);
+      if(GF.ct>3.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Stew's ready! Mmm… *slurp*"],['Gobo',"Gimme some! *slurp* …tastes funny…"],['Gobo',"*yawn* …just a little… nap…"]],false,()=>{for(const g of GF.gobos){g.st='sleep';g.deep=1;g.mv=0;}GF.cut=0;C3.gf_kitchen=1;});}}},
+  46:(dt)=>{if(GF.cut===1){GF.ct+=dt;const f=GF.fly[0];if(f&&f.done&&!GF.c1){GF.c1=1;shake=8;try{sfxCrumble();}catch(e){}const a=GF.gobos.find(g=>g.id===460);if(a){a.bridge=0;a.x=f.x;a.y=f.y;a.hide=0;}GF.fly=[];
+        talk([['Gobo',"Waaagh! Gerroff me!"],['Gobo',"The dragon's knocking the whole place down! Run!"]],false,()=>{gfLeave(GF.gobos,1262,540);GF.cut=0;});}}},
+  47:(dt)=>{if(GF.cut===1)gfSmashStep(dt);},
+  48:(dt)=>{if(GF.cut===1){GF.ct+=dt;const g=GF.gobos.find(g=>g.id===480);if(g){g.posts=null;g.post=0;g.beat=null;gfWalkTo(g,520,600,70,dt);}
+      if(GF.ct>2&&!GF.c1){GF.c1=1;talk([['Gobo',"…Me hammer? Where's me hammer?!"],['Gobo',"Somebody's nicked me hammer! When I find 'em…!"]],false,()=>{gfLeave(GF.gobos,950,440);GF.cut=0;C3.gf_forge=1;});}}},
+  49:(dt)=>{if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<510){g.st='trapped';g.mv=0;}
+        talk([['Gobo',"Mmmph! Get it off!"],['Gobo',"I'm all tangled!"]],false,()=>{GF.cut=0;if(!GF.gobos.some(g=>g.st!=='trapped'))C3.gf_armory=1;});}}},
+  50:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Gold! The gold's rolling away!"],['Gobo',"Mine! It's MINE!"]],false,()=>{gfLeave(GF.gobos,940,415);GF.cut=0;C3.gf_treasure=1;});}}},
+  51:()=>{},
+  52:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,768);GF.cut=2;GF.ct=0;});}}
+    if(GF.cut===2){GF.ct+=dt;if(GF.ct>2&&!GF.gobos.some(g=>g.st==='leave')){GF.cut=0;if(C3.gf_nib&&!C3.gf_ladder){GF.cut=3;GF.ct=0;}}}
+    if(GF.cut===3){GF.ct+=dt;if(GF.ct>.6&&!GF.c2){GF.c2=1;talk([['Nib',"Psst! Up here! It's me, Nib!"],['Nib',"Told ya I'd get the ladder. Here she comes!"]],false,()=>{GF.lad=0.001;GF.cut=4;});}}
+    if(GF.cut===4){GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;try{sfxCrumble(.3);}catch(e){}}}}};
+
+/* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
+function gfSmashStart(){GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:745,y:440};}
+function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
+  if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
+  if(GF.s1&&!GF.s4){const dx=640-lum.x,dy=690-lum.y,L=Math.hypot(dx,dy);if(L>4){lum.x+=dx/L*Math.min(L,160*dt);lum.y+=dy/L*Math.min(L,160*dt);}}
+  for(const g of GF.gobos)if(g.st==='leave')gfGoboStep(g,dt);
+  if(t>1.8&&!GF.s2){GF.s2=1;shake=10;try{sfxRumble(.5,.6);}catch(e){}}
+  if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDemonRoar(1);}catch(e){}}
+  if(t>3.8&&!GF.s4){GF.s4=1;shake=24;try{sfxRumble(.9,1);sfxCrumble(1);}catch(e){}C3.gf_smash=1;GF.smA=1;
+    for(let i=0;i<14;i++)GF.fly.push({x:680+rnd(-60,60),y:445,z:rnd(40,160),vx:rnd(-260,260),vy:rnd(40,200),vz:rnd(120,320),rot:0,rock:1,s:rnd(16,30)});
+    GF.dr={x:680,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='patrol';g.deep=0;g.alert=.8;}}
+  const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
+  GF.smA=Math.max(0,GF.smA-dt*1.2);
+  if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{gfLeave(GF.gobos,640,768);});}
+  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,745,446,50,dt);if(Math.hypot(d.x-745,d.y-446)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
+  if(GF.s6&&t-GF.et>1.4&&d){d.face=-1;d.mv=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}
+  if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];
+    talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
+
+/* ---- interactions (rooms 44–52), added by setupDun in 26 ---- */
+function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(){return GF.cut?-1:(typeof reach==='function'?reach():reach);},door:!!door,onInteract:fn});
+  const busyG=()=>GF.gobos.some(g=>g.st==='patrol'||g.st==='inv'||g.st==='back');
+  if(r===44){D(640,762,80,()=>dunGo(43,955,522,1));D(130,484,70,()=>dunGo(45,430,735,1));D(748,458,60,()=>dunGo(46,560,615,1));
+    GFR[44].torches.forEach(([,, sx,sy],i)=>P(sx,sy,()=>C3['gf_t'+i]?-1:70,()=>{C3['gf_t'+i]=1;try{sfxSnuff();}catch(e){}if([0,1,2].every(j=>C3['gf_t'+j])&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if([0,1,2].every(j=>C3['gf_t'+j]))C3.gf_mess=1;}));
+    P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);}
+  if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
+    P(510,530,()=>C3.gf_jar||C3.gf_kitchen?-1:70,()=>{C3.gf_jar=1;talk([['Lum',"(A jar of Snoozecap mushrooms. Just a pinch puts a grown troll to sleep…)"],['Lum',"(I'll take it.)"]]);});
+    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!C3.gf_jar){say("A bubbling green stew. It smells like old socks.");return;}
+      C3.gf_jar=0;try{sfxSplash();}catch(e){}talk([['Lum',"(In it goes… the whole jar.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
+    P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;talk([['Lum',"(A whole roast boar, still warm. Heavy… but someone hungry might come running for it.)"]]);});}
+  if(r===46){D(480,612,70,()=>dunGo(44,748,482,1));D(935,482,60,()=>dunGo(47,640,735,1));D(1262,545,70,()=>dunGo(51,330,735,1));
+    P(548,524,()=>C3.gf_bridge?-1:70,()=>{C3.gf_bridge=1;shake=6;try{sfxCrumble(.6);}catch(e){}const a=GF.gobos.find(g=>g.id===460),b=GF.gobos.find(g=>g.id===461);
+      talk([['Lum',"(The bridge rope is tied off here… one tug…)"]],false,()=>{if(!a){GF.cut=0;return;}GF.cut=1;GF.ct=0;GF.c1=0;a.st='fly';a.hide=1;if(b){b.st='cut';b.mv=0;}const tx=b?b.x:a.x,ty=b?b.y:620;const T_=.75;GF.fly.push({x:a.x,y:a.y,tx,ty,z:0,vx:(tx-a.x)/T_,vy:(ty-a.y)/T_,vz:250,rot:0,g:a});});});}
+  if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
+    P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!C3.gf_roast){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}C3.gf_roast=0;gfSmashStart();});
+    P(675,450,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);}
+  if(r===48){D(240,690,70,()=>dunGo(47,675,475,1));D(745,455,55,()=>dunGo(49,1080,735,1));D(950,444,60,()=>dunGo(52,1000,735,1));D(1210,494,60,()=>dunGo(50,640,740,1));
+    P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;talk([['Lum',"(The smith's hammer… I'll just borrow this.)"]],false,()=>{if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});});
+    P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
+      if(!C3.gf_keys){C3.gf_keys=1;talk([['Lum',"(A map of the fortress… the throne room is through the tunnel at the back.)"],['Lum',"(And a ring of keys, left right on top of it!)"]],false,()=>giveItem('gfkeys'));}else say("A map of the fortress, scrawled in charcoal.");});}
+  if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
+    P(930,522,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over the workbench… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
+    P(1010,586,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;talk([['Lum',"(One of the chief's keys fits!)"]],false,()=>giveItem('gfsword'));});}
+  if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
+    P(800,540,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, right at the top of the slope… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:790+rnd(-14,14),y0:520,x1:930+rnd(-30,30),y1:405+rnd(-8,8),j:rnd(0,9)});
+      if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
+    P(365,626,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;talk([['Lum',"(The biggest key on the ring opens the vault…)"]],false,()=>giveItem('gfpouch'));});}
+  if(r===51){D(300,762,80,()=>dunGo(46,1262,565,-1));
+    P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
+      if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;try{sfxCrumble(.5);}catch(e){}shake=5;
+        talk([['Gobo',"Oi! Lemme out! LEMME OUT!"],['Lum',"(He dropped something… a key!)"]],false,()=>giveItem('gfcellkey'));}
+      else say("(An open cell door. If I could get someone inside…)");});
+    P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
+  if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
+    P(560,538,()=>C3.gf_horn?-1:60,()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=2;GF.ct=9;}});});
+    P(1022,484,70,()=>{if(!C3.gf_ladder){talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Nib said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]);return;}
+      if(!C3.gfOut){C3.gfOut=1;talk([['Nib',"Up you come! This way leads out the far side of the mountain."],['Lum',"Thank you, Nib!"],['Amroth',"We made it through the whole fortress without a fight… well, nearly."],['Lum',"(The way beyond the fortress is still to come.)"]],false,()=>hsGoal('Climb out of the gobo fortress'));}else say("(The way beyond the fortress is still to come.)");});}}
+
+/* ---- Nib, the gobo prisoner ---- */
+function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
+    talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
+  const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
+  if(!C3.gf_smash)tips.push(['Nib',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
+  tips.push(['Nib',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Nib',"Stick to the shadows and they'll walk right past ya."]);
+  GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
+
+/* ---- drawing ---- */
+function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,aR,nS,nR]=GOBO_MAP[g.look],br=g.bridge,k=br?.5:goboK(g.x,g.y),Hh=88*k;ctx.save();ctx.globalAlpha=g.a;
+  if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
+  if(g.st==='sleep'&&g.look==='goblin')c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*ch/fh,g.face<0,g.a,0);
+  else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
+  else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.mv?Math.floor(g.ph*(g.run?11:7))%n:0,wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
+  ctx.restore();const bub=(t,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='#3a2a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(32*k+(br?8:0))}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText(t,g.x,g.y-Hh-10*k);ctx.fillText(t,g.x,g.y-Hh-10*k);ctx.restore();};
+  if(g.alert>0)bub('!','#ffd23a');else if(g.st==='inv'&&g.q>0)bub('?','#e8f0ff');
+  if(g.st==='sleep'){ctx.save();ctx.fillStyle='rgba(235,240,255,.9)';ctx.font=`700 ${Math.round(20*k)}px Georgia,serif`;for(let i=0;i<3;i++){const u=(T*.5+i/3)%1;ctx.globalAlpha=Math.sin(u*Math.PI);ctx.fillText('z',g.x+10*k+u*26*k,g.y-Hh*.7-u*40*k);}ctx.restore();}}
+function drawGoboSight(g){if(g.alert>0||g.a<1||(g.st!=='patrol'&&g.st!=='inv'&&g.st!=='back'))return;
+  if(g.bridge){ctx.save();const a=.18+.06*Math.sin(T*3);ctx.translate(g.lx,g.ly);ctx.scale(1,34/95);const gr=ctx.createRadialGradient(0,0,10,0,0,95);gr.addColorStop(0,`rgba(255,226,140,${a+.08})`);gr.addColorStop(1,'rgba(255,226,140,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,95,0,TAU);ctx.fill();ctx.restore();
+    ctx.save();ctx.globalAlpha=.08;ctx.fillStyle='#ffe28a';ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.lx-70,g.ly);ctx.lineTo(g.lx+70,g.ly);ctx.closePath();ctx.fill();ctx.restore();return;}
+  drawSight(g);}
+function drawNet(g,u){const k=goboK(g.x,g.y),w=78*k,h=92*k,x=g.x,y=g.y-(1-u)*300;ctx.save();ctx.fillStyle='rgba(60,44,24,.18)';ctx.beginPath();ctx.ellipse(x,y-h*.5,w*.55,h*.55,0,0,TAU);ctx.fill();ctx.strokeStyle='#e2cf9a';ctx.shadowColor='rgba(30,20,8,.9)';ctx.shadowBlur=2;ctx.lineWidth=1.6*k+.8;
+  for(let i=0;i<=6;i++){const yy=y-h+i*h/6;ctx.beginPath();ctx.moveTo(x-w*.5-Math.sin(i)*3,yy);ctx.quadraticCurveTo(x,yy+6*k,x+w*.5,yy);ctx.stroke();}
+  for(let i=0;i<=6;i++){const xx=x-w*.5+i*w/6;ctx.beginPath();ctx.moveTo(xx,y-h);ctx.quadraticCurveTo(xx+(i-3)*2,y-h*.5,xx+(i-3)*3,y);ctx.stroke();}ctx.restore();}
+function drawShadowPools(){const R=GFR[DUN.room];ctx.save();for(const [x,y,rx,ry] of R.hides){ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);const gr=ctx.createRadialGradient(0,0,4,0,0,rx);gr.addColorStop(0,'rgba(10,8,22,.55)');gr.addColorStop(.7,'rgba(10,8,22,.32)');gr.addColorStop(1,'rgba(10,8,22,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();}ctx.restore();}
+function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
+  L.push([-9e3,drawShadowPools]);
+  if(r===47&&GF.smA>0)L.push([-9e3+1,()=>{const im=IMG.dun47;if(!ready(im))return;ctx.save();ctx.globalAlpha=GF.smA;ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* the old wall, fading as the dust settles */
+  for(const g of GF.gobos){L.push([g.bridge?-8e3:g.y-80,()=>drawGoboSight(g)]);L.push([g.bridge?-7e3:g.y,()=>drawGobo(g)]);
+    if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
+    if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellBars]);}
+  if(r===51&&C3.gf_dungeon&&!GF.gobos.length)L.push([GF_CELL.y1+4,drawCellBars]);
+  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y);ctx.save();ctx.globalAlpha=n.a;c1Frame(ctx,'goblin',n.out?'run':'walk',n.out?Math.floor(T*11)%4:0,n.x,n.y,88*k*250/225,true,n.a,0);ctx.restore();}]);}
+  if(GF.dr)L.push([GF.dr.y,()=>drawRockDragonMap(GF.dr)]);
+  if(GF.roast)L.push([GF.roast.y,()=>{ctx.save();ctx.fillStyle='#6b3a1c';ctx.strokeStyle='#2a160a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(GF.roast.x,GF.roast.y-8,20,11,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);
+  for(const f of GF.fly){if(f.rock){if(!f.done)L.push([f.y,()=>drawBoulder({x:f.x,y:f.y,z:f.z,s:f.s,rot:f.rot})]);continue;}
+    L.push([f.y,()=>{const g=f.g;if(!g)return;ctx.save();ctx.translate(f.x,f.y-f.z);ctx.rotate(f.rot);ctx.translate(-f.x,-f.y);const [sh,ch,fh,aS]=GOBO_MAP[g.look],k=goboK(f.x,f.y);c1Frame(ctx,sh,aS,0,f.x,f.y,88*k*ch/fh,g.face<0,1,0);ctx.restore();}]);}
+  for(const r_ of GF.rocks)L.push([r_.y,()=>drawBoulder(r_)]);
+  for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);
+    L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}
+  for(const p of GF.peb){const u=Math.min(1,p.t),x=p.x0+(p.x1-p.x0)*u,y=p.y0+(p.y1-p.y0)*u-Math.sin(u*Math.PI)*90;L.push([9e3,()=>{ctx.save();ctx.fillStyle='#8d8a80';ctx.strokeStyle='#3b3832';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,5,4,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);}
+  for(const g of GF.rings){L.push([g.y-2,()=>{ctx.save();ctx.strokeStyle=`rgba(255,250,230,${(1-g.t/.9)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(g.x,g.y,8+g.t*60,3+g.t*20,0,0,TAU);ctx.stroke();ctx.restore();}]);}
+  for(const c of GF.coins){if(c.t<0)continue;const u=Math.min(1,c.t/1.2),x=c.x0+(c.x1-c.x0)*u,y=c.y0+(c.y1-c.y0)*u-Math.abs(Math.sin(u*9+c.j))*10*(1-u);L.push([y,()=>{ctx.save();ctx.globalAlpha=1-Math.max(0,(c.t-1.2)/.4);ctx.fillStyle='#f2c64a';ctx.strokeStyle='#8a6414';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,4,3,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);}
+  if(r===44){const out=[0,1,2].filter(i=>C3['gf_t'+i]).length;for(const [i,[tx,ty]] of GFR[44].torches.entries())if(!C3['gf_t'+i])L.push([9e3+1,()=>{ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);
+    if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.17})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
+  if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{const x=1060,y=200;ctx.save();c1Frame(ctx,'goblin','walk',0,x,y,44*250/225,true,1,0);ctx.restore();}]);   /* Nib, up on the ledge by the ladder */
+  if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
+function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
+  ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}
+function drawLadder(){const u=GF.lad,x0=1008,x1=1040,y0=190,y1=190+(478-190)*u;ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();
+  ctx.strokeStyle='#8a6640';ctx.lineWidth=4;for(let y=y0+18;y<y1;y+=22){ctx.beginPath();ctx.moveTo(x0-1,y);ctx.lineTo(x1+1,y);ctx.stroke();}ctx.restore();}

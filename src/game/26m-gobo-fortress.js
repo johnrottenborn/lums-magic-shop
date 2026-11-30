@@ -51,7 +51,7 @@ const GF_DR_PATH=[[560,640],[860,700],[1010,610],[760,560],[520,700]],GF_GOAL={x
 function gfHallStart(){GF.room=43;GF.cut=0;GF.t=0;GF.rocks=[];GF.falls=[];GF.fly=[];GF.swat=0;GF.stun=0;
   if(C3.gfDone){GF.dr=null;GF.gobos=[];return;}
   GF.dr={x:760,y:640,face:-1,ph:0,mv:1,stomp:0,s:1,a:1,wp:1,wait:0,next:3};
-  const keep=C3.gfBeat||[];GF.gobos=[{id:0,look:'grock',x:520,y:540,face:1,ph:0,a:1,mv:1,x0:470,x1:880,sp:55,wait:0},{id:1,look:'garcher',x:1150,y:660,face:-1,ph:.5,a:1,mv:1,x0:1000,x1:1230,sp:45,wait:0}].filter(g=>!keep.includes(g.id));
+  GF.gobos=[{id:0,look:'grock',x:520,y:540,face:1,ph:0,a:1,mv:1,x0:470,x1:880,sp:55,wait:0},{id:1,look:'garcher',x:1150,y:660,face:-1,ph:.5,a:1,mv:1,x0:1000,x1:1230,sp:45,wait:0}].filter(g=>!C3['gfb'+g.id]);
   if(!C3.gfHall){C3.gfHall=1;setTimeout(()=>{if(DUN.room===43&&!DLG.active)talk([['Lum',"(There it is… Stay out of its way, and don't let the gobos see us.)"],['Amroth',"(The tunnel at the back. Go when it turns away.)"]]);},700);}}
 function gfKnockBack(hurt,msg){GF.swat=1;shake=16;try{sfxRumble(.5,.7);}catch(e){}
   for(const id of PARTY_ORDER){const H_=HEROES[id];H_.hp=Math.max(1,H_.hp-hurt);}
@@ -59,9 +59,9 @@ function gfKnockBack(hurt,msg){GF.swat=1;shake=16;try{sfxRumble(.5,.7);}catch(e)
 function updateGFHall(dt){const free=!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE.on&&!BATTLE.pending&&!WEVENT.on&&!CHOICE.on;GF.t+=dt;
   /* a gobo fight that was lost or fled: the hall starts over */
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-(GF.fightT||0)>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free)gfHallStart();}
-  GF.gobos=GF.gobos.filter(g=>{if(g.gone){(C3.gfBeat=C3.gfBeat||[]).push(g.id);return false;}return true;});
+  GF.gobos=GF.gobos.filter(g=>{if(g.gone){C3['gfb'+g.id]=1;return false;}return true;});
   if(C3.gfDone||!free||GF.swat||GF.gobos.some(g=>g.fought))return;
-  if(Math.hypot(lum.x-GF_GOAL.x,lum.y-GF_GOAL.y)<70){C3.gfDone=1;talk([['Lum',"(We made it past…!)"],['Amroth',"Quickly now, before it turns around."],['Lum',"(The tunnel winds deeper into the mountain…)"],['Lum',"(The way ahead is still to come.)"]],false,()=>hsGoal('Follow the tunnel deeper into the mountain'));return;}
+  if(Math.hypot(lum.x-GF_GOAL.x,lum.y-GF_GOAL.y)<70){C3.gfDone=1;talk([['Lum',"(We made it past…!)"],['Amroth',"Quickly now, before it turns around."]],false,()=>hsGoal('Find a way through the gobo fortress'));return;}
   /* the dragon lumbers from point to point, stops to pound the floor */
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);
     if(d.wait>0){d.wait-=dt;d.mv=0;}else{const [tx,ty]=GF_DR_PATH[d.wp],dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);d.mv=1;if(Math.abs(dx)>4)d.face=dx<0?-1:1;
@@ -89,8 +89,10 @@ function drawGFHall(L){const d=GF.dr;if(d)L.push([d.y,()=>drawRockDragonMap(d)])
   for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);   /* its shadow grows as it falls */
     L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}}
 /* hooks from the room engine (26) and the update loop (27) */
-function gfProps(L){if(CH<3)return;if(DUN.room===42&&GF.room===42&&GF.cut===1)drawGFYard(L);if(DUN.room===43&&GF.room===43)drawGFHall(L);}
-function updateGF(dt){if(SCENE!=='dun'||CH<3)return;
+function gfProps(L){if(CH<3)return;if(DUN.room>=44){gfRoomDraw(L);return;}if(DUN.room===42&&GF.room===42&&GF.cut===1)drawGFYard(L);if(DUN.room===43&&GF.room===43)drawGFHall(L);}
+function updateGF(dt){if(lum.alpha===.55&&!(SCENE==='dun'&&DUN.room>=44&&DUN.room<=52))lum.alpha=1;   /* hidden in a shadow (26n) */
+  if(SCENE!=='dun'||CH<3)return;
   if(DUN.room===42){if(!C3.gfYard&&GF.cut!==1&&!FADE.dir&&C3.party)gfYardStart();if(GF.cut===1)updateGFYard(dt);return;}
   if(DUN.room===43){if(GF.room!==43)gfHallStart();updateGFHall(dt);return;}
+  if(DUN.room>=44&&DUN.room<=52){gfRoomUpdate(dt);return;}
   GF.room=0;}

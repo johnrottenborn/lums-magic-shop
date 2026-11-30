@@ -183,6 +183,7 @@ function drawUI_(){drawHints();
     const kg=ctx.createRadialGradient(kx-6,ky-6,2,kx,ky,24);kg.addColorStop(0,'rgba(255,255,255,.98)');kg.addColorStop(1,'rgba(225,240,215,.85)');ctx.fillStyle=kg;ctx.beginPath();ctx.arc(kx,ky,22,0,TAU);ctx.fill();}
   else{const gx=Math.max(18,W*.05)+stick.R,gy=BTN.a.y;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.setLineDash([4,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(gx,gy,stick.R,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(gx,gy,20,0,TAU);ctx.fill();}
   ctx.restore();}
+  drawGFBtn();
   drawNearDots();
   drawSay();
   if(battleFlash>0){ctx.fillStyle=`rgba(255,255,255,${(battleFlash*.6).toFixed(3)})`;ctx.fillRect(0,0,W,H);}

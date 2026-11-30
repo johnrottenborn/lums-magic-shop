@@ -62,6 +62,34 @@ const DROOMS={
   43:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[110,600],[200,586],[330,580],[430,560],[500,520],[560,500],[700,500],[850,495],[930,495],[1000,505],[1100,560],[1190,610],[1240,640],[1290,768],[220,768],[200,650],[105,640]],
      block:[{x0:925,y0:688,x1:1200,y1:769},{x0:730,y0:705,x1:900,y1:769},{x0:830,y0:552,x1:990,y1:606},{x0:955,y0:535,x1:1100,y1:600},{x0:545,y0:503,x1:690,y1:548}],
      fg:[{y:769,poly:[[920,650],[1200,650],[1200,768],[920,768]]},{y:769,poly:[[725,680],[905,680],[905,768],[725,768]]},{y:604,poly:[[825,520],[995,520],[995,604],[825,604]]},{y:600,poly:[[950,505],[1105,505],[1105,600],[950,600]]}]},
+  /* 44–52: deeper inside the gobo fortress (the designer's paintings; 26n has the sentries and puzzles): 44 the mess hall, 45 the kitchen, 46 the bridges hall, 47 the barracks (dun47b once the dragon smashes its back wall), 48 the forge, 49 the armory, 50 the treasure room, 51 the dungeon, 52 the chief's throne room */
+  44:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[95,470],[205,460],[240,520],[345,525],[470,478],[520,466],[700,452],[800,452],[1000,468],[1130,505],[1190,565],[1295,600],[1300,768],[255,768],[225,690],[110,645],[95,560]],
+     block:[{x0:350,y0:480,x1:505,y1:550},{x:860,y:522,rx:128,ry:42},{x0:700,y0:558,x1:872,y1:602},{x0:925,y0:555,x1:1072,y1:600},{x:705,y:545,rx:25,ry:12},{x0:1010,y0:430,x1:1300,y1:572},{x0:880,y0:668,x1:1200,y1:769},{x0:728,y0:688,x1:892,y1:769},{x0:0,y0:640,x1:215,y1:769}],
+     fg:[{y:769,poly:[[875,650],[1205,650],[1205,768],[875,768]]},{y:769,poly:[[722,675],[896,675],[896,768],[722,768]]},{y:769,poly:[[0,628],[262,628],[262,768],[0,768]]},{y:604,poly:[[695,538],[878,538],[878,610],[695,610]]},{y:560,poly:[[735,468],[988,468],[988,566],[735,566]]},{y:473,poly:[[503,316],[642,316],[642,472],[503,472]]}]},
+  45:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[560,468],[700,452],[880,448],[1010,455],[1060,500],[1090,600],[1080,680],[1120,768],[265,768],[335,650],[455,560]],
+     block:[{x:760,y:603,rx:158,ry:62},{x:637,y:552,rx:14,ry:8}],
+     fg:[{y:548,poly:[[668,385],[878,385],[880,548],[668,548]]}]},
+  46:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[480,565],[560,508],[700,492],[880,478],[1000,470],[1140,480],[1290,472],[1305,640],[1290,768],[870,768],[862,652],[625,642],[490,655]],
+     block:[{x0:588,y0:505,x1:742,y1:580},{x0:848,y0:520,x1:990,y1:578},{x0:950,y0:525,x1:1062,y1:610},{x0:880,y0:660,x1:1200,y1:769},{x:510,y:545,rx:22,ry:12}],
+     fg:[{y:769,poly:[[875,645],[1205,645],[1205,768],[875,768]]},{y:720,poly:[[420,545],[615,625],[615,768],[420,768]]},{y:578,poly:[[585,495],[745,495],[745,580],[585,580]]}]},
+  47:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[120,520],[300,468],[470,432],[640,420],[830,420],[990,428],[1000,560],[1180,575],[1250,640],[965,640],[960,768],[260,768],[230,650],[110,600]],
+     block:[{x0:330,y0:470,x1:560,y1:560},{x0:450,y0:432,x1:735,y1:520},{x0:530,y0:520,x1:730,y1:600},{x:850,y:560,rx:48,ry:20}],
+     fg:[{y:595,poly:[[320,420],[742,420],[742,605],[320,605]]},{y:575,poly:[[805,500],[900,500],[900,578],[805,578]]}]},
+  48:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[300,560],[420,520],[560,470],[700,447],[880,432],[1000,442],[1150,482],[1300,492],[1300,768],[310,768],[255,655]],
+     block:[{x0:395,y0:510,x1:515,y1:625},{x0:430,y0:440,x1:610,y1:510},{x0:880,y0:505,x1:1245,y1:690},{x0:1050,y0:690,x1:1300,y1:769}],
+     fg:[{y:690,poly:[[870,480],[1250,480],[1250,700],[870,700]]},{y:620,poly:[[390,470],[520,470],[520,625],[390,625]]},{y:769,poly:[[1040,680],[1310,680],[1310,768],[1040,768]]}]},
+  49:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[560,455],[870,450],[985,470],[990,565],[1300,600],[1305,768],[860,768],[870,640],[860,600],[795,548],[805,505],[560,505]],
+     block:[{x:880,y:585,rx:30,ry:16},{x:965,y:488,rx:28,ry:13}],
+     fg:[{y:505,poly:[[440,470],[862,470],[862,650],[440,650]]}]},
+  50:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[340,600],[420,560],[600,480],[700,455],[880,447],[1000,457],[1060,482],[890,528],[885,640],[1000,680],[1000,768],[480,768],[400,690],[330,660]],
+     block:[{x0:430,y0:452,x1:645,y1:532},{x0:470,y0:515,x1:560,y1:575},{x0:665,y0:478,x1:760,y1:535},{x:790,y:512,rx:25,ry:14}],
+     fg:[{y:532,poly:[[425,440],[650,440],[650,580],[425,580]]}]},
+  51:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[150,560],[262,600],[372,520],[382,442],[548,442],[555,500],[650,470],[820,470],[950,500],[1060,520],[1100,600],[1080,680],[960,768],[260,768],[180,680]],
+     block:[{x:740,y:478,rx:38,ry:16}],
+     fg:[{y:505,poly:[[365,215],[470,215],[470,503],[365,503]]}]},
+  52:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[300,520],[450,470],[600,462],[700,482],[960,474],[1050,468],[1100,520],[1150,560],[1300,620],[1300,768],[850,768],[805,660],[740,700],[380,700],[300,610]],
+     block:[{x0:360,y0:555,x1:765,y1:715},{x0:745,y0:560,x1:835,y1:665},{x0:1060,y0:490,x1:1160,y1:560}],
+     fg:[{y:715,poly:[[350,520],[770,520],[770,720],[350,720]]},{y:660,poly:[[740,500],[840,500],[840,665],[740,665]]}]},
   41:{name:'',dark:0,fill:[275,0,1100,768],hk:.75,hp:.004,floor:[[569,768],[470,700],[420,662],[398,640],[440,628],[477,590],[591,553],[733,544],[840,559],[945,598],[978,622],[890,655],[869,768]]},
   /* 38: inside the top-right shell house (it replaced the Mayor's; the designer's painting): a long vaulted hall with a stone hearth, long tables, a bar of barrels and a stair to a loft; Lum comes in at the front */
   38:{name:'',dark:0,home:1,hk:1.35,floor:[[300,600],[400,560],[520,522],[640,500],[790,500],[790,565],[1100,565],[1100,546],[1200,546],[1230,575],[1300,640],[1310,768],[80,768],[80,700],[300,690]],
@@ -162,7 +190,8 @@ function setupDun(){DUNINT.length=0;const r=DUN.room,D=(x,y,reach,fn)=>DUNINT.pu
   if(r===35){D(660,738,80,()=>dunGo(34,650,530,1));D(728,512,45,()=>dunGo(36,660,712,1));}   /* back to the crypt; the tunnel at the far end to room 5 */
   if(r===34){D(660,738,80,()=>dunGo(33,470,560,1));D(650,516,50,()=>dunGo(35,660,712,1));D(1100,535,55,()=>dunGo(41,905,626,-1));}   /* back to the hydra room; the passage ahead to room 4; the right arch to the vault (room 41) */
   if(r===42){D(585,758,80,()=>goScene(leaveFortressYard));D(668,440,70,()=>dunGo(43,180,612,1));}   /* back down the trail; the cave into the fortress */
-  if(r===43){D(150,585,75,()=>dunGo(42,668,462,1));L(765,505,70,["The stairs climb up into the dark."]);L(955,500,65,["A tunnel winds deeper into the mountain."]);L(1055,505,60,["A heavy wooden door. It won't budge."]);L(1215,625,70,["A rickety ladder up to the lookout."]);}   /* placeholder: where these lead is still to come */
+  if(r>=44&&r<=52)gfSetup(r,D,L);   /* the rooms deeper in the fortress (26n) */
+  if(r===43){D(150,585,75,()=>dunGo(42,668,462,1));L(765,505,70,["The stairs climb up into the dark."]);DUNINT.push({x:955,y:500,reach:65,door:true,onInteract:()=>C3.gfDone?dunGo(44,640,735,1):say("A tunnel winds deeper into the mountain. Not with that dragon watching…")});L(1055,505,60,["A heavy wooden door. It won't budge."]);L(1215,625,70,["A rickety ladder up to the lookout."]);}   /* placeholder: where these lead is still to come */
   if(r===41){D(925,606,60,()=>dunGo(34,1090,560,-1));DUNINT.push({x:395,y:632,reach:80,onInteract:vaultChest});}   /* back to the crypt, inside the right arch; the locked chest on the far left */
   if(r===33){D(660,758,80,()=>dunGo(32,840,525,-1));D(470,540,55,()=>dunGo(34,660,712,1));DUNINT.push({x:770,y:618,reach:85,onInteract:ruinsBook});DUNINT.push({x:885,y:612,reach:70,onInteract:hydraBase});}   /* back to the tunnel; the doorway to room 3; the old book on the altar */
   if(r===39){D(720,752,90,()=>goScene(leaveHiddenGrove));DUNINT.push({x:660,y:566,reach:85,onInteract:hiddenStream});}   /* the way back to Evergreen Grove; the stream, where the Serpent Charm glints */
@@ -226,7 +255,7 @@ function enterDun(room,x,y,face){DUN.entry=[room,x,y,face];if(typeof GF!=='undef
   const prevRoom=SCENE==='dun'?DUN.room:0;buildDFoes();SCENE='dun';DUN.room=room;if(room>=6)C1['seen'+room]=1;lum.x=x??560;lum.y=y??640;lum.face=face||1;lum.vx=lum.vy=0;lum.state='idle';WCAM.x=lum.x;WTITLE.t=(prevRoom>=11&&room>=11)||DROOMS[room].home||!DROOMS[room].name?99:0;   /* no empty title band for unnamed rooms */setupDun();   /* the area title shows once, on entering the Worldbind Passage, not between its rooms */
   if(room===1&&!C1.dunSeen){C1.dunSeen=1;setTimeout(()=>talk([['Lum',"Cosmic? …Cosmic!"]]),900);}
   if(room===5)DUN.eyes=EYES5.map(()=>({b:rnd(0,6),t:0}));}
-function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room];if(!ready(im))return;const [rz,roy]=roomView();
+function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room+(DUN.room===47&&C3.gf_smash?'b':'')];   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07080c';ctx.fillRect(0,0,W,H);
   const qk=DUN.room===20&&WB10.st?WB10.q:DUN.room>=15&&DUN.room<=20?WB5.q:[0,0];ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qk[0]),DPR*(qk[1]+roy));ctx.drawImage(im,0,0,1375,768);   /* room 5 trembles */
   if(DUN.room>=21&&DUN.room<=22&&HST.st<4&&ready(IMG['dun'+DUN.room+'_night']))ctx.drawImage(IMG['dun'+DUN.room+'_night'],0,0,1375,768);   /* night outside the cottage windows until Lum has slept */
@@ -255,7 +284,7 @@ function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room];if(!ready(im)
     if(DUN.room===18&&WB8.boss){const g=WB8.boss;L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,2,g)]);}
     if(DUN.room>=15&&DUN.room<=19)for(const g of [WB5.chaser,WB5.brown])if(g){L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,g.big,g)]);if(g.trio)for(const [tx,ty] of trioPos(g))L.push([ty,()=>drawDemonOW(tx,ty,g.face,g.a,g.mv,0)]);}
     for(const F of (R.fg||[]))L.push([F.y,()=>{ctx.save();ctx.beginPath();F.poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* furniture that stands in front of whoever is behind it */
-    if(DUN.room===42||DUN.room===43)gfProps(L);   /* the gobo fortress: the dragon, gobos and rocks (26m) */
+    if(DUN.room>=42&&DUN.room<=52)gfProps(L);   /* the gobo fortress: the dragon, gobos and rocks (26m) */
     if(DUN.room===37&&RL6.t>=0)L.push([RL6.y,drawRL6]);
     if(RUINS_ROOMS.includes(DUN.room))L.push([9994,drawRuinsAir]);   /* drips from the ceiling and haunted fog in every underground ruins room */
     if(DUN.room===40&&GSN.t>=0)L.push([9996,drawGSRise]);
