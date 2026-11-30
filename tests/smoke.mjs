@@ -54,7 +54,7 @@ const CASES = {
     await wait(600);
     await tapMenu(p, hits => { const sq = hits.filter(h => h.w > 60 && h.w < 95 && Math.abs(h.w - h.h) < 1); return sq.length > 6 ? sq[6] : sq[0]; }); // the bucket (after the 6 gear slots on wide screens)
     check(await p.evaluate(() => window.__g.TUT.stage) === 3, 'tapping the bucket did not open its card');
-    await tapMenu(p, hits => hits.filter(h => h.h === 46)[0]); // Equip
+    await tapMenu(p, hits => hits.filter(h => h.h >= 30 && h.h <= 46 && h.w > 100)[0]); // Equip (on the phone the card sits under the grid, scaled down a little)
     const r = await p.evaluate(() => [window.__g.TUT.stage, window.__g.PARTY.cosmic.head]);
     check(r[0] === 4 && r[1] === 'bucket', 'Equip did not put the bucket on Cosmic: ' + r);
   },
@@ -1356,6 +1356,35 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `spellbook-satchel-card-${vp}.png`) });
     await g_(() => { window.__g.MENU.sel = null; window.__g.MENU.page = 'char'; }); await wait(200);
     await g_(() => window.__g.closeMenu()); await wait(400);
+  },
+  async 'carry'(p) {
+    // what the party owns at the end of a chapter carries into the next (key items and departed heroes' gear stay behind); Weapons and Armor tabs; the satchel size grows
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    const keep = await g_(() => localStorage.getItem('lums-magic-shop-progress') ?? null);
+    await g_(() => { const g = window.__g, k = Object.keys(localStorage).find(k => /prog/i.test(k)); const p = g.readProg(); p.carry = { ch1: { bag: ['potion', 'potion', 'demonstone', 'foxboots'], mats: { duskberry: 3 }, powders: { frost: 9 }, gear: { lum: { main: 'crystalpouch', charm: 'foxtails' }, spar: { main: 'sparsword', chest: 'foxsuit' } }, cap: 10 } }; localStorage.setItem(k || 'lums-magic-shop-progress', JSON.stringify(p)); });
+    await g_(() => { const g = window.__g; g.startChapter2(); g.applyCarry('ch1', 'ch2'); }); await wait(800);
+    const r = await g_(() => { const g = window.__g; return { bag: g.BAG.slice(), main: g.PARTY.lum.main, cap: g.SATCAP, frost: g.POWDERS.frost, dusk: g.MATS.duskberry || 0 }; });
+    check(r.main === 'crystalpouch', 'Lum should still hold the Foxfire Pouch from Chapter 1: ' + r.main);
+    check(r.bag.includes('foxboots') && r.bag.includes('foxsuit'), 'carried gear should be in the satchel: ' + r.bag);
+    check(!r.bag.includes('sparsword') && !r.bag.includes('demonstone'), "Spar's sword and key items should stay behind: " + r.bag);
+    check(r.cap === 10 && r.frost >= 9 && r.dusk >= 3, 'satchel size, powders and ingredients should carry: ' + JSON.stringify(r));
+    // tabs: weapons and armour each in their own tab
+    await g_(() => { const g = window.__g; g.c2Skip(); }); await wait(800); await end();
+    await g_(() => { const g = window.__g; g.openMenu(); g.MENU.page = 'bag'; g.MENU.tab = 'arm'; g.MENU.who = 'lum'; }); await wait(600);
+    await p.screenshot({ path: path.join(SHOTS, `carry-armor-${vp}.png`) });
+    check(await g_(() => window.__g.bagCat('foxsuit') === 'arm' && window.__g.bagCat('crystalpouch') === 'wpn' && window.__g.bagCat('potion') === 'bag'), 'items should sort into the right tabs');
+    await g_(() => { const g = window.__g; g.MENU.tab = 'bag'; }); await wait(300);
+    await p.screenshot({ path: path.join(SHOTS, `carry-satchel-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.closeMenu(); g.growSatchel(2); }); await wait(300);
+    check(await g_(() => window.__g.SATCAP === 12), 'growSatchel should widen the satchel');
+    // finishing a chapter remembers its things under that chapter; a replay of Chapter 3 uses only Chapter 2's
+    await g_(() => { const g = window.__g, k = Object.keys(localStorage).find(k => /prog/i.test(k)); const p = g.readProg(); g.saveCarry('ch2', p); localStorage.setItem(k, JSON.stringify(p)); });
+    check(await g_(() => { const c = window.__g.readProg().carry; return c.ch2 && c.ch2.cap === 12 && c.ch2.bag.includes('foxsuit'); }), 'finishing Chapter 2 should remember its things');
+    await g_(() => { const g = window.__g; g.startChapter3(); g.applyCarry('ch2', 'ch3'); }); await wait(800);
+    const r3 = await g_(() => { const g = window.__g; return { bag: g.BAG.slice(), cap: g.SATCAP, n: g.BAG.filter(b => b === 'foxsuit').length + Object.values(g.PARTY).filter(P => Object.values(P).includes('foxsuit')).length }; });
+    check(r3.n === 1 && r3.cap === 12, 'Chapter 3 should get Chapter 2\'s things once, with no copies: ' + JSON.stringify(r3));
+    await g_(k => { const kk = Object.keys(localStorage).find(x => /prog/i.test(x)); if (k === null) localStorage.removeItem(kk); else localStorage.setItem(kk, k); }, keep);
   },
   async 'formation'(p) {
     // battle formation: a row tag on each hero's character page (Prologue and every chapter); front row hits harder with melee and takes more, back row the opposite; ranged is the same from either row

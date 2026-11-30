@@ -11,8 +11,9 @@ function snapshot(){if(C1.jak)C1.jakHp=HEROES.jak.hp;return {v:1,sv:SAVE_VER,t:D
   night:{on:NIGHT.on,cut:NIGHT.cut,rain:NIGHT.rain,nudged:NIGHT.nudged||0},stats:STATS,wev:{mid:WEV.mid,circle:WEV.circle,cem:WEV.cem,entered:WEV.entered||0},shopDoor,pondReturn,c2:CH>=2?c2Snapshot():null,c3:CH>=3?savePrim(C3):null};}
 /* a finished chapter leaves no save behind, so the title menu drops Continue. Call finishChapter() at the end of every chapter. */
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
-function finishChapter(id){try{const p=readProg();p[id]=Object.assign(p[id]||{},{done:1});localStorage.setItem(PROG_KEY,JSON.stringify(p));}catch(e){}clearSave();SAVEC.finished=1;}
-function saveGame(){if(SAVEC.finished)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}}
+function finishChapter(id){try{const p=readProg();p[id]=Object.assign(p[id]||{},{done:1});saveCarry(id,p);   /* remember the party's things for the next chapter (18b) */
+  localStorage.setItem(PROG_KEY,JSON.stringify(p));}catch(e){}clearSave();SAVEC.finished=1;}
+function saveGame(){if(SAVEC.finished)return;try{const s=snapshot();s.cap=SATCAP;localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
 function autosave(dt){SAVEC.t+=dt;if(SAVEC.t>1&&canSave()){SAVEC.t=0;saveGame();}
   // rooms fill with foes when first entered; on a continued game, trim them back to what was left
   const L_={well:[WSLIMES,()=>slimesSpawned],study:[SSLIMES,()=>sslimesSpawned],shed:[SHSLIMES,()=>shedSpawned],pond:[PSLIMES,()=>pondSlimesSpawned]};
@@ -79,7 +80,7 @@ function safeSpot(){const ok=(f)=>{try{return f(lum.x,lum.y);}catch(e){return tr
   else{const f=roomFree();if(f&&!ok(f)){if(SCENE==='shop')enterShop();else if(SCENE==='bed')enterBedroom();else{SCENE='garden';lum.x=0;lum.y=160;}}}
   cam.x=lum.x;cam.y=lum.y-50;WCAM.x=lum.x;}
 function continueGame(){const d=readSave();if(!d){newGame();return;}audioInit();migrateSave(d);
-  try{applySave(d);safeSpot();}catch(e){console.error(e);try{if(d.ch===1){SCENE='garden';lum.x=0;lum.y=160;cam.x=0;cam.y=110;}}catch(e2){}}FADE.a=1;FADE.dir=-1;sfxPage&&sfxPage(1);}
+  try{applySave(d);SATCAP=d.cap||8;safeSpot();}catch(e){console.error(e);try{if(d.ch===1){SCENE='garden';lum.x=0;lum.y=160;cam.x=0;cam.y=110;}}catch(e2){}}FADE.a=1;FADE.dir=-1;sfxPage&&sfxPage(1);}
 function titleTap(x,y){if(CHSEL.on){chselTap(x,y);return;}for(const h of TITLE.hits)if(x>h.x&&x<h.x+h.w&&y>h.y&&y<h.y+h.h){
     if(h.id==='cont'){continueGame();return;}
     if(h.id==='new'){const pg=readProg();if((PLAYTEST||pg.prologue&&pg.prologue.done)){openChapterSelect();return;}if(readSave()&&performance.now()-TITLE.confirm>3500){TITLE.confirm=performance.now();sfxPage&&sfxPage(.6);return;}newGame();return;}}}

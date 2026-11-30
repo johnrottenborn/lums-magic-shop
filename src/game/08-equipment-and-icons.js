@@ -82,8 +82,8 @@ function canWear(who,id){const it=ITEMS[id];if(!it||it.slot!=='main')return true
 function wearNote(who,id){return isPouch(id)?"Only Lum can use a powder pouch.":"Lum fights with powders, not blades.";}
 function equip(who,id){if(!canWear(who,id)){MENU.note=wearNote(who,id);MENU.noteT=2.5;try{sfxBlip&&sfxBlip();}catch(e){}return;}if((SCENE==='shop'||SCENE==='bed')&&id==='blade'){MENU.note="Cosmic: Not in here! I don't want Master Lum to find out about the sword…";MENU.noteT=3;return;}const it=ITEMS[id],cur=PARTY[who][it.slot];const i=BAG.indexOf(id);if(i<0)return;BAG.splice(i,1);if(cur)BAG.splice(i,0,cur);PARTY[who][it.slot]=id;syncMaxHp(who);sfxEquip();
   MENU.sel={kind:'slot',slot:it.slot};if(TUT.stage===3&&id==='bucket'){TUT.stage=4;TUT.t=0;}}
-function satchelSlots(){return new Set(BAG.filter(b=>ITEMS[b]&&ITEMS[b].kind!=='mat')).size;}
-function unequip(who,slot){const id=PARTY[who][slot];if(!id)return;if(satchelSlots()>=8&&!BAG.includes(id)){MENU.note='Your satchel is full!';MENU.noteT=2;return;}PARTY[who][slot]=null;syncMaxHp(who);BAG.push(id);MENU.sel={kind:'bag',i:BAG.length-1};sfxPage(.5);}
+function satchelSlots(){return new Set(BAG.filter(b=>ITEMS[b]&&bagCat(b)==='bag'&&ITEMS[b].kind!=='mat')).size;}   /* only the Satchel tab counts toward its size; weapons and armour have their own tabs */
+function unequip(who,slot){const id=PARTY[who][slot];if(!id)return;PARTY[who][slot]=null;syncMaxHp(who);BAG.push(id);MENU.sel={kind:'bag',i:BAG.length-1};sfxPage(.5);}
 function openMenu(){if(MENU.open||DLG.active||FADE.dir||INTRO.on||INTRO.waiting||busy())return;MENU.open=true;MENU.sel=null;MENU.newItems=0;NEWEQ.on=0;MENU.who=HERO;MENU.tab="bag";MENU.pick=null;sfxBook(true);lum.vx=lum.vy=0;stick.id=null;
   if(TUT.stage===1){TUT.stage=2;TUT.t=0;}MENU.page=TUT.stage>=2?'bag':'char';}
 function closeMenu(){if(!MENU.open)return;MENU.open=false;SAVEC.t=99;sfxBook(false);

@@ -92,17 +92,19 @@ function drawCharPage(c,x,y,w,h,MH,prev){const col=HCOL[MH]||'#5a3d22',H_=HEROES
     if(d){c.font='700 13px "Alegreya SC", Georgia, serif';c.fillStyle=d>0?'#3f7a2e':'#a8402e';c.fillText((d>0?'+':'')+d,tx+tw_-8,yy+46);}});
   yy+=th+30;if(CH>0&&HCOMBO[MH]){c.textAlign='left';c.font='700 15px "Alegreya SC", Georgia, serif';c.fillStyle='#4a3420';c.fillText('Combo · '+HCOMBO[MH],x+18,yy);const n=comboOf(MH);for(let i=0;i<COMBO_MAX;i++)drawStar5(c,x+w-27-(COMBO_MAX-1-i)*22,yy-5,9,i<n);}}
 /* the satchel grid: everything but mixing ingredients (those have their own tab); trade goods like Fox Tail, Wisp Silk and Sea Gems show here with their count */
-function bagVis(MH){const VIS=[],seen={};BAG.forEach((b,i)=>{if(MH!=='cosmic'&&!(ITEMS[b]&&(ITEMS[b].kind!=='mat'||!ING_ORDER.includes(b))))return;if(seen[b]!==undefined)return;seen[b]=i;VIS.push(i);});return VIS;}
+function bagVis(MH,tb='bag'){const VIS=[],seen={};BAG.forEach((b,i)=>{if(MH!=='cosmic'&&!(ITEMS[b]&&(ITEMS[b].kind!=='mat'||!ING_ORDER.includes(b))))return;{const k=bagCat(b);if(!(k===tb||(tb==='bag'&&k==='ing')))return;}if(seen[b]!==undefined)return;seen[b]=i;VIS.push(i);});return VIS;}
 function drawBagPage(c,x,y,w,h,MH){const col=HCOL[MH]||'#7a4f9a',showIng=MH!=='cosmic',mv=BK.spread&&CH>0;let tb=showIng?(MENU.tab||'bag'):'bag';if(tb==='moves'&&!mv)tb='bag';
-  const ty=y+22;let tx=x+18;c.font=mv?'700 15px "Alegreya SC", Georgia, serif':'700 16px "Alegreya SC", Georgia, serif';const tabs=showIng?[['bag',`Satchel  ${satchelSlots()}/8`],['ing','Ingredients']]:[['bag','Satchel']];if(mv)tabs.push(['moves','Moves']);
-  for(const [k,l] of tabs){const tw2=c.measureText(l).width+(mv?24:34),on=tb===k;
+  const ty=y+22;let tx=x+18;const tabs=[['bag',`Satchel  ${satchelSlots()}/${SATCAP}`],['wpn','Weapons'],['arm','Armor']];if(showIng)tabs.push(['ing','Ingredients']);if(mv)tabs.push(['moves','Moves']);
+  /* the tabs shrink to fit the page: Satchel, Weapons, Armor, Ingredients (and Moves on a desktop spread) */
+  let fz=16,pad=30;const fit=()=>{c.font=`700 ${fz}px "Alegreya SC", Georgia, serif`;return tabs.reduce((s,[k,l])=>s+c.measureText(l).width+pad+6,0)-6;};const avail=BK.spread?w-30:w-78;while(fit()>avail&&fz>10.5){fz-=.5;pad=Math.max(14,pad-1.5);}tx=x+15+(avail-fit())/2;   /* (on the phone, clear of the bookmark ribbon) */
+  for(const [k,l] of tabs){const tw2=c.measureText(l).width+pad,on=tb===k;
     if(on){c.fillStyle=col;rr(tx,ty,tw2,40,20);c.fill();}else{c.strokeStyle='#d6c39a';c.lineWidth=2;rr(tx+1,ty+1,tw2-2,38,19);c.stroke();}
-    c.fillStyle=on?'#fbf3dd':'#5a3d22';c.textAlign='center';c.fillText(l,tx+tw2/2,ty+26);hit(tx,ty-4,tw2,48,()=>{MENU.tab=k;MENU.sel=null;MENU.pick=null;sfxPage(.35);});tx+=tw2+8;}
+    c.fillStyle=on?'#fbf3dd':'#5a3d22';c.textAlign='center';c.fillText(l,tx+tw2/2,ty+26);hit(tx,ty-4,tw2,48,()=>{MENU.tab=k;MENU.sel=null;MENU.pick=null;sfxPage(.35);});tx+=tw2+6;}
   const gy=ty+58;
   if(tb==='ing'){drawIngTab(c,x,w,gy,y+h-10);return;}
   if(tb==='moves'){drawMoves(c,x,w,gy-6,y+h-12,MH);return;}
   /* every item is shown: a satchel pushed past 8 (pickups, swapping gear) grows extra rows instead of hiding things */
-  const VIS=bagVis(MH),bagN=id=>BAG.filter(b=>b===id).length,gap=10,rows=Math.max(2,Math.ceil(VIS.length/4)),cs=Math.min(84,(w-36-gap*3)/4,(y+h-gy-48-gap*(rows-1))/rows),gx=x+(w-(cs*4+gap*3))/2;
+  const VIS=bagVis(MH,tb),bagN=id=>BAG.filter(b=>b===id).length,gap=10,rows=Math.max(2,Math.ceil(VIS.length/4)),cs=Math.min(84,(w-36-gap*3)/4,(y+h-gy-48-gap*(rows-1))/rows),gx=x+(w-(cs*4+gap*3))/2;
   for(let i=0;i<rows*4;i++){const cx=gx+(i%4)*(cs+gap),cy=gy+Math.floor(i/4)*(cs+gap),bi=VIS[i],id=bi===undefined?undefined:BAG[bi],sel=bi!==undefined&&MENU.sel&&MENU.sel.kind==='bag'&&MENU.sel.i===bi;
     if(!id){c.strokeStyle='#e3d3ab';c.lineWidth=2;c.setLineDash([5,4]);rr(cx,cy,cs,cs,12);c.stroke();c.setLineDash([]);continue;}
     if(sel)drawGlow(c,cx+cs/2,cy+cs/2,cs*.85,'255,215,120',.45);
@@ -112,7 +114,7 @@ function drawBagPage(c,x,y,w,h,MH){const col=HCOL[MH]||'#7a4f9a',showIng=MH!=='c
     hit(cx,cy,cs,cs,()=>{MENU.sel={kind:'bag',i:bi};MENU.pick=null;sfxPage(.35);if(TUT.stage===2&&id==='bucket'){TUT.stage=3;TUT.t=0;}});
     if(TUT.stage===2&&id==='bucket'){tutRing(c,cx+cs/2,cy+cs/2,cs*.55);tutArrow(c,cx+cs/2,cy-6,1);}}
   if(!BK.spread)BK.inl={top:gy+cs*rows+gap*(rows-1)+14,bottom:y+h-10};
-  c.font='italic 14px Alegreya, Georgia, serif';c.fillStyle='#8a7050';c.textAlign='center';c.fillText(BAG.some(b=>MH==='cosmic'||(ITEMS[b]&&ITEMS[b].kind!=='mat'))?tw('Tap an item to read about it.','Click an item to read about it.'):'Your satchel is empty… for now.',x+w/2,gy+cs*rows+gap*(rows-1)+34);}
+  c.font='italic 14px Alegreya, Georgia, serif';c.fillStyle='#8a7050';c.textAlign='center';c.fillText(VIS.length?tw('Tap an item to read about it.','Click an item to read about it.'):tb==='wpn'?'No spare weapons… for now.':tb==='arm'?'No spare armor… for now.':'Your satchel is empty… for now.',x+w/2,gy+cs*rows+gap*(rows-1)+34);}
 /* what each hero can do in battle: Lum's powders, Jak's trap, everyone's attack, combo and guard */
 const PDESC={spark:"A pinch of starlight that stings a foe. It never runs out.",frost:"Light damage that can freeze a foe, so it loses its turn.",thorn:"Thorns wrap a foe and weaken its attacks for three turns.",moon:"Strong against the undead and breaks their spells. A well-timed throw can make other foes drowsy.",venom:"1–3 damage, then poisons the foe for 1–3 of its turns."};
 const MOVEDESC={
