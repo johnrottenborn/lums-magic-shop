@@ -293,3 +293,27 @@ function drawBattleRockDragon(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f
   else if(!f.dead&&me&&ph==='foeBack'&&B.t<.35)rdFrame(2,x,y,hs,al,fl);   /* the stomp, rock flying */
   else if(ready(im)){const br=1+Math.sin(T*1.6+(f.ph||0))*.012;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(1,br);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,-Wd*.52,-Hb*.99,Wd,Hb);ctx.filter='none';ctx.restore();}   /* at rest: faces left, breathing */
   if(f.showHp>0&&!f.dead){const bw=90*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
+
+/* ---- the Goblin Archer (placeholder name and stats; not on a map yet; `drawBattleGoblinArcher`; about Lum's height). The designer's
+   watercolours: the painting `goblinarcher_hd` (drawing the bow, faces right, so flipped) at rest with a little breathing; the sheet `goblinarcher`
+   (`C1ATL.goblinarcher`, 320x380 cells, facing right so flipped: shoot 6 = ready, reaching back to the quiver, nocking, drawing, the loose,
+   lowering the bow); it shoots from where it stands (ranged, like the nymph): an arrow flies to its target. The map sheet `goblinarcher_map`
+   (`C1ATL.goblinarcher_map`, 220x240 cells: up 5, side 4 and run 6 facing right, down 6) is saved for when it roams a map.
+   Masters `art/hq/goblinarcher_*` ---- */
+C1ATL.goblinarcher={"cw":320,"ch":380,"rows":{"shoot":[0,6]}};
+C1ATL.goblinarcher_map={"cw":220,"ch":240,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
+FOE_TYPES.garcher={name:'Goblin Archer',hp:12,atk:4,def:0,drop:null};
+function drawBattleGoblinArcher(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(128*S,W*.29)*(f.s||1),fl=f.hit>0?Math.min(1,f.hit*3):0;
+  let al=1;if(f.dead){al=Math.max(0,1-f.dead/.8);if(al<=0)return;}
+  const hs=Hb*380/345,sh=f.hit>0?Math.sin(f.hit*50)*4:0;bshadow(x,y,Hb*.2,Hb*.05,.28*al);
+  let fi=-1;
+  if(!f.dead&&me&&B.phase==='foeWind')fi=Math.min(3,Math.floor(B.t*5));   /* reaches back, nocks, draws */
+  else if(!f.dead&&me&&B.phase==='foeLeap')fi=B.t<0?3:4;   /* the loose */
+  else if(!f.dead&&me&&B.phase==='foeBack')fi=B.t<.25?5:-1;
+  if(fi>=0)c1Frame(ctx,'goblinarcher','shoot',fi,x+sh,y,hs,true,al,fl);
+  else{const im=IMG.goblinarcher_hd;if(ready(im)){const w=Hb*im.naturalWidth/im.naturalHeight*1.08,h=Hb*1.08,br=1+Math.sin(T*1.8+(f.ph||0))*.012;ctx.save();ctx.globalAlpha=al;ctx.translate(x+sh,y);ctx.scale(-1,br);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,-w/2,-h*.985,w,h);ctx.filter='none';ctx.restore();}}   /* at rest: the painting, flipped to face left */
+  if(me&&B.phase==='foeLeap'&&B.t>=0&&f.tgt){const u=Math.min(1,B.t/B.leapD),sx=x-Hb*.42,sy=y-Hb*.66,tx=f.tgt.x+f.tgt.ox+18*S,ty=f.tgt.y-70*S,ax=sx+(tx-sx)*u,ay=sy+(ty-sy)*u-Math.sin(Math.PI*u)*24*S,an=Math.atan2(ty-sy-Math.cos(Math.PI*u)*24*S*Math.PI*.5,tx-sx);   /* the arrow, in a shallow arc */
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.strokeStyle='#6b4a2a';ctx.lineWidth=2.4*S;ctx.beginPath();ctx.moveTo(-34*S,0);ctx.lineTo(6*S,0);ctx.stroke();
+    ctx.fillStyle='#8a8f96';ctx.beginPath();ctx.moveTo(12*S,0);ctx.lineTo(3*S,-4*S);ctx.lineTo(3*S,4*S);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#c8463c';for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(-34*S,0);ctx.lineTo(-26*S,s*5*S);ctx.lineTo(-22*S,0);ctx.closePath();ctx.fill();}ctx.restore();}
+  if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
