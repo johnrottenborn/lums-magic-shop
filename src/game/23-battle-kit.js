@@ -317,3 +317,26 @@ function drawBattleGoblinArcher(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x
     ctx.fillStyle='#8a8f96';ctx.beginPath();ctx.moveTo(12*S,0);ctx.lineTo(3*S,-4*S);ctx.lineTo(3*S,4*S);ctx.closePath();ctx.fill();
     ctx.fillStyle='#c8463c';for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(-34*S,0);ctx.lineTo(-26*S,s*5*S);ctx.lineTo(-22*S,0);ctx.closePath();ctx.fill();}ctx.restore();}
   if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
+
+/* ---- the Goblin Rock Thrower (`grock`, placeholder name and stats; not on a map yet; `drawBattleGoblinRock`; a little smaller than Lum,
+   like the Patchwork Goblin). The designer's watercolours: the sheet `goblinrock` (`C1ATL.goblinrock`, 720x380 cells, used as drawn, since its
+   rock already flies to the left: throw 6 = holding the rock (its stance at rest, with a little breathing), swinging it back, heaving it
+   overhead, the throw, the follow-through, recovering); it throws from where it stands, the rock (cut from the painting) tumbling in an arc
+   to its target. The painting `goblinrock_hd` (mid-throw) is saved for scenes; its rock is cut out as `goblinrock_stone`; the map sheet `goblinrock_map`
+   (`C1ATL.goblinrock_map`, 240x250 cells: up 4, side 4 and run 6 facing right, down 6) is saved for when it roams a map.
+   Masters `art/hq/goblinrock_*` ---- */
+C1ATL.goblinrock={"cw":720,"ch":380,"rows":{"throw":[0,6]}};
+C1ATL.goblinrock_map={"cw":240,"ch":250,"rows":{"up":[0,4],"side":[1,4],"run":[2,6],"down":[3,6]}};
+FOE_TYPES.grock={name:'Goblin Rock Thrower',hp:14,atk:5,def:0,drop:null};
+function drawBattleGoblinRock(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*(f.s||1),fl=f.hit>0?Math.min(1,f.hit*3):0;
+  let al=1;if(f.dead){al=Math.max(0,1-f.dead/.8);if(al<=0)return;}
+  const hs=Hb*380/300,sh=f.hit>0?Math.sin(f.hit*50)*4:0;bshadow(x,y,Hb*.26,Hb*.06,.28*al);
+  let fi=0,u=0;const lp=!f.dead&&me&&B.phase==='foeLeap';if(lp)u=B.t<0?0:Math.min(1,B.t/B.leapD);
+  if(!f.dead&&me&&B.phase==='foeWind')fi=1+Math.min(1,Math.floor(B.t*3));   /* swings the rock back, heaves it overhead */
+  else if(lp)fi=u<.12?3:4;   /* the throw, then the follow-through */
+  else if(!f.dead&&me&&B.phase==='foeBack')fi=B.t<.3?5:0;
+  ctx.save();if(fi===0){ctx.translate(x,y);ctx.scale(1,1+Math.sin(T*1.9+(f.ph||0))*.012);ctx.translate(-x,-y);}   /* at rest: holding the rock, breathing */
+  c1Frame(ctx,'goblinrock','throw',fi,x+sh-72*hs/380,y,hs,false,al,fl);   /* (its feet sit right of the cell's centre, leaving room for the rock) */ctx.restore();
+  if(lp&&u>=.12&&f.tgt&&ready(IMG.goblinrock_stone)){const im=IMG.goblinrock_stone,v=(u-.12)/.88,k=hs/380,sx=x-334*k,sy=y-292*k,tx=f.tgt.x+f.tgt.ox+10*S,ty=f.tgt.y-60*S,rx=sx+(tx-sx)*v,ry=sy+(ty-sy)*v-Math.sin(Math.PI*v)*60*S,w=64*S,h=w*im.naturalHeight/im.naturalWidth;   /* the rock (cut from the painting, with its trail of dust) arcing to its target */
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(Math.sin(v*9)*.18);ctx.drawImage(im,-w*.35,-h*.4,w,h);ctx.restore();}
+  if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
