@@ -114,7 +114,7 @@ const bwWestY=()=>BPATH_PTS.reduce((b,p)=>Math.abs(p[0]-BWX-50)<Math.abs(b[0]-BW
 THINT.push({get x(){return BWX+46;},get y(){return bwWestY()-20;},get reach(){return inBW()&&lum.x<BWX+220?80:-1;},door:true,onInteract:()=>dunGo(24,806,705,1)});
 function leaveOverlook(){SCENE='thorn';lum.x=BWX+150;lum.y=bwWestY();lum.face=1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;BWT.t=99;}
 /* the same foes as Evergreen Grove, out along the path */
-function addBWFoes(){if(THFOES.some(g=>g.bw))return;let id=5200;const dead=new Set(C1.thDead||[]),n=BPATH_PTS.length;
+function addBWFoes(){if(CH>=3){for(let i=THFOES.length-1;i>=0;i--)if(THFOES[i].bw)THFOES.splice(i,1);return;}if(THFOES.some(g=>g.bw))return;   /* the coastal path is quiet in Chapter 3 */let id=5200;const dead=new Set(C1.thDead||[]),n=BPATH_PTS.length;
   for(const [f,kind,pack] of [[.07,'gwisp',1],[.16,'ffox',1],[.27,'nymph',1],[.36,'ffox',2],[.47,'gwisp',2],[.58,'ffox',1],[.67,'nymph',1],[.76,'gwisp',1],[.86,'ffox',2],[.94,'gwisp',1]]){
     const [x,y]=BPATH_PTS[Math.floor(f*n)],myid=id++;if(dead.has(myid)||Math.hypot(x-BWX-BENTRY.x,y-BWY-BENTRY.y)<400)continue;
     THFOES.push({kind,bw:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}

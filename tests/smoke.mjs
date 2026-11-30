@@ -1489,10 +1489,11 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `ch3-yard-${vp}.png`) });
     await end(); await wait(1200);
     check(await g_(() => window.__g.AMR.moving === 1 || window.__g.C3.walk === 1), 'Amroth should walk to the door');
-    for (let i = 0; i < 30 && !await g_(() => window.__g.C3.amrIn); i++) await wait(250);
+    for (let i = 0; i < 30 && !await g_(() => window.__g.C3.amrIn && window.__g.C3.boy.mode === 'practice'); i++) await wait(250);
     check(await g_(() => { const g = window.__g; return g.C3.amrIn && g.C3.boy.mode === 'practice' && /inside/.test(g.GOAL.text) && g.hsHome2(); }), 'the boy should practice at the tree and Amroth go inside');
     await p.screenshot({ path: path.join(SHOTS, `ch3-practice-${vp}.png`) });
     // inside: Amroth and Alma talk about the boy and the journey; a crash outside
+    await g_(() => { const g = window.__g; g.enterDun(21, 690, 630, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.c3AmrInside(); }); await wait(200);
     check(await g_(() => /demons/.test(window.__g.DLG.lines.map(x => x[1]).join(' ')) && /river/.test(window.__g.DLG.lines.map(x => x[1]).join(' '))), 'the inside talk should cover the boy and the river to the port');
     await end(); await wait(1500); await end(); await wait(300);

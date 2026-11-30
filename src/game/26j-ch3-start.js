@@ -8,7 +8,7 @@ C1ATL.boy={"cw":175,"ch":183,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":
 const BOY_H=80;   /* a little boy beside Lum's 104 */
 const C3={st:0,t:0,title:0,amrIn:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
-const C3YARD={tree:[925,1035],amr:[1200,1120],boy:[1130,1135],swing:[982,1042]};
+const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1802,1097]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest */
 const c3Pt=p=>[HOMEX+p[0],HOMEY+p[1]];
 function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
   /* a finished Chapter 2: the rain is over, the ruins are open, Mai is with Lum, Jak has gone home, Amroth stayed with Alma */
@@ -28,13 +28,14 @@ function c3LumaOpening(){if(C3.st!==1)return;lum.state='idle';lum.vx=lum.vy=0;
     ['Sage Luma',"The journey will not be easy. The sea is wide, and Noma is not kind to strangers."],
     ['Sage Luma',"You have made new friends on this side of the world. See if any of them will go with you."],
     ['Lum',"I will. Thank you, Sage Luma."]],false,()=>{C3.st=2;WEVENT.on=false;hsGoal('Ask your friends to join you on the journey to Noma');});}
-function c3LumaTalk(){talk([['Sage Luma',"Seek King Bramt in Noma, Lum. And do not make that journey alone."]]);}
+function c3LumaTalk(){if(!C3.party)talk([['Sage Luma',"Your friends are close, Lum. Go to them before you set out."],['Sage Luma',"Then cross the sea to Noma and seek King Bramt. He knows more of Fokalur than I ever learned."]]);   /* Chapter 3 (placeholder lines) */
+  else talk([['Sage Luma',"You are not alone now. Good."],['Sage Luma',"The sea will test you on the way to Noma, but the water remembers you, Lum. Go well."],['Sage Luma',"And tell my sister she is always in my thoughts."]]);}
 /* Amroth's yard: Amroth and the boy outdoors; Lum walking up starts the talk */
 function c3HomeActive(){return CH>=3&&C3.st>=2&&!C3.amrIn;}
 function c3AmrPos(){return C3.walk?[AMR.x,AMR.y]:c3Pt(C3YARD.amr);}
 function updateC3(dt){if(CH<3)return;C3.t+=dt;const b=C3.boy;b.t+=dt;
   if(!b.x){[b.x,b.y]=c3Pt(C3YARD.boy);}
-  if(b.mode==='run'){const [tx,ty]=c3Pt(C3YARD.swing),dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<3){b.x=tx;b.y=ty;b.mode='practice';b.t=0;b.face=-1;}else{const m=Math.min(d,150*dt);b.x+=dx/d*m;b.y+=dy/d*m;b.ph+=m;b.face=dx<0?-1:1;}}
+  if(b.mode==='run'){const [tx,ty]=c3Pt(C3YARD.swing),dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<3){b.x=tx;b.y=ty;b.mode='practice';b.t=0;b.face=-1;}else{const m=Math.min(d,240*dt);b.x+=dx/d*m;b.y+=dy/d*m;b.ph+=m;b.face=dx<0?-1:1;}}
   /* Amroth in the yard, turning to Lum; after the talk he walks to the cottage door and goes in */
   if(SCENE==='thorn'&&inHome()&&!C3.amrIn){if(C3.walk){if(amrWalk(HOMEX+HOME.cot.x+HOME.cot.door,HOMEY+HOME.cot.y+24,90,dt)){C3.walk=0;C3.amrIn=1;}}
     else{const [x,y]=c3Pt(C3YARD.amr);AMR.x=x;AMR.y=y;AMR.moving=0;AMR.dir='side';AMR.face=lum.x<x?-1:1;}}
@@ -75,7 +76,7 @@ function c3Commotion(){C3.felled=1;try{sfxCrumble();setTimeout(()=>{try{sfxCrumb
 function c3AlmaTalk(){if(C3.st===3)talk([['Alma',"Amroth wants a word with you, Lum. Go on, I'll listen."]]);else if(C3.st>=5&&C3.st<7)talk([['Alma',"Quickly, Lum!"]]);else talk([['Alma',"Sariel is a blessing, Lum. I'm sure of it."]]);}
 /* outside again: Amroth and Alma come out with Lum and see what he has done */
 function c3OutsideStart(){if(C3.st!==5||C3.out)return;C3.out=1;C3.amrIn=0;HST.amrOut=0;ALMA.on=0;
-  const dx=HOMEX+HOME.cot.x+HOME.cot.door,dy=HOMEY+HOME.cot.y+30;AMR.x=dx-60;AMR.y=dy+10;AMR.dir='down';AMR.moving=0;Object.assign(ALMF,{x:dx+60,y:dy+10,dir:'down',moving:0,face:-1,on:1});
+  const dx=lum.x,dy=lum.y;AMR.x=dx-70;AMR.y=dy+20;AMR.dir='side';AMR.face=1;AMR.moving=0;Object.assign(ALMF,{x:dx-40,y:dy+55,dir:'side',moving:0,face:1,on:1});lum.face=1;
   const b=C3.boy;b.mode='idle';[b.x,b.y]=c3Pt([C3YARD.swing[0]+20,C3YARD.swing[1]+40]);
   WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;
   setTimeout(()=>talk([['Lum',"Oh my…"],['Amroth',"He felled them. With a wooden sword."],['Alma',"Sariel! Are you hurt, little one?"],['Sariel',"Fifty swings! …I think the trees got tired."],
@@ -99,9 +100,9 @@ function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F
 function c3DunProps(L){if(!C3.party||CH<3)return;const ka=dunH(ALMF.y,ALMF.x)/151,kb=dunH(C3.boy.y,C3.boy.x)/151;L.push([ALMF.y-2,()=>drawAlmaOW(ka)]);L.push([C3.boy.y-3,()=>{ctx.save();ctx.translate(C3.boy.x,C3.boy.y);ctx.scale(kb,kb);ctx.translate(-C3.boy.x,-C3.boy.y);drawBoyOW();ctx.restore();}]);}
 function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel!"],['Sariel',"Hyah! Hyah! …Forty-one!"]]);}
 /* the practice tree and the boy, sorted into the Stranglethorn draw list (22) */
-const C3TREES=[[925,1035,250,0],[860,985,220,1],[995,975,235,0]];   /* the practice tree and two neighbours; the boy fells all three */
+const C3TREES=[[1745,1090,240,0],[1680,1050,215,1],[1790,1150,225,0]];   /* the practice tree and two neighbours; the boy fells all three */
 function c3Props(L){if(CH<3)return;
-  if(inHome())for(const [x,y,w,f] of C3TREES){const [tx,ty]=c3Pt([x,y]);if(C3.felled)L.push([ty,{t:'c3fell',x:tx,y:ty,w,f}]);else L.push([ty,{t:'tree',img:'hfir',x:tx,y:ty,w,base:.95,flip:!!f,solid:1}]);}
+  if(inHome())for(const [x,y,w,f] of C3TREES){const [tx,ty]=c3Pt([x,y]);if(C3.felled)L.push([ty,{t:'c3fell',x:tx,y:ty,w,f}]);else L.push([ty,{t:'tree',img:'hfir',x:tx,y:ty,w,base:.95,flip:!!f,solid:1,keep:1}]);}
   if(inHome()||C3.party)L.push([C3.boy.y-2,{t:'c3boy'}]);
   if(ALMF.on||C3.party)L.push([ALMF.y-1,{t:'c3alma'}]);}
 /* a felled fir: a stump, and the tree lying on the grass beside it */
@@ -157,7 +158,7 @@ function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroe
 
 /* Chapter 3: the woods east of the cottage have been cleared (stumps left), and a new way east opens there for the party of four */
 const C3CLEAR={x0:1560,x1:1960,y0:480,y1:1240},C3EAST=[1850,1000];
-function c3Cleared(o){if(o.c3cut===undefined){const lx=o.x-HOMEX,ly=o.y-HOMEY;o.c3cut=['hfir','hbig','htwist'].includes(o.img)&&lx>C3CLEAR.x0&&lx<C3CLEAR.x1&&ly>C3CLEAR.y0&&ly<C3CLEAR.y1;}return o.c3cut;}
+function c3Cleared(o){if(o.keep)return false;if(o.c3cut===undefined){const lx=o.x-HOMEX,ly=o.y-HOMEY;o.c3cut=['hfir','hbig','htwist'].includes(o.img)&&lx>C3CLEAR.x0&&lx<C3CLEAR.x1&&ly>C3CLEAR.y0&&ly<C3CLEAR.y1;}return o.c3cut;}
 function drawStump(o){const r=Math.max(9,o.w*.05);ctx.save();ctx.fillStyle='rgba(10,10,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,r*1.8,r*.6,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6a4a30';ctx.fillRect(o.x-r,o.y-r*1.4,r*2,r*1.5);ctx.fillStyle='#c8a070';ctx.beginPath();ctx.ellipse(o.x,o.y-r*1.4,r,r*.38,0,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba(120,80,40,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(o.x,o.y-r*1.4,r*.55,r*.2,0,0,TAU);ctx.stroke();ctx.restore();}
