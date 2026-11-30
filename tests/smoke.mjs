@@ -1357,6 +1357,39 @@ const CASES = {
     await g_(() => { window.__g.MENU.sel = null; window.__g.MENU.page = 'char'; }); await wait(200);
     await g_(() => window.__g.closeMenu()); await wait(400);
   },
+  async 'formation'(p) {
+    // battle formation: a row tag on each hero's character page (Prologue and every chapter); front row hits harder with melee and takes more, back row the opposite; ranged is the same from either row
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    await g_(() => { const g = window.__g; localStorage.removeItem('lum_form'); for (const k in g.FORM) delete g.FORM[k]; g.INTRO.on = false; g.INTRO.waiting = false; g.DLG.active = false; g.openMenu(); g.MENU.page = 'char'; }); await wait(700);
+    await p.screenshot({ path: path.join(SHOTS, `formation-prologue-${vp}.png`) });
+    // tap Cosmic's row tag: he moves to the back row
+    const tag = await g_(() => { const g = window.__g, h = g.MENU.hits.find(h => h.w === 104 && h.h === 28); return h ? [g.MENU.ox + (h.x + h.w / 2) * g.MENU.S, g.MENU.oy + (h.y + h.h / 2) * g.MENU.S] : null; });
+    check(!!tag, 'the row tag should be on the Prologue character page');
+    await p.mouse.click(tag[0], tag[1]); await wait(400);
+    check(await g_(() => window.__g.rowOf('cosmic') === 'back'), 'tapping the row tag should move Cosmic to the back row');
+    await p.mouse.click(tag[0], tag[1]); await wait(300);
+    check(await g_(() => window.__g.rowOf('cosmic') === 'front'), 'tapping again should bring him back to the front');
+    await g_(() => window.__g.closeMenu()); await wait(400);
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); }); await wait(500); await end();
+    const m = await g_(() => { const g = window.__g, r = {}; r.ranges = ['lum', 'amroth', 'spar', 'alma'].map(g.heroRange).join(); g.setRow('amroth', 'front'); r.af = g.rowDeal('amroth', 4); r.at = g.rowTake('amroth', 4); g.setRow('amroth', 'back'); r.ab = g.rowDeal('amroth', 4); r.abt = g.rowTake('amroth', 4); g.setRow('lum', 'front'); r.lf = g.rowDeal('lum', 4); g.setRow('lum', 'back'); r.lb = g.rowDeal('lum', 4); r.lbt = g.rowTake('lum', 4); g.setRow('amroth', 'front'); return r; });
+    check(m.ranges === 'ranged,melee,melee,melee', 'Lum should be ranged, the sword fighters melee: ' + m.ranges);
+    check(m.af === 5 && m.at === 5 && m.ab === 3 && m.abt === 3, 'front row should deal and take more, back row less: ' + JSON.stringify(m));
+    check(m.lf === 4 && m.lb === 4 && m.lbt === 3, 'ranged damage should not change with the row, but a back-row hero still takes less: ' + JSON.stringify(m));
+    await g_(() => { const g = window.__g; g.openMenu(); g.MENU.page = 'char'; g.MENU.who = 'alma'; }); await wait(600);
+    await p.screenshot({ path: path.join(SHOTS, `formation-ch3-${vp}.png`) });
+    await g_(() => { const g = window.__g; const i = g.BAG.indexOf('woodsword'); g.MENU.who = 'spar'; g.MENU.sel = { kind: 'slot', slot: 'main' }; }); await wait(400);
+    await p.screenshot({ path: path.join(SHOTS, `formation-weapon-card-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.MENU.sel = null; g.closeMenu(); g.setRow('spar', 'back'); }); await wait(400);
+    await g_(() => window.__g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'));
+    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
+    await wait(1800);
+    const xs = await g_(() => Object.fromEntries(window.__g.BATTLE.heroes.map(h => [h.id, Math.round(h.x)])));
+    check(Math.min(xs.amroth) > Math.max(xs.lum, xs.alma, xs.spar), 'front-row heroes should stand nearer the foes: ' + JSON.stringify(xs));
+    await p.screenshot({ path: path.join(SHOTS, `formation-battle-${vp}.png`) });
+    await g_(() => { localStorage.removeItem('lum_form'); const g = window.__g; for (const k in g.FORM) delete g.FORM[k]; });
+  },
   async 'prologue-bed-touch'(p) {
     // in the Prologue, walking into any side of Cosmic's bed pops up "Rest for the night?"
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);

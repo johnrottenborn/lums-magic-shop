@@ -74,7 +74,7 @@ function drawSlot(c,MH,k,label,x,y,s){const id=PARTY[MH][k],sel=MENU.sel&&MENU.s
   hit(x,y,s,s,()=>{MENU.sel={kind:'slot',slot:k};MENU.pick=null;sfxPage(.35);});}
 function previewDelta(MH){if(!MENU.sel||MENU.sel.kind!=='bag')return null;const id=BAG[MENU.sel.i],it=ITEMS[id];if(!it||!it.slot)return null;const cur=PARTY[MH][it.slot],cs=(cur&&ITEMS[cur]&&ITEMS[cur].stats)||{},ns=it.stats||{},d={};let any=0;for(const k of ['atk','def','mag','spd']){const v=(ns[k]||0)-(cs[k]||0);if(v){d[k]=v;any=1;}}return any?d:null;}
 function drawCharPage(c,x,y,w,h,MH,prev){const col=HCOL[MH]||'#5a3d22',H_=HEROES[MH],st=statLine(MH);
-  c.textAlign='left';c.fillStyle=col;c.font='700 30px "Alegreya SC", Georgia, serif';c.fillText(H_.name,x+18,y+42);
+  c.textAlign='left';c.fillStyle=col;c.font='700 30px "Alegreya SC", Georgia, serif';c.fillText(H_.name,x+18,y+42);drawRowTag(c,x+w-74,y+20,MH);   /* battle formation (11b) */
   c.font='italic 13.5px Alegreya, Georgia, serif';c.fillStyle='#7a5a3a';c.fillText(HSUB[MH]||'',x+18,y+62);
   const s=Math.min(BK.spread?70:80,Math.floor((h*.5-24)/3)),g=12,top=y+78,colH=s*3+g*2;
   [['main','Main'],['off','Off-hand'],['charm','Charm']].forEach(([k,l],i)=>drawSlot(c,MH,k,l,x+16,top+i*(s+g),s));
@@ -158,7 +158,7 @@ function drawItemCard(c,cx,cy,cw,MH,members,inl){let id=null,fromSlot=null;if(ME
   hit(x0,y0,cw,chH,()=>{});
   let yy=y0+22;c.fillStyle='#f3e6c4';c.beginPath();c.arc(cx,yy+40,40,0,TAU);c.fill();if(id){drawGlow(c,cx,yy+40,46,'255,225,150',.3);drawIcon(c,id,cx,yy+41,52);}else{c.save();c.globalAlpha=.7;drawIcon(c,SLOT_GHOST[fromSlot],cx,yy+40,50,true);c.restore();}
   yy+=80+30;c.textAlign='center';c.fillStyle='#5a2e22';let fs=24;c.font=`700 ${fs}px "Alegreya SC", Georgia, serif`;const full=nm+(cnt>1?'  ×'+cnt:'');while(c.measureText(full).width>cw-30&&fs>15){fs--;c.font=`700 ${fs}px "Alegreya SC", Georgia, serif`;}c.fillText(full,cx,yy);
-  yy+=22;if(it){const sl=it.slot?SLOTS.find(s=>s[0]===it.slot)[1]:it.kind==='mat'?'Ingredient':it.kind==='key'?'Key Item':'Potion & Powder';const parts=[sl.toUpperCase()];for(const s in (it.stats||{}))parts.push(`+${it.stats[s]} ${STAT_NAME[s].toUpperCase()}`);if(it.hp)parts.push(`+${it.hp} MAX HP`);c.font='700 11.5px "Alegreya SC", Georgia, serif';c.fillStyle='#8a6a42';c.fillText(parts.join('  ·  '),cx,yy);}
+  yy+=22;if(it){const sl=it.slot?SLOTS.find(s=>s[0]===it.slot)[1]:it.kind==='mat'?'Ingredient':it.kind==='key'?'Key Item':'Potion & Powder';const parts=[sl.toUpperCase()];if(it.range)parts.push(it.range==='melee'?'MELEE':'RANGED');for(const s in (it.stats||{}))parts.push(`+${it.stats[s]} ${STAT_NAME[s].toUpperCase()}`);if(it.hp)parts.push(`+${it.hp} MAX HP`);c.font='700 11.5px "Alegreya SC", Georgia, serif';c.fillStyle='#8a6a42';c.fillText(parts.join('  ·  '),cx,yy);}
   yy+=24;c.font='italic 14.5px Alegreya, Georgia, serif';c.fillStyle='#5a4630';lines.forEach((l,i)=>c.fillText(l,cx,yy+i*19));yy+=lines.length*19;
   if(cmp){yy+=8;const ks=Object.keys(cmp),uw=74,sx=cx-ks.length*uw/2;ks.forEach((k,i)=>{const ux=sx+i*uw,im=IMG[STATIMG[k]];if(ready(im))c.drawImage(im,ux+6,yy,28,28);c.textAlign='left';c.font='700 17px "Alegreya SC", Georgia, serif';c.fillStyle=cmp[k]>0?'#3f7a2e':'#a8402e';c.fillText((cmp[k]>0?'+':'')+cmp[k],ux+38,yy+21);});c.textAlign='center';yy+=36;}
   if(optH){yy+=18;c.strokeStyle='rgba(196,154,78,.5)';c.lineWidth=1;c.beginPath();c.moveTo(x0+24,yy-8);c.lineTo(x0+cw-24,yy-8);c.stroke();
