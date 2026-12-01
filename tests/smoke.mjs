@@ -470,7 +470,7 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `home-morning-${vp}.png`) });
     await g_(() => { const g = window.__g, P = g.HST; const n = g.THINTS().find(o => o.reach > 0 && o.onInteract && String(o.onInteract).includes('hsAmrTalk')); g.lum.x = n.x; g.lum.y = n.y + 30; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(400);
-    { const l = await g_(() => window.__g.DLG.active && window.__g.DLG.lines.map(x => x[1]).join(' ')); check(l && /protect Alma/.test(l) && /coast east/.test(l), 'Amroth by the pond did not speak: ' + JSON.stringify(l)); }
+    { const l = await g_(() => window.__g.DLG.active && window.__g.DLG.lines.map(x => x[1]).join(' ')); check(l && /Alma and the little one safe/.test(l) && /coast east/.test(l), 'Amroth by the pond did not speak: ' + JSON.stringify(l)); }
     await talkAll(8);
     check(await g_(() => window.__g.HST.st === 7 && /Breezevale/.test(window.__g.GOAL.text)), 'the task to Breezevale Cove was not set');
   },

@@ -49,9 +49,9 @@ function hsToRest(){HST.st=3;WEVENT.on=false;HST.amrIn=1;HST.almaGo=1;AMR.x=700;
 /* the loft bed */
 function hsRest(){if(HST.st!==3){say("A big bed under a patchwork quilt.");return;}restLullaby(()=>{HST.st=4;HST.amrIn=0;HST.amrOut=1;ALMA.on=1;ALMA.baby=0;ALMA.sit=1;ALMA.x=ALMASEAT.x;ALMA.y=ALMASEAT.y;ALMA.face=-1;ALMA.dir='side';ALMA.moving=0;
   for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;lum.x=900;lum.y=735;lum.face=1;lum.state='idle';WEVENT.on=false;GOAL.tag='';GOAL.text='';setupDun();
-  setTimeout(()=>{hsGoal('Go downstairs');},1500);});}
+  });}
 /* the morning: Alma waits downstairs */
-function hsMorningTalk(){HST.st=5;hsGoal('Speak with Alma');}   /* she waits by the fire; Lum goes to her */
+function hsMorningTalk(){HST.st=5;}   /* she waits by the fire; Lum goes to her (no task: the designer dropped "Go downstairs" and "Speak with Alma") */
 function hsMorningAlma(){WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;talk([['Alma',"Good morning, Lum. Did you sleep well?"]],false,hsHug);}
 function hsHug(){
   setTimeout(()=>talk([['Lum',"Better than I have in days. Thank you for taking me in."],['Alma',"You're quite welcome. I was beginning to think we'd have to bring breakfast up to you!"],
