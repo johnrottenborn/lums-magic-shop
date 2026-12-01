@@ -8,7 +8,7 @@ C1ATL.boy={"cw":175,"ch":183,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":
 const BOY_H=80;   /* a little boy beside Lum's 104 */
 const C3={st:0,t:0,title:0,amrIn:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
-const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1802,1097]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest */
+const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
 const c3Pt=p=>[HOMEX+p[0],HOMEY+p[1]];
 function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
   /* a finished Chapter 2: the rain is over, the ruins are open, Mai is with Lum, Jak has gone home, Amroth stayed with Alma */
@@ -19,6 +19,7 @@ function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway(
   Object.assign(C3,{st:1,t:0,title:.001,amrIn:0});Object.assign(C3.boy,{mode:'idle',t:0,ph:0});
   GOAL.tag='';GOAL.text='';HINT.goalT=99;SAVEC.finished=0;
   c3Ch2Pickups();
+  Object.assign(ALMA,{on:1,sit:1,x:ALMASEAT.x,y:ALMASEAT.y,face:-1,dir:'side',moving:0,baby:0});   // Alma sits in her armchair by the fire until she joins the party
   enterDun(31,688,700,1);lum.dir='up';lum.face=1;WEVENT.on=true;setTimeout(c3LumaOpening,1600);}
 /* Chapter 2's one-time pickups in Chapter 3: each can still be found only if Lum didn't bring it from Chapter 2 (what she owns decides).
    The Serpent Charm (Hidden Grove stream), the Serpentskin Pouch (the Wraith Lord wakes again over the skeleton), the Taipan Hat (the Ghost
@@ -45,9 +46,9 @@ function c3HomeActive(){return CH>=3&&C3.st>=2&&!C3.amrIn;}
 function c3AmrPos(){return C3.walk?[AMR.x,AMR.y]:c3Pt(C3YARD.amr);}
 function updateC3(dt){if(CH<3)return;C3.t+=dt;const b=C3.boy;b.t+=dt;
   if(!b.x){[b.x,b.y]=c3Pt(C3YARD.boy);}
-  if(b.mode==='run'){const [tx,ty]=c3Pt(C3YARD.swing),dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<3){b.x=tx;b.y=ty;b.mode='practice';b.t=0;b.face=-1;}else{const m=Math.min(d,240*dt);b.x+=dx/d*m;b.y+=dy/d*m;b.ph+=m;b.face=dx<0?-1:1;}}
+  if(b.mode==='run'){const [tx,ty]=c3Pt(C3YARD.swing),dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<3){b.x=tx;b.y=ty;b.mode='practice';b.t=0;b.face=1;}else{const m=Math.min(d,240*dt);b.x+=dx/d*m;b.y+=dy/d*m;b.ph+=m;b.face=dx<0?-1:1;}}
   /* Amroth in the yard, turning to Lum; after the talk he walks to the cottage door and goes in */
-  if(SCENE==='thorn'&&inHome()&&!C3.amrIn){if(C3.walk){if(amrWalk(HOMEX+HOME.cot.x+HOME.cot.door,HOMEY+HOME.cot.y+24,90,dt)){C3.walk=0;C3.amrIn=1;}}
+  if(SCENE==='thorn'&&inHome()&&!C3.amrIn&&!C3.out&&!C3.party){   /* only before he goes inside: once they come back out together he follows the party */if(C3.walk){if(amrWalk(HOMEX+HOME.cot.x+HOME.cot.door,HOMEY+HOME.cot.y+24,90,dt)){C3.walk=0;C3.amrIn=1;}}
     else{const [x,y]=c3Pt(C3YARD.amr);AMR.x=x;AMR.y=y;AMR.moving=0;AMR.dir='side';AMR.face=lum.x<x?-1:1;}}
   if(SCENE==='thorn'&&inHome()&&C3.st===5&&!C3.out&&!FADE.dir)c3OutsideStart();
   updateC3Follow(dt);if(b.mode==='idle'&&C3.st>=5)b.face=lum.x<b.x?-1:1;
@@ -101,7 +102,7 @@ function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
 const ALMF={x:0,y:0,dir:'down',face:1,moving:0,ph:0,on:0};
 function c3ResetFollow(){Object.assign(ALMF,{x:lum.x,y:lum.y,moving:0,face:lum.face});const b=C3.boy;b.x=lum.x;b.y=lum.y;}
 function trailPt(dist){let acc=0,px=lum.x,py=lum.y;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i];acc+=Math.hypot(cx-px,cy-py);px=cx;py=cy;if(acc>=dist)return [cx,cy];}return null;}
-function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d<2){F.moving=0;return;}const m=Math.min(d,sp*dt);F.x+=dx/d*m;F.y+=dy/d*m;F.ph+=m;F.moving=1;
+function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d<2){F.moving=0;return;}const m=Math.min(d,sp*dt);followMove(F,dx/d*m,dy/d*m);F.ph+=m;F.moving=1;
   if(Math.abs(dy)>Math.abs(dx)*1.2)F.dir=dy>0?'down':'up';else{F.dir='side';F.face=dx<0?-1:1;}}
 function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun'))return;if(AMRCRUMB.length>80)return;
   for(const [F,dist] of [[ALMF,118],[C3.boy,170]]){const p=trailPt(dist);if(!p){F.moving=0;continue;}const d=Math.hypot(p[0]-F.x,p[1]-F.y);stepTo(F,p[0],p[1],Math.min(260,70+d*3),dt);}}

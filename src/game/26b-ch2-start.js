@@ -22,7 +22,11 @@ function c2NarrNext(){if(C2.narr<0)return;if(C2.na<.6)return;C2.narr++;C2.na=0;i
 function c2BeginGate(){C2.st=1;C2.t=0;C2.cam={x:CPATH.xt,y:CPATH.ytop+180};cam.x=C2.cam.x;cam.y=C2.cam.y;NIGHT.rain=true;restartRain();C2.fadeIn=1;}
 function c2Talk(lines,next){talk(lines,false,()=>{C2.st=next;C2.t=0;C2.w=0;});C2.st=-1;}
 /* walk Amroth toward a point; returns true on arrival */
-function amrWalk(tx,ty,sp,dt){const dx=tx-AMR.x,dy=ty-AMR.y,d=Math.hypot(dx,dy);if(d<3){AMR.x=tx;AMR.y=ty;AMR.moving=0;return true;}const m=Math.min(d,sp*dt);AMR.x+=dx/d*m;AMR.y+=dy/d*m;AMR.ph+=m;AMR.moving=1;
+/* a follower's step inside a room: never into furniture (the room's blocks); slide along it, and if truly stuck, hop to the target on Lum's trail */
+function followMove(F,mx,my){if(SCENE!=='dun'||typeof dunFree!=='function'||(F===AMR&&!AMR.follow)||!dunFree(F.x,F.y)){F.x+=mx;F.y+=my;return;}
+  if(dunFree(F.x+mx,F.y+my)){F.x+=mx;F.y+=my;F.stuck=0;return;}if(dunFree(F.x+mx,F.y)){F.x+=mx;F.stuck=0;return;}if(dunFree(F.x,F.y+my)){F.y+=my;F.stuck=0;return;}
+  F.stuck=(F.stuck||0)+1;if(F.stuck>45){F.x+=mx*20;F.y+=my*20;if(!dunFree(F.x,F.y)){F.x-=mx*20;F.y-=my*20;}else F.stuck=0;}}
+function amrWalk(tx,ty,sp,dt){const dx=tx-AMR.x,dy=ty-AMR.y,d=Math.hypot(dx,dy);if(d<3){AMR.x=tx;AMR.y=ty;AMR.moving=0;return true;}const m=Math.min(d,sp*dt);followMove(AMR,dx/d*m,dy/d*m);AMR.ph+=m;AMR.moving=1;
   if(Math.abs(dy)>Math.abs(dx)*1.2)AMR.dir=dy>0?'down':'up';else{AMR.dir='side';AMR.face=dx<0?-1:1;}return false;}
 function amrFace(x){AMR.dir='side';AMR.face=x<AMR.x?-1:1;AMR.moving=0;}
 /* the path back down from the gatehouse, as waypoints */
@@ -65,7 +69,7 @@ function updateAmrFollow(dt){updateC2Torch(dt);updateHomeStory(dt);if(!C2.joined
   if(!lc||Math.hypot(lc[0]-lum.x,lc[1]-lum.y)>6){AMRCRUMB.push([lum.x,lum.y]);if(AMRCRUMB.length>80)AMRCRUMB.shift();}
   let acc=0,tx=AMR.x,ty=AMR.y,px=lum.x,py=lum.y,found=false;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i];acc+=Math.hypot(cx-px,cy-py);px=cx;py=cy;if(acc>=64){tx=cx;ty=cy;found=true;break;}}
   if(!found){AMR.moving=0;if(!DLG.active){AMR.dir='side';AMR.face=lum.face;}return;}
-  const d=Math.hypot(tx-AMR.x,ty-AMR.y);if(d>2)amrWalk(tx,ty,Math.min(260,70+d*3),dt);else{AMR.moving=0;}}
+  const d=Math.hypot(tx-AMR.x,ty-AMR.y);if(d>2){AMR.follow=1;amrWalk(tx,ty,Math.min(260,70+d*3),dt);AMR.follow=0;}else{AMR.moving=0;}}
 /* the cutscene's overlays: narration on black, the fade from black into the rain, the title card */
 function drawC2UI(){if(CH<2)return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
   if(C2.on&&C2.narr>=0){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const L=C2NARR[C2.narr],dur=2.6+L.length*.045,a=Math.min(1,C2.na*1.5,Math.max(0,(dur-C2.na)*1.6));

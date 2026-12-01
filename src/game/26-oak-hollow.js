@@ -37,7 +37,7 @@ const DROOMS={
      fg:[{y:690,poly:[[120,650],[205,617],[315,609],[470,626],[612,645],[640,640],[700,636],[705,768],[120,768]]},   /* traced along the table top's back edge, so whoever walks behind it is hidden from the waist down */{y:688,poly:[[912,600],[1098,595],[1098,700],[905,700]]}]},
   /* 23: the basement workshop under the cottage (behind the bookshelf left of the fireplace; opened by a story event) */
   23:{name:'',dark:0,home:1,hk:1.25,floor:[[140,522],[470,512],[1000,555],[1195,600],[1245,640],[1245,768],[350,768],[350,600],[140,575]],
-     block:[{x0:500,y0:486,x1:945,y1:696},{x0:660,y0:705,x1:905,y1:769},{x0:920,y0:600,x1:1060,y1:665}],
+     block:[{x0:495,y0:486,x1:950,y1:704},{x0:660,y0:705,x1:905,y1:769},{x0:915,y0:590,x1:1062,y1:668},{x0:120,y0:505,x1:198,y1:560},{x0:448,y0:478,x1:500,y1:528},{x0:1180,y0:520,x1:1320,y1:612}],   /* the table and its chests, the crystals and statue, the little chest and pot by the back wall, the chest by the right shelves */
      fg:[{y:698,poly:[[500,470],[950,470],[950,700],[496,700]]},{y:769,poly:[[680,712],[905,712],[905,768],[680,768]]},{y:769,poly:[[118,592],[360,592],[360,768],[118,768]]}]},
   /* 24: the Ruins Overlook, off the west end of the Coastal Breezeway (the designer's painting): a stony path climbs to steps and a ring-walled lookout over the misty ruins */
   /* 25: inside the bottom-left clam house in Breezevale Cove, a seaside shop (the designer's painting); the shopkeeper stands behind the counter */
@@ -172,7 +172,7 @@ function setupDun(){DUNINT.length=0;const r=DUN.room,D=(x,y,reach,fn)=>DUNINT.pu
   if(r===19){D(422,205,70,()=>dunGo(18,1215,540,-1));DUNINT.push({x:840,y:580,reach:95,onInteract:()=>touchWBTorch('serpent',["A great stone serpent, coiled and ready to strike. Its green flame burns brighter now."])});
     L(330,700,95,["Another empty pedestal."]);D(1165,545,80,()=>dunGo(20,862,425,1));}
   if(r===24){D(806,750,95,()=>goScene(leaveOverlook));DUNINT.push({x:838,y:440,reach:95,onInteract:()=>talk([['Lum',"Ancient ruins, rising out of the mist far across the water…"],['Lum',"There's no easy way down to them from here. I'll have to find another way."]])});}
-  if(r===21){D(452,612,100,()=>goScene(leaveCottage));D(1172,662,70,()=>dunGo(22,1115,700,-1));
+  if(r===21){D(452,612,100,()=>{if(CH>=3&&C3.party&&!C3.grabT){C3.grabT=1;talk([['Alma',"Let's grab some items before we leave!"]]);return;}goScene(leaveCottage);});   /* Chapter 3: once the party has formed, Alma reminds them to stock up the first time they reach the front door */D(1172,662,70,()=>dunGo(22,1115,700,-1));
     DUNINT.push({x:820,y:612,reach:90,get fire(){return HST.st>=6;},onInteract:()=>{if(canLumMix()&&HST.st>=6)openMix();else say("A warm fire crackles in the hearth. A kettle hangs over the flames.");}});   /* Lum can mix at Alma's hearth in the morning */}
   if(r===21)DUNINT.push({get x(){return ALMA.x;},get y(){return ALMA.y+10;},get reach(){return ALMA.on&&(HST.st===3||HST.st>=5)&&!DLG.active&&!WEVENT.on?90:-1;},onInteract:almaTalk});   /* talk to Alma */
   if(r===21)DUNINT.push({get x(){return AMR.x;},get y(){return AMR.y+10;},get reach(){return (HST.amrIn&&HST.st===3||hsHome2())&&!DLG.active&&!WEVENT.on?90:-1;},onInteract:()=>CH>=3?c3AmrInside():hsHome2()?hsBabyGrow():hsBabyAdmire()});   /* Amroth, beside Alma, before Lum goes up to bed */
@@ -201,6 +201,7 @@ function setupDun(){DUNINT.length=0;const r=DUN.room,D=(x,y,reach,fn)=>DUNINT.pu
   if(r===27){D(590,612,90,()=>goScene(()=>leaveBVHouse(4)));for(const n of BVNPC)if(n.room===27)DUNINT.push({x:n.x,y:n.y+10,get reach(){return n.gone&&n.gone()?-1:100;},onInteract:()=>bvNpcTalk(n)});
     DUNINT.push({x:330,y:640,reach:110,fire:true,onInteract:()=>{if(canLumMix())openMix();else say("A warm fire crackles in the hearth.");}});}   /* the hearth: Lum can mix here */
   if(r===22){D(1160,728,70,()=>dunGo(21,1120,672,-1));DUNINT.push({x:760,y:738,reach:95,dynDoor:1,door:false,onInteract:hsBed});   /* the bed: '…' bubble, asks to rest */}
+  if(r===23&&CH>=3&&C3.party)C3.grabT=1;
   if(r===23){D(258,560,70,()=>dunGo(21,680,640,1));}
   if(r===20&&WB10.chest)DUNINT.push({x:WB10.chest.x+30,y:WB10.chest.y+28,reach:85,onInteract:openWB10Chest});
   if(r===20){if(!WB10.st)D(862,405,60,()=>dunGo(19,1150,560,-1));

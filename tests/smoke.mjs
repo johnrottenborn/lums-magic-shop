@@ -1402,6 +1402,18 @@ const CASES = {
     await g_(() => window.__g.closeMenu()); await wait(400);
     await g_(() => window.__g.startChapter3()); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); }); await wait(500); await end();
+    { const a0 = await g_(() => [window.__g.AMR.x, window.__g.AMR.y]); await g_(() => { const g = window.__g; g.lum.x += 180; }); await wait(1500);
+      check(await g_((a0) => Math.hypot(window.__g.AMR.x - a0[0], window.__g.AMR.y - a0[1]) > 40, a0), 'Amroth should walk with the party at home'); }
+    // the first time the formed party reaches the cottage's front door, Alma says to grab items first
+    await g_(() => { const g = window.__g; g.C3.grabT = 0; g.enterDun(21, 470, 640, 1); }); await wait(1200);
+    check(await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.x === 452 && d.y === 612); d.onInteract(); return g.DLG.active && /grab some items/.test(g.DLG.lines[0][1]) && g.SCENE === 'dun'; }), "Alma should say to grab some items at the front door");
+    await end();
+    // in the basement the party never walks into the furniture: Lum walks along the table's front and the others stay out of it
+    await g_(() => { const g = window.__g; g.C2.basement = 1; g.enterDun(23, 300, 580, 1); }); await wait(1200);
+    check(await g_(async () => { const g = window.__g; let bad = 0; const pts = [[400, 720], [1000, 720], [1150, 690], [600, 720], [300, 600]];
+      for (const [x, y] of pts) { for (let k = 0; k < 40; k++) { g.lum.x += Math.sign(x - g.lum.x) * Math.min(6, Math.abs(x - g.lum.x)); g.lum.y += Math.sign(y - g.lum.y) * Math.min(6, Math.abs(y - g.lum.y)); await new Promise(r => setTimeout(r, 16)); if (!g.dunFree(g.AMR.x, g.AMR.y)) bad++; } }
+      return bad < 3; }), 'Amroth should not walk through the basement furniture');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-basement-walk-${vp}.png`) });
     const m = await g_(() => { const g = window.__g, r = {}; r.ranges = ['lum', 'amroth', 'spar', 'alma'].map(g.heroRange).join(); g.setRow('amroth', 'front'); r.af = g.rowDeal('amroth', 4); r.at = g.rowTake('amroth', 4); g.setRow('amroth', 'back'); r.ab = g.rowDeal('amroth', 4); r.abt = g.rowTake('amroth', 4); g.setRow('lum', 'front'); r.lf = g.rowDeal('lum', 4); g.setRow('lum', 'back'); r.lb = g.rowDeal('lum', 4); r.lbt = g.rowTake('lum', 4); g.setRow('amroth', 'front'); return r; });
     check(m.ranges === 'ranged,melee,melee,melee', 'Lum should be ranged, the sword fighters melee: ' + m.ranges);
     check(m.af === 5 && m.at === 5 && m.ab === 3 && m.abt === 3, 'front row should deal and take more, back row less: ' + JSON.stringify(m));
@@ -1500,10 +1512,13 @@ const CASES = {
     check(await g_(() => window.__g.AMR.moving === 1 || window.__g.C3.walk === 1), 'Amroth should walk to the door');
     for (let i = 0; i < 30 && !await g_(() => window.__g.C3.amrIn && window.__g.C3.boy.mode === 'practice'); i++) await wait(250);
     check(await g_(() => { const g = window.__g; return g.C3.amrIn && g.C3.boy.mode === 'practice' && /inside/.test(g.GOAL.text) && g.hsHome2(); }), 'the boy should practice at the tree and Amroth go inside');
+    await g_(() => { const g = window.__g, b = g.C3.boy; g.lum.x = b.x - 110; g.lum.y = b.y + 10; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `ch3-practice-tree-${vp}.png`) });
     await p.screenshot({ path: path.join(SHOTS, `ch3-practice-${vp}.png`) });
     // inside: Amroth and Alma talk about the boy and the journey; a crash outside
     await g_(() => { const g = window.__g; g.enterDun(21, 690, 630, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.c3AmrInside(); }); await wait(200);
+    await g_(() => { const g = window.__g, i = g.DLG.lines.findIndex(l => l[0] === 'Alma'); if (i >= 0) g.DLG.i = i; }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `ch3-inside-alma-${vp}.png`) });
+    check(await g_(() => window.__g.ALMA.on && window.__g.ALMA.sit), 'Alma should be sitting in her chair for the inside talk');
     check(await g_(() => /demons/.test(window.__g.DLG.lines.map(x => x[1]).join(' ')) && /river/.test(window.__g.DLG.lines.map(x => x[1]).join(' '))), 'the inside talk should cover the boy and the river to the port');
     await end(); await wait(1500); await end(); await wait(300);
     check(await g_(() => { const g = window.__g; return g.C3.st === 5 && g.C3.felled && /outside/.test(g.GOAL.text); }), 'after the crash: see what happened outside');
