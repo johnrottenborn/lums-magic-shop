@@ -1629,7 +1629,7 @@ const CASES = {
     await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
-    await g_(() => { const g = window.__g; g.lum.x = 668; g.lum.y = 455; }); await wait(600);
+    await g_(() => { const g = window.__g; g.lum.x = 830; g.lum.y = 456; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
     check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the cave should lead into the fortress hall');
     // the hall: the dragon rampages, gobo sentries keep watch
@@ -1783,7 +1783,7 @@ const CASES = {
     await g_(() => { window.__g.startChapter2(); window.__g.c2Skip(); }); await wait(1500);
     await g_(() => window.__g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 1, calm: 0 }, 'normal'));
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
-    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Patchwork Goblin', 'the goblin should be in battle'); await wait(1800);
+    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Patchwork Gobo', 'the goblin should be in battle'); await wait(1800);
     await p.screenshot({ path: path.join(SHOTS, `goblin-idle-${vp}.png`) });
     await g_(() => { const B = window.__g.BATTLE; B.foeI = 0; B.phase = 'foeLeap'; B.leapD = 9; B.t = 8.5; B.foes[0].tgt = B.heroes[0]; }); await wait(80);
     await p.screenshot({ path: path.join(SHOTS, `goblin-slash-${vp}.png`) });
@@ -1805,7 +1805,7 @@ const CASES = {
     await g_(() => { window.__g.startChapter2(); window.__g.c2Skip(); }); await wait(1500);
     await g_(() => window.__g.startEncounter({ kind: 'garcher', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'));
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
-    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Goblin Archer', 'the Goblin Archer should be in battle'); await wait(1800);
+    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Gobo Archer', 'the Goblin Archer should be in battle'); await wait(1800);
     await p.screenshot({ path: path.join(SHOTS, `garcher-idle-${vp}.png`) });
     await g_(() => { const B = window.__g.BATTLE; B.foeI = 0; B.phase = 'foeWind'; B.windD = 99; B.t = .7; B.foes[0].tgt = B.heroes[0]; }); await wait(60);
     await p.screenshot({ path: path.join(SHOTS, `garcher-draw-${vp}.png`) });
@@ -1818,7 +1818,7 @@ const CASES = {
     await g_(() => { window.__g.startChapter2(); window.__g.c2Skip(); }); await wait(1500);
     await g_(() => window.__g.startEncounter({ kind: 'grock', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'));
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
-    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Goblin Rock Thrower', 'the Goblin Rock Thrower should be in battle'); await wait(1800);
+    check(await g_(() => window.__g.BATTLE.foes[0].name) === 'Gobo Rock Thrower', 'the Goblin Rock Thrower should be in battle'); await wait(1800);
     await p.screenshot({ path: path.join(SHOTS, `grock-idle-${vp}.png`) });
     await g_(() => { const B = window.__g.BATTLE; B.foeI = 0; B.phase = 'foeWind'; B.windD = 99; B.t = .5; B.foes[0].tgt = B.heroes[0]; }); await wait(60);
     await p.screenshot({ path: path.join(SHOTS, `grock-heave-${vp}.png`) });

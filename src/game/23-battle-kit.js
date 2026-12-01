@@ -255,7 +255,7 @@ function drawBattleGoblin(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f
   else if(f.hit>.05){an='act';fi=3;}   /* startled when struck */
   bshadow(x,y,Hb*.28,Hb*.07,.3*al);ctx.save();ctx.globalAlpha=al;
   if(an)c1Frame(ctx,'goblin',an,fi,x,y,Hb*250/236,flip,al,fl);
-  else{const im=IMG.goblin_hd;if(ready(im)){const w=Hb*im.naturalWidth/im.naturalHeight,br=Math.sin(T*2.2+(f.ph||0))*.012;ctx.translate(x,y);ctx.scale(-1,1+br);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hb,w,Hb);ctx.filter='none';}}   /* breathing, shifting from foot to foot */
+  else{const im=IMG.goblin_hd;if(ready(im)){const w=Hb*im.naturalWidth/im.naturalHeight,br=Math.sin(T*2.2+(f.ph||0))*.012;ctx.translate(x,y);ctx.scale(1,1+br);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hb,w,Hb);ctx.filter='none';}}   /* breathing, shifting from foot to foot */
   ctx.restore();
   if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
 
@@ -336,7 +336,7 @@ function drawBattleGoblinRock(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f
   else if(lp)fi=u<.12?3:4;   /* the throw, then the follow-through */
   else if(!f.dead&&me&&B.phase==='foeBack')fi=B.t<.3?5:0;
   ctx.save();if(fi===0){ctx.translate(x,y);ctx.scale(1,1+Math.sin(T*1.9+(f.ph||0))*.012);ctx.translate(-x,-y);}   /* at rest: holding the rock, breathing */
-  c1Frame(ctx,'goblinrock','throw',fi,x+sh-72*hs/380,y,hs,false,al,fl);   /* (its feet sit right of the cell's centre, leaving room for the rock) */ctx.restore();
-  if(lp&&u>=.12&&f.tgt&&ready(IMG.goblinrock_stone)){const im=IMG.goblinrock_stone,v=(u-.12)/.88,k=hs/380,sx=x-334*k,sy=y-292*k,tx=f.tgt.x+f.tgt.ox+10*S,ty=f.tgt.y-60*S,rx=sx+(tx-sx)*v,ry=sy+(ty-sy)*v-Math.sin(Math.PI*v)*60*S,w=64*S,h=w*im.naturalHeight/im.naturalWidth;   /* the rock (cut from the painting, with its trail of dust) arcing to its target */
+  c1Frame(ctx,'goblinrock','throw',fi,x+sh+72*hs/380,y,hs,true,al,fl);   /* (the sheet faces right, so it is flipped to face the heroes; its feet sit off the cell's centre) */ctx.restore();
+  if(lp&&u>=.12&&f.tgt&&ready(IMG.goblinrock_stone)){const im=IMG.goblinrock_stone,v=(u-.12)/.88,k=hs/380,sx=x-150*k,sy=y-250*k,tx=f.tgt.x+f.tgt.ox+10*S,ty=f.tgt.y-60*S,rx=sx+(tx-sx)*v,ry=sy+(ty-sy)*v-Math.sin(Math.PI*v)*60*S,w=64*S,h=w*im.naturalHeight/im.naturalWidth;   /* the rock (cut from the painting, with its trail of dust) arcing to its target */
     ctx.save();ctx.translate(rx,ry);ctx.rotate(Math.sin(v*9)*.18);ctx.drawImage(im,-w*.35,-h*.4,w,h);ctx.restore();}
   if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}

@@ -37,7 +37,7 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
   if(t>.8&&!GF.s1){GF.s1=1;stomp();gfFling(GF.gobos[0],-1);}   /* the first gobo is sent flying */
   if(t>2.3&&!GF.s2){GF.s2=1;d.face=1;stomp();gfFling(GF.gobos[1],1);GF.rocks.push({x:880,y:470,vx:-120,vy:150,rot:0,s:40,yard:1});}   /* the second, and a boulder bounces down the path */
   if(t>3.6&&!GF.s3){GF.s3=1;const g=GF.gobos[2];g.run=1;g.mv=1;g.face=-1;}   /* the last one runs for the cave */
-  if(GF.s3){const g=GF.gobos[2];if(g.a>0){const dx=668-g.x,dy=444-g.y,L=Math.hypot(dx,dy);if(L>6){g.x+=dx/L*200*dt;g.y+=dy/L*200*dt;}else g.a=Math.max(0,g.a-dt*3);}
+  if(GF.s3){const g=GF.gobos[2];if(g.a>0){const dx=830-g.x,dy=448-g.y,L=Math.hypot(dx,dy);if(L>6){g.x+=dx/L*200*dt;g.y+=dy/L*200*dt;}else g.a=Math.max(0,g.a-dt*3);}
     if(t>4.3){d.face=-1;d.mv=1;const dx=668-d.x,dy=446-d.y,L=Math.hypot(dx,dy);if(L>8){d.x+=dx/L*90*dt;d.y+=dy/L*90*dt;}else d.a=Math.max(0,d.a-dt*1.5);}}   /* the dragon lumbers in after it */
   for(const f of GF.fly){f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;f.rot+=dt*9;f.g.a=Math.max(0,(f.g.a??1)-(f.z<0?dt*4:0));}
   for(const r of GF.rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot-=dt*6;if(r.y>760)r.a=0;}
