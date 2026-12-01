@@ -1576,8 +1576,10 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `vf-river-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = g.VFX + g.VF_OUT.x - 60; g.lum.y = g.VFY + g.VF_OUT.y + 40; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `vf-meet-${vp}.png`) });
-    await g_(() => { const g = window.__g; g.lum.x = g.VFX + g.VF_OUT.x - 20; g.lum.y = g.VFY + g.VF_OUT.y + 20; }); await wait(500);
-    check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the top-right door should show');
+    check(await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2560; g.lum.y = g.VFY + 1500; return g.THINT.some(d => d.door && d.reach > 0 && Math.hypot(d.x - g.lum.x, d.y - g.lum.y) < d.reach); }), 'anywhere along the east edge should offer the door on');
+    await g_(() => { const g = window.__g; g.VFT.t = 99; g.lum.x = g.VFX + 2250; g.lum.y = g.VFY + 520; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(1500); await p.screenshot({ path: path.join(SHOTS, `vf-pool-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2540; g.lum.y = g.VFY + g.VF_OUT.y + 60; }); await wait(500);
+    check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door on should show by the east edge');
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inMT() && window.__g.mtFree(window.__g.lum.x, window.__g.lum.y)), 'the top-right door should lead to the riverside trail');
     await end(); await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_IN.x + 20; g.lum.y = g.MTY + g.MT_IN.y; }); await wait(500);
