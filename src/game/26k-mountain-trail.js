@@ -70,13 +70,16 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
   {ctx.save();const fx=MTX+1550,fe=MTX+MT_LOST,gr=ctx.createLinearGradient(fx,0,fe,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');   /* the trail fades out: drawn through a mask */
     ctx.beginPath();ctx.rect(gx,y0,Math.min(x1,fx)-gx,y1-y0);ctx.clip();ctx.globalAlpha=.85;drawPath(MPATHP,x0,x1);ctx.restore();
     if(x1>fx){ctx.save();ctx.beginPath();ctx.rect(fx,y0,fe-fx,y1-y0);ctx.clip();for(let i=0;i<8;i++){ctx.save();ctx.beginPath();ctx.rect(fx+i*(fe-fx)/8,y0,(fe-fx)/8+1,y1-y0);ctx.clip();ctx.globalAlpha=.85*(1-(i+.5)/8);drawPath(MPATHP,x0,x1);ctx.restore();}ctx.restore();}}
+  const P=MT_POOL,px=MTX+P.x,py=MTY+P.y;const pool=o=>{ctx.beginPath();ctx.ellipse(px,py,P.rx+o,P.ry+o,0,0,TAU);};
+  pool(24);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();pool(10);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* the pool's banks go under the river, so its water runs straight in */
   ctx.save();mtRibbon(MT_RW+22);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();mtRibbon(MT_RW+9);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* muddy, stony banks */
   mtRibbon(MT_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
   ctx.save();mtRibbon(MT_RW);ctx.clip();ctx.strokeStyle='rgba(230,244,248,.3)';ctx.lineWidth=1.5;for(let i=0;i<40;i++){const j=Math.floor(MTH_(i,91)*(MRIV_PTS.length-2)),[px,py]=MRIV_PTS[j],q=(T*.5+MTH_(i,92))%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.moveTo(px-20-q*30,py+(MTH_(i,93)-.5)*90);ctx.lineTo(px+10-q*30,py+(MTH_(i,93)-.5)*90);ctx.stroke();}ctx.restore();   /* ripples running downstream (west) */
-  const P=MT_POOL,px=MTX+P.x,py=MTY+P.y;const pool=o=>{ctx.beginPath();ctx.ellipse(px,py,P.rx+o,P.ry+o,0,0,TAU);};
-  pool(24);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();pool(10);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();pool(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
+  pool(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
   ctx.save();pool(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.4)';ctx.lineWidth=1.6;for(let i=0;i<10;i++){const q=(T*.6+i/10)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(px,py-P.ry+30,40+q*200,14+q*70,0,0,TAU);ctx.stroke();}ctx.restore();   /* rings spreading from the falls */
-  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
+  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
+  ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
+  ctx.restore();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
 /* thin cloud drifting over the valley */
 function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
   for(let i=0;i<16;i++){const sp=10+MTH_(i,30)*16,x=MTX+((MTH_(i,31)*MTW+T*sp)%(MTW+1200))-600,y=MTY+400+MTH_(i,32)*1200+Math.sin(T*.25+i)*30,r=260+MTH_(i,33)*240;
