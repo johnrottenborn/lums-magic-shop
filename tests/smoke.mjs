@@ -1594,6 +1594,9 @@ const CASES = {
     check(await g_(() => { const g = window.__g; g.DLG.active = false; g.enterMT(true); const x0 = g.lum.x, y0 = g.lum.y; let moved = 0;
       for (const [dx, dy] of [[-1, 0], [0, 1], [-1, 1], [1, 0]]) if (g.mtFree(x0 + dx * 12, y0 + dy * 12)) moved++;
       return g.mtFree(x0, y0) && moved > 0 && !g.mtFree(g.MTX + g.MT_POOL.x + 200, g.MTY + g.MT_POOL.y - 160); }), 'from the fortress Lum should land on the ledge, free to walk, with rock to the right of the falls');
+    await g_(() => { const g = window.__g; g.C3.gfYard = 1; g.WEVENT.on = false; g.DLG.active = false; g.enterDun(42, 590, 735, 1); g.lum.x = 560; g.lum.y = 560; }); await wait(1200);
+    check(await g_(() => window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'Lum should be stepped back onto the floor if a save left her off it: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.SCENE, g.DUN.room, Math.round(g.lum.x), Math.round(g.lum.y), g.WEVENT.on, g.DLG.active, g.BATTLE.on, g.DUN.stuckT]); }));
+    await g_(() => { window.__g.C3.gfYard = 0; });
     check(await g_(() => { const g = window.__g; g.enterDun(42, 590, 735, 1); return g.dunFree(680, 560) && !g.dunFree(760, 560) && !g.dunFree(900, 480) && !g.dunFree(560, 560); }), 'the fortress yard floor should keep off the gates and fences');
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     await g_(() => window.__g.startChapter3()); await wait(2000); await end();
