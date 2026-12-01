@@ -1664,6 +1664,7 @@ const CASES = {
     for (const [x, y] of [[520, 476], [662, 462], [118, 506]]) await use(x, y);
     check(await until(() => window.__g.C3.gf_mess && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'dousing the torches should send the mess-hall gobos running');
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-mess-dark-${vp}.png`) });
+    await use(1150, 592); check(await g_(() => window.__g.BAG.includes('gftunic')), 'the Patchwork Tunic should be behind the mess-hall crates');
     // kitchen: the Snoozecaps in the stew, then the roast
     await go(45); await use(510, 530); await end(); await use(760, 682); await end();
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
@@ -1679,6 +1680,7 @@ const CASES = {
     check(await until(() => { const j = window.__g.GF.gobos[0]; return j && j.x < 520 && j.y < 500; }, 80), 'the jailer should go into the cell to look: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.tx, g.ty]).concat([window.__g.GF.rings.length, window.__g.lum.x, window.__g.lum.y]))));
     await g_(() => { const g = window.__g; g.lum.x = 525; g.lum.y = 560; }); await use(520, 524); await end();
     check(await g_(() => window.__g.C3.gf_dungeon && window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in and drop the cell key');
+    await use(272, 640); check(await g_(() => window.__g.BAG.includes('gfboots')), 'the Patchwork Boots should be in the empty cell');
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
     // free Nib
     await go(44); await use(572, 480); await end();
@@ -1688,6 +1690,7 @@ const CASES = {
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
+    await use(1100, 600); check(await g_(() => window.__g.BAG.includes('gfhood')), 'the Patchwork Hood should be in a bunk');
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
@@ -1707,6 +1710,9 @@ const CASES = {
     await go(52); await use(560, 538); await end();
     check(await until(() => window.__g.C3.gf_ladder, 100), 'the guards should leave and Nib drop the ladder');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
+    await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
+    check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
+    await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'arm'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
     await use(1022, 484); check(await g_(() => /far side/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the ladder should lead out');
     await end(); check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     // a gobo that spots the party starts a battle
