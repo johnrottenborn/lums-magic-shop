@@ -1481,6 +1481,10 @@ const CASES = {
     // Sage Luma is Lum's size and turns to face her for the whole conversation
     await p.evaluate(() => { const g = window.__g, n = g.BVNPC.find(n => n.name === 'Sage Luma'); g.lum.x = n.x + 110; g.lum.y = n.y; });
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `ch3-luma-beside-${vp}.png`) });
+    check(await p.evaluate(() => { const g = window.__g, C2 = g.C2, before = [C2.serpentCharm, C2.serpentPouch, C2.taipan, !!g.WB10.chest].join();
+      g.BAG.push('serpentcharm', 'taipanhat'); g.PARTY.lum.main = 'serpentpouch'; g.c3Ch2Pickups(); const after = [C2.serpentCharm, C2.serpentPouch, C2.taipan, C2.wraithBeat, C2.gsnakeBeat, !!g.WB10.chest].join();
+      g.BAG.splice(g.BAG.indexOf('serpentcharm'), 1); g.BAG.splice(g.BAG.indexOf('taipanhat'), 1); g.PARTY.lum.main = null; g.c3Ch2Pickups();
+      return before === '0,0,0,true' && after === '1,1,1,1,1,true'; }), 'Chapter 2 pickups should be findable in Chapter 3 only if Lum did not bring them');
     check(await p.evaluate(() => { const g = window.__g; g.bvMerchant(); const t = (g.CHOICE.opts || []).map(o => o[0]).join(); g.CHOICE.on = false; return !/Sea Bait|Snake Slippers/.test(t) && /Healing Potion/.test(t); }), 'the Chapter 3 merchant should not trade Sea Bait or Snake Slippers');
     await end(); await wait(300);
     check(await g_(() => { const g = window.__g; return g.C3.st === 2 && g.CH === 3 && /friends/.test(g.GOAL.text) && g.PARTY_ORDER.join() === 'lum'; }), 'after Sage Luma: task to ask friends, Lum alone');

@@ -18,7 +18,17 @@ function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway(
   {const k=bestCh2Keepsake();if(k)PARTY.lum.charm=k.id;}   // Chapter 3 starts with the best Chapter 2 keepsake equipped
   Object.assign(C3,{st:1,t:0,title:.001,amrIn:0});Object.assign(C3.boy,{mode:'idle',t:0,ph:0});
   GOAL.tag='';GOAL.text='';HINT.goalT=99;SAVEC.finished=0;
+  c3Ch2Pickups();
   enterDun(31,688,700,1);lum.dir='up';lum.face=1;WEVENT.on=true;setTimeout(c3LumaOpening,1600);}
+/* Chapter 2's one-time pickups in Chapter 3: each can still be found only if Lum didn't bring it from Chapter 2 (what she owns decides).
+   The Serpent Charm (Hidden Grove stream), the Serpentskin Pouch (the Wraith Lord wakes again over the skeleton), the Taipan Hat (the Ghost
+   Serpent rises again for its Copperhead Key, then the vault chest) and the Serpent Tunic (its chest waits in Worldbind room 10). The Snake
+   Slippers were a trade and the Chapter 3 merchant no longer offers them. Run after the carry is applied and when a Chapter 3 save loads. */
+function c3Ch2Pickups(){const own=id=>BAG.includes(id)||Object.values(PARTY).some(p=>p&&Object.values(p).includes(id));
+  C2.serpentCharm=own('serpentcharm')?1:0;
+  C2.serpentPouch=C2.wraithBeat=own('serpentpouch')?1:0;
+  C2.taipan=C2.gsnakeBeat=own('taipanhat')?1:0;
+  if(own('serpentarmor')){WB10.opened=1;WB10.chest=null;}else{WB10.opened=0;WB10.glowOn=1;WB10.glow=1;WB10.chest={x:WB10_CHEST.x,y:WB10_CHEST.y,a:1};}}
 /* Sage Luma at the altar */
 function c3LumaOpening(){if(C3.st!==1)return;lum.state='idle';lum.vx=lum.vy=0;
   talk([['Sage Luma',"Good morning, Lum. The tide has turned, just as I said it would."],
