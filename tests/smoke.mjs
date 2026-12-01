@@ -1715,10 +1715,12 @@ const CASES = {
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
     await use(1022, 484); check(await g_(() => /far side/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the ladder should lead out');
     await end(); check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
+    check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');
     // a gobo that spots the party starts a battle
     await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; }); await go(52);
     await g_(() => { const g = window.__g, s = g.GF.gobos[1]; g.lum.x = s.x + s.face * 60; g.lum.y = s.y + 2; }); await wait(1000);
     check(await g_(() => window.__g.BATTLE.pending || window.__g.BATTLE.on), 'a gobo that sees the party should start a battle');
+    check(await g_(() => window.__g.RESCH.ch3.score().spotted === 1), 'being spotted should count on the Chapter 3 card');
   },
   async 'turtle-foe'(p) {
     // the turtle enemy: the detailed painting at rest, sheet frames when it lunges or pulls into its shell (placeholder stats; not on a map yet)

@@ -30,12 +30,12 @@ const ITEMS={
   gfroast:{name:'Roast Boar',kind:'key',desc:"A whole roast boar off the gobo kitchen spit, still warm. Heavy, and it smells wonderful. Something big and hungry might come running for it."},
   gfhammer:{name:"Smith's Hammer",kind:'key',desc:"The gobo smith's hammer, borrowed while his back was turned. He won't be forging anything without it."},
   gfmap:{name:'Fortress Map',kind:'key',desc:"The gobo smith's map of the fortress, scrawled in charcoal. The chief's throne room lies through the tunnel at the back of the forge, and the red X marks the treasure vault."},
-  /* the gobo set, Chapter 3's five pieces to collect in the Gobo Fortress (GOBO5), and Alma's staff */
+  /* the gobo gear, Chapter 3's four pieces to collect in the Gobo Fortress for its results card (GOBO4: pouch, hood, tunic, booties), plus the Gobo Shortsword and Alma's staff */
   gfsword:{name:'Gobo Shortsword',slot:'main',range:'melee',stats:{atk:2},desc:"A rusty gobo blade with a bone crossguard, from the armory's locked cage. Chipped, but it bites. +2 ATK. (Placeholder stats.)"},
-  gfpouch:{name:'Patchwork Pouch',slot:'main',range:'ranged',stats:{atk:3,mag:2},desc:"A gobo coin pouch stitched from a dozen scraps, kept in the chief's vault. It holds a surprising amount of powder. +3 ATK, +2 MAG. (Placeholder stats.)"},
-  gfhood:{name:'Patchwork Hood',slot:'head',stats:{def:1},desc:"A pointed gobo hood, all patches and loose stitches, left in a barracks bunk. (Placeholder: +1 DEF.)"},
-  gftunic:{name:'Patchwork Tunic',slot:'chest',stats:{def:2},desc:"A ragged gobo tunic sewn from scraps, stuffed behind the mess-hall crates. (Placeholder: +2 DEF.)"},
-  gfboots:{name:'Patchwork Boots',slot:'boots',stats:{def:1,spd:1},desc:"Worn gobo boots bound with cord, kicked into a corner of an empty cell. Quieter than they look. (Placeholder: +1 DEF, +1 SPD.)"},
+  gfpouch:{name:'Gobo Pouch',slot:'main',range:'ranged',stats:{atk:3,mag:2},desc:"A gobo coin pouch stitched from a dozen scraps, kept in the chief's vault. It holds a surprising amount of powder. +3 ATK, +2 MAG. (Placeholder stats.)"},
+  gfhood:{name:'Gobo Hood',slot:'head',stats:{def:1},desc:"A pointed gobo hood, all patches and loose stitches, left in a barracks bunk. (Placeholder: +1 DEF.)"},
+  gftunic:{name:'Gobo Tunic',slot:'chest',stats:{def:2},desc:"A ragged gobo tunic sewn from scraps, stuffed behind the mess-hall crates. (Placeholder: +2 DEF.)"},
+  gfboots:{name:'Gobo Booties',slot:'boots',stats:{def:1,spd:1},desc:"Worn gobo boots bound with cord, kicked into a corner of an empty cell. Quieter than they look. (Placeholder: +1 DEF, +1 SPD.)"},
   gfstaff:{name:'Sprouting Staff',slot:'main',range:'melee',stats:{mag:2},desc:"A twisted staff of living vine with a glowing crystal at its tip, propped against the gobo chief's throne. Only Alma can wield it. +2 MAG. (Placeholder stats.)"},
   woodsword:{name:'Wooden Sword',slot:'main',range:'melee',stats:{atk:1},desc:"A child's practice sword, carved from a single plank. In Sariel's hands it fells trees. +1 ATK."},
   taipanhat:{name:'Taipan Hat',slot:'head',stats:{def:1},desc:"A snakeskin hat with a serpent's head on the brim, locked away in a chest deep in the ruins. (Placeholder: +1 DEF.)"},

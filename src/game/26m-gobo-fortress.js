@@ -80,7 +80,7 @@ function updateGFHall(dt){const free=!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE
   /* the gobo sentries walk their beats and look out */
   for(const g of GF.gobos){g.ph+=dt;g.alert=Math.max(0,(g.alert||0)-dt);
     if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.x0){g.x=g.x0;g.face=1;g.wait=rnd(1,2);}if(g.x>g.x1){g.x=g.x1;g.face=-1;g.wait=rnd(1,2);}}
-    if(!g.fought&&goboSees(g)&&lum.bumpT<=0){g.alert=.6;g.fought=1;GF.fightT=GF.t;lum.vx=lum.vy=0;const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};
+    if(!g.fought&&goboSees(g)&&lum.bumpT<=0){g.alert=.6;g.fought=1;C3.gfSpotted=(C3.gfSpotted||0)+1;GF.fightT=GF.t;lum.vx=lum.vy=0;const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};
       setTimeout(()=>startEncounter(gg,'normal'),450);break;}}
   if(GF.stun>0){lum.vx*=.5;lum.vy*=.5;}}
 function drawGFHall(L){const d=GF.dr;if(d)L.push([d.y,()=>drawRockDragonMap(d)]);

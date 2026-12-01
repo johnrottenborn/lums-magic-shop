@@ -114,6 +114,18 @@ function ch2Score(){const S_=STATS,snake=SNAKE5.filter(([id,f])=>(f&&C2[f])||(id
   return {stars,rank,snake,places,strike,guard};}
 function ch2Badges(R){const S_=STATS;return [{id:'snake',name:'Serpent Collector',got:R.snake>=5},{id:'shield',name:'Untouchable',got:S_.kos===0},{id:'hourglass',name:'Swift Path',got:S_.time<=3600},{id:'target',name:'Perfect Timing',got:S_.atk>=3&&S_.nice/S_.atk>=.9},{id:'ghost',name:'Wraith Slayer',got:!!C2.wraithBeat}];}
 function ch2Keepsake(st){return st>=5?{id:'serpentmedal',name:'Serpent Medallion',tier:3}:st>=4?{id:'serpentcameo',name:'Jade Serpent Cameo',tier:2}:st>=3?{id:'serpentcord',name:'Serpent Cord',tier:1}:null;}
+/* Chapter 3 scoring: all four pieces of gobo gear (the Gobo Pouch, Hood, Tunic and Booties, from the Gobo Fortress) are needed for 5 stars; the
+   fortress is a stealth mission, so the card counts how often gobos spotted the party (`C3.gfSpotted`). Its keepsake is still to be decided. The card
+   shows once Chapter 3's ending is built: finishChapter('ch3') and startCh1Results('ch3'). */
+const GOBO4=[['gfpouch','gf_vault'],['gfhood','gf_hood'],['gftunic','gf_tunic'],['gfboots','gf_boots']];
+function ch3Score(){const S_=STATS,gear=GOBO4.filter(([id,f])=>C3[f]||owns(id)).length,spotted=C3.gfSpotted||0;
+  const strike=S_.atk?S_.nice/S_.atk:0,guard=S_.foeAtk?S_.guards/S_.foeAtk:1,mins=S_.time/60;
+  const pts=gear/4+Math.min(1,strike/.8)+Math.min(1,guard/.6)+(S_.kos===0?1:S_.kos===1?.5:0)+(mins<=60?1:mins>=130?0:1-(mins-60)/70);
+  let stars=Math.round(clamp(pts,0,5)*2)/2;if(gear<4)stars=Math.min(stars,4.5);
+  const rank=stars>=5?'Legendary Witch':stars>=4?'Brilliant Witch':stars>=3?'Promising Witch':stars>=2?'Curious Witch':'Sleepy Witch';
+  return {stars,rank,gear,spotted,strike,guard};}
+function ch3Badges(R){const S_=STATS;return [{id:'treasure',name:'Gobo Collector',got:R.gear>=4},{id:'shield',name:'Untouchable',got:S_.kos===0},{id:'hourglass',name:'Swift Path',got:S_.time<=3600},{id:'target',name:'Perfect Timing',got:S_.atk>=3&&S_.nice/S_.atk>=.9},{id:'ghost',name:'Unseen',got:!!C3.gfOut&&R.spotted===0}];}
+function bestCh3Keepsake(){const p=readProg();return (p.ch3&&p.ch3.keepsake)||null;}
 const RESCH={
   prologue:{end:'End of Prologue',done:'Prologue Complete',seal:'APPRENTICE',keepFor:'Keepsake for Chapter 1',file:'lums-magic-shop-prologue.png',share:'the Prologue',
     score:()=>prologueScore(),badges:R=>earnedBadges(R),keep:st=>keepsakeFor(st),record:(s,b,k)=>recordPrologue(s,b,k),best:()=>bestKeepsake(),
@@ -135,7 +147,14 @@ const RESCH={
       ['Timed strikes landed',S_.atk?Math.round(R.strike*100)+'%':'—'],['Enemy attacks guarded',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies defeated',String(S_.kills)],['Items used',String(S_.items)],
       ['Damage taken',String(S_.dmg)],['Times knocked out',String(S_.kos)],['Battles fled',String(S_.flees)]],
     gold:(k,R)=>(k==='Snakeskin gear found'&&R.snake===5)||(k==='Hidden places found'&&R.places===C2PLACES.length),
-    card:(R,S_)=>[['Time',fmtTime(S_.time)],['Snakeskin gear',`${R.snake}/5`],['Timed strikes',S_.atk?Math.round(R.strike*100)+'%':'—'],['Guards',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies',String(S_.kills)],['Steps',S_.steps.toLocaleString()]]}};
+    card:(R,S_)=>[['Time',fmtTime(S_.time)],['Snakeskin gear',`${R.snake}/5`],['Timed strikes',S_.atk?Math.round(R.strike*100)+'%':'—'],['Guards',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies',String(S_.kills)],['Steps',S_.steps.toLocaleString()]]},
+  ch3:{end:'End of Chapter 3',done:'Chapter 3 Complete',seal:'WITCH',keepFor:'Keepsake for Chapter 4',file:'lums-magic-shop-chapter-3.png',share:'Chapter 3',
+    score:ch3Score,badges:ch3Badges,keep:()=>null,record:(s,b,k)=>recordChapterProg('ch3',s,b,k),best:bestCh3Keepsake,
+    rows:(R,S_)=>[['Time to complete',fmtTime(S_.time)],['Steps taken',S_.steps.toLocaleString()],['Gobo gear found',`${R.gear} / 4`],['Times spotted by gobos',String(R.spotted)],
+      ['Timed strikes landed',S_.atk?Math.round(R.strike*100)+'%':'—'],['Enemy attacks guarded',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies defeated',String(S_.kills)],['Items used',String(S_.items)],
+      ['Damage taken',String(S_.dmg)],['Times knocked out',String(S_.kos)],['Battles fled',String(S_.flees)]],
+    gold:(k,R)=>(k==='Gobo gear found'&&R.gear===4)||(k==='Times spotted by gobos'&&R.spotted===0),
+    card:(R,S_)=>[['Time',fmtTime(S_.time)],['Gobo gear',`${R.gear}/4`],['Spotted',String(R.spotted)],['Timed strikes',S_.atk?Math.round(R.strike*100)+'%':'—'],['Guards',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies',String(S_.kills)]]}};
 function earnedBadges(R){const S_=STATS;return [{id:'treasure',name:'Treasure Hunter',got:R.fnd>=HIDDEN.length},{id:'shield',name:'Untouchable',got:S_.kos===0},{id:'hourglass',name:'Quick Study',got:S_.time<=1200},{id:'target',name:'Perfect Timing',got:S_.atk>=3&&S_.nice/S_.atk>=.9},{id:'crown',name:'Royal Slayer',got:!!S_.kingSlain}];}
 function keepsakeFor(st){return st>=5?{id:'mooncharm',name:"Lum's Moon Charm",tier:3}:st>=4?{id:'moonmint',name:'Silver Moonmint Sprig',tier:2}:st>=3?{id:'duskflower',name:'Pressed Duskberry Blossom',tier:1}:null;}
 /* Chapter 1 opens with the best keepsake ever earned in the Prologue already in the Charm slot */

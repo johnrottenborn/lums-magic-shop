@@ -34,7 +34,6 @@ const GFR={
     gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
   52:{key:'horn',entry:[1000,735],hides:[[328,585,30,18],[1220,700,45,20]],
     gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
-const GOBO5=['gfhood','gftunic','gfboots','gfpouch','gfsword'];   /* Chapter 3's five-piece collection (for its results card, still to come) */
 function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
 const GF_CELL={x0:383,x1:550,y0:430,y1:504};   /* the open cell in the dungeon */
 const GOBO_MAP={garcher:['goblinarcher_map',240,206,'side','run',4,6],grock:['goblinrock_map',250,222,'side','run',4,6],goblin:['goblin',250,225,'walk','run',4,4]};
@@ -93,7 +92,7 @@ function gfGoboStep(g,dt){g.ph+=dt;g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0
   if(g.beat){if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}g.hx=g.x;g.hy=g.y;return;}
   if(g.posts){const P=g.posts[g.pi];if(g.wait>0){g.wait-=dt;g.mv=0;g.face=P[2];if(g.wait<=0)g.pi=(g.pi+1)%g.posts.length;}else{if(gfWalkTo(g,P[0],P[1],g.sp,dt)){g.wait=P[3];g.face=P[2];}}g.hx=g.x;g.hy=g.y;return;}
   if(g.post){g.face0=g.face0||g.face;g.wait-=dt;if(g.wait<=0){g.wait=g.turn;g.face=-g.face;}}}
-function gfFight(g){g.alert=.6;g.fought=1;GF.fightT=GF.t;lum.vx=lum.vy=0;try{sfxEncounter&&sfxEncounter();}catch(e){}
+function gfFight(g){g.alert=.6;g.fought=1;C3.gfSpotted=(C3.gfSpotted||0)+1;   /* counted on Chapter 3's results card */GF.fightT=GF.t;lum.vx=lum.vy=0;try{sfxEncounter&&sfxEncounter();}catch(e){}
   if(g.st==='sleep'){g.st='patrol';g.hx=g.x;g.hy=g.y;}
   const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};setTimeout(()=>startEncounter(gg,'normal'),450);}
 function gfLeave(gs,ex,ey){for(const g of gs){if(g.st==='gone')continue;g.st='leave';g.ex=ex;g.ey=ey;g.wait=0;}}
@@ -120,12 +119,14 @@ function gfThrow(){if(!gfPebOn()||!gfFree()||GF.cut||(GF.pcd||0)>0)return;GF.pcd
   GF.peb.push({x0:lum.x,y0:lum.y-50*k,x1:tx,y1:ty,t:0});lum.state='interact';lum.at=0;}
 function gfPebStep(dt){GF.pcd=Math.max(0,(GF.pcd||0)-dt);for(const p of GF.peb){p.t+=dt/.45;if(p.t>=1&&!p.done){p.done=1;try{sfxPebble();}catch(e){}GF.rings.push({x:p.x1,y:p.y1,t:0});gfNoise(p.x1,p.y1);}}
   GF.peb=GF.peb.filter(p=>!p.done);for(const r of GF.rings)r.t+=dt;GF.rings=GF.rings.filter(r=>r.t<.9);}
-function gfBtn(){const r=clamp(W*.07,24,32);return {x:W-r-16,y:H-r*2-150,r};}
-function gfBtnHit(x,y){if(!gfPebOn()||MENU.open||DLG.active)return false;const b=gfBtn();return Math.hypot(x-b.x,y-b.y)<b.r+8;}
-function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('crockegg'),cd=(GF.pcd||0)/.9;ctx.save();ctx.globalAlpha=DLG.active?.35:.92;
-  ctx.fillStyle='rgba(20,18,26,.62)';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.stroke();
-  if(im)ctx.drawImage(im,b.x-b.r*.55,b.y-b.r*.62,b.r*1.1,b.r*1.0);if(cd>0){ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,b.r,-Math.PI/2,-Math.PI/2+TAU*cd);ctx.fill();}
-  ctx.fillStyle='#f2ead8';ctx.font=`700 ${Math.round(b.r*.36)}px Georgia,serif`;ctx.textAlign='center';ctx.fillText(STICKUI.touch?'Pebble':'Pebble (Q)',b.x,b.y+b.r+14);ctx.restore();}
+function gfBtn(){const r=clamp(W*.07,24,32);return {x:W-r-14,y:H-r*.8-18,r};}   /* bottom-right corner */
+function gfBtnHit(x,y){if(!gfPebOn()||MENU.open||DLG.active)return false;const b=gfBtn();return Math.hypot(x-b.x,(y-b.y)*1.2)<b.r+10;}
+function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('crockegg'),cd=(GF.pcd||0)/.9,press=cd>.7?(cd-.7)/.3:0;ctx.save();ctx.globalAlpha=DLG.active?.35:cd>0?.55+.45*(1-cd):1;
+  ctx.translate(b.x,b.y+press*3);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,b.r*.62,b.r*1.05,b.r*.28,0,0,TAU);ctx.fill();   /* a pebble resting on the ground, from the designer's rock art */
+  if(im&&im.width){const h=b.r*2.2,w=h*im.width/im.height;ctx.save();ctx.translate(0,b.r*.05);ctx.rotate(-1.45);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}   /* the rock lying on its side */
+  else{ctx.fillStyle='#9a958a';ctx.beginPath();ctx.ellipse(0,0,b.r,b.r*.72,0,0,TAU);ctx.fill();}
+  if(!STICKUI.touch){ctx.globalAlpha=.9;ctx.fillStyle='rgba(20,16,26,.7)';ctx.beginPath();ctx.arc(-b.r*.95,-b.r*.55,10,0,TAU);ctx.fill();ctx.fillStyle='#f2ead8';ctx.font='700 12px Georgia,serif';ctx.textAlign='center';ctx.fillText('Q',-b.r*.95,-b.r*.55+4);}
+  ctx.restore();}
 
 /* ---- the update for rooms 44–52 ---- */
 function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);
