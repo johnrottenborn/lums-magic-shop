@@ -1071,7 +1071,7 @@ const CASES = {
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); } };
     await g_(() => { const g = window.__g; g.startChapter2(); g.c2Skip(); g.WB10.st = 2; g.chPlaytestBreezeway(); g.C2.lumaMet = 1; g.enterBreezevale(); g.enterDun(27, 900, 710, 1); }); await wait(1300);
     await g_(() => window.__g.NEAR.onInteract()); await wait(400);
-    check(await g_(() => window.__g.DLG.lines[0][0] === 'Jak' && /Sea Serpent/.test(window.__g.DLG.lines[0][1])), 'without a Sea Snake Skin Jak should talk about hunting the Sea Serpent');
+    check(await g_(() => window.__g.DLG.lines[1][0] === 'Jak' && /Sea Serpent/.test(window.__g.DLG.lines[1][1])), 'without a Sea Snake Skin Jak should talk about hunting the Sea Serpent');
     await end();
     check(await g_(() => !window.__g.jak2In()), 'Jak should not join without the skin');
     await g_(() => { const g = window.__g; g.MATS.snakeskin = 1; g.BAG.push('snakeskin'); g.NEAR.onInteract(); }); await wait(400); await end(); await wait(400);
@@ -1088,7 +1088,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.startChapter2(); g.c2Skip(); g.WB10.st = 2; g.chPlaytestBreezeway(); g.leaveOverlook(); window.__noFoes = setInterval(() => g.THFOES.forEach(f => f.dead = 1), 50); }); await wait(600);
     check(await g_(() => { const g = window.__g; return !g.bwFree(g.BWX + g.BRUIN.x, g.BWY + g.BRUIN.ay - 100); }), 'the way north through the archway should be shut before Jak shows it');
     await g_(() => { const g = window.__g; g.C2.jak = 1; g.PARTY_ORDER.includes('jak') || g.PARTY_ORDER.push('jak'); g.lum.x = g.BWX + g.BRUIN.x + 40; }); await wait(700);
-    check(await g_(() => window.__g.DLG.active && window.__g.DLG.lines[0][0] === 'Jak' && /secret way/.test(window.__g.DLG.lines[0][1])), 'Jak should stop Lum by the archway');
+    check(await g_(() => window.__g.DLG.active && window.__g.DLG.lines[0][0] === 'Jak' && /hidden passage/.test(window.__g.DLG.lines[0][1])), 'Jak should stop Lum by the archway');
     await end();
     check(await g_(() => { const g = window.__g; return g.C2.ruinWay && g.bwFree(g.BWX + g.BRUIN.x, g.BWY + g.BRUIN.ay - 100) && g.bwFree(g.BWX + g.BRUIN.x, g.BWY + g.BRUIN.ey + 20); }), 'after Jak shows it, Lum should be able to walk north through the archway');
     await g_(() => { const g = window.__g; g.lum.x = g.BWX + g.BRUIN.x; g.lum.y = g.BWY + g.BRUIN.ey + 14; }); await wait(900);
@@ -1330,15 +1330,15 @@ const CASES = {
     await g_(() => { const g = window.__g; g.C2.jak = 1; g.C2.maiGlimpse = 0; g.DFOES.forEach(f => { f.calm = 99; f.x = -999; }); g.enterDun(35, 660, 700, -1); setInterval(() => g.DFOES.forEach(f => { f.calm = 99; f.x = -999; }), 30); }); await wait(2600);
     await p.screenshot({ path: path.join(SHOTS, `mai-glimpse-${vp}.png`) });
     for (let i = 0; i < 60 && !await g_(() => window.__g.C2.maiGlimpse); i++) await wait(150); await wait(200);
-    { const t = await all(); check(/Did someone/.test(t) && /Jak:/.test(t), 'a pale figure should appear in ruins room 4 and Lum should notice: ' + t); } await end();
+    { const t = await all(); check(/spirits are unable to rest/.test(t), 'a pale figure should appear in ruins room 4 and Lum should notice: ' + t); } await end();
     check(await g_(() => window.__g.C2.maiGlimpse === 1), 'the glimpse of Mai should only happen once');
-    await g_(() => window.__g.hydraBase()); await wait(200); check(/Four figures/.test(await all()), "the hydra's base should show the four figures"); await end();
+    await g_(() => window.__g.hydraBase()); await wait(200); check(/Figures are carved/.test(await all()), "the hydra's base should show the four figures"); await end();
     for (let i = 0; i < 4; i++) {
       await g_((i) => window.__g.isInspect(i), i); await wait(200);
-      const t = await all(); check(/\?\?\?:/.test(t) && t.split('|').length >= 3, `inspect spot ${i} should tell more and a faint voice should answer: ${t}`); await end();
+      const t = await all(); check(/\?\?\?:/.test(t) && t.split('|').length >= 2, `inspect spot ${i} should tell more and a faint voice should answer: ${t}`); await end();
     }
     await g_(() => { const g = window.__g; g.C2.lumaMet = 0; g.C2.maiJoined = 0; g.lumaTalk(); }); await wait(200);
-    check(/not felt in a very long time/.test(await all()), 'Sage Luma should pause over someone at the ruins'); await end();
+    check(/She who still lingers/.test(await all()), 'Sage Luma should pause over someone at the ruins'); await end();
   },
   async 'spellbook-moves'(p) {
     // the spellbook as a book: party tabs on top, spine and page edges, and a Moves page for each hero (Lum's powders, Jak's trap, combos, guard)
@@ -1850,13 +1850,13 @@ const CASES = {
     await g_(() => { const g = window.__g; g.startChapter2(); g.c2Skip(); }); await wait(1000);
     await g_(() => { const g = window.__g; g.WB10.st = 2; g.chPlaytestBreezeway(); Object.assign(g.C2, { lumaMet: 1, jak: 1, maiJoined: 1, jakLeft: 0 }); g.PARTY_ORDER.includes('jak') || g.PARTY_ORDER.push('jak'); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); g.enterBreezevale(); });
     for (let i = 0; i < 30 && !await g_(() => window.__g.DLG.active); i++) await wait(250);
-    check(await g_(() => window.__g.DLG.active && /Sage Luma/.test(window.__g.DLG.lines.map(l => l[1]).join(' ')) && /harbor/.test(window.__g.DLG.lines.map(l => l[1]).join(' '))), 'Jak should send Lum to Sage Luma and talk of the harbor town');
+    check(await g_(() => window.__g.DLG.active && /Sage Luma/.test(window.__g.DLG.lines.map(l => l[1]).join(' ')) && /passage north/.test(window.__g.DLG.lines.map(l => l[1]).join(' '))), 'Jak should send Lum to Sage Luma and talk of sailing north');
     await p.screenshot({ path: path.join(SHOTS, `jak-leaves-${vp}.png`) });
     await end(); await wait(1200);
     check(await g_(() => { const g = window.__g; return g.C2.jakLeft && !g.jak2In() && !g.PARTY_ORDER.includes('jak') && g.JKLEAVE.t > 0; }), 'Jak should leave the party and walk off');
     await p.screenshot({ path: path.join(SHOTS, `jak-walks-home-${vp}.png`) });
     await g_(() => window.__g.jakTalk()); await wait(200);
-    check(await g_(() => /harbor/.test(window.__g.DLG.lines[0][1])), 'at home Jak should talk about the harbor town'); await end();
+    check(await g_(() => /journey of my own/.test(window.__g.DLG.lines[0][1])), 'at home Jak should say he has a journey of his own'); await end();
   },
   async 'world-reactions'(p) {
     // after the rain stops the townsfolk have new lines; Amroth and Alma greet Jak, then react after the ruins
@@ -1874,17 +1874,15 @@ const CASES = {
     await g_(() => window.__g.bvGirlTalk()); await wait(200); check(/rain stopped/.test(await first()), 'the townsgirl should notice the rain has stopped'); await end();
     await g_(() => { const g = window.__g; g.innRest(g.BVNPC.find(n => n.name === 'Innkeeper')); }); await wait(200); check(/dry for once/.test(await first()), 'the innkeeper should notice Lum is dry'); await end();
     await g_(() => { const g = window.__g; g.CHOICE && (g.CHOICE.on = false); g.HST.st = 7; Object.assign(g.C2, { babyGrow: 0, maiJoined: 0, homeMai: 0, babyN: 0, venom: 1, lumaMet: 1, rainDone: 0, jak: 0, ruinsIn: 0, wraithBeat: 0 }); g.almaTalk(); }); await wait(200);
-    check(/outgrown the basket/.test(await first()) && /needs a name/.test(await first()), 'after Lum meets Sage Luma, Alma should talk about the baby growing and his name'); await end();
+    check(/outgrown the basket/.test(await first()) && /proper name/.test(await first()), 'after Lum meets Sage Luma, Alma should talk about the baby growing and his name'); await end();
     await g_(() => { const g = window.__g; g.C2.rainDone = 1; g.almaTalk(); }); await wait(200);
-    check(/laughed at the sun/.test(await first()), 'after the rain stops, Alma should have a new baby comment'); await end();
+    check(/crawled right to the window/.test(await first()), 'after the rain stops, Alma should have a new baby comment'); await end();
     await g_(() => { const g = window.__g; g.C2.jak = 1; g.hsBabyGrow(); }); await wait(200);
-    { const t = await first(); check(/companion/.test(t) && /Jak\. Explorer/.test(t) && /bare hands/.test(t), 'Amroth and Alma should greet Jak, then talk about the baby: ' + t); } await end();
+    { const t = await first(); check(/companion/.test(t) && /bare hands/.test(t), 'Amroth and Alma should greet Jak, then talk about the baby: ' + t); } await end();
     await g_(() => { const g = window.__g; g.C2.ruinsIn = 1; g.hsBabyGrow(); }); await wait(200);
-    check(/lifted my shield/.test(await first()) && /Ember/.test(await first()), 'after the ruins open up, Amroth and Alma should talk about the baby again'); await end();
-    await g_(() => { const g = window.__g; g.C2.wraithBeat = 1; g.hsBabyGrow(); }); await wait(200);
-    check(/first word/.test(await first()), 'after the Wraith Lord, the baby says his first word'); await end();
+    check(/lifted my shield/.test(await first()) && /settled on a name/.test(await first()), 'after the ruins open up, Amroth and Alma should talk about the baby again'); await end();
     await g_(() => { const g = window.__g; g.C2.maiJoined = 1; g.hsBabyGrow(); }); await wait(200);
-    check(/Brighter/.test(await first()) && /Mai/.test(await first()), 'after the ruins Alma and Amroth should react to Mai'); await end();
+    check(/brighter/.test(await first()) && /Mai/.test(await first()), 'after the ruins Alma and Amroth should react to Mai'); await end();
     check(await g_(() => window.__g.C2.homeMai === 1), 'the after-the-ruins talk should only play once');
   },
   async 'ch2-ending'(p) {
@@ -1895,8 +1893,10 @@ const CASES = {
     check(await g_(() => window.__g.ch2Score().snake === 0), 'with no snakeskin gear the count should be 0');
     await g_(() => { const g = window.__g; for (const id of ['taipanhat', 'serpentarmor', 'wbboots', 'serpentcharm', 'serpentpouch']) g.BAG.includes(id) || g.BAG.push(id); Object.assign(g.STATS, { time: 2400, atk: 20, nice: 19, foeAtk: 10, guards: 9, kos: 0 }); g.C2.wraithBeat = 1; });
     check(await g_(() => window.__g.ch2Score().snake === 5 && window.__g.ch2Score().stars === 5), 'all five snakeskin pieces and a clean run should give 5 stars');
-    await g_(() => window.__g.lumaTalk()); await wait(300);
-    check(await g_(() => window.__g.DLG.active && window.__g.DLG.lines[0][0] === 'Sage Luma' && /not alone/.test(window.__g.DLG.lines[0][1])), 'Sage Luma should begin the chapter\'s last talk');
+    await g_(() => { const g = window.__g, n = g.BVNPC.find(n => n.name === 'Sage Luma'); g.lum.x = n.x; g.lum.y = n.y + 90; g.bvNpcTalk(n); }); await wait(1400);
+    await p.screenshot({ path: path.join(SHOTS, `ch2-ending-luma-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, n = g.BVNPC.find(n => n.name === 'Sage Luma'); return n.x < n.x0 - 60 && g.lum.face === -1; }), 'Sage Luma should step left and Lum should turn to face her');
+    check(await g_(() => window.__g.DLG.active && window.__g.DLG.lines[0][0] === 'Sage Luma' && /another presence/.test(window.__g.DLG.lines[0][1])), 'Sage Luma should begin the chapter\'s last talk');
     await end(); await wait(3500); await p.screenshot({ path: path.join(SHOTS, `ch2-ending-title-${vp}.png`) });
     await wait(9000);
     check(await g_(() => window.__g.RESULTS.ch === 'ch2' && window.__g.C1RES.t > 6.5 && window.__g.RESULTS.r && window.__g.RESULTS.r.stars === 5), 'the Chapter 2 results card should show 5 stars');
@@ -1915,7 +1915,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.lum.x = g.ISX + g.IS_MAI.x; g.lum.y = g.ISY + g.IS_MAI.y + 90; }); await wait(600);
     await p.screenshot({ path: path.join(SHOTS, `island-mai-${vp}.png`) });
     await g_(() => window.__g.maiTalk()); await wait(200); await end(); await wait(3800);
-    check(await g_(() => window.__g.C2.maiJoined && /She's here/.test(window.__g.DLG.lines[0][1])), 'Mai should join with Lum');
+    check(await g_(() => window.__g.C2.maiJoined && /feel her presence/.test(window.__g.DLG.lines[0][1])), 'Mai should join with Lum');
     await end();
     check(await g_(() => /Sage Luma/.test(window.__g.GOAL.text)), 'the task should send Lum back to Sage Luma');
   },

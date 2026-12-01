@@ -52,18 +52,18 @@ function hsRest(){if(HST.st!==3){say("A big bed under a patchwork quilt.");retur
   setTimeout(()=>{hsGoal('Go downstairs');},1500);});}
 /* the morning: Alma waits downstairs */
 function hsMorningTalk(){HST.st=5;hsGoal('Speak with Alma');}   /* she waits by the fire; Lum goes to her */
-function hsMorningAlma(){WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;talk([['Alma',"Good morning, Lum."]],false,hsHug);}
+function hsMorningAlma(){WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;talk([['Alma',"Good morning, Lum. Did you sleep well?"]],false,hsHug);}
 function hsHug(){
-  setTimeout(()=>talk([['Lum',"Thank you for letting me rest."],['Alma',"You almost slept the day away!"],
-    ['Lum',"I feel responsible for what has happened. Fokalur has my apprentice… I must go after him."],['Alma',"My sister will know more. Go and see her."],['Alma',"But there's no need to rush off. The Evergreen Grove just south of here has berries and herbs. Gather what you need."],['Alma',"And you can rest here as long as you need before you leave."],
-    ['Alma',"Amroth is outside. Go and speak with him before you leave."]],false,()=>{HST.st=6;WEVENT.on=false;GOAL.tag='';GOAL.text='';}),400);}
+  setTimeout(()=>talk([['Lum',"Better than I have in days. Thank you for taking me in."],['Alma',"You're quite welcome. I was beginning to think we'd have to bring breakfast up to you!"],
+    ['Lum',"I wish I could stay longer, but... I can't rest knowing Cosmic is out there with Fokalur."],['Alma',"Oh, Lum... I understand. I only wish there were more we could do."],['Alma',"My sister lives in Breezevale. She's a wise Sage named Luma. If anyone knows how to stop Fokalur, it would be her."],['Lum',"Thank you, Alma. I will seek out your sister."],['Alma',"There's no need to rush off empty-handed. The Evergreen Grove south of here is full of useful herbs and berries."],['Alma',"And remember, Lum... there's always a warm fire and a bed waiting for you here."],
+    ['Alma',"Amroth is outside. You should speak with him before you go."]],false,()=>{HST.st=6;WEVENT.on=false;GOAL.tag='';GOAL.text='';}),400);}
 /* outside in the morning: Amroth by the pond */
 const HSAMR={x:0,y:0};
 function hsAmrPos(){if(CH>=3)return c3AmrPos();const [x,y]=pierPt(330,118);return [HOMEX+x,HOMEY+y];}   /* out at the end of the fishing pier */
 function hsAmrTalk(){if(CH>=3){c3AmrTalk();return;}if(HST.st<6)return;if(HST.st>6){say("Follow the coast east to Breezevale Cove.");return;}
-  talk([['Amroth',"Good morning, Lum."],['Amroth',"I must stay here and protect Alma and the baby, in case the demons come."],
-    ['Amroth',"You are more than capable. You can make it to Breezevale on your own and seek guidance from Sage Luma."],
-    ['Amroth',"I’ve opened the gate. The grove beyond it is a good place to gather what you need before the long road."],['Amroth',"Come back and rest whenever you like. Then follow the coast east."]],false,()=>{HST.st=7;hsGoal('Follow the coast east to Breezevale Cove');});}
+  talk([['Amroth',"Good morning, Lum. Feeling better?"],['Lum',"Much better. But I can't stay. I must find Cosmic. I'm heading to Breezevale to seek answers."],['Amroth',"I know you'll find him. Our hope is with you."],['Amroth',"Don't worry about us. I'll keep Alma and the little one safe."],
+    ['Amroth',"Alma told you about her sister, I presume? Sage Luma may know something of Fokalur."],
+    ['Amroth',"I've opened the gate for you. The grove beyond is a good place to gather supplies before the journey."],['Amroth',"When you're ready, follow the coast east to Breezevale. The path west leads to haunted ruins... and that's no place to wander alone."],['Amroth',"And Lum... don't carry the weight of the world alone. You have friends here."]],false,()=>{HST.st=7;hsGoal('Follow the coast east to Breezevale Cove.');});}
 function updateHomeStory(dt){HST.t+=dt;updateC3(dt);
   if(SCENE==='thorn'&&inHome()&&C2.joined&&!HST.st)hsArrive();
   /* chimney smoke */
@@ -98,27 +98,27 @@ function hsHome2(){return HST.st>=7&&(typeof jak2In==='function'&&jak2In()||CH>=
 /* the baby grows far too fast: after each Chapter 2 milestone Alma (and Amroth, once he is home) have something new to say, and they are still deciding on his name.
    Only the newest unlocked stage plays (`C2.babyN` = stages seen). Placeholder lines for the designer to revise */
 const BABY=[
-  {need:()=>C2.lumaMet,lines:[['Alma',"He's already outgrown the basket Amroth wove for him."],['Alma',"We can't keep calling him \"the baby\". He needs a name."],['Lum',"Any ideas?"],['Alma',"Amroth wants something strong. I want something gentle. We'll see who wins."]]},
-  {need:()=>C2.rainDone,lines:[['Alma',"When the rain stopped, he crawled to the window and laughed at the sun."],['Alma',"Crawled, Lum. He isn't even a month old."],['Alma',"Amroth suggested \"Brannoc\" this morning. I told him it sounds like a sneeze."]]},
-  {need:()=>C2.jak,lines:[['Amroth',"You've found a companion. Good. The roads past the grove are no place to walk alone."],['Jak',"Jak. Explorer, mostly. Lost, sometimes."],['Alma',"Any friend of Lum's is welcome by our fire."],['Alma',"And welcome back, Lum."],['Amroth',"The baby seems to be growing already."],['Alma',"He caught a fish with his bare hands!"],['Amroth',"Right out of the pond. I've never seen anything like it."],['Amroth',"A boy with a grip like that deserves a strong name. Brannoc."],['Alma',"Still no."]],done:()=>{C2.babyGrow=1;}},
-  {need:()=>C2.jak&&C2.ruinsIn,lines:[['Amroth',"He lifted my shield this morning. My shield, Lum. I can barely lift it some days."],['Alma',"He's walking now. Running, really. I think I preferred the fish."],['Alma',"I've been thinking of \"Ember\"… for how we found him."],['Amroth',"Ember. Hm… I'll think on it."]]},
-  {need:()=>C2.jak&&C2.wraithBeat,lines:[['Alma',"He's talking now, Lum. Whole words."],['Amroth',"Mostly he asks where you went."],['Alma',"He stands at the door and says \"Lum\". It was his very first word."],['Lum',"…Really?"],['Amroth',"We've almost settled on a name. Almost."]]},
-  {need:()=>C2.maiJoined,lines:[['Alma',"Lum… you look different. Brighter, somehow."],['Lum',"I met someone in the island ruins. Her name was Mai."],['Amroth',"The island ruins? No one has set foot there in an age."],['Alma',"Go to my sister, Lum. Sage Luma will know what this means."],['Alma',"He stood at the window all day, as if he knew you were coming."],['Amroth',"When you come home, we'll tell you his name. We've nearly agreed."]],done:()=>{C2.homeMai=1;}}];
+  {need:()=>C2.lumaMet,lines:[['Alma',"He's outgrown the basket already! We'll have to find him a proper name."],['Lum',"Have you thought of one?"],['Alma',"Amroth wants something strong. I want something sweet. We're still deciding!"]]},
+  {need:()=>C2.rainDone,lines:[['Alma',"When the sun came out, he crawled right to the window and laughed!"],['Alma',"Crawled, Lum! He's only a few weeks old!"]]},
+  {need:()=>C2.jak,lines:[['Amroth',"You've found yourself a companion. Good. The roads ahead are safer with friends."],['Alma',"Welcome home, Lum. There's always room by our fire."],['Amroth',"The little one has quite a grip. He caught a fish with his bare hands!"],['Alma',"Right out of the pond! I've never seen anything like it."],['Amroth',"A boy that strong deserves a strong name!"]],done:()=>{C2.babyGrow=1;}},
+  {need:()=>C2.jak&&C2.ruinsIn,lines:[['Amroth',"He lifted my shield this morning!"],['Alma',"And now he's walking! I can barely keep up with him."],['Alma',"I think it's time we settled on a name."]]},
+  {need:()=>false,lines:[]},   /* (the stage after the Wraith Lord was cut in the designer's rewrite; kept empty so saved stage counts still line up) */
+  {need:()=>C2.maiJoined,lines:[['Alma',"Lum... something about you has changed. You seem brighter."],['Lum',"I met someone in the island ruins. Her name was Mai."],['Amroth',"Mai? No one's ventured into those ruins in generations."],['Alma',"You must return to my sister. She'll know what this means."],['Amroth',"When you come home again, we'll have a name for our little one. I promise."]],done:()=>{C2.homeMai=1;}}];
 function babyNext(){if(C2.babyN==null)C2.babyN=C2.homeMai?6:C2.babyGrow?3:0;for(let i=BABY.length-1;i>=C2.babyN;i--)if(BABY[i].need())return i;return -1;}
 function babyTalk(i){lum.state='idle';lum.vx=lum.vy=0;const b=BABY[i];talk(b.lines.filter(l=>l[0]!=='Amroth'&&l[0]!=='Jak'||hsHome2()),false,()=>{C2.babyN=i+1;b.done&&b.done();});}
 function hsBabyGrow(){lum.state='idle';lum.vx=lum.vy=0;const i=babyNext();if(i>=0){babyTalk(i);return;}
-  talk([['Amroth',C2.maiJoined?"Sage Luma is waiting for you. Go safely.":"Take care out there, both of you."]]);}
+  talk([['Amroth',C2.maiJoined?"Go to Sage Luma, Lum. I think she has answers waiting for you.":"Take care out there, Lum. We'll be waiting."]]);}
 function almaTalk(){if(CH>=3){c3AlmaTalk();return;}if(HST.st===3){hsBabyAdmire();return;}if(HST.st===5){hsMorningAlma();return;}if(HST.st<6)return;if(hsHome2()&&!(!C2.venom&&(MATS.venomvine||0)>0)){hsBabyGrow();return;}if(!C2.venom&&(MATS.venomvine||0)>0){WEVENT.on=true;ALMA.face=lum.x<ALMA.x?-1:1;lum.face=-ALMA.face;
-    talk([['Alma',"Is that Venomvine? Careful, its sap stings."],['Alma',"My sister taught me a trick with it when we were young. Grind the vine fine at a fire and it makes a powder that strikes, then leaves a poison behind."],
-      ['Alma',"Here, let me show you."]],false,()=>{learnVenom();setTimeout(()=>talk([['Lum',"Poison Powder… Thank you, Alma!"],['Alma',"Feel free to mix it by the fire, right here."]],false,()=>{WEVENT.on=false;}),900);});return;}
+    talk([['Alma',"Is that Venomvine? Careful, dear. Its sap can give you quite a sting!"],
+      ['Alma',"Here, let me show you how to prepare it."]],false,()=>{learnVenom();setTimeout(()=>talk([['Lum',"Poison Powder! That's wonderful. Thank you, Alma!"],['Alma',"You're welcome, dear. You can mix it right here by the fire whenever you need."]],false,()=>{WEVENT.on=false;}),900);});return;}
   {const bi=babyNext();if(bi>=0){babyTalk(bi);return;}}
-  talk([['Alma',C2.venom?"Remember, Venomvine makes Poison Powder. Feel free to mix by the fire!":HST.st<7?"Amroth is outside by the pond. Go and speak with him.":"Safe travels, Lum. My sister will help you, I know it."]]);}
+  talk([...(C2.venom?[['Alma',"Remember, dear, Venomvine makes Poison Powder. The fire is all yours!"]]:HST.st<7?[['Alma',"Gather what you need from the Evergreen Grove. The journey to Breezevale is a long one."],['Alma',"And don't forget, you're always welcome here, Lum."]]:[['Alma',"Safe travels, Lum. My sister will help you. I know she will."]])]);}
 function learnVenom(quiet){if(C2.venom)return;C2.venom=1;POWDER_LIST.push(['venom','Poison Powder','1–3 damage · poisons 1–3 turns','venom']);RECIPES.push({id:'venom',name:'Poison Powder',out:4,outMax:6,desc:'1–3 damage · poisons 1–3 turns',need:{venomvine:2}});
   if(quiet)return;learnBanner('Lum learned Poison Powder!');}
 /* Healing Potion Potency: Healing Potions heal twice as much (healRoll). Learned from the book in underground ruins room 2 */
 function learnPotency(quiet){if(C2.potency)return;C2.potency=1;if(quiet)return;learnBanner('Lum learned Healing Potion Potency!');}
 function ruinsBook(){if(C2.potency){say("An old alchemist's book, its pages swollen with damp.");return;}lum.state='idle';lum.vx=lum.vy=0;
-  talk([['Lum',"An old alchemist's book… The pages are swollen with damp, but I can still read some of it."],['Lum',"A way to brew Healing Potions twice as strong!"]],false,()=>{learnPotency();setTimeout(()=>talk([['Lum',"My Healing Potions will heal twice as much now."]]),900);});}
+  talk([['Lum',"An old alchemist's book… The pages are swollen with damp, but I can still read some of it."],['Lum',"Fascinating!"]],false,()=>{learnPotency();setTimeout(()=>talk([['Lum',"My Healing Potions will heal twice as much now."]]),900);});}
 
 /* the loft bed: ask first; resting passes the night and heals everyone */
 function hsBed(){if(HST.st<3){say("A big bed under a patchwork quilt.");return;}

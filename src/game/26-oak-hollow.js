@@ -181,7 +181,7 @@ function setupDun(){DUNINT.length=0;const r=DUN.room,D=(x,y,reach,fn)=>DUNINT.pu
   if(r===26){D(330,758,100,()=>goScene(()=>leaveBVHouse(3)));DUNINT.push({x:540,y:612,reach:95,fire:true,onInteract:()=>{if(canLumMix())openMix();else say("A little iron stove, warm and ticking.");}});   /* the stove: Lum can mix here */for(const n of BVNPC)if(n.room===26)DUNINT.push({x:n.x,y:n.y+10,reach:95,onInteract:()=>bvNpcTalk(n)});}
   if(r===29){D(690,750,90,()=>goScene(leaveSanctuary));D(700,592,95,()=>dunGo(30,470,725,1));}
   if(r===30){D(470,748,95,()=>dunGo(29,700,612,1));D(814,360,40,()=>dunGo(31,690,728,1));}   /* the far door at the top of the stair, to the altar chamber */
-  if(r===31){D(690,755,70,()=>dunGo(30,812,372,1));for(const n of BVNPC)if(n.room===31)DUNINT.push({x:n.x,y:n.y+10,reach:100,onInteract:()=>bvNpcTalk(n)});}
+  if(r===31){D(690,755,70,()=>dunGo(30,812,372,1));for(const n of BVNPC)if(n.room===31&&n.x0!=null)n.x=n.x0;for(const n of BVNPC)if(n.room===31)DUNINT.push({x:n.x,y:n.y+10,reach:100,onInteract:()=>bvNpcTalk(n)});}
   if(r===32&&!C2.ruinsIn){C2.ruinsIn=1;hsGoal('Explore the underground ruins');}
   if(r===32){D(318,566,75,()=>goScene(leaveRuins));D(840,508,55,()=>dunGo(33,660,730,1));D(948,516,45,()=>dunGo(40,688,736,1));}   /* the steps back up; the way on to room 2; the small arch on the right, to the serpent pool (room 40) */
   if(r===40){D(688,756,85,()=>dunGo(32,940,532,-1));DUNINT.push({x:700,y:690,reach:80,onInteract:serpentPool});}   /* back to the tunnel; the pool */   /* the steps back up; the way on to room 2 */
@@ -336,7 +336,7 @@ function drawWorldbindAir(R){const M=wbMist(R),span=M.x1-M.x0+300;ctx.save();ctx
 /* the underground ruins (rooms 32-37, 40, 41): now and then a drop of water falls from the ceiling and plinks on the stone, and a haunted fog drifts low through every room */
 const RUINS_ROOMS=[32,33,34,35,36,37,40,41],RAIR={drops:[],next:1,room:-1};
 /* the hydra statue's base in underground ruins room 2: four figures carved holding a chain (placeholder lines) */
-function hydraBase(){lum.state='idle';lum.vx=lum.vy=0;talk([['Lum',"Four figures are carved round the statue's base, hand in hand."],['Lum',"A chain runs between them… and down into the dark."],...(C2.maiJoined?[['Lum',"Mai… was this you?"]]:[])]);}
+function hydraBase(){lum.state='idle';lum.vx=lum.vy=0;talk([['Lum',"Figures are carved round the statue's base, hand in hand."],['Lum',"A chain runs between them… and down into the dark."],...(C2.maiJoined?[['Lum',"Mai… was this you?"]]:[])]);}
 function drawRuinsAir(){const dt=1/60;if(DUN.room===41)updateVault();if(DUN.room===35)updateMaiGlimpse();if(RAIR.room!==DUN.room){RAIR.room=DUN.room;RAIR.drops.length=0;RAIR.next=.6+Math.random()*1.2;}
   RAIR.next-=dt;if(RAIR.next<=0){RAIR.next=1.2+Math.random()*2.6;for(let k=0;k<30;k++){const x=300+Math.random()*775,y=520+Math.random()*240;if(dunFree(x,y)){RAIR.drops.push({x,y,z:y-260-Math.random()*200,v:0,hit:-1});break;}}}
   ctx.save();ctx.beginPath();ctx.rect(0,0,1375,768);ctx.clip();

@@ -132,10 +132,10 @@ function chPlaytestIsle(){chPlaytestBreezeway();Object.assign(C2,{lumaMet:1,jak:
 
 /* ---- the four inspect spots: Lum learns this was a holy water temple; once all four are seen, the screen glows white and Mai is there ---- */
 /* the four inspect spots: each tells a little of the four heroes and the seal, and a faint voice (Mai) answers. Placeholder lines for the designer to revise */
-const IS_SPOTS=[[()=>[IS_FONT.x,IS_FONT.y+26],[['Lum',"A basin adorned with angels… there's still water in it, after all this time."],['Lum',"Words are carved round the rim: \"What is bound must be kept.\""],['???',"…kept… forever…"]]],
-  [()=>[IS_TOWER.x,IS_TOWER.y+40],[['Lum',"The bell tower has fallen right across the chapel door."],['Lum',"There's writing on the bell: \"Ring for the four, who keep watch without end.\""],['Lum',"Who worshiped here?"],['???',"No one rings it now…"]]],
-  [null,[['Lum',"Four statues in a half circle… their faces are worn away."],['Lum',"Each one reaches toward the centre, as if they were all holding something down."],['???',"We thought it would be our end…"]]],
-  [()=>[IS_FALLEN.x,IS_FALLEN.y+30],[['Lum',"This one has fallen. Her robes are carved with tiny figures… dozens of them."],['Lum',"They all have the same face as her."],['Lum',"Why does she look so familiar?"],['???',"So many lives… so many faces…"]]]];
+const IS_SPOTS=[[()=>[IS_FONT.x,IS_FONT.y+26],[['Lum',"An angel-carved basin... There's still water in it."],['Lum',"\"What is bound must be kept.\" Strange words..."],['???',"...Kept... forever..."]]],
+  [()=>[IS_TOWER.x,IS_TOWER.y+40],[['Lum',"\"Ring for the heroes, who keep watch...\""],['???',"No one rings for us anymore..."]]],
+  [null,[['Lum',"These statues form a circle, all reaching toward the center."],['Lum',"As if they were holding something captive..."],['???',"We thought the binding would be our end..."]]],
+  [()=>[IS_FALLEN.x,IS_FALLEN.y+30],[['Lum',"Her robes are covered in tiny figures. Dozens of them..."],['Lum',"They all bear her face. How strange..."],['???',"So many lives... So many faces..."]]]];
 const ISS={g0:-1,m0:-1,mx:0,my:0};
 function isSeen(){let n=0;for(let i=0;i<4;i++)if((C2.isl||0)>>i&1)n++;return n;}
 function isGoalCount(){if(!C2.maiSeen)hsGoal('Explore the island ruins ('+isSeen()+'/4)');}
@@ -153,20 +153,20 @@ const MAI_H=140;
 const MGL={t:-1};
 function updateMaiGlimpse(){if(DUN.room!==35||C2.maiGlimpse)return;if(MGL.t<0){if(!DLG.active&&!FADE.dir)MGL.t=0;return;}MGL.t+=1/60;const t=MGL.t-1.2;
   if(t>0&&t<2.6){const a=t<.8?t/.8:t<1.6?1:Math.max(0,1-(t-1.6));ctx.save();ctx.translate(735,500);ctx.scale(.34,.34);drawMaiFig(0,0,a*.8,'idle');ctx.restore();}
-  if(t>=2.6){C2.maiGlimpse=1;MGL.t=-1;lum.vx=lum.vy=0;talk([['Lum',"…Did someone just— ?"],...(jak2In()?[['Jak',"I didn't see anything. Just the fog."]]:[]),['Lum',"I could have sworn someone was standing there."]]);}}
+  if(t>=2.6){C2.maiGlimpse=1;MGL.t=-1;lum.vx=lum.vy=0;talk([['Lum',"The spirits are unable to rest."]]);}}
 function drawMaiFig(x,y,al,anim){const sh=maiSheet();if(!sh)return;ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x,y-MAI_H*.5,MAI_H*.6,'200,215,255',.22*al);ctx.restore();
   const yy=y+Math.sin(T*1.6)*3-6;c1Frame(ctx,'mai',anim||'idle',0,x,yy,MAI_H,false,.85*al,0);ctx.save();ctx.globalCompositeOperation='lighter';c1Frame(ctx,'mai',anim||'idle',0,x,yy,MAI_H,false,.22*al,0);ctx.restore();}   /* drawn twice, the second time added on, so she glows white through the blue cast */
 function drawMaiOW(){if(typeof C2==='undefined'||!C2.maiSeen||C2.maiJoined||ISS.m0>=0)return;const g=ISS.g0>=0?Math.min(1,(performance.now()-ISS.g0)/1000-1.1):1;if(g<=0)return;drawMaiFig(ISX+IS_MAI.x,ISY+IS_MAI.y,g,'idle');}
 THINT.push({get x(){return ISX+IS_MAI.x;},get y(){return ISY+IS_MAI.y+20;},get reach(){return inIS()&&C2.maiSeen&&!C2.maiJoined&&ISS.m0<0&&ISS.g0<0?110:-1;},onInteract:maiTalk});
 function maiTalk(){lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<ISX+IS_MAI.x?1:-1;
-  talk([['Mai',"…You came. I knew we would meet again."],['Lum',"Again? I've never been here before."],['Mai',"No… not in this life."],['Mai',"Forgive me. It has been so long since anyone walked these stones."],
-    ['Mai',"Long ago, four stood against a god. Their magic bound him… and it bound them too."],['Mai',"They were given forever. No one is meant to have forever."],['Mai',"One of them wished to live many lives. I am… only a small piece of her."],
-    ['Lum',"Fokalur… you know him."],['Mai',"A fire that hates this world. I kept watch over these ruins as long as I could."],['Mai',"I'm so tired. Let me give you what is left of me."],['Lum',"Wait… who are you?"],['Mai',"Someone who has missed you."]],false,()=>{ISS.m0=performance.now();ISS.mx=ISX+IS_MAI.x;ISS.my=ISY+IS_MAI.y;WEVENT.on=true;try{sfxGhost();}catch(e){}});}
+  talk([['Mai',"...At last. You've found your way back..."],['Lum',"Back? I've never been here?"],['Mai',"Forgive me. It's been so long since I've had someone to speak with."],
+    ['Mai',"Long ago, heroes stood against a demon god. Together, they bound him... but the magic bound them as well."],['Mai',"They were granted eternity. A cruel gift, for no one should have to live forever."],['Mai',"One among them wished to experience many lives. I am but a small part of her... a memory that refused to fade."],
+    ['Lum',"Fokalur... You know him?"],['Mai',"A flame that knows only hatred. I have watched over these ruins, waiting for the day he would return."],['Mai',"But my watch is over. I'm so tired, Lum..."],['Mai',"May I rest with you? Just a little longer..."],['Lum',"Wait... Who are you?"],['Mai',"Someone who has missed you."]],false,()=>{ISS.m0=performance.now();ISS.mx=ISX+IS_MAI.x;ISS.my=ISY+IS_MAI.y;WEVENT.on=true;try{sfxGhost();}catch(e){}});}
 function maiDone(){C2.maiJoined=1;ISS.m0=-1;WEVENT.on=false;for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;
-  talk([['Lum',"…She's gone. No. She's here. I can feel her inside me."],['Lum',"Is this how Cosmic feels?"],['Lum',"Why did Sage Luma send me here…?"],['Lum',"I need to go back to the Sanctuary."]],false,()=>hsGoal('Return to Sage Luma at the Sanctuary of Water'));}
+  talk([['Lum',"She's gone... But somehow, I feel her presence."],['Lum',"Who were you, Mai?"],['Lum',"I need to speak with Sage Luma."],...(jak2In()?[['Jak',"Let's head back to Breezevale."]]:[])],false,()=>hsGoal('Return to Sage Luma at the Sanctuary of Water.'));}
 /* the white glow when Mai appears, and Mai passing into Lum: Lum glows blue, flashes as Mai, then is Lum again */
 function drawISEvents(){if(!inIS()||SCENE!=='thorn')return;const now=performance.now();
-  if(ISS.g0>=0){const t=(now-ISS.g0)/1000,a=t<1?t:t<1.5?1:Math.max(0,1-(t-1.5)/1.3);if(t>=1&&!C2.maiSeen){C2.maiSeen=1;hsGoal('Speak with the ghost by the big arch');}
+  if(ISS.g0>=0){const t=(now-ISS.g0)/1000,a=t<1?t:t<1.5?1:Math.max(0,1-(t-1.5)/1.3);if(t>=1&&!C2.maiSeen){C2.maiSeen=1;hsGoal('Speak with the spirit beneath the great arch.');}
     ctx.save();ctx.fillStyle=`rgba(250,252,255,${a.toFixed(3)})`;ctx.fillRect(cam.x-3000,cam.y-3000,6000,6000);ctx.restore();if(t>2.8){ISS.g0=-1;WEVENT.on=false;}}
   if(ISS.m0>=0){const t=(now-ISS.m0)/1000,lx=lum.x,ly=lum.y;lum.vx=lum.vy=0;
     if(t<1.4){const u=t/1.4,e=u*u*(3-2*u);drawMaiFig(ISS.mx+(lx-ISS.mx)*e,ISS.my+(ly-ISS.my)*e,1-u*.6,'idle');}   /* she drifts into Lum */

@@ -125,7 +125,7 @@ function bwSurfPts(){const out=[],D=BW_OFF+276;for(let i=0;i<BPATH_PTS.length-1;
 function seabirdImg(idx){if(SEAB_IMG[idx])return SEAB_IMG[idx];const im=IMG['bird'+idx];if(!ready(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
   try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255,o=255-(1-v)*150;p[i]=o-6;p[i+1]=o-2;p[i+2]=o;}g.putImageData(d,0,0);}catch(e){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(248,250,252,.8)';g.fillRect(0,0,c.width,c.height);}
   return SEAB_IMG[idx]=c;}
-function drawBWFx(){if(!inBW()||SCENE!=='thorn')return;bwRuinY();if(typeof jak2In==='function'&&jak2In()&&!C2.ruinWay&&!DLG.active&&!FADE.dir&&!WEVENT.on&&Math.abs(lum.x-BWX-BRUIN.x)<70&&lum.y-BWY>BRUIN.ay){C2.ruinWay=1;lum.vx=lum.vy=0;lum.state='idle';talk([['Jak',"As promised… the secret way is through that old stone archway."]],false,()=>hsGoal('Take the secret way north through the old stone archway'));}   /* Jak stops Lum by the first archway */const dt=1/60,vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;
+function drawBWFx(){if(!inBW()||SCENE!=='thorn')return;bwRuinY();if(typeof jak2In==='function'&&jak2In()&&!C2.ruinWay&&!DLG.active&&!FADE.dir&&!WEVENT.on&&Math.abs(lum.x-BWX-BRUIN.x)<70&&lum.y-BWY>BRUIN.ay){C2.ruinWay=1;lum.vx=lum.vy=0;lum.state='idle';talk([['Jak',"Here we are. The hidden passage lies just beyond that archway."],['Jak',"Stay close, Lum. We don't know what awaits us inside."]]);}   /* Jak stops Lum by the first archway */const dt=1/60,vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;
   if(!BWSURF)BWSURF=bwSurfPts();
   for(const [x,y] of BWSURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.01)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=3+(Math.random()*4|0);   /* a little burst of spray and a foam ring */
     BWSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.1});for(let j=0;j<n;j++)BWSPL.push({k:'drop',x:sx+rnd(-6,6),y:sy,z:0,vx:rnd(-55,55),vz:rnd(130,210),t:0,life:rnd(.7,1.05),r:rnd(3.2,5.4)});}
@@ -162,7 +162,7 @@ function leaveRuins(){SCENE='thorn';lum.x=BWX+BRUIN.x;lum.y=BWY+BRUIN.ey+34;lum.
 /* underground ruins room 6: the old explorer's skeleton holds the Serpentskin Pouch; trying to leave wakes the Wraith Lord */
 const RL6={t:-1,x:735,y:640};
 /* the old explorer's skeleton: touching it wakes the Wraith Lord over the pool; beat it to take the Serpentskin Pouch; lose and Lum wakes at the room's way in */
-function ruinsSkeleton(){if(C2.serpentPouch){say("An old explorer… they never made it out.");return;}
+function ruinsSkeleton(){if(C2.serpentPouch){say("An explorer… they never made it out.");return;}
   if(C2.wraithBeat){C2.serpentPouch=1;sfxPage&&sfxPage(.8);giveItem('serpentpouch');return;}
   if(RL6.t>=0)return;RL6.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idle';try{sfxGhost();sfxEerie&&sfxEerie();}catch(e){}
   setTimeout(()=>talk([['???',"Prepare to join the dead…"]],false,()=>{WEVENT.on=false;startEncounter({kind:'glord',scene:'dun',x:RL6.x,y:RL6.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
@@ -175,7 +175,7 @@ function drawRL6(){if(RL6.t<0||SCENE!=='dun'||DUN.room!==37||(BATTLE.on&&!CAPTUR
 /* the serpent pool (room 40, off ruins room 1): a dead end; Jak offers to throw a stone in, and a ghostly sea serpent rises (twice the Breezevale serpent) and drops a Muddy Object (clean it in the satchel to find a key) */
 const GSN={t:-1,w0:0},GSPOOL={x:712,y:640};
 function serpentPool(){lum.state='idleUp';lum.at=-1e9;if(C2.gsnakeBeat||(!jak2In()&&!C2.jakLeft)){say("It's a dead end.");return;}
-  talk([['Lum',"It's a dead end."],jak2In()?['Jak',"Should I throw a stone?"]:['Lum',"Unless… maybe I should throw a stone?"]],false,()=>setTimeout(()=>askChoice('Throw a stone?',[['Yes',gsThrow],['No',()=>{}]]),200));}
+  talk([['Lum',"...a dead end."],jak2In()?['Jak',"Should I throw a stone?"]:['Lum',"Unless… maybe I should throw a stone?"]],false,()=>setTimeout(()=>askChoice('Throw a stone?',[['Yes',gsThrow],['No',()=>{}]]),200));}
 function gsThrow(){GSN.t=0;GSN.w0=performance.now();WEVENT.on=true;lum.vx=lum.vy=0;
   setTimeout(()=>{sfxSplash&&sfxSplash();},550);setTimeout(()=>{sfxSplash&&sfxSplash();try{sfxGhost();}catch(e){}},1150);
   setTimeout(()=>{GSN.t=-1;WEVENT.on=false;startEncounter({kind:'gsnake',scene:'dun',s:1,x:GSPOOL.x,y:GSPOOL.y,pack:1,calm:0,onWin:()=>{C2.gsnakeBeat=1;}},'normal');},2500);}
