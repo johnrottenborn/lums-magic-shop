@@ -1720,7 +1720,11 @@ const CASES = {
     await use(272, 640); check(await g_(() => window.__g.BAG.includes('gfboots')), 'the Patchwork Boots should be in the empty cell');
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
     // free Nib
-    await go(44); await use(572, 480); await end();
+    await go(44); await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 600; }); await wait(300);
+    await p.screenshot({ path: path.join(SHOTS, `gf-nib-cell-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = 600; g.lum.y = 560; });
+    await use(572, 480); await end(); await wait(350);
+    await p.screenshot({ path: path.join(SHOTS, `gf-nib-run-${vp}.png`) });
     check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');
     // barracks: the roast lures the dragon through the wall
     await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432);

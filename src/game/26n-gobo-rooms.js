@@ -52,7 +52,7 @@ function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.fa
     else if(R.trapped)for(const g of GF.gobos){g.st='trapped';g.mv=0;}
     else if(R.caged)for(const g of GF.gobos){g.st='caged';g.x=465;g.y=470;g.mv=0;}
     else GF.gobos=[];}
-  if(r===44&&!C3.gf_nib)GF.nib={x:575,y:452,a:1,out:0};else GF.nib=null;
+  if(r===44&&!C3.gf_nib)GF.nib={x:575,y:497,a:1,out:0};else GF.nib=null;
   if(r===48)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
   if(r===52)GF.lad=C3.gf_ladder?1:0;
   GF.c1=GF.c2=0;for(let i=1;i<=6;i++)GF['s'+i]=0;GF.net=0;GF.roast=null;GF.smA=0;
@@ -223,6 +223,17 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
       if(!C3.gfOut){C3.gfOut=1;talk([['Nib',"Up you come! This way leads out the far side of the mountain."],['Lum',"Thank you, Nib!"],['Amroth',"We made it through the whole fortress without a fight… well, nearly."],['Lum',"(The way beyond the fortress is still to come.)"]],false,()=>hsGoal('Climb out of the gobo fortress'));}else say("(The way beyond the fortress is still to come.)");});}}
 
 /* ---- Nib, the gobo prisoner ---- */
+/* Nib's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;
+   moving he uses the sheet `nib` (C1ATL.nib, 160x232 cells: up 5, side 4 and run 6 facing right, down 6), kept at the sheet's full size.
+   He never fights, so there is no battle art. Masters art/hq/nib_hd.jpg, nib_sheet.jpg. */
+C1ATL.nib={"cw":160,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
+function drawNib(x,y,h,mode,a){const im=IMG.nib_hd;
+  if(mode==='stand'&&ready(im)){const br=1+Math.sin(T*2.4)*.012,hh=h*br,w=hh*im.naturalWidth/im.naturalHeight;
+    ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,h*.2,h*.05,0,0,TAU);ctx.fill();
+    ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
+  const run=mode==='run',an=run?'run':mode||'down';
+  c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,run,a,0);}
 function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
     talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
   const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
@@ -254,7 +265,9 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
     if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
     if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellBars]);}
   if(r===51&&C3.gf_dungeon&&!GF.gobos.length)L.push([GF_CELL.y1+4,drawCellBars]);
-  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y);ctx.save();ctx.globalAlpha=n.a;c1Frame(ctx,'goblin',n.out?'run':'walk',n.out?Math.floor(T*11)%4:0,n.x,n.y,88*k*250/225,true,n.a,0);ctx.restore();}]);}
+  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=88*k;drawNib(n.x,n.y,h,n.out?'run':'stand',n.a);
+    if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
+      for(const f of [-.3,-.02,.26]){ctx.beginPath();ctx.moveTo(n.x+h*f,n.y-h*1.05);ctx.lineTo(n.x+h*f,n.y+1);ctx.stroke();}ctx.restore();}}]);}
   if(GF.dr)L.push([GF.dr.y,()=>drawRockDragonMap(GF.dr)]);
   if(GF.roast)L.push([GF.roast.y,()=>{ctx.save();ctx.fillStyle='#6b3a1c';ctx.strokeStyle='#2a160a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(GF.roast.x,GF.roast.y-8,20,11,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);
   for(const f of GF.fly){if(f.rock){if(!f.done)L.push([f.y,()=>drawBoulder({x:f.x,y:f.y,z:f.z,s:f.s,rot:f.rot})]);continue;}
@@ -268,7 +281,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===44){const out=[0,1,2].filter(i=>C3['gf_t'+i]).length;for(const [i,[tx,ty]] of GFR[44].torches.entries())if(!C3['gf_t'+i])L.push([9e3+1,()=>{ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.17})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{const x=1060,y=200;ctx.save();c1Frame(ctx,'goblin','walk',0,x,y,44*250/225,true,1,0);ctx.restore();}]);   /* Nib, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,44,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}
