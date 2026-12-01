@@ -1597,6 +1597,7 @@ const CASES = {
       return g.mtFree(x0, y0) && moved > 0 && !g.mtFree(g.MTX + g.MT_POOL.x + 200, g.MTY + g.MT_POOL.y - 160); }), 'from the fortress Lum should land on the ledge, free to walk, with rock to the right of the falls');
     await g_(() => { const g = window.__g; g.C3.gfYard = 1; g.WEVENT.on = false; g.DLG.active = false; g.enterDun(42, 590, 735, 1); g.lum.x = 560; g.lum.y = 560; }); await wait(1200);
     check(await g_(() => window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'Lum should be stepped back onto the floor if a save left her off it: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.SCENE, g.DUN.room, Math.round(g.lum.x), Math.round(g.lum.y), g.WEVENT.on, g.DLG.active, g.BATTLE.on, g.DUN.stuckT]); }));
+    await g_(() => { const g = window.__g; g.lum.x = 930; g.lum.y = 456; }); await wait(700); await p.screenshot({ path: path.join(SHOTS, `fortress-entrance-${vp}.png`) });
     await g_(() => { window.__g.C3.gfYard = 0; });
     check(await g_(() => { const g = window.__g; g.enterDun(42, 590, 735, 1); return g.dunFree(680, 560) && !g.dunFree(760, 560) && !g.dunFree(900, 480) && !g.dunFree(560, 560); }), 'the fortress yard floor should keep off the gates and fences');
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
@@ -1633,7 +1634,7 @@ const CASES = {
     await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
-    await g_(() => { const g = window.__g; g.lum.x = 830; g.lum.y = 456; }); await wait(600);
+    await g_(() => { const g = window.__g; g.lum.x = 930; g.lum.y = 456; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
     check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the cave should lead into the fortress hall');
     // the hall: the dragon rampages, gobo sentries keep watch
