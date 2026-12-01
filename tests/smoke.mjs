@@ -1420,6 +1420,7 @@ const CASES = {
     check(m.lf === 4 && m.lb === 4 && m.lbt === 3, 'ranged damage should not change with the row, but a back-row hero still takes less: ' + JSON.stringify(m));
     await g_(() => { const g = window.__g; g.openMenu(); g.MENU.page = 'char'; g.MENU.who = 'alma'; }); await wait(600);
     await p.screenshot({ path: path.join(SHOTS, `formation-ch3-${vp}.png`) });
+    for (const id of ['lum', 'amroth', 'alma', 'spar']) { await g_(id => { const g = window.__g; g.MENU.who = id; g.MENU.tab = 'bag'; }, id); await wait(400); await p.screenshot({ path: path.join(SHOTS, `doll-${id}-${vp}.png`) }); }
     await g_(() => { const g = window.__g; const i = g.BAG.indexOf('woodsword'); g.MENU.who = 'spar'; g.MENU.sel = { kind: 'slot', slot: 'main' }; }); await wait(400);
     await p.screenshot({ path: path.join(SHOTS, `formation-weapon-card-${vp}.png`) });
     await g_(() => { const g = window.__g; g.MENU.sel = null; g.closeMenu(); g.setRow('spar', 'back'); }); await wait(400);
