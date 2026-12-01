@@ -1478,6 +1478,10 @@ const CASES = {
     const l = await g_(() => window.__g.DLG.active ? window.__g.DLG.lines.map(x => x[1]).join(' ') : '');
     check(/Noma/.test(l) && /King Bramt/.test(l), 'Sage Luma should send Lum to King Bramt in Noma: ' + l.slice(0, 80));
     await p.screenshot({ path: path.join(SHOTS, `ch3-luma-${vp}.png`) });
+    // Sage Luma is Lum's size and turns to face her for the whole conversation
+    await p.evaluate(() => { const g = window.__g, n = g.BVNPC.find(n => n.name === 'Sage Luma'); g.lum.x = n.x + 110; g.lum.y = n.y; });
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `ch3-luma-beside-${vp}.png`) });
+    check(await p.evaluate(() => { const g = window.__g; g.bvMerchant(); const t = (g.CHOICE.opts || []).map(o => o[0]).join(); g.CHOICE.on = false; return !/Sea Bait|Snake Slippers/.test(t) && /Healing Potion/.test(t); }), 'the Chapter 3 merchant should not trade Sea Bait or Snake Slippers');
     await end(); await wait(300);
     check(await g_(() => { const g = window.__g; return g.C3.st === 2 && g.CH === 3 && /friends/.test(g.GOAL.text) && g.PARTY_ORDER.join() === 'lum'; }), 'after Sage Luma: task to ask friends, Lum alone');
     await g_(() => { const g = window.__g; setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); g.enterBreezevale(); }); await wait(900);
