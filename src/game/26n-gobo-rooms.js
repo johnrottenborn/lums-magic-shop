@@ -35,6 +35,7 @@ const GFR={
   52:{key:'horn',entry:[1000,735],hides:[[328,585,30,18],[1220,700,45,20]],
     gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
 const GOBO5=['gfhood','gftunic','gfboots','gfpouch','gfsword'];   /* Chapter 3's five-piece collection (for its results card, still to come) */
+function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
 const GF_CELL={x0:383,x1:550,y0:430,y1:504};   /* the open cell in the dungeon */
 const GOBO_MAP={garcher:['goblinarcher_map',240,206,'side','run',4,6],grock:['goblinrock_map',250,222,'side','run',4,6],goblin:['goblin',250,225,'walk','run',4,4]};
 const gfFree=()=>!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE.on&&!BATTLE.pending&&!WEVENT.on&&!CHOICE.on;
@@ -185,21 +186,21 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
     P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
-    P(510,530,()=>C3.gf_jar||C3.gf_kitchen?-1:70,()=>{C3.gf_jar=1;talk([['Lum',"(A jar of Snoozecap mushrooms. Just a pinch puts a grown troll to sleep…)"],['Lum',"(I'll take it.)"]]);});
-    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!C3.gf_jar){say("A bubbling green stew. It smells like old socks.");return;}
-      C3.gf_jar=0;try{sfxSplash();}catch(e){}talk([['Lum',"(In it goes… the whole jar.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
-    P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;talk([['Lum',"(A whole roast boar, still warm. Heavy… but someone hungry might come running for it.)"]]);});}
+    P(510,530,()=>C3.gf_jar||C3.gf_kitchen?-1:70,()=>{C3.gf_jar=1;giveItem('gfjar');});
+    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){say("A bubbling green stew. It smells like old socks.");return;}
+      gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In it goes… the whole jar.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
+    P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
   if(r===46){D(480,612,70,()=>dunGo(44,748,482,1));D(935,482,60,()=>dunGo(47,640,735,1));D(1262,545,70,()=>dunGo(51,330,735,1));
     P(548,524,()=>C3.gf_bridge?-1:70,()=>{C3.gf_bridge=1;shake=6;try{sfxCrumble(.6);}catch(e){}const a=GF.gobos.find(g=>g.id===460),b=GF.gobos.find(g=>g.id===461);
       talk([['Lum',"(The bridge rope is tied off here… one tug…)"]],false,()=>{if(!a){GF.cut=0;return;}GF.cut=1;GF.ct=0;GF.c1=0;a.st='fly';a.hide=1;if(b){b.st='cut';b.mv=0;}const tx=b?b.x:a.x,ty=b?b.y:620;const T_=.75;GF.fly.push({x:a.x,y:a.y,tx,ty,z:0,vx:(tx-a.x)/T_,vy:(ty-a.y)/T_,vz:250,rot:0,g:a});});});}
   if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
-    P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!C3.gf_roast){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}C3.gf_roast=0;gfSmashStart();});
+    P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}gfUseUp('gfroast');gfSmashStart();});
     P(675,450,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
     P(1100,600,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
   if(r===48){D(240,690,70,()=>dunGo(47,675,475,1));D(745,455,55,()=>dunGo(49,1080,735,1));D(950,444,60,()=>dunGo(52,1000,735,1));D(1210,494,60,()=>dunGo(50,640,740,1));
-    P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;talk([['Lum',"(The smith's hammer… I'll just borrow this.)"]],false,()=>{if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});});
+    P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});
     P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
-      if(!C3.gf_keys){C3.gf_keys=1;talk([['Lum',"(A map of the fortress… the throne room is through the tunnel at the back.)"],['Lum',"(And a ring of keys, left right on top of it!)"]],false,()=>giveItem('gfkeys'));}else say("A map of the fortress, scrawled in charcoal.");});}
+      if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
     P(930,522,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over the workbench… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
     P(1010,586,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
@@ -210,7 +211,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===51){D(300,762,80,()=>dunGo(46,1262,565,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
       if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;try{sfxCrumble(.5);}catch(e){}shake=5;
-        talk([['Gobo',"Oi! Lemme out! LEMME OUT!"],['Lum',"(He dropped something… a key!)"]],false,()=>giveItem('gfcellkey'));}
+        talk([['Gobo',"Oi! Lemme out! LEMME OUT!"]],false,()=>giveItem('gfcellkey'));}
       else say("(An open cell door. If I could get someone inside…)");});
     P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}

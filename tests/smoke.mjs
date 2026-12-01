@@ -1669,7 +1669,7 @@ const CASES = {
     await go(45); await use(510, 530); await end(); await use(760, 682); await end();
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
     await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
-    await use(922, 472); await end(); check(await g_(() => window.__g.C3.gf_roast), 'the roast should be taken');
+    await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
     // bridges hall: untie the rope
     await go(46); await use(548, 524);
     check(await until(() => window.__g.C3.gf_bridge && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the archer should fall and both gobos flee');
@@ -1694,8 +1694,8 @@ const CASES = {
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
-    await wait(1500); await use(1000, 714); await end();
-    check(await g_(() => window.__g.BAG.includes('gfkeys')), "the chief's key ring should be on the map table");
+    await wait(1500); await use(1000, 714); await end(); await wait(1900);
+    check(await g_(() => ['gfkeys', 'gfmap', 'gfhammer'].every(id => window.__g.BAG.includes(id))), "the chief's key and the map should be on the map table");
     // armory: the net, then the cage
     await go(49); await use(930, 522); await end();
     check(await until(() => window.__g.C3.gf_armory), 'the net should trap the armory gobos');
@@ -1712,7 +1712,7 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
     await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
-    await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'arm'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
+    await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
     await use(1022, 484); check(await g_(() => /far side/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the ladder should lead out');
     await end(); check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     // a gobo that spots the party starts a battle
