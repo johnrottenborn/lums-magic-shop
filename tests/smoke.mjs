@@ -1589,6 +1589,12 @@ const CASES = {
   async 'mountain-trail'(p) {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    // coming back out from behind the falls, Lum stands on the ledge and can walk away; the cliff right of the falls is solid; the yard's floor stays off the gates
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(1500);
+    check(await g_(() => { const g = window.__g; g.DLG.active = false; g.enterMT(true); const x0 = g.lum.x, y0 = g.lum.y; let moved = 0;
+      for (const [dx, dy] of [[-1, 0], [0, 1], [-1, 1], [1, 0]]) if (g.mtFree(x0 + dx * 12, y0 + dy * 12)) moved++;
+      return g.mtFree(x0, y0) && moved > 0 && !g.mtFree(g.MTX + g.MT_POOL.x + 200, g.MTY + g.MT_POOL.y - 160); }), 'from the fortress Lum should land on the ledge, free to walk, with rock to the right of the falls');
+    check(await g_(() => { const g = window.__g; g.enterDun(42, 590, 735, 1); return g.dunFree(680, 560) && !g.dunFree(760, 560) && !g.dunFree(900, 480) && !g.dunFree(560, 560); }), 'the fortress yard floor should keep off the gates and fences');
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     await g_(() => window.__g.startChapter3()); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();

@@ -19,7 +19,7 @@ function mrivSide(x,y){let best=1e9,s=1;for(let i=0;i<MRIV_PTS.length-1;i++){con
   if(d<best){best=d;s=((x-ax)*dy-(y-ay)*dx)>0?-1:1;}}return best*s;}   /* the river runs west to east here, so left of it (north) is negative */
 const MT_CRAGS=[];   /* crags on the valley floor past where the trail gives out, solid; [lx, ly, radius] */
 {for(let i=0;i<34;i++){const lx=1700+MTH_(i,41)*1500,ly=650+MTH_(i,42)*800,x=lx+MTX,y=ly+MTY,s=mrivSide(x,y);if(s>-MT_RW-110||s<-360)continue;if(MT_CRAGS.some(([cx,cy])=>Math.hypot(cx-lx,cy-ly)<260))continue;MT_CRAGS.push([lx,ly,34+MTH_(i,43)*20]);}}
-function mtPoolLedge(lx,ly){const e=(a,b)=>((lx-MT_POOL.x)/a)**2+((ly-MT_POOL.y)/b)**2;return ly<MT_POOL.y-20&&e(MT_POOL.rx+120,MT_POOL.ry+95)<1&&e(MT_POOL.rx+8,MT_POOL.ry+8)>1;}
+function mtPoolLedge(lx,ly){const e=(a,b)=>((lx-MT_POOL.x)/a)**2+((ly-MT_POOL.y)/b)**2;return lx<MT_POOL.x+20&&ly<MT_POOL.y-20&&e(MT_POOL.rx+60,MT_POOL.ry+50)<1&&e(MT_POOL.rx+8,MT_POOL.ry+8)>1;}   /* a narrow ledge round the pool's left rim up to behind the falls; the cliff closes in on the right */
 function mtFree(x,y){const lx=x-MTX,ly=y-MTY;if(lx<60||lx>MTW-80||ly<MT_DOOR.y-12||ly>MTH-60)return false;
   if(Math.abs(lx-MT_DOOR.x)<60&&ly<MT_POOL.y-MT_POOL.ry)return true;   /* the ledge behind the falls */
   if(mtPoolLedge(lx,ly))return true;
@@ -98,7 +98,7 @@ function updateMTGobos(dt){if(!MTG.on)return;MTG.t+=dt;let left=0;
     else if(g.a>0){left++;g.a=Math.max(0,g.a-dt*2.5);}}   /* behind the falls they fade from sight */
   if(!left&&MTG.on===1){MTG.on=2;WEVENT.on=false;talk([['Sariel',"Whoa! Little green fellows!"],['Amroth',"Gobos… and they went straight behind the waterfall."],['Lum',"There must be a secret passage back there!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobos behind the waterfall'));}}
 function drawMTGobos(){if(MTG.on!==1)return;for(const g of MTG.g){if(g.a<=0)continue;const [sh,ch,fh]=GOBO_SH[g.look];ctx.save();ctx.globalAlpha=g.a;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,22,6,0,0,TAU);ctx.fill();c1Frame(ctx,sh,'run',Math.floor(g.ph*11)%6,g.x,g.y,80*ch/fh,g.face<0,g.a,0);ctx.restore();}}
-function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-40;lum.y=MTY+MT_DOOR.y+40;lum.dir='down';lum.face=-1;}else{lum.x=MTX+MT_IN.x+80;lum.y=MTY+MT_IN.y;lum.dir='side';lum.face=1;}lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MTT.t=fromFalls?99:0;MTS.t=0;}
+function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-30;lum.y=MTY+MT_DOOR.y+18;lum.dir='down';lum.face=-1;}else{lum.x=MTX+MT_IN.x+80;lum.y=MTY+MT_IN.y;lum.dir='side';lum.face=1;}lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MTT.t=fromFalls?99:0;MTS.t=0;}
 function enterHomeFromMT(){SCENE='thorn';lum.x=HOMEX+C3EAST[0]-80;lum.y=HOMEY+C3EAST[1];lum.face=-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;}
 function leaveFortressYard(){enterMT(true);}
 THINT.push({get x(){return MTX+MT_IN.x;},get y(){return MTY+MT_IN.y-20;},get reach(){return inMT()?80:-1;},door:true,onInteract:()=>goScene(()=>enterVF(true))},   /* back to the Verdant Forest */
