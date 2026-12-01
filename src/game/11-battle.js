@@ -38,13 +38,13 @@ function setupBattle(g,mode){const B=BATTLE;B.on=true;B.pending=false;B.field=g;
   if(mode==='first'){B.phase='firstStrike';B.t=0;}else if(mode==='ambush'){B.phase='banner';B.bannerText=`The ${FOE_TYPES[g.kind||'slime'].name} ${g.kind==='slime'||!g.kind?'pounces':'lunges'}!`;B.after='foeTurn';B.t=0;}else{B.phase='heroMenu';}
   B.foeI=0;}
 const STAGE_Y=.66;
-function stageSlots(nH,nF){const S=bS(),fy=H*STAGE_Y,hs=[],fs=[];if(nH===2){hs.push([W*.3,fy+16*S],[W*.14,fy-16*S]);}else if(nH>=3){for(const [px,py] of [[.37,-24],[.17,-44],[.31,50],[.12,30]].slice(0,nH))hs.push([W*px,fy+py*S]);}else for(let i=0;i<nH;i++)hs.push([W*.26-i*22*S,fy+i*26*S]);
+function stageSlots(nH,nF){const S=bS(),fy=H*STAGE_Y,hs=[],fs=[];if(nH===2){hs.push([W*.3,fy+38*S],[W*.14,fy-38*S]);}else if(nH>=3){for(const [px,py] of (nH===3?[[.35,-8],[.16,-80],[.24,72]]:[[.36,-30],[.16,-90],[.30,76],[.11,16]]))hs.push([W*px,fy+py*S]);}   /* spaced up and down so no one overlaps */else for(let i=0;i<nH;i++)hs.push([W*.26-i*22*S,fy+i*26*S]);
   const pos=[[[.72,0]],[[.64,-.03],[.84,.03]],[[.6,-.04],[.77,.02],[.9,-.03]]][Math.max(0,Math.min(3,nF)-1)];for(const p of pos)fs.push([W*p[0],fy+H*p[1]]);return {hs,fs};}
 function layoutBattle(){const B=BATTLE,{hs,fs}=stageSlots(B.heroes.length,B.foes.length);
   /* formation (11b): all in one row keeps the usual staggered slots, moved up or back; a mixed party stands in two columns, the front row nearer the foes */
   const n=B.heroes.length,fr=B.heroes.filter(h=>rowOf(h.id)==='front'),bk=B.heroes.filter(h=>rowOf(h.id)!=='front'),S_=bS(),fy_=H*STAGE_Y;
   if(!fr.length||!bk.length){const sh=fr.length?W*.02:-W*.07;B.heroes.forEach((h,i)=>{h.x=hs[i][0]+(n===1?(fr.length?.04*W:-.01*W):sh);h.y=hs[i][1];});}
-  else{const OFF=[[0],[-30,34],[-60,0,60]];for(const [L,cx] of [[fr,W*.35],[bk,W*.15]])L.forEach((h,j)=>{h.x=cx-(j%2)*W*.045;h.y=fy_+OFF[L.length-1][j]*S_;});}B.foes.forEach((f,i)=>{f.x=fs[i][0];f.y=fs[i][1];});}
+  else{const OFF=[[0],[-58,58],[-96,0,96]];for(const [L,cx] of [[fr,W*.37],[bk,W*.19]])L.forEach((h,j)=>{h.x=cx-(j%2)*W*.07;h.y=fy_+OFF[L.length-1][j]*S_;});}B.foes.forEach((f,i)=>{f.x=fs[i][0];f.y=fs[i][1];});}
 /* Choose a camera for the battle backdrop so every hero and foe stands on ground they could really stand on. */
 const WOFF={y:0};
 function planStage(g){const {hs,fs}=stageSlots(PARTY_ORDER.length,g.pack||1);const pts=[...hs,...fs];

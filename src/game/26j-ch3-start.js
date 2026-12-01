@@ -158,7 +158,7 @@ function drawBattleAlma(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.hero
   if(me&&(ph==='bonkRun'||ph==='bonkBack'||ph==='run'||ph==='fled')){an='side';fi=Math.floor(B.t*10)%4;flip=ph!=='bonkRun';}
   const glow=B.fx.some(f=>f.k==='healglow'&&Math.abs(f.x-h.x)<1&&f.t<f.max)||(me&&(ph==='tpick'));
   bshadow(x,y+2,34*S,10*S,.35);if(glow)drawGlow(ctx,x,y-70*S,80*S,'150,240,210',.35+.15*Math.sin(T*6));
-  ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);c1Frame(ctx,'alma',an,fi,0,0,ALMA_H*1.45*S,flip,1,h.hurt>.3?1:0);ctx.restore();}
+  ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);c1Frame(ctx,'alma',an,fi,0,0,ALMA_H*1.29*S,flip,1,h.hurt>.3?1:0);ctx.restore();}
 function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroes[B.cur]===h,ph=B.phase,t=B.t;let an='swing',fi=0,flip=false;
   if(me&&(ph==='bonkRun'||ph==='bonkBack'||ph==='run'||ph==='fled')){an='run';fi=Math.floor(t*12)%6;flip=ph!=='bonkRun';}
   else if(me&&ph==='bonkWind'){an='swing';fi=t<B.windD*.5?2:3;}
