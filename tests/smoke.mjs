@@ -1495,6 +1495,7 @@ const CASES = {
     const a = await g_(() => window.__g.DLG.active ? window.__g.DLG.lines.map(x => x[1]).join(' ') : '');
     check(/better with a blade/.test(a), 'Amroth should talk about the boy when Lum walks up: ' + a.slice(0, 80));
     await p.screenshot({ path: path.join(SHOTS, `ch3-yard-${vp}.png`) });
+    await g_(() => { const g = window.__g, i = g.DLG.lines.findIndex(l => l[0] === 'Sariel'); if (i >= 0) g.DLG.i = i; }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `ch3-yard-sariel-${vp}.png`) });
     await end(); await wait(1200);
     check(await g_(() => window.__g.AMR.moving === 1 || window.__g.C3.walk === 1), 'Amroth should walk to the door');
     for (let i = 0; i < 30 && !await g_(() => window.__g.C3.amrIn && window.__g.C3.boy.mode === 'practice'); i++) await wait(250);
