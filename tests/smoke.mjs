@@ -1600,6 +1600,38 @@ const CASES = {
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inVF() && window.__g.lum.x - window.__g.VFX > 2000 && window.__g.vfFree(window.__g.lum.x, window.__g.lum.y)), 'the trail door should lead back to the forest, top-right');
   },
+  async 'alma-battle'(p) {
+    // Alma's kit: Heal with a timing ring (scales with missing HP; a perfect tap heals more and Shelters), Bless (Renew/Ward/Vigor/Cleanse/Revive),
+    // a nature Attack that may root a foe, Alma's Grace once a battle, and her link with Amroth
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    await g_(() => window.__g.startChapter3()); await wait(1500); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'); });
+    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
+    const ai = await g_(() => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; B.menu = 0; return i; }); await wait(300);
+    check(ai >= 0 && await g_(() => window.__g.menuOpts().map(o => o[0]).join(',')) === 'heal,bless,bonk,items,run', 'Alma should have Heal, Bless, Attack, Items and Run');
+    await p.screenshot({ path: path.join(SHOTS, `alma-menu-${vp}.png`) });
+    // the heal ring: a perfect tap on a badly hurt Amroth
+    const heal = await g_(async () => { const g = window.__g, B = g.BATTLE, am = B.heroes.findIndex(h => h.id === 'amroth'); g.HEROES.amroth.hp = 4; g.C1.comboA = 0; g.chooseMenu(0); g.setTrap(am); await new Promise(r => setTimeout(r, 50)); B.t = B.windD * .92; const ok = g.battleAction(); await new Promise(r => setTimeout(r, 400)); return { ok, phase: B.phase, hp: g.HEROES.amroth.hp, shelter: B.heroes[am].shelter, comboA: g.C1.comboA }; });
+    check(heal.ok && heal.hp >= 4 + 10 && heal.shelter === 1 && heal.comboA === 1, 'a perfect heal ring on a hurt Amroth should heal big, Shelter him and give him a combo star: ' + JSON.stringify(heal));
+    await wait(900);
+    // blessings
+    const bl = await g_(async () => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; g.chooseMenu(1); const ph = B.phase; await new Promise(r => setTimeout(r, 300)); return { ph, n: g.almaBlessOpts().length }; });
+    await p.screenshot({ path: path.join(SHOTS, `alma-bless-${vp}.png`) });
+    const ward = await g_(() => { const g = window.__g, B = g.BATTLE; g.almaBlessPick(g.almaBlessOpts().find(o => o.k === 'ward')); g.setTrap(0); return { w: B.heroes[0].ward, dmg: g.almaShield(B.heroes[0], 6) }; });
+    check(bl.ph === 'blessings' && bl.n === 4 && ward.w === 3 && ward.dmg === 4, 'Bless should open the list and Ward should cut damage: ' + JSON.stringify([bl, ward]));
+    const grace = await g_(() => { const g = window.__g, B = g.BATTLE, h = B.heroes[0]; g.HEROES[h.id].hp = 0; const a = g.almaGrace(h), b = g.almaGrace(h); return [a, b, g.HEROES[h.id].hp]; });
+    check(grace[0] === true && grace[1] === false && grace[2] === 1, "Alma's Grace should save one friend once a battle: " + JSON.stringify(grace));
+    const rev = await g_(() => { const g = window.__g, B = g.BATTLE, h = B.heroes.find(h => h.id === 'spar'); h.ko = 1; g.HEROES.spar.hp = 0; const o = g.almaBlessOpts().find(o => o.k === 'revive'); B.phase = 'blessings'; g.almaBlessPick(o); return { has: !!o, ko: h.ko, hp: g.HEROES.spar.hp }; });
+    check(rev.has && !rev.ko && rev.hp > 0, 'Revive should bring a fallen friend back: ' + JSON.stringify(rev));
+    await wait(1000);
+    // her nature attack
+    await g_(() => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; B.target = 0; g.startBonk(); }); await wait(700);
+    await p.screenshot({ path: path.join(SHOTS, `alma-roots-${vp}.png`) });
+    await wait(1200);
+    check(await g_(() => { const B = window.__g.BATTLE; return B.foes[0].hp < B.foes[0].max || B.foes[0].dead; }), "Alma's roots should hurt the foe");
+  },
   async 'fortress-yard'(p) {
     // the fortress yard: from the gate the party can walk to the dark opening at the back (the way in, with its door) and onto the dirt there,
     // but never down the face of the stone wall to the rope bridge and the dragon's cave

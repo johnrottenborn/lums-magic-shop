@@ -6,7 +6,7 @@ function drawPowderIcon(c,id,x,y,z){const im=IMG[POWICON[id]];if(ready(im)){c.dr
 const PCOL={spark:'255,230,140',frost:'170,225,255',thorn:'170,220,120',moon:'200,170,255',venom:'150,220,90'};
 const WEAKTO={nymph:'spark',ffox:'thorn',gwisp:'frost',demon:'frost',bdemon:'frost',brute:'frost',rslime:'frost',rvixen:'thorn',bigspider:'thorn',slime:'frost',jelly:'frost',fslime:'frost',slug:'frost',slugking:'frost',wisp:'frost',flora:'frost',spider:'thorn',vixen:'thorn',bigvixen:'thorn',bat:'spark',mimic:'spark',rskel:'moon',reaper:'moon',skel:'moon'};
 const weakKnown=(t,p)=>WEAKTO[t]===p&&C1.weak&&C1.weak[t];
-function lumPowderHit(h,f,c){const B=BATTLE,S=bS(),st=heroStats(h.id),p=B.powder||'spark';let dmg=Math.max(1,st.atk+(c.nice?1:0)-f.def);const tp=foeCenter(f).top;const weak=WEAKTO[f.type]===p;
+function lumPowderHit(h,f,c){const B=BATTLE,S=bS(),st=heroStats(h.id),p=B.powder||'spark';let dmg=Math.max(1,st.atk+(c.nice?1:0)+almaVigor()-f.def);const tp=foeCenter(f).top;const weak=WEAKTO[f.type]===p;
   if(h.chill){dmg=Math.max(1,dmg-1);h.chill=0;}
   if(p==='frost'){dmg=Math.max(1,dmg-1);if(c.nice||weak||Math.random()<.4){f.skip=1;f.frozen=1;f.thawT=0;f.frostT=0;pop(f.x+f.ox,tp-80*S,'Frozen!','nice');}}
   else if(p==='venom'){dmg=1+Math.floor(Math.random()*3);f.poison=1+Math.floor(Math.random()*3);pop(f.x+f.ox,tp-80*S,'Poisoned!','nice');for(let i=0;i<10;i++)B.fx.push({k:'bub',x:f.x+f.ox+rnd(-25,25)*S,y:tp+rnd(0,60)*S,t:0,max:rnd(.5,.9)});}   /* Poison Powder (taught by Alma): 1-3 damage, then 1 poison damage on each of the foe's next 1-3 turns */
@@ -129,7 +129,7 @@ function drawBattleLum(h){const S=bS(),sp=.6*S,x=h.x+h.ox,y=h.y+h.oy,B=BATTLE,me
   if(h.chill){ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x,y-80*S,50*S,'160,210,255',.25+.1*Math.sin(T*4));ctx.restore();}
   if(me&&ph==='bonkWind'){const p=B.powder||'spark';ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x+40*S,y-90*S,22*S,PCOL[p],.7);ctx.restore();}
   drawHeroStatus(h);}
-function drawHeroStatus(h){const S=bS(),x=h.x+h.ox,y=h.y+h.oy;
+function drawHeroStatus(h){const S=bS(),x=h.x+h.ox,y=h.y+h.oy;if(!h.ko&&(h.ward>0||h.vigor>0||h.renew>0||h.shelter)){ctx.save();let k=0;for(const [on,col] of [[h.ward>0,'150,195,255'],[h.vigor>0,'255,195,110'],[h.renew>0,'150,240,170'],[h.shelter,'225,245,255']]){if(!on)continue;ctx.strokeStyle=`rgba(${col},${(.55+.2*Math.sin(T*4+k)).toFixed(2)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+2,(36+k*7)*S,(10+k*2)*S,0,0,TAU);ctx.stroke();k++;}ctx.restore();}   /* Alma's blessings: a faint ring at the feet for each */
   if(h.poison>0&&!h.ko){ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x,y-80*S,55*S,'140,230,80',.3+.08*Math.sin(T*5));ctx.restore();ctx.save();ctx.strokeStyle='#5f9e34';ctx.fillStyle='rgba(150,225,95,.55)';ctx.lineWidth=1.5;for(let k=0;k<6;k++){const u=(T*.55+k/6)%1;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(x+Math.sin(k*2.3+T*1.3)*24*S,y-50*S-u*110*S,(4.5+k%2*2.5)*S,0,TAU);ctx.fill();ctx.stroke();}ctx.restore();}
   if(h.stuck&&!h.ko){ctx.save();ctx.fillStyle='rgba(120,200,110,.72)';ctx.strokeStyle='rgba(60,120,60,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y,38*S,10*S,0,0,TAU);ctx.fill();ctx.stroke();for(let k=0;k<5;k++){const bx=x+(k-2)*13*S,bh=(10+hash(k,7,3)*16)*S*(.9+.1*Math.sin(T*3+k));ctx.beginPath();ctx.ellipse(bx,y-bh/2,5*S,bh/2+3*S,0,0,TAU);ctx.fill();}ctx.globalCompositeOperation='lighter';drawGlow(ctx,x-10*S,y-12*S,8*S,'230,255,220',.5);ctx.restore();}
 }

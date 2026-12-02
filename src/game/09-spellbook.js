@@ -121,12 +121,14 @@ const PDESC={spark:"A pinch of starlight that stings a foe. It never runs out.",
 const MOVEDESC={
   jak:{atk:"A swing of his axe.",combo:"Lightning gathers on his axe and leaps to every foe.",guard:"A perfect guard strikes back half the time."},
   spar:{atk:"A quick slash of his sword.",combo:"A sweeping fire slash that burns through every foe."},
-  amroth:{atk:"A heavy blow of the Gatekeeper's Sword.",combo:"Ten rapid strikes. Tap as each ring meets the star; the last is a crushing blow.",guard:"A perfect guard earns him a combo star."},
+  amroth:{atk:"A heavy blow of the Gatekeeper's Sword.",combo:"Ten rapid strikes. Tap as each ring meets the star; the last is a crushing blow.",guard:"A perfect guard earns him a combo star (and mends Alma 2 HP when she fights beside him)."},
   lum:{combo:"Stars rain down on every foe."},cosmic:{atk:"A swing of his blade."}};
 function moveList(MH){const L=[],D=MOVEDESC[MH]||{},im=k=>(c,x,y,z)=>{const i=IMG[k];if(ready(i))c.drawImage(i,x-z/2,y-z/2,z,z);};
   if(MH==='lum')for(const [id,name,,key] of POWDER_LIST)L.push({icon:(c,x,y,z)=>drawPowderIcon(c,id,x,y,z),title:name,tag:key?'×'+(POWDERS[key]||0):'∞',dim:key&&!(POWDERS[key]>0),desc:PDESC[id]||''});
   else{const wpn=PARTY[MH]&&PARTY[MH].main;L.push({icon:wpn?(c,x,y,z)=>drawIcon(c,wpn,x,y,z):im('stat_atk'),title:'Attack',desc:(D.atk||'A strike at one foe.')+' Tap as the ring touches the star for extra damage.'});}
-  if(MH==='alma')L.push({icon:im('icon9_bottle_heart'),title:'Heal',desc:"Mends one friend's wounds. Every heal earns a combo star."});
+  if(MH==='alma'){L.push({icon:im('icon9_bottle_heart'),title:'Heal',desc:"Mends one friend, more the more hurt they are. Tap as the ring meets the star to heal half again and Shelter them (their next hit is halved)."});
+    L.push({icon:im('icon21_staff_vine_glow'),title:'Bless',desc:"Renew (2 HP each round), Ward (less damage) or Vigor (+2 damage) for 3 rounds; Cleanse (cures poison, +3 HP); or Revive a fallen friend. Every heal and blessing earns a combo star, and those on Amroth earn him one too."});
+    L.push({icon:im('icon16_wisp_lantern'),title:"Alma's Grace",desc:"Once a battle, while Alma stands, a friend who would fall is left on 1 HP."});}
   if(MH==='jak')L.push({icon:im('icon17_trap_beast'),title:'Beast Trap',desc:"Set a trap at a friend's feet. The next foe to attack them springs it, taking damage and losing its attack. One trap at a time."});
   if(HCOMBO[MH]&&CH>0)L.push({icon:(c,x,y,z)=>{c.fillStyle='#e8b84a';c.strokeStyle='#8a5a1a';c.lineWidth=2;drawStar5(c,x,y,z*.42,true);},title:HCOMBO[MH],stars:comboOf(MH),desc:D.combo+' Fill all five stars with well-timed hits to use it.'});
   L.push({icon:im('stat_def'),title:'Guard',desc:'Tap just before a foe hits to take less damage.'+(D.guard?' '+D.guard:'')});

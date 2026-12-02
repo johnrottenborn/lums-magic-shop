@@ -145,18 +145,72 @@ Object.defineProperty(HSUB,'spar',{get(){return CH>=3?"A boy who grows too fast 
 Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},set(){},enumerable:true});
 Object.defineProperty(HCOMBO,'spar',{get(){return CH>=3?"Cub's Fury":'Blazing Edge';},enumerable:true});
 {const D=MOVEDESC.spar;MOVEDESC.spar={get atk(){return CH>=3?"A swing of his wooden sword, as strong as Amroth's.":D.atk;},get combo(){return CH>=3?"Five rapid strikes Amroth taught him (tap as each ring meets the star), then Amroth steps in with one heavy blow.":D.combo;}};}
-MOVEDESC.alma={atk:"A light swat. Her strength is healing.",combo:"A wave of healing water washes over the whole party and cures poison."};
-const MENU_OPTS_AL=[['heal','Heal'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
-/* Heal: one friend (chosen like Jak's trap); every heal earns a combo star */
-function almaHeal(i){const B=BATTLE,h=B.heroes[i],st=heroStats('alma'),H_=HEROES[h.id],n=Math.min(H_.maxHp-H_.hp,2+st.mag+Math.floor(Math.random()*3));H_.hp+=n;pop(h.x,h.y-150*bS(),n>0?'+'+n:'Full health','heal');
-  B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1});try{sfxNice();}catch(e){}C1.comboAl=Math.min(COMBO_MAX,(C1.comboAl||0)+1);if(C1.comboAl===COMBO_MAX){const a=B.heroes[B.cur];setTimeout(()=>{if(BATTLE.on)pop(a.x,a.y-230*bS(),'Mending Tide ready!','nice');},500);}
-  B.phase='pause';B.t=0;B.after='nextHero';}
+MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder and may hold the foe in place for a turn.",combo:"A wave of healing water washes over the whole party and cures poison."};
+const MENU_OPTS_AL=[['heal','Heal'],['bless','Bless'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
+/* ---------- Alma's battle kit ----------
+   Heal: pick a friend, then a ring closes over them; tap as it meets the star. Heals more the more hurt they are; a perfect tap heals half again
+   and Shelters them (their next hit is halved). Bless: Renew (2 HP at the start of each round), Ward (take less damage) or Vigor (+2 damage),
+   each for 3 rounds, Cleanse (cures poison, +3 HP), or Revive a fallen friend. Attack: roots and vines from the ground under a foe (MAG, ranged).
+   Alma's Grace: once a battle, while she stands, a friend who would fall is left on 1 HP. Amroth and Alma: her heals and blessings on him earn
+   him a combo star, and his perfect guards mend her a little. Every heal or blessing earns her a combo star. */
+const ALMA_BLESS=[['renew','Renew','icon21_wand_leaf','Heals 2 HP at the start of each round, for 3 rounds'],['ward','Ward','icon16_crystal_swirl','Takes less damage for 3 rounds'],
+  ['vigor','Vigor','icon21_wand_star','Hits deal 2 more damage for 3 rounds'],['cleanse','Cleanse','icon9_bottle_crystal','Cures poison and mends 3 HP']];
+const almaUp=()=>BATTLE.heroes.find(h=>h.id==='alma'&&!h.ko);
+function almaStar(tg){C1.comboAl=Math.min(COMBO_MAX,(C1.comboAl||0)+1);const a=BATTLE.heroes.find(h=>h.id==='alma');if(C1.comboAl===COMBO_MAX&&a)setTimeout(()=>{if(BATTLE.on)pop(a.x,a.y-230*bS(),'Mending Tide ready!','nice');},500);
+  if(tg&&tg.id==='amroth'&&(C1.comboA||0)<COMBO_MAX){C1.comboA=(C1.comboA||0)+1;pop(tg.x+50*bS(),tg.y-205*bS(),'Combo +1','nice');if(C1.comboA===COMBO_MAX)setTimeout(()=>{if(BATTLE.on)pop(tg.x,tg.y-235*bS(),"Lion's Fury ready!",'nice');},600);}}   /* her care for Amroth fuels his Lion's Fury */
+/* Heal: the target is chosen, then the ring */
+function almaHeal(i){const B=BATTLE;B.hr={i,done:false,nice:false};B.phase='hring';B.t=0;B.windD=.95;}
+function almaRingPress(){const B=BATTLE;if(B.phase!=='hring'||!B.hr||B.hr.done)return false;B.hr.done=true;const w=B.t/B.windD;B.hr.nice=w>.8&&w<=1.02;return true;}
+function almaRingUpdate(){const B=BATTLE,r=B.hr;if(!(B.t>=B.windD+.08||(r.done&&B.t>=B.windD)))return;const h=B.heroes[r.i],st=heroStats('alma'),H_=HEROES[h.id],miss=(H_.maxHp-H_.hp)/H_.maxHp;
+  let n=Math.round((2+st.mag+Math.floor(Math.random()*3))*(1+miss));if(r.nice){n=Math.round(n*1.5);h.shelter=1;STATS.nice++;}n=Math.min(H_.maxHp-H_.hp,n);H_.hp+=n;
+  pop(h.x,h.y-150*bS(),n>0?'+'+n:'Full health','heal');if(r.nice){pop(h.x-40*bS(),h.y-200*bS(),'Sheltered!','nice');shake=4;}
+  B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1});try{sfxNice();}catch(e){}almaStar(h);B.phase='pause';B.t=0;B.after='nextHero';}
+function drawHealRing(){const B=BATTLE;if(B.phase!=='hring'||!B.hr)return;const S=bS(),h=B.heroes[B.hr.i],cx=h.x+h.ox,cy=h.y+h.oy-80*S,w=B.t/B.windD,r=Math.max(18*S,(1-w)*110*S+18*S),on=w>.8&&w<=1.02;
+  ctx.save();ctx.strokeStyle=`rgba(170,255,215,${(.4+.6*Math.min(1,w)).toFixed(3)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();drawGlow(ctx,cx,cy,on?40*S:24*S,'150,240,200',on?.9:.4);
+  ctx.fillStyle=on?'#f2fff6':'#8fdcb0';ctx.beginPath();for(let k=0;k<10;k++){const a=k/10*TAU-Math.PI/2,q=k%2?7*S:16*S;ctx.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q);}ctx.closePath();ctx.fill();ctx.restore();
+  tutText(tw('Tap as the ring meets the star for a stronger heal','Press Space as the ring meets the star for a stronger heal'));}
+/* Bless: the list, then (except Revive) pick a friend */
+function almaBlessOpts(){const B=BATTLE,L=ALMA_BLESS.map(([k,name,icon,short])=>({k,name,icon,short}));for(const h of B.heroes)if(h.ko&&!h.stone)L.push({k:'revive',name:'Revive '+HEROES[h.id].name,icon:'icon16_wisp_lantern',short:'Brings a fallen friend back with a third of their health',h});return L;}
+function almaBlessPick(o){const B=BATTLE;if(o.k==='revive'){almaBless('revive',B.heroes.indexOf(o.h));return;}B.phase='tpick';B.tpFor='bless:'+o.k;const al=B.heroes.map((h,i)=>i).filter(i=>!B.heroes[i].ko);B.tpick=al.find(i=>B.heroes[i].poison>0&&o.k==='cleanse')??al[0];}
+function almaBless(k,i){const B=BATTLE,S=bS(),h=B.heroes[i],H_=HEROES[h.id];
+  if(k==='renew'){h.renew=3;pop(h.x,h.y-170*S,'Renew','nice');}
+  if(k==='ward'){h.ward=3;pop(h.x,h.y-170*S,'Ward','nice');}
+  if(k==='vigor'){h.vigor=3;pop(h.x,h.y-170*S,'Vigor','nice');}
+  if(k==='cleanse'){h.poison=0;h.chill=0;const n=Math.min(H_.maxHp-H_.hp,3);H_.hp+=n;pop(h.x,h.y-170*S,'Cleansed','nice');if(n)pop(h.x,h.y-130*S,'+'+n,'heal');}
+  if(k==='revive'){h.ko=0;h.koT=0;h.burn=0;h.poison=0;H_.hp=Math.max(1,Math.ceil(H_.maxHp/3));pop(h.x,h.y-170*S,'Revived!','nice');pop(h.x,h.y-130*S,'+'+H_.hp,'heal');}
+  B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1.1});B.fx.push({k:'flash',x:h.x+h.ox,y:h.y-80*S,r:130*S,col:k==='ward'?'160,200,255':k==='vigor'?'255,200,120':'170,255,210',t:0,max:.6,soft:1});
+  try{sfxNice();}catch(e){}almaStar(h);B.phase='pause';B.t=0;B.after='nextHero';}
+function drawBlessMenu(){const B=BATTLE;if(B.phase!=='blessings')return;const L=almaBlessOpts(),w=Math.min(W-40,320),x=(W-w)/2,h_=L.length*46+70,y=Math.min(H*.5,H-h_-20);B.itemHits=[];
+  ctx.save();ctx.fillStyle='rgba(20,10,10,.3)';rr(x+2,y+4,w,h_,14);ctx.fill();ctx.fillStyle='#f6ecd2';rr(x,y,w,h_,14);ctx.fill();ctx.strokeStyle='#c49a4e';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#6a4a28';ctx.font='700 14px "Alegreya SC", Georgia, serif';ctx.textAlign='center';ctx.fillText("Alma's Blessings",W/2,y+26);
+  L.forEach((o,i)=>{const yy=y+40+i*46;ctx.fillStyle='rgba(120,86,40,.12)';rr(x+12,yy,w-24,40,10);ctx.fill();if(!TOUCHUI()&&i===(B.itemSel||0)){ctx.strokeStyle='#e0a83a';ctx.lineWidth=2;ctx.stroke();}
+    const im=IMG[o.icon];if(ready(im))ctx.drawImage(im,x+21,yy+7,26,26);ctx.fillStyle='#4a3420';ctx.textAlign='left';ctx.font='700 14px "Alegreya SC", Georgia, serif';ctx.fillText(o.name,x+58,yy+18);ctx.font='italic 12px Alegreya, Georgia, serif';ctx.fillStyle='#7a6040';ctx.fillText(o.short,x+58,yy+33);
+    B.itemHits.push({x:x+12,y:yy,w:w-24,h:40,act:()=>almaBlessPick(o)});});
+  ctx.font='italic 12px Alegreya, Georgia, serif';ctx.fillStyle='#8a7050';ctx.textAlign='center';ctx.fillText(tw('tap outside to go back','click outside or press Esc to go back'),W/2,y+h_-12);ctx.restore();}
+/* blessings tick down at the start of each round; Renew mends 2 */
+function almaRoundTick(){const B=BATTLE;for(const h of B.heroes){if(h.ko){h.renew=h.ward=h.vigor=0;continue;}if(h.renew>0){h.renew--;const H_=HEROES[h.id],n=Math.min(2,H_.maxHp-H_.hp);if(n){H_.hp+=n;pop(h.x,h.y-150*bS(),'+'+n,'heal');}}if(h.ward>0)h.ward--;if(h.vigor>0)h.vigor--;}}
+/* damage taken: Shelter halves one hit, Ward takes off a third */
+function almaShield(h,dmg){if(dmg<=0)return dmg;if(h.shelter){h.shelter=0;dmg=Math.ceil(dmg/2);}if(h.ward>0)dmg=Math.max(1,Math.round(dmg*.67));return dmg;}
+/* damage dealt: Vigor adds 2 to the hero's own strikes */
+function almaVigor(){const B=BATTLE,h=B.heroes[B.cur];return h&&h.vigor>0&&B.phase==='bonkWind'?2:0;}
+/* Alma's Grace: once a battle, while she stands, a friend who would fall is left on 1 HP */
+function almaGrace(h){const B=BATTLE;if(B.graceUsed)return false;const a=B.heroes.find(o=>o.id==='alma');if(!a||(a.ko&&a!==h))return false;B.graceUsed=1;HEROES[h.id].hp=1;
+  pop(h.x,h.y-200*bS(),"Alma's Grace!",'nice');B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1.2});B.fx.push({k:'flash',x:h.x+h.ox,y:h.y-80*bS(),r:160*bS(),col:'190,255,220',t:0,max:.7,soft:1});return true;}
+/* Amroth's perfect guard mends Alma a little */
+function almaLinkGuard(tg){if(tg.id!=='amroth')return;const a=almaUp();if(!a)return;const H_=HEROES.alma,n=Math.min(2,H_.maxHp-H_.hp);if(n){H_.hp+=n;pop(a.x,a.y-150*bS(),'+'+n,'heal');B_glow(a);}}
+function B_glow(h){BATTLE.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:.8});}
+/* her Attack: roots and thorny vines burst up under the foe; a perfect tap hits harder and may hold it for a turn (not the great beasts) */
+function almaRoots(h,f,c){const st=heroStats('alma'),S=bS(),c_=foeCenter(f),dmg=Math.max(1,st.mag+(c.nice?2:0)+almaVigor()-(f.def||0));
+  for(let i=0;i<16;i++)BATTLE.fx.push({k:'leaf',x:c_.x+rnd(-40,40)*S,y:c_.bot-rnd(0,20)*S,vx:rnd(-80,80)*S,vy:-rnd(140,260)*S,rot:rnd(0,TAU),vr:rnd(-6,6),s:rnd(5,9)*S,t:0,max:rnd(.6,1)});
+  BATTLE.fx.push({k:'flash',x:c_.x,y:c_.bot-30*S,r:140*S,col:'120,200,110',t:0,max:.5,soft:1});hurtFoe(f,dmg,c.nice,'ENTANGLED!');
+  if(!f.dead&&f.hp>0&&!['rockdragon','glord','fokalur','slugking','brute','gsnake','seasnake','bigspider'].includes(f.type)&&Math.random()<(c.nice?.5:.15)){f.skip=Math.max(f.skip||0,1);f.rooted=1;pop(c_.x,c_.top-50*S,'Held by roots!','info');}}
+
 function almaTide(){const B=BATTLE,st=heroStats('alma');C1.comboAl=0;for(const h of B.heroes){if(h.ko)continue;const H_=HEROES[h.id],n=Math.min(H_.maxHp-H_.hp,5+st.mag);H_.hp+=n;h.poison=0;pop(h.x,h.y-150*bS(),'+'+n,'heal');B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1.2});}
   try{sfxNice();}catch(e){}B.phase='pause';B.t=0;B.after='nextHero';}
 /* in battle: Alma stands side-on facing the foes, glows while she heals, and steps in for an attack; Spar in Chapter 3 is the boy with his wooden sword */
 function drawBattleAlma(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroes[B.cur]===h,ph=B.phase;let an='side',fi=3,flip=false;
   if(me&&(ph==='bonkRun'||ph==='bonkBack'||ph==='run'||ph==='fled')){an='side';fi=Math.floor(B.t*10)%4;flip=ph!=='bonkRun';}
-  const glow=B.fx.some(f=>f.k==='healglow'&&Math.abs(f.x-h.x)<1&&f.t<f.max)||(me&&(ph==='tpick'));
+  const glow=B.fx.some(f=>f.k==='healglow'&&Math.abs(f.x-h.x)<1&&f.t<f.max)||(me&&(ph==='tpick'||ph==='blessings'||ph==='hring'||ph==='bonkWind'));
   bshadow(x,y+2,34*S,10*S,.35);if(glow)drawGlow(ctx,x,y-70*S,80*S,'150,240,210',.35+.15*Math.sin(T*6));
   ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);c1Frame(ctx,'alma',an,fi,0,0,ALMA_H*1.29*S,flip,1,h.hurt>.3?1:0);ctx.restore();}
 function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroes[B.cur]===h,ph=B.phase,t=B.t;let an='swing',fi=0,flip=false;
