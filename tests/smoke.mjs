@@ -1628,7 +1628,17 @@ const CASES = {
     await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_DOOR.x; g.lum.y = g.MTY + g.MT_DOOR.y + 22; }); await wait(700);
     await p.screenshot({ path: path.join(SHOTS, `mt-behind-falls-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
-    check(await g_(() => window.__g.SCENE === 'dun' && window.__g.DUNX.room === 42 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'behind the falls should lead to the fortress yard');
+    check(await g_(() => window.__g.SCENE === 'dun' && window.__g.DUNX.room === 53 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'behind the falls should lead to the tunnel');
+    // the tunnel: a dying gobo warns them off, then passes; his pouch holds 3 Healing Potions
+    for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    await p.screenshot({ path: path.join(SHOTS, `tunnel-gobo-${vp}.png`) });
+    check(await g_(() => window.__g.DLG.lines[0][0] === 'Gobo' && /dragon/.test(window.__g.DLG.lines.map(l => l[1]).join(' '))), 'the dying gobo should warn of the dragon');
+    await end(); await wait(1800); await end(); await wait(300);
+    const pots = await g_(() => window.__g.BAG.filter(i => i === 'potion').length);
+    await g_(() => { const g = window.__g; g.lum.x = 790; g.lum.y = 700; }); await wait(500); await g_(() => window.__g.NEAR.onInteract()); await wait(400);
+    check(await g_(() => window.__g.C3.tunGobo && window.__g.BAG.filter(i => i === 'potion').length) === pots + 3, 'the gobo should leave 3 Healing Potions');
+    await g_(() => { const g = window.__g; g.lum.x = 689; g.lum.y = 430; }); await wait(500); await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
+    check(await g_(() => window.__g.DUNX.room === 42 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the light at the end of the tunnel should lead to the fortress yard');
     // the yard: the gobos lose to the Rock Dragon, which chases the last one into the cave
     await wait(1300); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fight-${vp}.png`) });
     for (let i = 0; i < 60 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
@@ -1636,7 +1646,9 @@ const CASES = {
     await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
-    await g_(() => { const g = window.__g; g.lum.x = 930; g.lum.y = 456; }); await wait(600);
+    check(await g_(() => { const g = window.__g, P = [[1000, 456], [1040, 480], [1090, 560], [1150, 650], [1232, 632]]; return P.every(([x, y]) => g.dunFree(x, y)); }), 'the path behind the wall should reach the cave on the right');
+    await g_(() => { const g = window.__g; g.lum.x = 1232; g.lum.y = 632; }); await wait(600);
+    await p.screenshot({ path: path.join(SHOTS, `fortress-yard-wall-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
     check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the cave should lead into the fortress hall');
     // the hall: the dragon rampages, gobo sentries keep watch

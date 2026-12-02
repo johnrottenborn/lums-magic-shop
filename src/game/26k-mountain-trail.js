@@ -108,7 +108,7 @@ function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-30;l
 function enterHomeFromMT(){SCENE='thorn';lum.x=HOMEX+C3EAST[0]-80;lum.y=HOMEY+C3EAST[1];lum.face=-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;}
 function leaveFortressYard(){enterMT(true);}
 THINT.push({get x(){return MTX+MT_IN.x;},get y(){return MTY+MT_IN.y-20;},get reach(){return inMT()?80:-1;},door:true,onInteract:()=>goScene(()=>enterVF(true))},   /* back to the Verdant Forest */
-  {get x(){return MTX+MT_DOOR.x;},get y(){return MTY+MT_DOOR.y;},get reach(){return inMT()?80:-1;},door:true,onInteract:()=>dunGo(42,590,735,1)});   /* behind the falls: for now, on to the goblin fortress */
+  {get x(){return MTX+MT_DOOR.x;},get y(){return MTY+MT_DOOR.y;},get reach(){return inMT()?80:-1;},door:true,onInteract:()=>dunGo(53,695,735,1)});   /* behind the falls: the tunnel to the gobo fortress */
 /* roaming foes in the valley (ids 5600+, kept dead in C1.thDead) */
 const MT_FOES=[[700,-200,'viper'],[1200,-230,'turtle'],[1650,-180,'dryad'],[2150,-230,'viper'],[2500,-200,'turtle'],[2850,-210,'dryad'],[3150,-160,'viper']];
 function addMTFoes(){if(CH<3||typeof MTX==='undefined'||THFOES.some(g=>g.mt))return;let id=5600;const dead=new Set(C1.thDead||[]);
