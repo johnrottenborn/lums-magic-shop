@@ -1652,6 +1652,8 @@ const CASES = {
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
     check(await g_(() => { const g = window.__g, P = [[1000, 456], [1040, 480], [1090, 560], [1150, 650], [1232, 632]]; return P.every(([x, y]) => g.dunFree(x, y)); }), 'the path behind the wall should reach the cave on the right');
+    check(await g_(() => { const g = window.__g; return g.dunFree(745, 490) && g.dunFree(820, 495) && g.dunFree(700, 480) && !g.dunFree(820, 540) && !g.dunFree(940, 495); }), 'the yard behind the right fence and post should be walkable, not the fence or the tower');
+    await g_(() => { const g = window.__g; g.lum.x = 772; g.lum.y = 492; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fence-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 1232; g.lum.y = 632; }); await wait(600);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-wall-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
