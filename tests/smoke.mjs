@@ -1600,6 +1600,22 @@ const CASES = {
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inVF() && window.__g.lum.x - window.__g.VFX > 2000 && window.__g.vfFree(window.__g.lum.x, window.__g.lum.y)), 'the trail door should lead back to the forest, top-right');
   },
+  async 'fortress-yard'(p) {
+    // the fortress yard: from the gate the party can walk to the dark opening at the back (the way in, with its door) and onto the dirt there,
+    // but never down the face of the stone wall to the rope bridge and the dragon's cave
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.gfYard = 1; g.enterDun(42, 600, 745, 1); }); await wait(1200);
+    const r = await g_(() => { const g = window.__g, S = 6, seen = new Set(), q = [[100, 124]]; seen.add('100,124'); let door = false, wall = false;
+      while (q.length) { const [x, y] = q.shift(), X = x * S, Y = y * S; if (Math.hypot(X - 940, Y - 446) < 60) door = true; if (X > 1080 && Y > 540) wall = true;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.dunFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
+      return { door, wall, dirt: g.dunFree(940, 436) }; });
+    check(r.door && r.dirt && !r.wall, 'the yard should reach the back opening and its dirt, never the wall face: ' + JSON.stringify(r));
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.lum.x = 940; g.lum.y = 462; }); await wait(700);
+    const near = await g_(() => { const g = window.__g; return g.NEAR ? { door: !!g.NEAR.door, x: g.NEAR.x, y: g.NEAR.y } : null; });
+    await p.screenshot({ path: path.join(SHOTS, `yard-door-${vp}.png`) });
+    check(near && near.door === true, 'the opening at the back should offer the door in: ' + JSON.stringify(near));
+  },
   async 'area-music'(p) {
     // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
     const g_ = (f, a) => p.evaluate(f, a);
@@ -1672,13 +1688,13 @@ const CASES = {
     await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-${vp}.png`) });
-    check(await g_(() => { const g = window.__g, P = [[1000, 456], [1040, 480], [1090, 560], [1150, 650], [1232, 632]]; return P.every(([x, y]) => g.dunFree(x, y)); }), 'the path behind the wall should reach the cave on the right');
+    check(await g_(() => { const g = window.__g; return g.dunFree(1000, 456) && g.dunFree(940, 440) && ![[1090, 560], [1150, 650], [1232, 632]].some(([x, y]) => g.dunFree(x, y)); }), 'the yard should reach the back opening, but not down the wall to the cave on the right');
     check(await g_(() => { const g = window.__g; return g.dunFree(745, 490) && g.dunFree(820, 495) && g.dunFree(700, 480) && !g.dunFree(820, 540) && !g.dunFree(940, 495); }), 'the yard behind the right fence and post should be walkable, not the fence or the tower');
     await g_(() => { const g = window.__g; g.lum.x = 772; g.lum.y = 492; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fence-${vp}.png`) });
-    await g_(() => { const g = window.__g; g.lum.x = 1232; g.lum.y = 632; }); await wait(600);
+    await g_(() => { const g = window.__g; g.lum.x = 940; g.lum.y = 462; }); await wait(600);
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-wall-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
-    check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the cave should lead into the fortress hall');
+    check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the back opening should lead into the fortress hall');
     // the hall: the dragon rampages, gobo sentries keep watch
     check(await g_(() => !!window.__g.GF.dr && window.__g.GF.gobos.length === 2), 'the dragon and two gobo sentries should be in the hall');
     await wait(1500); await end();
