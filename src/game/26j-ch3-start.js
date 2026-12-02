@@ -109,7 +109,7 @@ function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun'))retur
 function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:an==='side'?3:0;
   ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,1,0);ctx.restore();}
 function c3DunProps(L){if(!C3.party||CH<3)return;const ka=dunH(ALMF.y,ALMF.x)/151,kb=dunH(C3.boy.y,C3.boy.x)/151;L.push([ALMF.y-2,()=>drawAlmaOW(ka)]);L.push([C3.boy.y-3,()=>{ctx.save();ctx.translate(C3.boy.x,C3.boy.y);ctx.scale(kb,kb);ctx.translate(-C3.boy.x,-C3.boy.y);drawBoyOW();ctx.restore();}]);}
-function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel!"],['Sariel',"Hyah! Hyah! …Forty-one!"]]);}
+function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel!"],['Sariel',"Hyah! Hyah! …Forty-one!"]],false,()=>{if(b.mode==='practice')b.face=1;});}   /* he turns to Lum while they talk, then back to his tree */
 /* the practice tree and the boy, sorted into the Stranglethorn draw list (22) */
 const C3TREES=[[1745,1090,240,0],[1680,1050,215,1],[1790,1150,225,0]];   /* the practice tree and two neighbours; the boy fells all three */
 function c3Props(L){if(CH<3)return;

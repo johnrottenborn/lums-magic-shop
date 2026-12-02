@@ -1514,6 +1514,11 @@ const CASES = {
     for (let i = 0; i < 30 && !await g_(() => window.__g.C3.amrIn && window.__g.C3.boy.mode === 'practice'); i++) await wait(250);
     check(await g_(() => { const g = window.__g; return g.C3.amrIn && g.C3.boy.mode === 'practice' && /inside/.test(g.GOAL.text) && g.hsHome2(); }), 'the boy should practice at the tree and Amroth go inside');
     await g_(() => { const g = window.__g, b = g.C3.boy; g.lum.x = b.x - 110; g.lum.y = b.y + 10; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `ch3-practice-tree-${vp}.png`) });
+    await g_(() => { const g = window.__g, b = g.C3.boy; g.lum.x = b.x + 90; g.c3BoyTalk(); }); await wait(300);
+    check(await g_(() => window.__g.C3.boy.face === 1), 'Sariel should turn to Lum when spoken to');
+    for (let i = 0; i < 6 && await g_(() => window.__g.DLG.active); i++) { await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(200); }
+    await g_(() => { const g = window.__g, b = g.C3.boy; g.lum.x = b.x - 110; }); await wait(300);
+    check(await g_(() => window.__g.C3.boy.face === 1 && window.__g.C3.boy.mode === 'practice'), 'after talking, Sariel should turn back to his tree');
     await p.screenshot({ path: path.join(SHOTS, `ch3-practice-${vp}.png`) });
     // inside: Amroth and Alma talk about the boy and the journey; a crash outside
     await g_(() => { const g = window.__g; g.enterDun(21, 690, 630, 1); }); await wait(1200);
