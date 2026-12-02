@@ -1,6 +1,6 @@
 // Smoke tests: build the game, serve dist/, and play through key moments on a phone and a desktop screen.
 // Run with `node tests/smoke.mjs` (or `npm test`). Screenshots land in tests/screenshots/ for a visual check.
-// Add `--only <name>` to run one case, e.g. `node tests/smoke.mjs --only battle`.
+// Add `--only <name>` to run one case (or a comma-separated list), e.g. `node tests/smoke.mjs --only battle`.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1555,7 +1555,7 @@ const CASES = {
     await g_(() => { const g = window.__g, B = g.BATTLE; B.cur = 2; g.HEROES.lum.hp = 4; }); await wait(300);
     check(await g_(() => window.__g.menuOpts().map(o => o[1]).join(',').startsWith('Heal')), 'Alma should have Heal');
     await p.screenshot({ path: path.join(SHOTS, `ch3-battle-${vp}.png`) });
-    const healed = await g_(() => { const g = window.__g; g.chooseMenu(0); g.setTrap(g.BATTLE.tpick); return g.HEROES.lum.hp; });
+    const healed = await g_(async () => { const g = window.__g; g.chooseMenu(0); g.setTrap(g.BATTLE.tpick); await new Promise(r => setTimeout(r, 1400)); return g.HEROES.lum.hp; });   // the heal ring closes, then the heal lands
     check(healed > 4, 'Heal should mend the most hurt friend (Lum): ' + healed);
     // Sariel: Amroth's strength, no fire, and a ten-beat combo Amroth taught him
     const sr = await g_(() => { const g = window.__g, B = g.BATTLE; B.phase = 'heroMenu'; B.cur = 3; g.C1X.comboS = 5; const name = g.HEROES.spar.name, opts = g.menuOpts().map(o => o[1]).join(','), atk = g.heroStats('spar').atk, amr = g.heroStats('amroth').atk; g.chooseMenu(0); return { name, opts, atk, amr, ph: B.phase }; });
@@ -1599,6 +1599,30 @@ const CASES = {
     await end(); await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_IN.x + 20; g.lum.y = g.MTY + g.MT_IN.y; }); await wait(500);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inVF() && window.__g.lum.x - window.__g.VFX > 2000 && window.__g.vfFree(window.__g.lum.x, window.__g.lum.y)), 'the trail door should lead back to the forest, top-right');
+  },
+  async 'rooms-cover'(p) {
+    // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; setInterval(() => { for (const f of g.DFOES) f.calm = 99; for (const f of g.THFOES) f.calm = 99; if (g.GF) { g.GF.gobos = []; } if (g.DUNX.room >= 44 && g.DUNX.room <= 52) g.BATTLE.pending = false; }, 20); });
+    const rooms = await g_(() => Object.keys(window.__g.DROOMS).map(Number));
+    const bad = [];
+    for (const r of rooms) {
+      const res = await g_(async r => { const g = window.__g, R = g.DROOMS[r]; if (g.BATTLE.on) { try { g.endBattle('flee'); } catch (e) { } g.BATTLE.on = false; } g.DLG.active = false; g.WEVENT.on = false; let x = 0, y = 0; for (const [a, b] of R.floor) { x += a; y += b; } x /= R.floor.length; y /= R.floor.length; g.enterDun(r, x, y, 1); g.lum.x = x; g.lum.y = y;
+        await new Promise(res => setTimeout(res, 500)); g.DLG.active = false; g.WEVENT.on = false;
+        const [rz, oy] = g.roomView(), [x0, y0, x1, y1] = g.roomBounds(), W = innerWidth, H = innerHeight, L = g.WCAM.x - W / 2 / rz, Rr = g.WCAM.x + W / 2 / rz, T = -oy / rz, B = (H - oy) / rz;
+        return { r, bo: g.BATTLE.on, pe: g.BATTLE.pending, ok: L >= x0 - 1 && Rr <= x1 + 1 && T >= y0 - 1 && B <= y1 + 1, L: Math.round(L), R: Math.round(Rr), T: Math.round(T), B: Math.round(B), b: [x0, y0, x1, y1] }; }, r);
+      if (!res.ok) bad.push(JSON.stringify(res));
+      if ([21, 23, 40, 43, 44, 48, 53, 24, 30].includes(r)) await p.screenshot({ path: path.join(SHOTS, `cover-room${r}-${vp}.png`) });
+    }
+    for (const sc of ['enterStudy', 'enterBedroom', 'enterPond', 'enterShop', 'enterVHut', 'enterWell']) {
+      const res = await g_(async sc => { const g = window.__g; if (g.BATTLE.on) { try { g.endBattle('flee'); } catch (e) { } g.BATTLE.on = false; } try { g[sc](); } catch (e) { return { sc, err: e.message }; } await new Promise(res => setTimeout(res, 600)); g.DLG.active = false;
+        const [rz, oy] = g.roomView(), [x0, y0, x1, y1] = g.roomBounds(), W = innerWidth, H = innerHeight, L = g.WCAM.x - W / 2 / rz, Rr = g.WCAM.x + W / 2 / rz, T = -oy / rz, B = (H - oy) / rz;
+        return { sc, bo: g.BATTLE.on, pe: g.BATTLE.pending, wx: g.WCAM.x, lx: g.lum.x, ok: (L >= x0 - 1 && Rr <= x1 + 1 || sc === 'enterVHut') && T >= y0 - 1 && B <= y1 + 1, L: Math.round(L), R: Math.round(Rr), T: Math.round(T), B: Math.round(B) }; }, sc);
+      if (!res.ok) bad.push(JSON.stringify(res));
+      await p.screenshot({ path: path.join(SHOTS, `cover-${sc}-${vp}.png`) });
+    }
+    check(bad.length === 0, 'rooms that do not cover the screen: ' + bad.join(' '));
   },
   async 'alma-battle'(p) {
     // Alma's kit: Heal with a timing ring (scales with missing HP; a perfect tap heals more and Shelters), Bless (Renew/Ward/Vigor/Cleanse/Revive),
@@ -2178,7 +2202,7 @@ const CASES = {
 const browser = await chromium.launch();
 let failed = 0;
 for (const [name, run] of Object.entries(CASES)) {
-  if (only && name !== only) continue;
+  if (only && !only.split(',').includes(name)) continue;
   for (const [vp, size] of Object.entries(VIEWPORTS)) {
     const page = await browser.newPage({ viewport: size });
     const errors = [];

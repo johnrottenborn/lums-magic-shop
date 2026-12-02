@@ -20,9 +20,13 @@ function setupVHut(){VHINT.length=0;
   L(288,700,64,["A wreath of garlic on the wall."]);}
 function enterVHut(){SCENE='vhut';lum.x=400;lum.y=735;lum.face=1;lum.vx=lum.vy=0;lum.state='idleUp';WCAM.x=400;WTITLE.t=0;setupVHut();
   if(!C1.hutSeen){C1.hutSeen=1;setTimeout(()=>talk([['Vane',"Come in, come in."],['Vane',"Make yourself at home. The hearth's always lit. If you've got powders to grind, use the fire."],['Lum',"A warm fire and a good mortar… I could mix a few powders and potions here."]],false,()=>{GOAL.tag='TIP';GOAL.text='Mix powders & potions at a fire';HINT.goalT=0;}),900);}}
-function drawVHut(){const im=IMG.vanehut;if(!ready(im))return;const [rz]=roomView();
+let VHBLUR=null;
+function drawVHut(){const im=IMG.vanehut;if(!ready(im))return;const [rz,oy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c1612';ctx.fillRect(0,0,W,H);
-  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),0);ctx.drawImage(im,0,0,VHW,VHH);
+  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),DPR*oy);
+  if(W/rz>VHW+2){if(!VHBLUR){const c=document.createElement('canvas');c.width=VHW;c.height=VHH;const g=c.getContext('2d');g.filter='blur(14px) brightness(.72)';g.drawImage(im,0,0,VHW,VHH);VHBLUR=c;}
+    ctx.save();ctx.scale(-1,1);ctx.drawImage(VHBLUR,0,0,VHW,VHH);ctx.drawImage(VHBLUR,-2*VHW,0,VHW,VHH);ctx.restore();}   /* on a wide screen the hut's sides are mirrored and blurred, so it still fills the screen */
+  ctx.drawImage(im,0,0,VHW,VHH);
   // hearth: a living glow, flickering light on the floor, rising embers
   ctx.save();ctx.globalCompositeOperation='lighter';const fl=.85+.1*Math.sin(T*9)+.07*Math.sin(T*23);
   drawGlow(ctx,468,440,120*fl,'255,170,80',.32);drawGlow(ctx,468,452,34*fl,'255,220,140',.55);drawGlow(ctx,470,560,150*fl,'255,170,90',.12);

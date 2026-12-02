@@ -32,9 +32,9 @@ function enterStudy(){SCENE='study';spawnStudySlimes();for(const g of SSLIMES)g.
 function enterWellFromStudy(){SCENE='well';lum.x=560;lum.y=530;lum.face=1;lum.vx=lum.vy=0;lum.state='idle';WCAM.x=676;setupWell();for(const g of WSLIMES)g.calm=Math.max(g.calm||0,2.5);}
 function updateRoomDoors(){}
 const SMOTES=[];for(let i=0;i<34;i++)SMOTES.push({x:rnd(420,1250),y:rnd(120,640),ph:rnd(0,TAU),sp:rnd(.2,.6)});
-function drawStudy(){const im=IMG.studyroom;if(!ready(im))return;const rz=H/768*ROOMZ;
+function drawStudy(){const im=IMG.studyroom;if(!ready(im))return;const [rz0_,oy0_]=roomView(),rz=rz0_*ROOMZ;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1a1d22';ctx.fillRect(0,0,W,H);
-  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),DPR*WOFF.y);ctx.drawImage(im,0,0,1375,768);
+  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),DPR*(WOFF.y+oy0_));ctx.drawImage(im,0,0,1375,768);
   // the pool shimmering through the archway
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.beginPath();ctx.ellipse(178,512,100,26,0,0,TAU);ctx.clip();for(let i=0;i<3;i++){const a=T*.5+i*2.1;drawGlow(ctx,178+Math.cos(a)*50,512+Math.sin(a)*8,60,['150,220,255','230,180,255','170,255,220'][i],.18);}ctx.restore();
   ctx.save();ctx.globalCompositeOperation='lighter';

@@ -113,10 +113,10 @@ function drawBlueCloth(){const x=448,y=432,len=96,N=14;ctx.save();
   ctx.fillStyle='#7a6a4a';ctx.beginPath();ctx.ellipse(x+6,y-1,4.5,3.5,0,0,TAU);ctx.fill();
   drawGlow(ctx,x+sway(.5),y+len*.5,40,'150,220,230',.12+.06*Math.sin(T*1.7));
   ctx.restore();}
-function drawPondRoom(){const im=IMG.pondroom;if(!ready(im))return;const rz=H/768*ROOMZ;
+function drawPondRoom(){const im=IMG.pondroom;if(!ready(im))return;const [rz0_,oy0_]=roomView(),rz=rz0_*ROOMZ;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0f2a2c';ctx.fillRect(0,0,W,H);
   let qx=0,qy=0;if(SCENE==='pond'&&QUAKE.t<QUAKE.dur){const e=Math.sin(Math.PI*Math.min(1,QUAKE.t/QUAKE.dur))*QUAKE.amp;qx=rnd(-1,1)*e;qy=rnd(-1,1)*e*.6;}
-  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qx),DPR*(WOFF.y+qy));ctx.drawImage(im,0,0,1375,768);
+  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qx),DPR*(WOFF.y+qy+oy0_));ctx.drawImage(im,0,0,1375,768);
   // lift the gloom a touch and tint it with pond light
   ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(40,90,95,.22)';ctx.fillRect(0,0,1375,768);ctx.restore();
   ctx.save();ctx.globalCompositeOperation='lighter';

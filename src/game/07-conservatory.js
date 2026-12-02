@@ -48,9 +48,9 @@ function wellInteract(){if(CH===1){say("The well is cold and silent. Whatever st
   else talk([['Cosmic',"The well is still humming. Back down I go!"]],false,()=>goScene(()=>enterWell()));wellMagic=2.4;sfxWell();}
 const WTITLE={t:99};const WMOTES=[];for(let i=0;i<30;i++)WMOTES.push({x:rnd(100,1300),y:rnd(80,740),ph:rnd(0,TAU),sp:rnd(.3,.9),c:Math.random()<.6?'190,230,255':'230,210,255'});
 const CHANNELS=[[[545,650],[500,700],[430,740],[380,768]],[[838,650],[900,700],[960,740],[1000,768]],[[520,478],[545,500],[575,520]],[[360,585],[330,600],[300,610]]];
-function drawWellRoom(){const im=IMG.wellroom;if(!ready(im))return;const rz=H/768*ROOMZ;
+function drawWellRoom(){const im=IMG.wellroom;if(!ready(im))return;const [rz0_,oy0_]=roomView(),rz=rz0_*ROOMZ;
   let qx=0,qy=0;if(QUAKE.t<QUAKE.dur){const e=Math.sin(Math.PI*Math.min(1,QUAKE.t/QUAKE.dur))*QUAKE.amp;qx=rnd(-1,1)*e;qy=rnd(-1,1)*e*.6;}
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c2028';ctx.fillRect(0,0,W,H);ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qx),DPR*(qy+WOFF.y));
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c2028';ctx.fillRect(0,0,W,H);ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qx),DPR*(qy+WOFF.y+oy0_));
   ctx.fillStyle='#1c2028';ctx.fillRect(-200,0,1800,768);ctx.drawImage(im,0,0,1375,768);if(bucketTaken&&ready(IMG.wellroom_nobucket))ctx.drawImage(IMG.wellroom_nobucket,712,440);
   // sunlight pouring down from the opening above
   ctx.save();ctx.globalCompositeOperation='lighter';{const a=.07+.025*Math.sin(T*.6);const g=ctx.createLinearGradient(0,40,0,640);g.addColorStop(0,`rgba(255,248,215,${a*1.6})`);g.addColorStop(1,'rgba(255,248,215,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(560,40);ctx.lineTo(820,40);ctx.lineTo(900,640);ctx.lineTo(480,640);ctx.closePath();ctx.fill();}
@@ -82,7 +82,15 @@ function drawWellRoom(){const im=IMG.wellroom;if(!ready(im))return;const rz=H/76
     ctx.fillStyle='#e9f4ff';ctx.font='700 26px "Alegreya SC", Georgia, serif';ctx.fillText('The Runic Conservatory',W/2,H*.3+10);ctx.restore();}}
 function drawSparkPart(o,q){const a=1-q,y=o.y-o.z,tw=.6+.4*Math.sin(T*30+o.x);if(o.star){const r=o.s*(q<.15?q/.15:1);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,o.x,y,o.s*4.5,o.col,a*.7);ctx.restore();ctx.save();ctx.translate(o.x,y);ctx.rotate(o.rot+q*6);ctx.globalAlpha=Math.min(1,a*1.4)*tw;ctx.fillStyle='#ffe58a';ctx.strokeStyle='rgba(170,110,20,.85)';ctx.lineWidth=.8;starPath(ctx,r);ctx.fill();ctx.stroke();ctx.fillStyle='#fffbe6';starPath(ctx,r*.42);ctx.fill();ctx.restore();return;}ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,o.x,y,o.s*4,o.col,a*.75);ctx.restore();ctx.fillStyle=`rgba(255,250,225,${(a*tw).toFixed(3)})`;ctx.beginPath();ctx.arc(o.x,y,o.s*.55,0,TAU);ctx.fill();}
 function drawPartWell(o){const q=o.life/o.max;if(o.type==='fiz'&&o.col){drawSparkPart(o,q);return;}if(o.type==='fiz'){const a=1-q;drawGlow(ctx,o.x,o.y-o.z,o.s*3,'170,220,255',a*.6);}else if(o.type==='puff'){drawGlow(ctx,o.x,o.y-o.z,o.s,'200,200,210',.35*(1-q));}}
-const SHOPZ=.82;function roomView(){if(SCENE==='dun'&&DROOMS[DUN.room]&&DROOMS[DUN.room].fill&&!(DROOMS[DUN.room].fillP&&W>=H)){const [x0,y0,x1,y1]=DROOMS[DUN.room].fill,rz=Math.max(H/(y1-y0),W/(x1-x0));return [rz,-y0*rz-((y1-y0)*rz-H)/2];}   /* fill:[x0,y0,x1,y1]: the painting inside its border covers the whole screen (the camera pans within it) */
+const SHOPZ=.82;
+/* Every room covers the whole screen (the designer's rule, for every chapter): the painting, or its `fill` area, is scaled to cover the
+   screen and the camera pans across it (WCAM.x) and up and down it (WCAM.y). Battle backdrops (CAPTURE) and the shed (its own blurred
+   backdrop) keep the old fitted view. */
+function roomBounds(){if(SCENE==='dun'&&DROOMS[DUN.room]){const R=DROOMS[DUN.room];if(R.fill&&!(R.fillP&&W>=H))return R.fill;const im=IMG['dun'+DUN.room];return [0,0,(im&&im.naturalWidth)||1375,768];}
+  if(SCENE==='vhut')return [VHW/2-687,0,VHW/2+688,768];   /* Vane's hut is narrower than a wide screen: its sides are mirrored and blurred (drawVHut) */
+  return [0,0,1375,768];}
+function roomView(){if(CAPTURE.on||SCENE==='shed')return roomViewFit();const [x0,y0,x1,y1]=roomBounds(),rz=Math.max(H/(y1-y0),W/(x1-x0)),vh=H/rz,wy=WCAM.y==null?(y0+y1)/2:WCAM.y,cy=vh>=y1-y0-.5?(y0+y1)/2:clamp(wy,y0+vh/2,y1-vh/2);return [rz,-(cy-vh/2)*rz];}
+function roomViewFit(){if(SCENE==='dun'&&DROOMS[DUN.room]&&DROOMS[DUN.room].fill&&!(DROOMS[DUN.room].fillP&&W>=H)){const [x0,y0,x1,y1]=DROOMS[DUN.room].fill,rz=Math.max(H/(y1-y0),W/(x1-x0));return [rz,-y0*rz-((y1-y0)*rz-H)/2];}   /* fill:[x0,y0,x1,y1]: the painting inside its border covers the whole screen (the camera pans within it) */
   if(SCENE==='dun'&&DROOMS[DUN.room]&&(DROOMS[DUN.room].tall||DROOMS[DUN.room].fillP)){const T_=DROOMS[DUN.room].tall||[DROOMS[DUN.room].fill[0],DROOMS[DUN.room].fill[2]],rz=Math.min(H/768,W/(T_[1]-T_[0]));return [rz,Math.max(0,(H-768*rz)/2)];}   /* tall paintings (tall:[x0,x1]; or fillP: a portrait painting that fills a portrait screen but fits whole on a wide one): the painting fills the screen's width (or its height on wide screens) */
   if(SCENE==='dun'&&DROOMS[DUN.room]&&(DROOMS[DUN.room].home||DROOMS[DUN.room].wide)){const rz=Math.min(H/768,W/1375*(W<H?1.6:1.08));   /* the cottage rooms: nearly the whole room, a little closer */return [rz,Math.max(0,(H-768*rz)/2)];}   /* the cottage: the whole room in view */
   const rz=H/768*(SCENE==='shop'?SHOPZ:1);return [rz,SCENE==='shop'?H-768*rz:0];}

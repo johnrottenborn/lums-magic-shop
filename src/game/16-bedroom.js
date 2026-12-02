@@ -77,9 +77,9 @@ function drawSleeper(img,hx,hy,sc,rot,lump,breath,phase){const im=IMG[img];if(!r
   ctx.strokeStyle='rgba(120,100,80,.35)';ctx.beginPath();ctx.moveTo(-w*.5,8);ctx.quadraticCurveTo(0,0,w*.5,6);ctx.stroke();ctx.restore();
   // drifting z's
   ctx.save();ctx.textAlign='center';for(let i=0;i<3;i++){const t=((T*.35+phase*.1)+i/3)%1;ctx.globalAlpha=Math.sin(Math.PI*t)*.85;ctx.fillStyle='#f4ecff';ctx.font=`italic 700 ${12+t*12}px Alegreya, Georgia, serif`;ctx.fillText('z',hx+20+t*30+Math.sin(T*2+i)*6,hy-30-t*70);}ctx.restore();}
-function drawBedroom(){bedTouch();const im=IMG.bedroom;if(!ready(im))return;const rz=H/768*ROOMZ,n=BED.night;
+function drawBedroom(){bedTouch();const im=IMG.bedroom;if(!ready(im))return;const [rz0_,oy0_]=roomView(),rz=rz0_*ROOMZ,n=BED.night;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#231c18';ctx.fillRect(0,0,W,H);
-  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),DPR*WOFF.y);ctx.drawImage(im,0,0,1375,768);
+  ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz),DPR*(WOFF.y+oy0_));ctx.drawImage(im,0,0,1375,768);
   if(n){ctx.fillStyle='rgba(18,26,62,.58)';ctx.fillRect(0,0,1375,768);}
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(!n){const a=.06+.03*Math.sin(T*.5);const g=ctx.createLinearGradient(400,0,800,560);g.addColorStop(0,`rgba(255,236,180,${a*2})`);g.addColorStop(1,'rgba(255,236,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(380,0);ctx.lineTo(560,0);ctx.lineTo(900,560);ctx.lineTo(620,600);ctx.closePath();ctx.fill();
