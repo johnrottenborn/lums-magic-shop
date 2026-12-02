@@ -1600,6 +1600,19 @@ const CASES = {
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inVF() && window.__g.lum.x - window.__g.VFX > 2000 && window.__g.vfFree(window.__g.lum.x, window.__g.lum.y)), 'the trail door should lead back to the forest, top-right');
   },
+  async 'area-music'(p) {
+    // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
+    const g_ = (f, a) => p.evaluate(f, a);
+    const r = await g_(async () => { const g = window.__g, out = {}; if (!g.SND.ctx) { try { g.SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (!g.SND.ctx) return 'noaudio';
+      const sleep = ms => new Promise(r => setTimeout(r, ms)), bars = () => g.SND.vfBar || 0;
+      g.startChapter3(); await sleep(1500); g.DLG.active = false; g.BMUS.on = false;
+      g.enterMT(false); await sleep(500); g.DLG.active = false; let v = bars(); g.SND.vfNext = 0; try { g.scheduleMusic(); } catch (e) { out.err = e.message; } out.mt = bars() > v;
+      g.enterDun(53, 695, 735, 1); await sleep(500); v = bars(); g.SND.vfNext = 0; try { g.scheduleMusic(); } catch (e) { out.err = e.message; } out.tunnel = bars() > v;
+      g.enterDun(44, 600, 700, 1); await sleep(300); out.gobo = g.goboFight(); const s0 = g.SND.step; g.SND.nextNote = g.SND.ctx.currentTime; try { g.scheduleGoboBattleMusic(); } catch (e) { out.err = e.message; } out.steps = g.SND.step - s0; return out; });
+    if (r === 'noaudio') return;
+    check(r.mt && r.tunnel, 'the Verdant music should play on the trail and in the tunnel: ' + JSON.stringify(r));
+    check(r.gobo && r.steps > 0 && !r.err, 'fortress fights should use the gobo battle music: ' + JSON.stringify(r));
+  },
   async 'mountain-trail'(p) {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);

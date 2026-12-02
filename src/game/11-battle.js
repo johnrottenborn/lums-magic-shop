@@ -482,7 +482,26 @@ function drawBattleBanner(){const B=BATTLE,S=bS();
 const BPROG=[[38,[62,65,69]],[34,[58,62,65]],[36,[60,64,67]],[33,[61,64,69]]];
 const BMEL=[[74,-1,77,-1,76,74,72,-1],[70,-1,74,-1,77,-1,74,-1],[72,-1,76,79,77,76,74,-1],[73,-1,76,-1,81,-1,-1,-1],[74,77,81,-1,79,77,76,-1],[74,-1,70,-1,74,77,-1,-1],[76,-1,72,-1,79,-1,76,-1],[73,76,73,69,-1,-1,-1,-1]];
 const BEIGHTH=60/132/2;
-function scheduleBattleMusic(){const c=SND.ctx;while(SND.nextNote<c.currentTime+.25){const t=SND.nextNote,s=SND.step,bar=Math.floor(s/8)%8,e=s%8,[root,ch]=BPROG[bar%4];
+/* ---------- gobo battle music (fights in the Gobo Fortress, or against any gobo): a cheeky, scrambling romp in E phrygian. An oom-pah tuba,
+   wood-block knocks, a rattling snare and a nasal, kazoo-like lead that scoops up into its notes; faster than the usual march ---------- */
+const GBPROG=[[40,[52,55,59]],[41,[53,57,60]],[40,[52,55,59]],[35,[54,59,63]],[45,[57,60,64]],[41,[53,57,60]],[35,[54,59,63]],[40,[52,55,59]]];
+const GBMEL=[[64,-1,67,-1,65,64,-1,59],[65,-1,69,-1,67,65,64,-1],[64,67,71,-1,72,71,67,-1],[71,-1,70,-1,69,-1,66,63],
+  [69,-1,72,69,-1,76,-1,72],[77,-1,76,74,72,-1,69,-1],[71,72,71,69,67,66,63,-1],[64,-1,59,-1,64,-1,-1,-1]];
+const GBEIGHTH=60/152/2;
+function gbKazoo(t,f,dur,vel,pan){const c=SND.ctx,o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain(),pn=panNode(pan);o.type='sawtooth';
+  o.frequency.setValueAtTime(f*.94,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);   /* a little scoop up into the note */
+  bp.type='bandpass';bp.frequency.value=Math.min(3200,f*2.2);bp.Q.value=2.2;o.connect(bp);bp.connect(g);g.connect(pn);pn.connect(SND.music);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.015);g.gain.setValueAtTime(vel*.8,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.05);}
+const goboFight=()=>(SCENE==='dun'&&DUN.room>=42&&DUN.room<=52)||(BATTLE.foes||[]).some(f=>['goblin','garcher','grock'].includes(f.type));
+function scheduleGoboBattleMusic(){const c=SND.ctx;while(SND.nextNote<c.currentTime+.25){const t=SND.nextNote,s=SND.step,bar=Math.floor(s/8)%8,e=s%8,round=Math.floor(s/64)%2,[root,ch]=GBPROG[bar];
+  if(e%2===0)pluck(t,NOTE(root+(e===2||e===6?7:0)),.2,.22,SND.music,0,.35);   /* oom … */
+  else pluck(t,NOTE(ch[e%3]),.05,.12,SND.music,(e%4-2)*.25,.7);   /* … pah */
+  if(e===0||e===3||e===5)noiseHit(t,.04,'bandpass',1100+(e===3?500:0),9,.12,SND.music);   /* wood blocks */
+  if(e===2||e===6){noiseHit(t,.09,'bandpass',2600,1,.07,SND.music);noiseHit(t+GBEIGHTH*.5,.04,'bandpass',2600,1,.03,SND.music);}   /* the rattling snare */
+  if(e===0&&bar%4===0)noiseHit(t,.12,'lowpass',140,1,.22,SND.music);
+  const m=GBMEL[bar][e];if(m>0){const nx=GBMEL[bar][e+1],len=(nx===-1?2:1)*GBEIGHTH*.85;gbKazoo(t+.004,NOTE(m+(round&&bar>=4?12:0)),len,round?.05:.045,.12);if(round)pluck(t+.004,NOTE(m-12),.04,.2,SND.music,-.2,.9);}
+  SND.nextNote+=GBEIGHTH;SND.step++;}}
+function scheduleBattleMusic(){const c=SND.ctx;if(goboFight()){scheduleGoboBattleMusic();return;}while(SND.nextNote<c.currentTime+.25){const t=SND.nextNote,s=SND.step,bar=Math.floor(s/8)%8,e=s%8,[root,ch]=BPROG[bar%4];
   if(e%2===0)pluck(t,NOTE(root+(e===2||e===6?12:0)),.16,.35,SND.music,0,.6);
   if(e%2===1)pluck(t,NOTE(ch[(e>>1)%3]),.06,.25,SND.music,(e%4-1.5)*.3,.9);
   if(e===0||e===4)noiseHit(t,.08,'lowpass',180,1,.18,SND.music);if(e===2||e===6)noiseHit(t,.06,'bandpass',1800,1.2,.05,SND.music);if(e%2)noiseHit(t,.03,'highpass',7000,.7,.025,SND.music);
