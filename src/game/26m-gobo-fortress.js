@@ -70,7 +70,7 @@ function drawGFYard(L){const d=GF.dr;if(!d)return;if(d.a>0)L.push([d.y,()=>drawR
   for(const r of GF.rocks)if(r.a!==0)L.push([r.y,()=>drawBoulder(r)]);}
 function drawGFFires(L){L.push([-2,()=>{for(const [x,y,h] of GF_FIRES)drawFlames(ctx,x,y,h,.95);}]);}
 /* ---- the hall: sneak past the dragon and the gobo sentries to the tunnel ---- */
-const GF_DR_PATH=[[560,640],[860,700],[1010,610],[760,560],[520,700]],GF_GOAL={x:955,y:505};
+const GF_DR_PATH=[[560,640],[860,700],[1010,610],[760,560],[520,700]],GF_GOAL={x:890,y:478};
 function gfHallStart(){GF.room=43;GF.cut=0;GF.t=0;GF.rocks=[];GF.falls=[];GF.fly=[];GF.swat=0;GF.stun=0;
   if(C3.gfDone){GF.dr=null;GF.gobos=[];return;}
   GF.dr={x:760,y:640,face:-1,ph:0,mv:1,stomp:0,s:1,a:1,wp:1,wait:0,next:3};
@@ -111,12 +111,67 @@ function drawGFHall(L){const d=GF.dr;if(d)L.push([d.y,()=>drawRockDragonMap(d)])
   for(const r of GF.rocks)L.push([r.y,()=>drawBoulder(r)]);
   for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);   /* its shadow grows as it falls */
     L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}}
+/* ---- the first hall, the first time in: the party hide at the bottom of the hall while ten gobos pour in from every door to fight the
+   Rock Dragon. It shakes the hall (rocks fall from the ceiling), flattens every one of them, then lumbers off into the tunnel at the back,
+   which becomes the way on (C3.gfHallCut, C3.gfDone). Placeholder lines. ---- */
+const GFH_HIDE={x:330,y:745},GFH_TUNNEL=[[860,580],[890,470]];
+const GFH_IN=[[890,470,'goblin'],[1046,505,'goblin'],[1240,600,'garcher'],[560,510,'grock'],[890,470,'goblin'],[1046,505,'goblin'],[890,470,'garcher'],[1240,600,'goblin'],[560,510,'goblin'],[890,470,'grock']];   /* from the tunnel at the back, the door on the right, down the ladder and out from the shelves on the left */
+function gfHallCutStart(){GF.room=43;GF.cut=3;GF.t=0;GF.hs=0;GF.acts=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.rocks=[];GF.falls=[];GF.fly=[];GF.sparks=[];GF.swat=0;GF.stun=0;
+  GF.dr={x:760,y:640,face:-1,ph:0,mv:0,stomp:0,s:1,a:1,next:2.6,wi:0,hx:760,hy:640};
+  GF.gobos=GFH_IN.map(([x,y,look],i)=>({look,x,y,face:x<760?1:-1,ph:i*.37,a:0,mv:0,in:1+i*.7,st:'wait',i,sp:look==='goblin'?150:130}));
+  setTimeout(()=>{if(DUN.room===43&&GF.cut===3)talk([['Lum',"(Something's coming… Quick, down here! Get down!)"]],false,()=>{GF.hs=1;});},500);}
+function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);for(const g of GF.gobos)g.ph+=dt;
+  for(const s_ of GF.sparks)s_.t+=dt;GF.sparks=GF.sparks.filter(s_=>s_.t<.3);
+  for(const f of GF.falls)f.t+=dt;GF.falls=GF.falls.filter(f=>f.t<f.max+1.4);
+  if(GF.hs===0)return;
+  if(GF.hs===1){const dx=GFH_HIDE.x-lum.x,dy=GFH_HIDE.y-lum.y,L_=Math.hypot(dx,dy);   /* the party scurry down to hide at the bottom of the hall */
+    if(L_>5){const m=Math.min(L_,170*dt);lum.x+=dx/L_*m;lum.y+=dy/L_*m;lum.state='walk';lum.face=dx<0?-1:1;}else{lum.state='idleUp';lum.face=1;GF.hs=2;GF.t=0;}return;}
+  GF.t+=dt;const t=GF.t,k=goboK(d.x,d.y);
+  if(GF.hs===2)shake=Math.max(shake,3);   /* the hall trembles the whole fight */
+  const rockfall=n=>{for(let i=0;i<n;i++)GF.falls.push({x:rnd(380,1230),y:rnd(540,690),t:0,max:rnd(.8,1.2)});};
+  const fling=(g,dir)=>{g.st='fly';g.vz=rnd(330,420);g.z=0;g.vx=dir*rnd(170,260);g.vy=rnd(-30,50);g.rot=0;try{sfxCrumble();}catch(e){}};
+  /* the gobos charge in from every door, then hack, shoot and throw at the dragon */
+  for(const g of GF.gobos){
+    if(g.st==='wait'){if(t>=g.in){g.st='run';g.a=1;const ranged=g.look!=='goblin',side=g.x<d.x?-1:1,row=(g.i%3)-1;g.tx=d.x+side*(ranged?300:150)*k+rnd(-20,20);g.ty=clamp(d.y+row*34*k+rnd(-10,10),560,725);}continue;}
+    if(g.st==='run'){const dx=g.tx-g.x,dy=g.ty-g.y,L_=Math.hypot(dx,dy);g.mv=1;g.face=dx<0?-1:1;if(L_>5){const m=Math.min(L_,g.sp*dt);g.x+=dx/L_*m;g.y+=dy/L_*m;}else{g.st='atk';g.mv=0;g.ph=0;g.atkT=0;g.hitT=rnd(.2,.6);}continue;}
+    if(g.st==='atk'){g.face=d.x<g.x?-1:1;g.atkT+=dt;g.hitT-=dt;if(g.hitT<=0){g.hitT=g.look==='goblin'?.45:.8;const ranged=g.look!=='goblin';GF.sparks.push({x:ranged?d.x+rnd(-90,90)*k:(g.x+d.x)/2,y:d.y-(ranged?rnd(80,200):rnd(40,90))*k,t:0});try{sfxPebble();}catch(e){}}continue;}
+    if(g.st==='fly'){g.vz-=900*dt;g.z+=g.vz*dt;g.x=clamp(g.x+g.vx*dt,130,1250);g.y=clamp(g.y+g.vy*dt,530,740);g.rot+=dt*9*(g.vx>0?1:-1);if(g.z<=0&&g.vz<0){g.z=0;g.st='down';g.downT=0;shake=Math.max(shake,5);}continue;}
+    if(g.st==='down'){g.downT+=dt;if(g.downT>1.4)g.a=Math.max(0,g.a-dt*.8);if(g.a<=0)g.st='gone';}}
+  const active=GF.gobos.filter(g=>g.st==='run'||g.st==='atk'),left=GF.gobos.filter(g=>g.st==='wait'||g.st==='run'||g.st==='atk');
+  if(GF.hs===2){
+    /* the dragon swats and stomps; each blow knocks gobos flying and brings rocks down from the ceiling */
+    const hx=d.hx+Math.sin(t*.7)*40,dx=hx-d.x;if(Math.abs(dx)>4&&!d.stomp){d.x+=Math.sign(dx)*40*dt;d.mv=1;}else d.mv=0;
+    d.next-=dt;const ready_=active.filter(g=>g.st==='atk'&&g.atkT>1.2);   /* the gobos get a few blows in before it answers */
+    if(d.next<=0&&(ready_.length||t>20)){d.next=rnd(1.5,2.1);GF.acts++;const big=GF.acts%4===0||t>22;
+      const tg=(ready_.length?ready_:active).slice().sort((a,b)=>Math.abs(a.x-d.x)-Math.abs(b.x-d.x))[0];if(tg)d.face=tg.x<d.x?-1:1;d.stomp=.45;shake=big?18:12;try{sfxRumble(big?.7:.5,.6);}catch(e){}rockfall(big?4:2);
+      for(const g of active){const near=tg&&Math.abs(g.x-tg.x)<110*k&&Math.abs(g.y-tg.y)<60*k;if(big&&g.st==='atk'&&g.atkT>.8&&Math.abs(g.x-d.x)<260*k||near||t>22)fling(g,g.x<d.x?-1:1);}}
+    if(!left.length&&t>2&&!GF.gobos.some(g=>g.st==='fly')){GF.hs=3;GF.t=0;d.stomp=.6;shake=16;d.wi=0;try{sfxRumble(.8,.8);}catch(e){}}}
+  else if(GF.hs===3){if(t<1.1){d.mv=0;return;}   /* a last roar over the wreckage, then off into the tunnel at the back */
+    const [tx,ty]=GFH_TUNNEL[Math.min(d.wi,GFH_TUNNEL.length-1)],dx=tx-d.x,dy=ty-d.y,L_=Math.hypot(dx,dy);d.mv=1;d.face=dx<0?-1:1;
+    if(L_>6){d.x+=dx/L_*90*dt;d.y+=dy/L_*90*dt;}else if(d.wi<GFH_TUNNEL.length-1)d.wi++;else{d.a=Math.max(0,d.a-dt*1.1);d.s=Math.max(.85,d.s-dt*.1);}
+    if(d.a<=0&&!DLG.active){GF.hs=4;
+      talk([['Amroth',"(…Every last one of them.)"],['Alma',"(Those poor little things never stood a chance.)"],['Sariel',"(It went into the tunnel at the back!)"],['Lum',"(Then that's our way on. Quietly, everyone… and keep well behind it.)"]],false,()=>{
+        C3.gfHallCut=1;C3.gfDone=1;GF.cut=0;GF.dr=null;GF.gobos=[];GF.falls=[];GF.sparks=[];WEVENT.on=false;hsGoal('Find a way through the gobo fortress');});}}}
+/* the camera: on a narrow screen it follows the fight (the dragon) while the party hide, otherwise Lum */
+function camTargetX(){return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}
+function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=88*k,a=g.a,z=g.z||0;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
+  ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
+  if(g.look==='goblin'){const an=g.st==='run'?'run':'act',fi=g.st==='run'?Math.floor(g.ph*11)%4:g.st==='atk'?Math.floor(g.ph*9)%4:g.st==='fly'?4:5;c1Frame(ctx,'goblin',an,fi,g.x,g.y,Hb*250/236,g.face<0,a,0);}
+  else if(g.st==='atk'){const fi=Math.floor(g.ph*7)%6;if(g.look==='garcher')c1Frame(ctx,'goblinarcher','shoot',fi,g.x,g.y,Hb*380/345,g.face<0,a,0);else{const hs=Hb*380/300;c1Frame(ctx,'goblinrock','throw',fi,g.x+(g.face<0?72:-72)*hs/380,g.y,hs,g.face<0,a,0);}}
+  else{const [sh,ch,fh]=GOBO_SH[g.look],run=g.st==='run';c1Frame(ctx,sh,run?'run':'side',run?Math.floor(g.ph*11)%6:0,g.x,g.y,Hb*ch/fh,g.face<0,a,0);}
+  ctx.restore();}
+function drawGFHallCut(L){const d=GF.dr;if(d&&d.a>0)L.push([d.y,()=>drawRockDragonMap(d)]);
+  for(const g of GF.gobos)if(g.st!=='wait'&&g.st!=='gone')L.push([g.st==='fly'?2000:g.y,()=>drawHallGobo(g)]);
+  for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);
+    L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}
+  for(const s_ of GF.sparks)L.push([2001,()=>{const u=s_.t/.3;ctx.save();drawGlow(ctx,s_.x,s_.y,26*(1-u*.5),'255,240,200',.8*(1-u));ctx.strokeStyle=`rgba(255,250,230,${(1-u).toFixed(2)})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const an=i*Math.PI/4+.3;ctx.beginPath();ctx.moveTo(s_.x-Math.cos(an)*14*(1+u),s_.y-Math.sin(an)*14*(1+u));ctx.lineTo(s_.x+Math.cos(an)*14*(1+u),s_.y+Math.sin(an)*14*(1+u));ctx.stroke();}ctx.restore();}]);}   /* blades and rocks glancing off its hide */
 /* hooks from the room engine (26) and the update loop (27) */
-function gfProps(L){if(CH<3)return;if(DUN.room>=44&&DUN.room<=52){gfRoomDraw(L);return;}if(DUN.room===42){drawGFFires(L);if(GF.room===42&&GF.cut===1)drawGFYard(L);}if(DUN.room===53)L.push([GF_TGOBO.y,drawTunnelGobo]);if(DUN.room===43&&GF.room===43)drawGFHall(L);}
+function gfProps(L){if(CH<3)return;if(DUN.room>=44&&DUN.room<=52){gfRoomDraw(L);return;}if(DUN.room===42){drawGFFires(L);if(GF.room===42&&GF.cut===1)drawGFYard(L);}if(DUN.room===53)L.push([GF_TGOBO.y,drawTunnelGobo]);if(DUN.room===43&&GF.room===43)(GF.cut===3?drawGFHallCut(L):drawGFHall(L));}
 function updateGF(dt){if(lum.alpha===.55&&!(SCENE==='dun'&&DUN.room>=44&&DUN.room<=52))lum.alpha=1;   /* hidden in a shadow (26n) */
   if(SCENE!=='dun'||CH<3)return;
   if(DUN.room===53){gfTunnelUpdate(dt);return;}
   if(DUN.room===42){if(!C3.gfYard&&GF.cut!==1&&!FADE.dir&&C3.party)gfYardStart();if(GF.cut===1)updateGFYard(dt);return;}
-  if(DUN.room===43){if(GF.room!==43)gfHallStart();updateGFHall(dt);return;}
+  if(DUN.room===43){if(!C3.gfHallCut&&!C3.gfDone&&C3.party){if(GF.cut!==3&&!FADE.dir)gfHallCutStart();if(GF.cut===3){updateGFHallCut(dt);return;}}if(GF.room!==43)gfHallStart();updateGFHall(dt);return;}
   if(DUN.room>=44&&DUN.room<=52){gfRoomUpdate(dt);return;}
   GF.room=0;}

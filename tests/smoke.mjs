@@ -1727,26 +1727,19 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `fortress-yard-wall-${vp}.png`) });
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600); await end();
     check(await g_(() => window.__g.DUNX.room === 43 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the back opening should lead into the fortress hall');
-    // the hall: the dragon rampages, gobo sentries keep watch
-    check(await g_(() => !!window.__g.GF.dr && window.__g.GF.gobos.length === 2), 'the dragon and two gobo sentries should be in the hall');
-    await wait(1500); await end();
+    // the hall, the first time in: the party hide at the bottom; ten gobos pour in and fight the dragon; it flattens them all and leaves by the back tunnel
+    check(await g_(() => window.__g.GF.cut === 3 && window.__g.GF.gobos.length === 10 && !!window.__g.GF.dr), 'the hall should open on the dragon and ten gobos');
+    for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
+    await end(); await wait(2600);
+    check(await g_(() => { const g = window.__g; return g.GF.hs >= 2 && g.lum.y > 720; }), 'the party should hide at the bottom of the hall');
+    for (let i = 0; i < 30 && await g_(() => window.__g.GF.gobos.filter(g => g.st === 'atk').length < 4); i++) await wait(200);
     await p.screenshot({ path: path.join(SHOTS, `fortress-hall-${vp}.png`) });
-    // too close to the dragon: swatted back to the door
-    await g_(() => { const g = window.__g; g.lum.x = g.GF.dr.x; g.lum.y = g.GF.dr.y + 4; }); await wait(1800); await end();
-    check(await g_(() => window.__g.DUNX.room === 43 && window.__g.lum.x < 260), 'the dragon should swat the party back to the door');
-    // seen by a gobo: a battle with a pack of gobos
-    await g_(() => { const g = window.__g, s = g.GF.gobos[0]; g.GF.dr.x = 1100; g.GF.dr.y = 720; g.lum.x = s.x + s.face * 70; g.lum.y = s.y + 4; }); await wait(1200);
-    check(await g_(() => window.__g.BATTLE.pending || window.__g.BATTLE.on), 'a gobo that sees Lum should start a battle');
-    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
-    await wait(1800); await p.screenshot({ path: path.join(SHOTS, `fortress-gobo-battle-${vp}.png`) });
-    check(await g_(() => window.__g.BATTLE.foes.map(f => f.name).join() === 'Gobo Rock Thrower,Patchwork Gobo'), 'the gobos should be a mixed pack: ' + await g_(() => window.__g.BATTLE.foes.map(f => f.name).join()));
-    await g_(() => { const B = window.__g.BATTLE; for (const f of B.foes) f.hp = 0; B.phase = 'win'; B.t = 0; B.rewarded = 0; }); await wait(1500);
-    for (let i = 0; i < 20 && await g_(() => window.__g.BATTLE.on); i++) { await p.keyboard.press('Space'); await wait(300); }
-    await wait(1500); await end();
-    check(await g_(() => window.__g.GF.gobos.length === 1), 'the beaten gobo should be gone: ' + await g_(() => JSON.stringify({ n: window.__g.GF.gobos.length, f: window.__g.GF.gobos.map(g => [g.fought, g.gone]), beat: window.__g.C3.gfBeat, room: window.__g.DUNX.room, b: window.__g.BATTLE.on })));
-    // the tunnel at the back: through
-    await g_(() => { const g = window.__g; g.GF.dr.x = 300; g.GF.dr.y = 720; g.GF.gobos.length = 0; g.lum.x = 955; g.lum.y = 515; }); await wait(800);
-    check(await g_(() => window.__g.C3.gfDone), 'reaching the tunnel should get the party through');
+    for (let i = 0; i < 40 && await g_(() => !window.__g.GF.gobos.some(g => g.st === 'fly' || g.st === 'down')); i++) await wait(150);
+    await p.screenshot({ path: path.join(SHOTS, `fortress-hall-fling-${vp}.png`) });
+    for (let i = 0; i < 120 && !await g_(() => window.__g.GF.hs === 3); i++) await wait(250);
+    await wait(1600); await p.screenshot({ path: path.join(SHOTS, `fortress-hall-leaves-${vp}.png`) });
+    for (let i = 0; i < 80 && !await g_(() => window.__g.C3.gfDone); i++) { await end(); await wait(250); }
+    check(await g_(() => { const g = window.__g; return g.C3.gfDone && g.C3.gfHallCut && !g.GF.dr && !g.GF.gobos.length && !g.WEVENT.on; }), 'the dragon should flatten every gobo and leave by the back tunnel, opening the way on: ' + await g_(() => JSON.stringify({ hs: window.__g.GF.hs, st: window.__g.GF.gobos.map(g => g.st) })));
     await end();
     await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 600; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
