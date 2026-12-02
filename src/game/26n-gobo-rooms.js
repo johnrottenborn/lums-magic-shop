@@ -198,7 +198,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}gfUseUp('gfroast');gfSmashStart();});
     P(675,450,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
     P(1100,600,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
-  if(r===48){D(240,690,70,()=>dunGo(47,675,475,1));D(745,455,55,()=>dunGo(49,1080,735,1));D(950,444,60,()=>dunGo(52,1000,735,1));D(1210,494,60,()=>dunGo(50,640,740,1));
+  if(r===48){D(240,690,70,()=>dunGo(47,760,430,1));D(745,455,55,()=>dunGo(49,1080,735,1));D(950,444,60,()=>dunGo(52,1000,735,1));D(1210,494,60,()=>dunGo(50,640,740,1));
     P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});
     P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
       if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
@@ -246,7 +246,7 @@ function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,
   if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
   if(g.st==='sleep'&&g.look==='goblin')c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*ch/fh,g.face<0,g.a,0);
   else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
-  else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.mv?Math.floor(g.ph*(g.run?11:7))%n:0,wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
+  else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.look==='goblin'&&an===aS?(g.mv?[2,3][Math.floor(g.ph*5)%2]:3):g.mv?Math.floor(g.ph*(g.run?11:7))%n:0,   /* the patchwork gobo's walk row starts face-on: it walks on its two side frames only */wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
   ctx.restore();const bub=(t,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='#3a2a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(32*k+(br?8:0))}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText(t,g.x,g.y-Hh-10*k);ctx.fillText(t,g.x,g.y-Hh-10*k);ctx.restore();};
   if(g.alert>0)bub('!','#ffd23a');else if(g.st==='inv'&&g.q>0)bub('?','#e8f0ff');
   if(g.st==='sleep'){ctx.save();ctx.fillStyle='rgba(235,240,255,.9)';ctx.font=`700 ${Math.round(20*k)}px Georgia,serif`;for(let i=0;i<3;i++){const u=(T*.5+i/3)%1;ctx.globalAlpha=Math.sin(u*Math.PI);ctx.fillText('z',g.x+10*k+u*26*k,g.y-Hh*.7-u*40*k);}ctx.restore();}}

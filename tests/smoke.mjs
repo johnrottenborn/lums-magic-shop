@@ -1600,6 +1600,17 @@ const CASES = {
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
     check(await g_(() => window.__g.inVF() && window.__g.lum.x - window.__g.VFX > 2000 && window.__g.vfFree(window.__g.lum.x, window.__g.lum.y)), 'the trail door should lead back to the forest, top-right');
   },
+  async 'barracks-floor'(p) {
+    // the barracks (room 47): no walking into the walls or behind the long table and benches; the strip past the table's end still reaches the back passage
+    const g_ = (f, a) => p.evaluate(f, a), vp = p.viewportSize().width < 600 ? 'phone' : 'desktop';
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(47, 640, 735, 1); }); await wait(900);
+    const r = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['128,147']), q = [[128, 147]]; let back = false;
+      while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 745, y * S - 432) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
+      return { back, wall: F(895, 425) || F(200, 515), behind: F(600, 445) || F(400, 470) || F(760, 495) || F(650, 560), strip: F(760, 428) }; });
+    check(r.back && r.strip && !r.wall && !r.behind, 'the barracks floor should keep off the walls and the table, but reach the back passage: ' + JSON.stringify(r));
+    await p.screenshot({ path: path.join(SHOTS, `barracks-${vp}.png`) });
+  },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
