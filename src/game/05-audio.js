@@ -56,7 +56,7 @@ const NOTE=n=>440*Math.pow(2,(n-69)/12);
 const PROG=[[50,[62,66,69,73]],[47,[59,62,66,69]],[43,[55,59,62,66]],[45,[57,61,64,69]],[50,[62,66,69,74]],[54,[57,61,66,69]],[43,[55,59,64,67]],[45,[57,61,64,67]]];
 const MEL=[[78,-1,81,-1,78,76,-1,74],[76,-1,-1,74,73,-1,71,-1],[74,-1,79,-1,78,-1,74,-1],[76,-1,73,-1,69,-1,-1,-1],[78,-1,81,83,81,-1,78,-1],[76,-1,78,-1,73,-1,-1,-1],[74,76,79,-1,78,76,74,-1],[73,-1,76,-1,74,-1,-1,-1]];
 const ARP=[0,1,2,3,2,1,2,1],EIGHTH=60/64/2;
-function scheduleMusic(){if(SND.lullUntil&&SND.ctx.currentTime<SND.lullUntil){SND.nextNote=SND.lullUntil+.3;return;}if(BMUS.on){scheduleBattleMusic();return;}if(NIGHT.on){SND.nextNote=SND.ctx.currentTime+.1;return;}if(SCENE==='dun'&&DUN.room>=11&&DUN.room<=20){scheduleWorldbindMusic();return;}if(SCENE==='dun'&&DUN.room===24){scheduleOverlookMusic();return;}if((SCENE==='thorn'&&typeof inBV==='function'&&inBV())||(SCENE==='dun'&&(DUN.room>=25&&DUN.room<=28||DUN.room===38))){scheduleBreezevaleMusic();return;}if(CH>0&&(SCENE==='woods'||SCENE==='dun'||SCENE==='thorn'||SCENE==='thgate')){scheduleWoodsMusic();return;}SND.wStep=0;const c=SND.ctx;while(SND.nextNote<c.currentTime+.25){const t=SND.nextNote,s=SND.step,bar=Math.floor(s/8)%PROG.length,e=s%8,[root,ch]=PROG[bar],section=Math.floor(s/64)%4;
+function scheduleMusic(){if(SND.lullUntil&&SND.ctx.currentTime<SND.lullUntil){SND.nextNote=SND.lullUntil+.3;return;}if(BMUS.on){scheduleBattleMusic();return;}if(NIGHT.on){SND.nextNote=SND.ctx.currentTime+.1;return;}if(SCENE==='dun'&&DUN.room>=11&&DUN.room<=20){scheduleWorldbindMusic();return;}if(SCENE==='dun'&&DUN.room===24){scheduleOverlookMusic();return;}if(SCENE==='thorn'&&typeof inVF==='function'&&inVF()){scheduleVerdantMusic();return;}if((SCENE==='thorn'&&typeof inBV==='function'&&inBV())||(SCENE==='dun'&&(DUN.room>=25&&DUN.room<=28||DUN.room===38))){scheduleBreezevaleMusic();return;}if(CH>0&&(SCENE==='woods'||SCENE==='dun'||SCENE==='thorn'||SCENE==='thgate')){scheduleWoodsMusic();return;}SND.wStep=0;const c=SND.ctx;while(SND.nextNote<c.currentTime+.25){const t=SND.nextNote,s=SND.step,bar=Math.floor(s/8)%PROG.length,e=s%8,[root,ch]=PROG[bar],section=Math.floor(s/64)%4;
     if(e===0){pluck(t,NOTE(root-12),.22,2.6,SND.music,0,.5);pad(t,ch.slice(0,3).map(NOTE),EIGHTH*8+.4,.012);}
     if(e===4)pluck(t,NOTE(root),.12,1.8,SND.music,0,.5);
     pluck(t+(Math.random()-.5)*.012,NOTE(ch[ARP[e]]),.07+(e===0?.03:0),1.6,SND.music,(ARP[e]-1.5)*.25,.7);
@@ -184,6 +184,28 @@ function scheduleBreezevaleMusic(){const c=SND.ctx,BEAT=.86,BAR=BEAT*3;if(!SND.b
     for(let k=0;k<3;k++){pluck(t+k*BEAT,NOTE(root+12),.05,1.4,SND.music,-.35);pluck(t+k*BEAT+BEAT*.5,NOTE(ch[(k+1)%3]),.03,1.1,SND.music,.3,.7);}   /* rolling waltz arpeggio */
     BVMEL[i].forEach((n,k)=>{if(n==null)return;pluck(t+k*BEAT+(k===1?.04:0),NOTE(round?n+12:n),round?.055:.075,2.6,SND.music,.1,1.1);});   /* the melody, an octave up the second time round */
     if(i===7)bell(t+BEAT*1.5,NOTE(81),.03,6,SND.music,.6);   /* a far buoy bell at the end of each phrase */}}
+/* ---------- the Verdant Forest: an airy, pastoral, wistful theme in the spirit of the old hand-drawn fantasy films (an original tune):
+   a breathy wooden-flute melody with a slow vibrato over a harp that rolls up each chord, warm low strings, and now and then a far-off
+   wordless choir. E minor, gently rising to G major in the second half. ---------- */
+const VFCH={Em:[40,[52,55,59]],C:[36,[48,52,55]],G:[43,[55,59,62]],DF:[42,[50,54,57]],D:[38,[50,54,57]],Am:[45,[57,60,64]],Bs:[47,[59,64,66]],B:[47,[59,63,66]],Bm:[47,[59,62,66]]};
+const VFSONG=[['Em',[[0,71,2],[2,74,1],[3,76,1]]],['C',[[0,79,3],[3,76,1]]],['G',[[0,74,1.5],[1.5,71,.5],[2,72,1],[3,74,1]]],['DF',[[0,69,4]]],
+  ['Em',[[0,71,2],[2,74,1],[3,76,1]]],['Am',[[0,81,2],[2,79,1],[3,76,1]]],['Bs',[[0,78,2],[2,76,1],[3,75,1]]],['B',[[0,71,4]]],
+  ['C',[[0,76,1],[1,79,1],[2,84,2]]],['D',[[0,83,2],[2,81,1],[3,79,1]]],['Bm',[[0,78,3],[3,74,1]]],['Em',[[0,76,4]]],
+  ['Am',[[0,72,1],[1,76,1],[2,81,2]]],['D',[[0,79,2],[2,78,1],[3,74,1]]],['G',[[0,76,2],[2,74,1],[3,71,1]]],['B',[[0,75,2],[2,71,2]]]];
+function vfFlute(t,f,dur,vel){const c=SND.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),pn=panNode(.08);
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2.002;g2.gain.value=.12;lfo.frequency.value=4.8;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+Math.min(.6,dur*.5));   /* vibrato blooms in */
+  lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(pn);pn.connect(SND.music);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.09);g.gain.setValueAtTime(vel*.92,t+Math.max(.1,dur-.15));g.gain.linearRampToValueAtTime(0,t+dur+.25);
+  [o,o2,lfo].forEach(n=>{n.start(t);n.stop(t+dur+.3);});noiseHit(t,.12,'bandpass',f*2,1.2,vel*.35,SND.music);}   /* a little breath at the start of each note */
+function vfChoir(t,freqs,dur,vel){const c=SND.ctx;for(const f of freqs)for(const d of [-4,4]){const o=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;bp.type='bandpass';bp.frequency.value=800;bp.Q.value=4;   /* an "ah" */
+  o.connect(bp);bp.connect(g);g.connect(SND.music);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.1);}}
+function scheduleVerdantMusic(){const c=SND.ctx,BEAT=.92,BAR=BEAT*4;if(!SND.vfNext||SND.vfNext<c.currentTime-1)SND.vfNext=c.currentTime+.3;
+  while(SND.vfNext<c.currentTime+.6){const t=SND.vfNext,b=SND.vfBar||0,i=b%VFSONG.length,[ck,mel]=VFSONG[i],[root,ch]=VFCH[ck],round=Math.floor(b/VFSONG.length)%2;SND.vfBar=b+1;SND.vfNext=t+BAR;
+    pad(t,[NOTE(root),NOTE(root+12)],BAR+.8,.013);pad(t+.2,ch.map(n=>NOTE(n)),BAR+.6,.007);   /* warm low strings */
+    const arp=[ch[0],ch[1],ch[2],ch[0]+12,ch[2],ch[1]];for(let k=0;k<(round?8:6);k++){const d=round?k*BEAT*.5:k*BEAT*.66;pluck(t+d,NOTE(arp[k%arp.length]+(round&&k>=4?12:0)),.04,1.8,SND.music,-.3+k*.08,.8);}   /* the harp rolls up the chord */
+    for(const [bt,n,du] of mel)vfFlute(t+bt*BEAT,NOTE(n),du*BEAT,round?.05:.045);   /* the flute */
+    if(i===3||i===11)vfChoir(t,[NOTE(ch[0]+12),NOTE(ch[2]+12)],BAR*1.6,.006);   /* a far-off choir at the ends of phrases */
+    if(i===7||i===15)bell(t+BEAT*2,NOTE(ch[2]+24),.02,5,SND.music,.4);}}
 /* a gull's cry: a quick bright yelp that falls, twice */
 /* crumbling rock: a gritty slide of grit, then a scatter of stones clattering down (Worldbind quakes) */
 function sfxCrumble(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime,out=SND.sfxVerb||SND.sfx;noiseHit(t,1.4,'bandpass',900,1.2,.12*v,out,300);noiseHit(t+.1,1.1,'highpass',2400,.7,.05*v,SND.sfx);
