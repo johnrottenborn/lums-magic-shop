@@ -169,6 +169,9 @@ function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroe
 
 /* Chapter 3: the woods east of the cottage have been cleared (stumps left), and a new way east opens there for the party of four */
 const C3CLEAR={x0:1560,x1:1960,y0:480,y1:1240},C3EAST=[1850,1000];
+/* in Chapter 3 the flowers on the way from the cottage's front corner to the east door are trodden flat, so the way on reads as a path */
+const C3WAY=[[1600,1085],[1890,990]];
+function c3WayPlant(o){if(o.c3way===undefined){const [[ax,ay],[bx,by]]=C3WAY,lx=o.x-HOMEX,ly=o.y-HOMEY,dx=bx-ax,dy=by-ay,t=clamp(((lx-ax)*dx+(ly-ay)*dy)/(dx*dx+dy*dy),0,1);o.c3way=Math.hypot(lx-ax-dx*t,(ly-ay-dy*t)*1.3)<95;}return o.c3way;}
 function c3Cleared(o){if(o.keep)return false;if(o.c3cut===undefined){const lx=o.x-HOMEX,ly=o.y-HOMEY;o.c3cut=['hfir','hbig','htwist'].includes(o.img)&&lx>C3CLEAR.x0&&lx<C3CLEAR.x1&&ly>C3CLEAR.y0&&ly<C3CLEAR.y1;}return o.c3cut;}
 function drawStump(o){const r=Math.max(9,o.w*.05);ctx.save();ctx.fillStyle='rgba(10,10,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,r*1.8,r*.6,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6a4a30';ctx.fillRect(o.x-r,o.y-r*1.4,r*2,r*1.5);ctx.fillStyle='#c8a070';ctx.beginPath();ctx.ellipse(o.x,o.y-r*1.4,r,r*.38,0,0,TAU);ctx.fill();

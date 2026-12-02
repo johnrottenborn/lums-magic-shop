@@ -1570,10 +1570,15 @@ const CASES = {
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     await g_(() => window.__g.startChapter3()); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.lum.x = g.HOMEX + 1700; g.lum.y = g.HOMEY + 1060; g.cam.x = g.lum.x - 100; g.cam.y = g.lum.y - 120; }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `home-eastway-${vp}.png`) });
     await g_(() => window.__g.c3EastDoor()); await wait(1600);
     check(await g_(() => { const g = window.__g; return g.inVF() && g.vfFree(g.lum.x, g.lum.y) && g.lum.x - g.VFX < 500 && g.lum.y - g.VFY > 2400; }), 'the east door should lead into the Verdant Forest, south-west corner');
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(800);
     await p.screenshot({ path: path.join(SHOTS, `vf-enter-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.VFT.t = 99; g.lum.x = g.VFX + g.VF_IN.x + 260; g.lum.y = g.VFY + g.VF_IN.y - 160; g.cam.x = g.lum.x + 300; g.cam.y = g.lum.y; }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `vf-southwest-${vp}.png`) });
+    check(await g_(() => window.__g.THFOES.filter(f => f.vf && f.kind === 'turtle' && window.__g.vfRiverDist(f.hx, f.hy) < 40).length >= 3), 'Tidegold Turtles should roam the rivers');
     const reach = await g_(() => { const g = window.__g, S = 24, sx = Math.round((g.VFX + g.VF_IN.x + 60) / S), sy = Math.round((g.VFY + g.VF_IN.y - 60) / S), tx = g.VFX + g.VF_OUT.x, ty = g.VFY + g.VF_OUT.y, seen = new Set([sx + ',' + sy]), q = [[sx, sy]]; let best = 1e9, n = 0;
       while (q.length) { const [x, y] = q.shift(); n++; best = Math.min(best, Math.hypot(x * S - tx, y * S - ty)); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.vfFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } } return [best, n]; });
     check(reach[0] < 60 && reach[1] > 6000, 'the whole forest should be walkable from the way in to the top-right door: ' + reach);

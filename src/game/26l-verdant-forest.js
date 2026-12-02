@@ -27,6 +27,11 @@ const VF_TREEK=1.9,VF_NORTH=230;   /* VF_NORTH: the mountain wall along the whol
     const rd=vfRiverDist(x,y);if(rd<VF_RW+40||ly<VF_NORTH+90||Math.hypot(lx-VF_MEET.x,(ly-VF_MEET.y)*1.3)<380||Math.abs(lx-VF_MEET.x)<460&&ly>VF_MEET.y&&ly<VF_MEET.y+820)continue;   /* the rivers' meeting stays open to see */const f=field(lx,ly);
     if(f>.35&&VFH_(k,3)<.62){const [img,w]=HTREES[Math.floor(VFH_(k,4)*HTREES.length)];VF_TRUNKS.push([lx,ly]);VF_SPOTS.push({lx,ly,img,w:w*VF_TREEK*(.75+VFH_(k,5)*.35),flip:VFH_(k,6)<.5});}
     else if(f>.05&&VFH_(k,7)<.22&&rd>VF_RW+55)VF_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(VFH_(k,8)*4)],s:.75+VFH_(k,9)*.3,flip:VFH_(k,10)<.5});}}
+/* the south of the forest filled out: more old trees and shrubs across the whole bottom, right of the open glade at the way in */
+{let k=9000;for(let gy=2380;gy<VFH-40;gy+=110)for(let gx=380;gx<VFW-60;gx+=118){k++;const lx=gx+(VFH_(k,1)-.5)*70,ly=gy+(VFH_(k,2)-.5)*56,x=lx+VFX,y=ly+VFY;
+  if(Math.hypot(lx-VF_IN.x,(ly-VF_IN.y)*1.2)<430||vfRiverDist(x,y)<VF_RW+50)continue;let nt=1e9;for(const [tx,ty] of VF_TRUNKS)nt=Math.min(nt,Math.hypot(lx-tx,(ly-ty)*1.4));
+  const h=VFH_(k,3);if(h<.16&&nt>320){const [img,w]=HTREES[Math.floor(VFH_(k,4)*HTREES.length)];VF_TRUNKS.push([lx,ly]);VF_SPOTS.push({lx,ly,img,w:w*VF_TREEK*(.75+VFH_(k,5)*.35),flip:VFH_(k,6)<.5});}
+  else if(h>.55&&h<.82&&nt>70&&vfRiverDist(x,y)>VF_RW+55)VF_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(VFH_(k,8)*4)],s:.75+VFH_(k,9)*.3,flip:VFH_(k,10)<.5});}}
 const vfNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of VF_TRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
 /* berry bushes to forage, along the tree line */
 const VF_FORAGE=[[500,2500,6],[900,2200,0],[1300,2600,4],[700,1400,6],[1150,1100,0],[1900,1900,4],[2100,2600,6],[1500,800,0],[600,500,4],[2000,1300,6]]
@@ -40,7 +45,8 @@ function vfFree(x,y){const lx=x-VFX,ly=y-VFY;
 function vfProps(P){const X=x=>x+VFX,Y=y=>y+VFY;
   for(const h of VF_SHRUBS)P.push({t:'shrub',k:h.k,x:X(h.lx),y:Y(h.ly),s:SHR[h.k].s*h.s,flip:h.flip,ph:h.lx*.01});
   for(const t of VF_SPOTS)P.push({t:'tree',img:t.img,x:X(t.lx),y:Y(t.ly),w:t.w,flip:t.flip,base:.95});
-  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(-60),y:Y(gy),w:260*VF_TREEK,flip:false,base:.95});if(gy>VF_MEET.y+520)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380*VF_TREEK,flip:true,base:.95});}   /* woods beyond the edges */
+  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(gy>2300?-250:-60),y:Y(gy),w:260*VF_TREEK,flip:false,base:.95});if(gy>VF_MEET.y+520)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380*VF_TREEK,flip:true,base:.95});}   /* woods beyond the edges */
+  for(let gx=-120,k=0;gx<VFW+200;gx+=150,k++){if(gx<560)continue;const [img,w]=HTREES[Math.floor(VFH_(k,71)*HTREES.length)];P.push({t:'tree',img,x:X(gx+(VFH_(k,72)-.5)*60),y:Y(VFH+150+VFH_(k,73)*50),w:w*(.85+VFH_(k,74)*.3),flip:VFH_(k,75)<.5,base:.95});P.push({t:'shrub',k:[1,3,10,5][k%4],x:X(gx+70),y:Y(VFH-30+VFH_(k,76)*30),s:SHR[[1,3,10,5][k%4]].s*1.1,flip:k%2===1,ph:gx*.01});}   /* low woods and bushes past the bottom edge (the glade at the way in left open) */
   for(let x=-380;x<VFW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(VF_NORTH),w:1180,flip:(Math.round((x+380)/760))%2===1,solid:1});   /* the mountain wall along the top, the same grey face as the trail's */
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<420;i++){const lx=60+VFH_(i,81)*(VFW-120),ly=160+VFH_(i,82)*(VFH-260),x=X(lx),y=Y(ly);if(!vfFree(x,y)||vfRiverDist(x,y)<VF_RW+30||vfNearTree(lx,ly)>150)continue;
@@ -94,7 +100,7 @@ THINT.push({get x(){return VFX+VF_IN.x;},get y(){return VFY+VF_IN.y;},get reach(
 for(const f of VF_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inVF()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 /* roamers: Forest Foxes, Verdant Wisps and a Forest Dryad (ids 5700+, kept dead in C1.thDead) */
 function addVFFoes(){if(CH<3||typeof VFX==='undefined'||THFOES.some(g=>g.vf))return;let id=5700;const dead=new Set(C1.thDead||[]);
-  for(const [lx,ly,kind,pack] of [[700,2300,'ffox',1],[1300,2000,'gwisp',1],[1900,2600,'ffox',2],[600,1500,'gwisp',2],[1500,1500,'dryad',1],[1100,600,'ffox',1],[1900,1100,'gwisp',1],[2100,700,'dryad',1]]){
+  for(const [lx,ly,kind,pack] of [[700,2300,'ffox',1],[1300,2000,'gwisp',1],[1900,2600,'ffox',2],[600,1500,'gwisp',2],[1500,1500,'dryad',1],[1100,600,'ffox',1],[1900,1100,'gwisp',1],[2100,700,'dryad',1],[620,2050,'turtle',1],[1640,2700,'turtle',1],[2380,1000,'turtle',1],[960,940,'turtle',1]]){
     const x=VFX+lx,y=VFY+ly,myid=id++;if(dead.has(myid)||!vfFree(x,y))continue;
     THFOES.push({kind,vf:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}
 /* the first time the party reach one of the little rivers, Alma sees the rains have flooded the forest (placeholder lines) */
