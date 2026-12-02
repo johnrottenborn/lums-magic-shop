@@ -20,12 +20,14 @@ function mrivSide(x,y){let best=1e9,s=1;for(let i=0;i<MRIV_PTS.length-1;i++){con
 const MT_CRAGS=[];   /* crags on the valley floor past where the trail gives out, solid; [lx, ly, radius] */
 {for(let i=0;i<34;i++){const lx=1700+MTH_(i,41)*1500,ly=650+MTH_(i,42)*800,x=lx+MTX,y=ly+MTY,s=mrivSide(x,y);if(s>-MT_RW-110||s<-360)continue;if(MT_CRAGS.some(([cx,cy])=>Math.hypot(cx-lx,cy-ly)<260))continue;MT_CRAGS.push([lx,ly,34+MTH_(i,43)*20]);}}
 function mtPoolLedge(lx,ly){const e=(a,b)=>((lx-MT_POOL.x)/a)**2+((ly-MT_POOL.y)/b)**2;return lx<MT_POOL.x+20&&ly<MT_POOL.y-20&&e(MT_POOL.rx+60,MT_POOL.ry+50)<1&&e(MT_POOL.rx+8,MT_POOL.ry+8)>1;}   /* a narrow ledge round the pool's left rim up to behind the falls; the cliff closes in on the right */
-function mtFree(x,y){const lx=x-MTX,ly=y-MTY;if(lx<60||lx>MTW-80||ly<MT_DOOR.y-12||ly>MTH-60)return false;
+function mtFree(x,y){const lx=x-MTX,ly=y-MTY;if(lx<60||lx>MTW-80||ly<430||ly>MTH-60)return false;
   if(Math.abs(lx-MT_DOOR.x)<60&&ly<MT_POOL.y-MT_POOL.ry)return true;   /* the ledge behind the falls */
   if(mtPoolLedge(lx,ly))return true;
   if(((lx-MT_POOL.x)/(MT_POOL.rx+8))**2+((ly-MT_POOL.y)/(MT_POOL.ry+8))**2<1)return false;
   if(lx>MT_POOL.x+80)return false;   /* nothing past the falls but the cliff */
-  const s=mrivSide(x,y);if(s>-MT_RW-16||s<-380)return false;
+  const s=mrivSide(x,y);if(s>-MT_RW-16)return false;
+  if(ly<(lx<3150?445:690))return false;   /* all the grass north of the river is open, right up to the foot of the mountain face */
+  for(const [cx,cy,rx,ry] of MT_NSOLID)if(((lx-cx)/rx)**2+((ly-cy)/ry)**2<1)return false;   /* its rocks and tree trunks */
   for(const [cx,cy,r] of MT_CRAGS)if(((lx-cx)/r)**2+((ly-cy)/(r*.5))**2<1)return false;
   return true;}
 /* grey mountain stone: the coastal rocks washed to a warm grey, worked out once per image */
@@ -36,12 +38,13 @@ function mtImg(src){if(MTTINT[src])return MTTINT[src];const im=IMG[src];if(!read
     p[i]=(L*.85+p[i]*.15)*.84;p[i+1]=(L*.85+p[i+1]*.15)*.8;p[i+2]=(L*.85+p[i+2]*.15)*.74;}g.putImageData(d,0,0);}catch(e){}
   return MTTINT[src]=c;}
 const MT_ROCKS=['crockspire','crockheap','crockpile','crockegg'],MT_TREES=[['pine_twist_a',230],['htwist',250],['pine_twist_b',220],['hfir',240]];
-function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;
+const MT_NSOLID=[];   /* the north side's rocks and trunks: [lx, ly, rx, ry] */
+function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
   for(const [i,[lx,ly,r]] of MT_CRAGS.entries())P.push({t:'mt',img:MT_ROCKS[i%4],x:X(lx),y:Y(ly)+r*.3,w:r*4.4,flip:i%2===1,tint:1,solid:1});
   /* the valley's north side: crags and twisted firs climbing to the mountain face */
   for(let i=0;i<120;i++){const lx=-100+MTH_(i,51)*(MT_POOL.x),ly=380+MTH_(i,52)*900,x=X(lx),y=Y(ly),s=mrivSide(x,y);if(s>-420||s<-900)continue;
-    if(MTH_(i,53)<.6)P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,54)*4)],x,y,w:200+MTH_(i,55)*220,flip:MTH_(i,56)<.5,tint:1,solid:1});
-    else{const [img,w]=MT_TREES[Math.floor(MTH_(i,57)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,58)*.3),flip:MTH_(i,59)<.5,base:.95});}}
+    if(MTH_(i,53)<.6){const w=200+MTH_(i,55)*220;P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,54)*4)],x,y,w,flip:MTH_(i,56)<.5,tint:1,solid:1});MT_NSOLID.push([lx,ly-w*.06,w*.36,w*.11]);}
+    else{const [img,w]=MT_TREES[Math.floor(MTH_(i,57)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,58)*.3),flip:MTH_(i,59)<.5,base:.95});MT_NSOLID.push([lx,ly-4,22,10]);}}
   /* the far bank: firs and rocks */
   for(let i=0;i<90;i++){const lx=-100+MTH_(i,61)*(MT_POOL.x+200),ly=900+MTH_(i,62)*900,x=X(lx),y=Y(ly),s=mrivSide(x,y);if(s<MT_RW+50||s>520||Math.hypot(lx-MT_POOL.x,ly-MT_POOL.y)<480)continue;   /* the pool and falls stay in view */
     if(MTH_(i,63)<.35)P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,64)*4)],x,y,w:150+MTH_(i,65)*150,flip:MTH_(i,66)<.5,tint:1,solid:1});
@@ -114,5 +117,6 @@ function addMTFoes(){if(CH<3||typeof MTX==='undefined'||THFOES.some(g=>g.mt))ret
     THFOES.push({kind,mt:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack:1,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}
 function drawMTFoe(g){if(g.kind==='viper'){const h=120;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,h*.6,h*.08,0,0,TAU);ctx.fill();c1Frame(ctx,'viper','slide',Math.floor(g.ph*(g.moving?8:2))%4,g.x,g.y,h,g.face>0,1,0);return true;}   /* the slide row faces left */
   if(g.kind==='turtle'){const h=130;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(g.x,g.y,h*.45,h*.09,0,0,TAU);ctx.fill();c1Frame(ctx,'turtle','walk',g.moving?Math.floor(g.ph*7)%6:0,g.x,g.y,h,g.face<0,1,0);return true;}   /* faces right */
-  if(g.kind==='dryad'){const h=150*196/178;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(g.x,g.y,30,7,0,0,TAU);ctx.fill();if(g.moving)c1Frame(ctx,'dryad','walk',Math.floor(g.ph*8)%9,g.x,g.y,h,g.face<0,1,0);else c1Frame(ctx,'dryad','idle',Math.floor(g.ph*6)%9,g.x,g.y,h,false,1,0);return true;}
+  if(g.kind==='dryad'){const h=150*196/178;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(g.x,g.y,30,7,0,0,TAU);ctx.fill();ctx.save();ctx.translate(g.x,g.y);ctx.scale(1,DRYAD_TALL);ctx.translate(-g.x,-g.y);   /* twice as tall, no wider (the designer's call) */
+    if(g.moving)c1Frame(ctx,'dryad','walk',Math.floor(g.ph*8)%9,g.x,g.y,h,g.face<0,1,0);else c1Frame(ctx,'dryad','idle',Math.floor(g.ph*6)%9,g.x,g.y,h,false,1,0);ctx.restore();return true;}
   return false;}

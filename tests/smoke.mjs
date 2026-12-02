@@ -1592,6 +1592,8 @@ const CASES = {
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     // coming back out from behind the falls, Lum stands on the ledge and can walk away; the cliff right of the falls is solid; the yard's floor stays off the gates
     await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(1500);
+    // all the grass north of the river is walkable up to the mountain face (only its rocks and trunks block)
+    check(await g_(() => { const g = window.__g; let f = 0, n = 0, rs = 0, cr = 0; for (let lx = 200; lx < 2600; lx += 40) for (let ly = 470; ly < 1100; ly += 40) { const x = g.MTX + lx, y = g.MTY + ly; if (g.mrivSide(x, y) > -100) continue; n++; if (g.mtFree(x, y)) f++; else if (g.MT_NSOLID.some(([cx, cy, rx, ry]) => ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2 < 1)) rs++; else if (g.MT_CRAGS.some(([cx, cy, r]) => ((lx - cx) / r) ** 2 + ((ly - cy) / (r * .5)) ** 2 < 1)) cr++; } return [f / n, g.mtFree(g.MTX + 1000, g.MTY + 420), rs / n, cr / n]; }).then(r => r[0] > .75 && !r[1]), 'the grass north of the river should be walkable up to the mountain');
     check(await g_(() => { const g = window.__g; g.DLG.active = false; g.enterMT(true); const x0 = g.lum.x, y0 = g.lum.y; let moved = 0;
       for (const [dx, dy] of [[-1, 0], [0, 1], [-1, 1], [1, 0]]) if (g.mtFree(x0 + dx * 12, y0 + dy * 12)) moved++;
       return g.mtFree(x0, y0) && moved > 0 && !g.mtFree(g.MTX + g.MT_POOL.x + 200, g.MTY + g.MT_POOL.y - 160); }), 'from the fortress Lum should land on the ledge, free to walk, with rock to the right of the falls');

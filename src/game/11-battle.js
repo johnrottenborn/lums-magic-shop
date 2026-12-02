@@ -420,16 +420,22 @@ function tutText(t){ctx.save();let fs=15;ctx.font=`italic ${fs}px Alegreya, Geor
 function tutBanner(t){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const maxW=Math.min(W-24,520);let fs=16;ctx.font=`600 ${fs}px Alegreya, Georgia, serif`;let lines=[t];
   if(ctx.measureText(t).width>maxW-28){const w_=t.split(' ');let best=1,bd=1e9;for(let i=1;i<w_.length;i++){const d=Math.abs(ctx.measureText(w_.slice(0,i).join(' ')).width-ctx.measureText(w_.slice(i).join(' ')).width);if(d<bd){bd=d;best=i;}}lines=[w_.slice(0,best).join(' '),w_.slice(best).join(' ')];}
   while(fs>12&&Math.max(...lines.map(l=>ctx.measureText(l).width))>maxW-28){fs--;ctx.font=`600 ${fs}px Alegreya, Georgia, serif`;}
-  const bw=Math.min(maxW,Math.max(...lines.map(l=>ctx.measureText(l).width))+32),lh=fs*1.25,bh=lines.length*lh+16,y=76;
+  const bw=Math.min(maxW,Math.max(...lines.map(l=>ctx.measureText(l).width))+32),lh=fs*1.25,bh=lines.length*lh+16,y=PARTY_ORDER.length>2&&(W-32-5*(PARTY_ORDER.length-1))/PARTY_ORDER.length<92?112:66;
   ctx.fillStyle='rgba(30,26,40,.78)';rr(W/2-bw/2,y,bw,bh,12);ctx.fill();ctx.strokeStyle='rgba(224,168,58,.6)';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#fdf6e4';lines.forEach((l,i)=>ctx.fillText(l,W/2,y+8+lh*(i+.5)));ctx.restore();}
-function drawPartyHUD(){const B=BATTLE;const n=PARTY_ORDER.length,two=n>2&&20+n*148>W,cols=two?2:n;let x=20,k=0;for(const id of PARTY_ORDER){const w=two?Math.min(140,(W-48)/2):140,y=20+(two?Math.floor(k/cols)*74:0);if(two)x=20+(k%cols)*(w+8);k++;const H_=HEROES[id];ctx.save();ctx.fillStyle='rgba(246,236,210,.92)';rr(x,y,w,44,12);ctx.fill();ctx.strokeStyle='#c49a4e';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#4a3420';ctx.font='700 13px "Alegreya SC", Georgia, serif';ctx.textAlign='left';ctx.fillText(H_.name,x+12,y+18);
-  const hx=x+12,hy=y+31;ctx.fillStyle='#e8605a';ctx.beginPath();ctx.moveTo(hx+6,hy+5);ctx.bezierCurveTo(hx-4,hy-2,hx+1,hy-8,hx+6,hy-3);ctx.bezierCurveTo(hx+11,hy-8,hx+16,hy-2,hx+6,hy+5);ctx.fill();
-  ctx.fillStyle='#5a4630';ctx.font='700 13px "Alegreya SC", Georgia, serif';ctx.fillText(`${H_.hp} / ${H_.maxHp}`,hx+22,hy+5);
-  ctx.fillStyle='rgba(60,40,20,.2)';rr(x+80,y+26,48,7,3.5);ctx.fill();ctx.fillStyle=H_.hp/H_.maxHp>.35?'#7ec27e':'#e8605a';rr(x+80,y+26,48*H_.hp/H_.maxHp,7,3.5);ctx.fill();
-  if((id==='lum'||id==='jak'||id==='spar'||id==='amroth'||id==='alma')&&CH>0){const cb=Math.min(COMBO_MAX,comboOf(id)),full=cb>=COMBO_MAX;ctx.fillStyle='rgba(246,236,210,.85)';rr(x+14,y+46,112,20,10);ctx.fill();ctx.strokeStyle=full?'#e0a83a':'rgba(196,154,78,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#6a4a28';ctx.font='700 10px "Alegreya SC", Georgia, serif';ctx.textAlign='left';ctx.fillText('COMBO',x+22,y+60);
-    for(let i=0;i<COMBO_MAX;i++){const sx=x+68+i*12.5,sy=y+56;ctx.save();ctx.translate(sx,sy);if(i<cb){if(full){ctx.globalCompositeOperation='lighter';drawGlow(ctx,0,0,12,'255,210,100',.5+.3*Math.sin(T*6));ctx.globalCompositeOperation='source-over';}ctx.fillStyle='#ffd65a';ctx.strokeStyle='#8a5a10';}else{ctx.fillStyle='rgba(120,90,50,.18)';ctx.strokeStyle='rgba(120,90,50,.45)';}ctx.lineWidth=1;starPath(ctx,5.6);ctx.fill();ctx.stroke();ctx.restore();}}
-  ctx.restore();x+=w+8;}}
+/* the party in battle: one slim card per hero along the top (name and HP numbers, a thin HP bar, the combo stars in a little row);
+   all in one row when they fit, otherwise two columns. Kept small so the battle has the screen. */
+function drawPartyHUD(){const n=PARTY_ORDER.length,M=16,G=5,one=(W-M*2-G*(n-1))/n>=92,cols=one?n:2,w=Math.min(one?124:150,(W-M*2-G*(cols-1))/cols);let k=0;
+  for(const id of PARTY_ORDER){const c=k%cols,r=Math.floor(k/cols),H_=HEROES[id],hasC=(id==='lum'||id==='jak'||id==='spar'||id==='amroth'||id==='alma')&&CH>0,h=hasC?38:27,x=M+c*(w+G),y=M+r*(42+4);k++;
+    const f=clamp(H_.hp/H_.maxHp,0,1),low=f<=.35;ctx.save();
+    ctx.fillStyle='rgba(28,22,30,.62)';rr(x,y,w,h,9);ctx.fill();ctx.strokeStyle=low?'rgba(232,96,90,.75)':'rgba(224,190,120,.45)';ctx.lineWidth=1;ctx.stroke();
+    ctx.textBaseline='middle';ctx.fillStyle='#f6ecd2';ctx.font='700 11px "Alegreya SC", Georgia, serif';ctx.textAlign='left';ctx.fillText(H_.name,x+8,y+10);
+    ctx.fillStyle=low?'#ff9a8e':'#e8dcc0';ctx.font='700 10.5px "Alegreya SC", Georgia, serif';ctx.textAlign='right';ctx.fillText(`${H_.hp}/${H_.maxHp}`,x+w-8,y+10);
+    ctx.fillStyle='rgba(255,255,255,.14)';rr(x+8,y+18,w-16,4,2);ctx.fill();ctx.fillStyle=low?'#e8605a':'#7ec27e';if(f>0){rr(x+8,y+18,Math.max(4,(w-16)*f),4,2);ctx.fill();}
+    if(hasC){const cb=Math.min(COMBO_MAX,comboOf(id)),full=cb>=COMBO_MAX,sp=9;for(let i=0;i<COMBO_MAX;i++){const sx=x+12+i*sp,sy=y+30;ctx.save();ctx.translate(sx,sy);
+        if(i<cb){if(full){ctx.globalCompositeOperation='lighter';drawGlow(ctx,0,0,9,'255,210,100',.45+.3*Math.sin(T*6));ctx.globalCompositeOperation='source-over';}ctx.fillStyle='#ffd65a';ctx.strokeStyle='#8a5a10';}else{ctx.fillStyle='rgba(255,255,255,.1)';ctx.strokeStyle='rgba(246,236,210,.35)';}
+        ctx.lineWidth=.8;starPath(ctx,3.9);ctx.fill();ctx.stroke();ctx.restore();}
+      if(full){ctx.fillStyle='#ffd65a';ctx.font='700 9px "Alegreya SC", Georgia, serif';ctx.textAlign='right';ctx.fillText('ready',x+w-8,y+30);}}
+    ctx.restore();}}
 function drawBattleMenu(){const B=BATTLE,S=bS();B.menuHits=[];B.itemHits=[];
   if(B.phase==='heroMenu'){const h=B.heroes[B.cur],nm=menuOpts().length,cy=H*.855,r=30*S*(nm>5?.74:nm>4?.86:1),gap=(W-40)/nm;
     ctx.save();ctx.textAlign='center';ctx.font='italic 14px Alegreya, Georgia, serif';ctx.fillStyle='rgba(253,246,228,.85)';ctx.fillText(`What will ${HEROES[h.id].name} do?`,W/2,cy-r-22);

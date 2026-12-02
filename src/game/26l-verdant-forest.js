@@ -6,15 +6,15 @@
 const VFX=MTX+4500,VFY=500,VFW=2600,VFH=3000,VFT={t:99};
 const inVF=()=>lum.x>VFX-300;
 const VFH_=(a,b)=>hash(a,b,5521);
-const VF_IN={x:230,y:2830},VF_OUT={x:2440,y:285},VF_MEET={x:2330,y:360},VF_RW=36;   /* the way in (back to Amroth's home); the way on (the riverside trail); where the rivers meet */
+const VF_IN={x:230,y:2830},VF_OUT={x:2440,y:330},VF_MEET={x:2300,y:560},VF_RW=36;   /* the way in (back to Amroth's home); the way on (the riverside trail); where the rivers meet */
 /* the rivers, each winding to where they meet; the last runs out east past the door */
-const VF_RIVERS=[[[-80,2360],[300,2280],[620,2050],[820,1720],[1180,1520],[1500,1220],[1760,980],[2040,720],[2330,360]],
-  [[1560,3080],[1640,2700],[1900,2420],[2280,2150],[2420,1760],[2260,1380],[2380,1000],[2300,640],[2330,360]],
-  [[-80,980],[300,1060],[620,880],[960,940],[1280,700],[1620,560],[1980,480],[2330,360]],
-  [[860,190],[1000,300],[1300,370],[1640,320],[1980,380],[2330,360]],
-  [[2330,360],[2520,300],[2700,320]]].map(r=>splinePts(r.map(([x,y])=>[x+VFX,y+VFY]),18));
+const VF_RIVERS=[[[-80,2360],[300,2280],[620,2050],[820,1720],[1180,1520],[1500,1220],[1760,980],[2040,720],[2300,560]],
+  [[1560,3080],[1640,2700],[1900,2420],[2280,2150],[2420,1760],[2260,1380],[2380,1000],[2300,640],[2300,560]],
+  [[-80,980],[300,1060],[620,880],[960,940],[1280,700],[1620,560],[1980,560],[2300,560]],
+  [[860,190],[1000,300],[1300,370],[1640,320],[1980,420],[2140,500],[2300,560]],
+  [[2300,560],[2460,500],[2700,470]]].map(r=>splinePts(r.map(([x,y])=>[x+VFX,y+VFY]),18));
 /* each river's half width (the outflow past the door is the widest), and the pool where they meet: an uneven, lopsided shape, not a circle */
-const VF_RWS=[34,30,32,28,64],VF_POOL=(()=>{const out=[],n=14;for(let i=0;i<n;i++){const a=i/n*TAU,r=1+.22*Math.sin(a*2+.7)+.13*Math.sin(a*3+2.1)+.08*Math.sin(a*5);out.push([VFX+VF_MEET.x+12+Math.cos(a)*92*r,VFY+VF_MEET.y+Math.sin(a)*58*r]);}return out;})();
+const VF_RWS=[34,30,32,28,104],VF_POOL=(()=>{const out=[],n=14;for(let i=0;i<n;i++){const a=i/n*TAU,r=1+.22*Math.sin(a*2+.7)+.13*Math.sin(a*3+2.1)+.08*Math.sin(a*5);out.push([VFX+VF_MEET.x+12+Math.cos(a)*92*r,VFY+VF_MEET.y+Math.sin(a)*58*r]);}return out;})();
 /* distance from the water's edge, measured as if every river were VF_RW wide (so "< VF_RW" means standing in the water) */
 function vfRiverDist(x,y){let best=1e9;VF_RIVERS.forEach((P,ri)=>{const ex=VF_RWS[ri]-VF_RW;for(let i=0;i<P.length-1;i++){const [ax,ay]=P[i],[bx,by]=P[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-ax-dx*t,y-ay-dy*t)-ex);}});
   const mx=VFX+VF_MEET.x+12,my=VFY+VF_MEET.y;best=Math.min(best,(Math.hypot(x-mx,(y-my)*1.55)-95)+VF_RW);return best;}
@@ -24,7 +24,7 @@ const VF_TREEK=1.9,VF_NORTH=230;   /* VF_NORTH: the mountain wall along the whol
 {const field=(x,y)=>Math.sin(x*.0042+1.3)*Math.cos(y*.0037-.6)+.6*Math.sin((x+y)*.0061+2.1)+.4*Math.cos((x-y)*.0049);let k=0;
   for(let gy=80;gy<VFH;gy+=124)for(let gx=30;gx<VFW;gx+=136){k++;const lx=gx+(VFH_(k,1)-.5)*60,ly=gy+(VFH_(k,2)-.5)*50,x=lx+VFX,y=ly+VFY;
     if(Math.hypot(lx-VF_IN.x,ly-VF_IN.y)<300||Math.hypot(lx-VF_OUT.x,ly-VF_OUT.y)<300)continue;
-    const rd=vfRiverDist(x,y);if(rd<VF_RW+40||ly<VF_NORTH+90)continue;const f=field(lx,ly);
+    const rd=vfRiverDist(x,y);if(rd<VF_RW+40||ly<VF_NORTH+90||Math.hypot(lx-VF_MEET.x,(ly-VF_MEET.y)*1.3)<380||Math.abs(lx-VF_MEET.x)<460&&ly>VF_MEET.y&&ly<VF_MEET.y+820)continue;   /* the rivers' meeting stays open to see */const f=field(lx,ly);
     if(f>.35&&VFH_(k,3)<.62){const [img,w]=HTREES[Math.floor(VFH_(k,4)*HTREES.length)];VF_TRUNKS.push([lx,ly]);VF_SPOTS.push({lx,ly,img,w:w*VF_TREEK*(.75+VFH_(k,5)*.35),flip:VFH_(k,6)<.5});}
     else if(f>.05&&VFH_(k,7)<.22&&rd>VF_RW+55)VF_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(VFH_(k,8)*4)],s:.75+VFH_(k,9)*.3,flip:VFH_(k,10)<.5});}}
 const vfNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of VF_TRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
@@ -40,7 +40,7 @@ function vfFree(x,y){const lx=x-VFX,ly=y-VFY;
 function vfProps(P){const X=x=>x+VFX,Y=y=>y+VFY;
   for(const h of VF_SHRUBS)P.push({t:'shrub',k:h.k,x:X(h.lx),y:Y(h.ly),s:SHR[h.k].s*h.s,flip:h.flip,ph:h.lx*.01});
   for(const t of VF_SPOTS)P.push({t:'tree',img:t.img,x:X(t.lx),y:Y(t.ly),w:t.w,flip:t.flip,base:.95});
-  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(-60),y:Y(gy),w:260*VF_TREEK,flip:false,base:.95});if(gy>500)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380*VF_TREEK,flip:true,base:.95});}   /* woods beyond the edges */
+  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(-60),y:Y(gy),w:260*VF_TREEK,flip:false,base:.95});if(gy>VF_MEET.y+520)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380*VF_TREEK,flip:true,base:.95});}   /* woods beyond the edges */
   for(let x=-380;x<VFW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(VF_NORTH),w:1180,flip:(Math.round((x+380)/760))%2===1,solid:1});   /* the mountain wall along the top, the same grey face as the trail's */
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<420;i++){const lx=60+VFH_(i,81)*(VFW-120),ly=160+VFH_(i,82)*(VFH-260),x=X(lx),y=Y(ly);if(!vfFree(x,y)||vfRiverDist(x,y)<VF_RW+30||vfNearTree(lx,ly)>150)continue;
@@ -53,13 +53,29 @@ function vfRibbon(P,off){const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[M
    meeting, muddy pebbly banks, the designer's stony-stream water, ripples running downstream and little rocks along the banks and in the shallows */
 const VF_STONES=(()=>{const out=[];VF_RIVERS.forEach((P,ri)=>{for(let i=3;i<P.length-3;i+=3){const h=VFH_(ri*97+i,5);if(h>.55)continue;const [ax,ay]=P[i],[bx,by]=P[i+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,side=VFH_(ri*97+i,6)<.5?-1:1,inw=VFH_(ri*97+i,7)<.35,o=VF_RWS[ri]*(inw?VFH_(ri*97+i,8)*.7:1+VFH_(ri*97+i,8)*.25)*side;
   out.push({x:ax+nx*o,y:ay+ny*o,s:inw?12+VFH_(ri*97+i,9)*8:14+VFH_(ri*97+i,9)*14,img:['crockegg','crockpile','crockheap'][Math.floor(VFH_(ri*97+i,10)*3)],inw,flip:VFH_(ri*97+i,11)<.5});}});return out;})();
+/* The rivers' shape is drawn once, then softened (blurred and cut back to a hard edge) so every fork and join is a smooth, rounded
+   curve instead of the sharp V two crossing strokes leave. The banks are baked into one picture at half size; the water is the
+   designer's water_rocks art, laid over the screen each frame and cut to the softened shape, so it stays crisp. */
+const VFRA={};
+function vfRiverArt(strokeAll){const im=IMG.water_rocks;if(!ready(im))return false;const S=.5,bx=VFX-200,by=VFY,bw=VFW+400,bh=VFH,cw=Math.ceil(bw*S),ch=Math.ceil(bh*S);
+  if(!VFRA.water){const mask=extra=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.setTransform(S,0,0,S,-bx*S,-by*S);g.lineJoin='round';g.lineCap='round';
+      const keep=ctx;ctx=g;strokeAll(extra,'#fff');ctx=keep;   /* the same river strokes and pool, white */
+      const b=document.createElement('canvas');b.width=cw;b.height=ch;const h=b.getContext('2d');h.filter='blur('+Math.round(13*S)+'px)';h.drawImage(c,0,0);h.filter='none';
+      const d=h.getImageData(0,0,cw,ch),a=d.data;for(let i=3;i<a.length;i+=4){const v=clamp((a[i]-104)*5.3,0,255);a[i-3]=a[i-2]=a[i-1]=255;a[i]=v;}h.putImageData(d,0,0);return b;};
+    const tint=(m,style)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=style;g.fillRect(0,0,cw,ch);return c;};
+    const banks=document.createElement('canvas');banks.width=cw;banks.height=ch;const g=banks.getContext('2d');
+    g.drawImage(tint(mask(16),'rgba(84,74,52,.42)'),0,0);g.drawImage(tint(mask(7),'rgba(150,132,96,.55)'),0,0);g.drawImage(tint(mask(1.6),'rgba(40,32,20,.55)'),0,0);
+    VFRA.banks=banks;VFRA.water=mask(0);VFRA.tmp=document.createElement('canvas');}
+  ctx.drawImage(VFRA.banks,bx,by,bw,bh);
+  const t=VFRA.tmp,M=ctx.getTransform();if(t.width!==ctx.canvas.width||t.height!==ctx.canvas.height){t.width=ctx.canvas.width;t.height=ctx.canvas.height;}
+  const g=t.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,t.width,t.height);g.setTransform(M);
+  g.fillStyle=waterPattern(g,'water_rocks',.5)||'#4d7b86';g.fillRect(bx,by,bw,bh);g.globalCompositeOperation='destination-in';g.drawImage(VFRA.water,bx,by,bw,bh);g.globalCompositeOperation='source-over';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(t,0,0);ctx.restore();return true;}
 function drawVFGround(x0,y0,x1,y1){if(x1<VFX-300)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
   const strokeAll=(extra,style)=>{ctx.strokeStyle=style;VF_RIVERS.forEach((P,ri)=>{ctx.lineWidth=(VF_RWS[ri]+extra)*2;ctx.beginPath();ctx.moveTo(...P[0]);for(const p of P)ctx.lineTo(...p);ctx.stroke();});
     ctx.fillStyle=style;ctx.beginPath();const Q=VF_POOL;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?ctx.quadraticCurveTo(a[0],a[1],m[0],m[1]):ctx.moveTo(m[0],m[1]);}
     {const a=Q[0],b=Q[1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}ctx.closePath();if(extra)ctx.lineWidth=extra*2;else ctx.lineWidth=.1;ctx.fill();ctx.stroke();};
-  strokeAll(16,'rgba(84,74,52,.42)');strokeAll(7,'rgba(150,132,96,.55)');   /* muddy, pebbly banks */
-  strokeAll(1.6,'rgba(40,32,20,.5)');   /* the water's edge */
-  const wp=waterPattern(ctx,'water_rocks',.5)||'#4d7b86';strokeAll(0,wp);
+  if(!vfRiverArt(strokeAll)){strokeAll(16,'rgba(84,74,52,.42)');strokeAll(7,'rgba(150,132,96,.55)');strokeAll(1.6,'rgba(40,32,20,.5)');const wp=waterPattern(ctx,'water_rocks',.5)||'#4d7b86';strokeAll(0,wp);}
   ctx.save();ctx.strokeStyle='rgba(232,246,250,.34)';ctx.lineWidth=1.4;
   for(const [ri,P] of VF_RIVERS.entries())for(let i=0;i<(ri===4?10:14);i++){const q=(T*.45+VFH_(ri,i+40))%1,j=Math.min(P.length-2,Math.floor(((VFH_(ri,i+60)+q*.08)%1)*(P.length-1))),[ax,ay]=P[j],[bx,by]=P[j+1],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=(VFH_(ri,i+80)-.5)*VF_RWS[ri]*1.2,L_=16+VFH_(ri,i+90)*14;
     ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.beginPath();ctx.moveTo(ax-uy*o,ay+ux*o);ctx.quadraticCurveTo(ax-uy*o+ux*L_*.5-uy*3,ay+ux*o+uy*L_*.5+ux*3,ax-uy*o+ux*L_,ay+ux*o+uy*L_);ctx.stroke();}   /* ripples running downstream */
