@@ -1409,7 +1409,10 @@ const CASES = {
     check(await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.x === 452 && d.y === 612); d.onInteract(); return g.DLG.active && /grab some items/.test(g.DLG.lines[0][1]) && g.SCENE === 'dun'; }), "Alma should say to grab some items at the front door");
     await end();
     // in the basement the party never walks into the furniture: Lum walks along the table's front and the others stay out of it
-    await g_(() => { const g = window.__g; g.C2.basement = 1; g.enterDun(23, 300, 580, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g; g.C2.basement = 1; g.enterDun(21, 690, 640, 1); }); await wait(900);
+    await g_(() => { const g = window.__g; g.DUNINT.find(d => d.x === 695 && d.y === 610).onInteract(); }); await wait(1600);
+    check(await g_(() => { const g = window.__g; return g.DUNX.room === 23 && g.dunFree(g.lum.x, g.lum.y) && Math.abs(g.lum.x - 262) < 30 && g.lum.y < 600; }), 'the bookshelf should lead to the foot of the basement ladder');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-basement-${vp}.png`) });
     check(await g_(async () => { const g = window.__g; let bad = 0; const pts = [[400, 720], [1000, 720], [1150, 690], [600, 720], [300, 600]];
       for (const [x, y] of pts) { for (let k = 0; k < 40; k++) { g.lum.x += Math.sign(x - g.lum.x) * Math.min(6, Math.abs(x - g.lum.x)); g.lum.y += Math.sign(y - g.lum.y) * Math.min(6, Math.abs(y - g.lum.y)); await new Promise(r => setTimeout(r, 16)); if (!g.dunFree(g.AMR.x, g.AMR.y)) bad++; } }
       return bad < 3; }), 'Amroth should not walk through the basement furniture');
