@@ -6,12 +6,12 @@
 const VFX=MTX+4500,VFY=500,VFW=2600,VFH=3000,VFT={t:99};
 const inVF=()=>lum.x>VFX-300;
 const VFH_=(a,b)=>hash(a,b,5521);
-const VF_IN={x:230,y:2830},VF_OUT={x:2440,y:250},VF_MEET={x:2330,y:360},VF_RW=36;   /* the way in (back to Amroth's home); the way on (the riverside trail); where the rivers meet */
+const VF_IN={x:230,y:2830},VF_OUT={x:2440,y:285},VF_MEET={x:2330,y:360},VF_RW=36;   /* the way in (back to Amroth's home); the way on (the riverside trail); where the rivers meet */
 /* the rivers, each winding to where they meet; the last runs out east past the door */
 const VF_RIVERS=[[[-80,2360],[300,2280],[620,2050],[820,1720],[1180,1520],[1500,1220],[1760,980],[2040,720],[2330,360]],
   [[1560,3080],[1640,2700],[1900,2420],[2280,2150],[2420,1760],[2260,1380],[2380,1000],[2300,640],[2330,360]],
   [[-80,980],[300,1060],[620,880],[960,940],[1280,700],[1620,560],[1980,480],[2330,360]],
-  [[880,-80],[1000,180],[1300,250],[1640,170],[1980,260],[2330,360]],
+  [[860,190],[1000,300],[1300,370],[1640,320],[1980,380],[2330,360]],
   [[2330,360],[2520,300],[2700,320]]].map(r=>splinePts(r.map(([x,y])=>[x+VFX,y+VFY]),18));
 /* each river's half width (the outflow past the door is the widest), and the pool where they meet: an uneven, lopsided shape, not a circle */
 const VF_RWS=[34,30,32,28,64],VF_POOL=(()=>{const out=[],n=14;for(let i=0;i<n;i++){const a=i/n*TAU,r=1+.22*Math.sin(a*2+.7)+.13*Math.sin(a*3+2.1)+.08*Math.sin(a*5);out.push([VFX+VF_MEET.x+12+Math.cos(a)*92*r,VFY+VF_MEET.y+Math.sin(a)*58*r]);}return out;})();
@@ -20,11 +20,12 @@ function vfRiverDist(x,y){let best=1e9;VF_RIVERS.forEach((P,ri)=>{const ex=VF_RW
   const mx=VFX+VF_MEET.x+12,my=VFY+VF_MEET.y;best=Math.min(best,(Math.hypot(x-mx,(y-my)*1.55)-95)+VF_RW);return best;}
 /* evergreens in clumps (a soft noise field), never on the water, the ways in and out kept open */
 const VF_TRUNKS=[],VF_SPOTS=[],VF_SHRUBS=[];
+const VF_TREEK=1.9,VF_NORTH=230;   /* VF_NORTH: the mountain wall along the whole north edge (like the Mountainside Trail's face that shows in the top-left corner); the forest floor starts below it */   /* the Verdant Forest's trees are old and tall: drawn 1.9x the grove's size, trunks a little wider */
 {const field=(x,y)=>Math.sin(x*.0042+1.3)*Math.cos(y*.0037-.6)+.6*Math.sin((x+y)*.0061+2.1)+.4*Math.cos((x-y)*.0049);let k=0;
-  for(let gy=80;gy<VFH;gy+=92)for(let gx=30;gx<VFW;gx+=100){k++;const lx=gx+(VFH_(k,1)-.5)*60,ly=gy+(VFH_(k,2)-.5)*50,x=lx+VFX,y=ly+VFY;
+  for(let gy=80;gy<VFH;gy+=124)for(let gx=30;gx<VFW;gx+=136){k++;const lx=gx+(VFH_(k,1)-.5)*60,ly=gy+(VFH_(k,2)-.5)*50,x=lx+VFX,y=ly+VFY;
     if(Math.hypot(lx-VF_IN.x,ly-VF_IN.y)<300||Math.hypot(lx-VF_OUT.x,ly-VF_OUT.y)<300)continue;
-    const rd=vfRiverDist(x,y);if(rd<VF_RW+40)continue;const f=field(lx,ly);
-    if(f>.35&&VFH_(k,3)<.62){const [img,w]=HTREES[Math.floor(VFH_(k,4)*HTREES.length)];VF_TRUNKS.push([lx,ly]);VF_SPOTS.push({lx,ly,img,w:w*(.75+VFH_(k,5)*.35),flip:VFH_(k,6)<.5});}
+    const rd=vfRiverDist(x,y);if(rd<VF_RW+40||ly<VF_NORTH+90)continue;const f=field(lx,ly);
+    if(f>.35&&VFH_(k,3)<.62){const [img,w]=HTREES[Math.floor(VFH_(k,4)*HTREES.length)];VF_TRUNKS.push([lx,ly]);VF_SPOTS.push({lx,ly,img,w:w*VF_TREEK*(.75+VFH_(k,5)*.35),flip:VFH_(k,6)<.5});}
     else if(f>.05&&VFH_(k,7)<.22&&rd>VF_RW+55)VF_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(VFH_(k,8)*4)],s:.75+VFH_(k,9)*.3,flip:VFH_(k,10)<.5});}}
 const vfNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of VF_TRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
 /* berry bushes to forage, along the tree line */
@@ -32,15 +33,15 @@ const VF_FORAGE=[[500,2500,6],[900,2200,0],[1300,2600,4],[700,1400,6],[1150,1100
   .map(([x,y,k])=>({x:x+VFX,y:y+VFY,k,id:FORAGE_MAP[k],n:2,picked:0}));
 for(const f of VF_FORAGE){let best=null;for(let r=0;r<420&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-VFX,ly=y-VFY,nt=vfNearTree(lx,ly);if(vfRiverDist(x,y)<VF_RW+60||nt<60||nt>130||lx<80||lx>VFW-80||ly<150||ly>VFH-120)continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
 function vfFree(x,y){const lx=x-VFX,ly=y-VFY;
-  if(lx<30||lx>VFW-30||ly<110||ly>VFH-60)return false;
-  for(const [tx,ty] of VF_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;   /* the grass and the shallow rivers are open; only the trunks are solid */
+  if(lx<30||lx>VFW-30||ly<VF_NORTH+20||ly>VFH-60)return false;
+  for(const [tx,ty] of VF_TRUNKS)if(Math.abs(lx-tx)<48&&ly-ty<18&&ty-ly<28)return false;   /* the grass and the shallow rivers are open; only the trunks are solid */
   for(const f of VF_FORAGE)if(((x-f.x)/40)**2+((y-f.y)/18)**2<1)return false;
   return true;}
 function vfProps(P){const X=x=>x+VFX,Y=y=>y+VFY;
   for(const h of VF_SHRUBS)P.push({t:'shrub',k:h.k,x:X(h.lx),y:Y(h.ly),s:SHR[h.k].s*h.s,flip:h.flip,ph:h.lx*.01});
   for(const t of VF_SPOTS)P.push({t:'tree',img:t.img,x:X(t.lx),y:Y(t.ly),w:t.w,flip:t.flip,base:.95});
-  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(-60),y:Y(gy),w:260,flip:false,base:.95});if(gy>500)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380,flip:true,base:.95});}   /* woods beyond the edges */
-  for(let gx=0;gx<VFW;gx+=170)P.push({t:'tree',img:gx%340?'hfir':'hbig',x:X(gx),y:Y(70),w:gx%340?260:360,flip:gx%340===0,base:.95});
+  for(let gy=0;gy<VFH+200;gy+=160){P.push({t:'tree',img:'hfir',x:X(-60),y:Y(gy),w:260*VF_TREEK,flip:false,base:.95});if(gy>500)P.push({t:'tree',img:'hbig',x:X(VFW+70),y:Y(gy),w:380*VF_TREEK,flip:true,base:.95});}   /* woods beyond the edges */
+  for(let x=-380;x<VFW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(VF_NORTH),w:1180,flip:(Math.round((x+380)/760))%2===1,solid:1});   /* the mountain wall along the top, the same grey face as the trail's */
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<420;i++){const lx=60+VFH_(i,81)*(VFW-120),ly=160+VFH_(i,82)*(VFH-260),x=X(lx),y=Y(ly);if(!vfFree(x,y)||vfRiverDist(x,y)<VF_RW+30||vfNearTree(lx,ly)>150)continue;
     const n=1+Math.floor(VFH_(i,83)*3);for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(VFH_(i,84)*KINDS.length)],i:Math.floor(VFH_(i+j,85)*4),x:x+j*22-20,y:y+(j%2)*10,s:.8+VFH_(i+j,86)*.4,flip:VFH_(i+j,87)<.5,ph:VFH_(i+j,88)*TAU});}
@@ -73,7 +74,7 @@ function drawVFTitle(){if(!inVF()||VFT.t>=4.5||SCENE!=='thorn')return;VFT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Verdant Forest',W/2,H*.3+10);ctx.restore();}
 function enterVF(fromTrail){SCENE='thorn';const p=fromTrail?VF_OUT:VF_IN;lum.x=VFX+p.x+(fromTrail?-80:60);lum.y=VFY+p.y+(fromTrail?60:-60);lum.face=fromTrail?-1:1;lum.dir=fromTrail?'down':'up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;VFT.t=fromTrail?99:0;}
 THINT.push({get x(){return VFX+VF_IN.x;},get y(){return VFY+VF_IN.y;},get reach(){return inVF()?80:-1;},door:true,onInteract:()=>goScene(enterHomeFromMT)},   /* back to Amroth's home */
-  {get x(){return VFX+VFW-44;},get y(){return clamp(lum.y,VFY+160,VFY+VFH-80);},get reach(){return inVF()&&lum.x>VFX+VFW-150?110:-1;},door:true,onInteract:()=>goScene(()=>enterMT(false))});   /* on to the riverside trail: the whole east edge is the way out, the door shows wherever Lum walks up to it */
+  {get x(){return VFX+VFW-44;},get y(){return clamp(lum.y,VFY+VF_NORTH+40,VFY+VFH-80);},get reach(){return inVF()&&lum.x>VFX+VFW-150?110:-1;},door:true,onInteract:()=>goScene(()=>enterMT(false))});   /* on to the riverside trail: the whole east edge is the way out, the door shows wherever Lum walks up to it */
 for(const f of VF_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inVF()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 /* roamers: Forest Foxes, Verdant Wisps and a Forest Dryad (ids 5700+, kept dead in C1.thDead) */
 function addVFFoes(){if(CH<3||typeof VFX==='undefined'||THFOES.some(g=>g.vf))return;let id=5700;const dead=new Set(C1.thDead||[]);
