@@ -1648,6 +1648,12 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; const j = g.GF.gobos.find(x => x.id === 510); if (j) j.gone = 1; }); await wait(600);
     check(await g_(() => { const g = window.__g; return !g.BAG.includes('gfcellkey') && !g.C3.gf_dungeon && g.GF.gobos.some(x => x.id === 510); }), 'beating the jailer should not give the key: he comes back, and the cell trick is still needed');
   },
+  async 'captain-sheet'(p) {
+    // the captain's sprite sheet loads and every row draws
+    const r = await p.evaluate(async () => { const g = window.__g; for (let i = 0; i < 40 && !(g.IMG.captain && g.IMG.captain.complete && g.IMG.captain.naturalWidth); i++) await new Promise(r => setTimeout(r, 100));
+      const out = { w: g.IMG.captain && g.IMG.captain.naturalWidth, rows: Object.keys(g.C1ATL.captain.rows) }; try { for (const an of out.rows) g.drawCaptain(200, 300, g.CAPTAIN_H, an, -1); out.ok = 1; } catch (e) { out.err = e.message; } return out; });
+    check(r.w === 1200 && r.ok && r.rows.join() === 'up,side,run,down,spy', 'the captain sheet should load and draw: ' + JSON.stringify(r));
+  },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);

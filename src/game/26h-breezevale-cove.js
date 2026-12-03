@@ -197,6 +197,12 @@ const BVNPC=[{room:25,atlas:'breeze_boy',x:850,y:525,name:'Breezevale Merchant',
    atlas; an NPC entry can then use atlas:folkSheet('breeze_boy','teal') and sc for height. FOLK_LOOKS are the presets. ---- */
 const FOLK_LOOKS={rose:{hue:-40,sat:1.1,lit:1},teal:{hue:150,sat:1,lit:1},moss:{hue:75,sat:.8,lit:.95},plum:{hue:-90,sat:.9,lit:.9},
   gold:{hue:25,sat:1.25,lit:1.05},slate:{hue:180,sat:.35,lit:.9},rust:{hue:-15,sat:1.2,lit:.85},sky:{hue:110,sat:.9,lit:1.08}};
+/* the Chapter 3 ship's captain (the designer's sheets; the harbor town is still to be built): up 5, side walk 4 and run 6 facing right, down 6,
+   spy 4 = looking through the spyglass from behind, side-on, side-on with one eye shut, kneeling; cells bottom-aligned at the feet */
+C1ATL.captain={"cw":200,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6],"spy":[4,4]}};
+const CAPTAIN_H=96;   /* his height on a map at full size, hat to boots (about Amroth's) */
+function drawCaptain(x,y,h,anim,face,i,a){const A=C1ATL.captain,n=(A.rows[anim]||A.rows.down)[1];
+  i=i??(anim==='spy'?0:Math.floor(T*(anim==='run'?12:7))%n);c1Frame(ctx,'captain',A.rows[anim]?anim:'down',i,x,y,h*232/224,face<0&&anim!=='up'&&anim!=='down',a??1,0);}
 function folkSheet(base,look){const key=base+'_'+look;if(IMG[key])return key;const L=FOLK_LOOKS[look],src=IMG[base];if(!L||!ready(src))return base;
   const cv=document.createElement('canvas');cv.width=src.naturalWidth;cv.height=src.naturalHeight;const g=cv.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,cv.width,cv.height),px=d.data;
   for(let i=0;i<px.length;i+=4){if(px[i+3]<8)continue;let r=px[i]/255,gg=px[i+1]/255,b=px[i+2]/255;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dl=mx-mn;if(dl<.06)continue;
