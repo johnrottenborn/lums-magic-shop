@@ -1609,7 +1609,18 @@ const CASES = {
       while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 745, y * S - 432) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
       return { back, wall: F(895, 425) || F(200, 515), behind: F(600, 445) || F(400, 470) || F(760, 495) || F(650, 560), strip: F(760, 428) }; });
     check(r.back && r.strip && !r.wall && !r.behind, 'the barracks floor should keep off the walls and the table, but reach the back passage: ' + JSON.stringify(r));
+    const top = await g_(() => { const F = window.__g.dunFree; return { barrel: F(1170, 630) || F(1150, 612), crate: F(1020, 690), bench: F(600, 625) || F(495, 610), brazier: F(850, 596) }; });
+    check(!top.barrel && !top.crate && !top.bench && !top.brazier, 'no one should stand on the barrel, the crate, the bench feet or the brazier: ' + JSON.stringify(top));
+    await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 425; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `barracks-${vp}.png`) });
+    // the bridges hall (room 46): every way out still reachable round the tables, the crate, the shield, the rock column and the barrel
+    await g_(() => { const g = window.__g; g.enterDun(46, 700, 620, 1); }); await wait(900);
+    const h = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['140,124']), q = [[140, 124]], D = [[480, 612, 70], [935, 482, 60], [1262, 545, 70]], hit = D.map(() => false);
+      while (q.length) { const [x, y] = q.shift(); D.forEach(([dx, dy, r], i) => { if (Math.hypot(x * S - dx, y * S - dy) < r) hit[i] = true; }); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + ax) + ',' + (y + ay); if (seen.has(k) || !F((x + ax) * S, (y + ay) * S)) continue; seen.add(k); q.push([x + ax, y + ay]); } }
+      return { hit, rock: F(1100, 560), table: F(660, 575) }; });
+    check(h.hit.every(Boolean) && !h.rock && !h.table, 'the bridges hall should keep off its furniture but reach every door: ' + JSON.stringify(h));
+    await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 560; }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `bridges-${vp}.png`) });
   },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
