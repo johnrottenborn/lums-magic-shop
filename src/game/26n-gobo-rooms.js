@@ -17,7 +17,7 @@
 const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
 const GFR={
   44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
-    gobos:[{id:440,look:'grock',beat:[560,1000],y:628,sp:50},{id:441,look:'goblin',x:965,y:488,post:1,turn:3.5,face:-1}],torches:[[497,382,520,476],[655,367,662,462],[40,402,118,506]]},
+    gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[497,382,520,476],[655,367,662,462],[40,402,118,506]]},
   45:{key:'kitchen',entry:[430,735],hides:[[365,700,55,24],[1060,650,42,22]],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45}]},
   46:{key:'bridge',entry:[560,615],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
@@ -45,7 +45,7 @@ function gfHurtAll(n){for(const id of PARTY_ORDER){const H_=HEROES[id];H_.hp=Mat
 /* ---- setting a room up ---- */
 function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
   const solved=C3['gf_'+R.key];
-  GF.gobos=R.gobos.filter(d=>!C3['gfb'+d.id]).map(d=>{const g=Object.assign({ph:Math.random(),a:1,mv:0,wait:0,alert:0,q:0,face:d.face||1,st:d.st||'patrol',pi:0},d);
+  GF.gobos=R.gobos.map(d=>{const g=Object.assign({ph:Math.random(),a:1,mv:0,wait:0,alert:0,q:0,face:d.face||1,st:d.st||'patrol',pi:0},d);
     if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
     g.hx=g.x;g.hy=g.y;return g;});
   if(solved){if(R.asleep)for(const g of GF.gobos){g.st='sleep';g.deep=1;g.mv=0;}
@@ -71,7 +71,7 @@ const GF_FIRST=()=>({
 
 /* ---- the gobos: patrols, posts, looking at noises, leaving, sleeping ---- */
 function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,sp*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}
-function gfSees(g){const k=goboK(g.x,g.y),hid=gfHidden(),d=Math.hypot(lum.x-g.x,lum.y-g.y);
+function gfSees(g){if(g.calm>0)return false;const k=goboK(g.x,g.y),hid=gfHidden(),d=Math.hypot(lum.x-g.x,lum.y-g.y);
   if(g.st==='sleep')return !hid&&!g.deep&&d<(g.wake||90)*k;
   if(g.st!=='patrol'&&g.st!=='inv'&&g.st!=='back')return false;
   if(g.bridge)return !hid&&((lum.x-g.lx)/95)**2+((lum.y-g.ly)/34)**2<1;
@@ -79,7 +79,7 @@ function gfSees(g){const k=goboK(g.x,g.y),hid=gfHidden(),d=Math.hypot(lum.x-g.x,
 function gfNoise(x,y){if(DUN.room===51){const g=GF.gobos.find(g=>g.id===510&&g.st!=='caged');if(g&&x>GF_CELL.x0&&x<GF_CELL.x1&&y>GF_CELL.y0&&y<GF_CELL.y1){g.st='inv';g.tx=465;g.ty=470;g.lookT=4.5;g.q=1.2;return;}}
   for(const g of GF.gobos){if(g.st!=='patrol'&&g.st!=='back'&&g.st!=='inv')continue;const k=goboK(g.x,g.y);if(Math.hypot(x-g.x,y-g.y)>520*k&&!g.bridge)continue;
     g.st='inv';g.q=1.2;g.lookT=2.6;g.tx=x;g.ty=y;if(!g.bridge){let tx=x,ty=y;for(let i=0;i<10&&!dunFree(tx,ty);i++){tx+=(g.x-tx)*.2;ty+=(g.y-ty)*.2;}g.tx=tx;g.ty=ty;}}}
-function gfGoboStep(g,dt){g.ph+=dt;g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0,g.q-dt);if(g.st==='cut')return;
+function gfGoboStep(g,dt){g.ph+=dt;if(g.calm>0){g.calm-=dt;g.a=Math.min(1,g.a+dt*1.2);}g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0,g.q-dt);if(g.st==='cut')return;
   if(g.st==='leave'){g.run=1;if(gfWalkTo(g,g.ex,g.ey,150,dt)){g.a=Math.max(0,g.a-dt*3);if(g.a<=0)g.st='gone';}return;}
   if(g.st==='sleep'||g.st==='trapped'||g.st==='caged'||g.st==='gone'){g.mv=0;return;}
   g.run=0;
@@ -95,6 +95,9 @@ function gfGoboStep(g,dt){g.ph+=dt;g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0
 function gfFight(g){g.alert=.6;g.fought=1;C3.gfSpotted=(C3.gfSpotted||0)+1;   /* counted on Chapter 3's results card */GF.fightT=GF.t;lum.vx=lum.vy=0;try{sfxEncounter&&sfxEncounter();}catch(e){}
   if(g.st==='sleep'){g.st='patrol';g.hx=g.x;g.hy=g.y;}
   const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};setTimeout(()=>startEncounter(gg,'normal'),450);}
+function gfReturn(g){const d=GFR[DUN.room].gobos.find(d=>d.id===g.id);C3['gfb'+g.id]=1;g.gone=0;g.fought=0;g.alert=0;g.q=0;g.mv=0;g.wait=0;g.pi=0;g.st=d.st||'patrol';g.face=d.face||1;g.face0=0;
+  if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}else if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}else{g.x=d.x;g.y=d.y;}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
+  g.hx=g.x;g.hy=g.y;g.a=0;g.calm=4;}   /* fades back in at its post; for a few seconds it is still dazed and sees no one */
 function gfLeave(gs,ex,ey){for(const g of gs){if(g.st==='gone')continue;g.st='leave';g.ex=ex;g.ey=ey;g.wait=0;}}
 
 /* ---- the dragon's rampage: rocks shaken loose everywhere, the dragon itself in the forge ---- */
@@ -132,8 +135,7 @@ function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('c
 function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);
   lum.alpha=gfHidden()?.55:1;
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
-  GF.gobos=GF.gobos.filter(g=>{if(g.gone){C3['gfb'+g.id]=1;return false;}return true;});
-  gfJailerKey();
+  for(const g of GF.gobos)if(g.gone)gfReturn(g);   /* a gobo beaten in battle picks itself up and goes back to its post: only the room's puzzle gets rid of them */
   for(const f of GF.fly){f.vz-=620*dt;f.z+=f.vz*dt;f.x+=f.vx*dt;f.y+=(f.vy||0)*dt;f.rot+=dt*9;if(f.z<=0&&f.vz<0){f.z=0;f.done=1;}}
   for(const c of GF.coins){c.t+=dt;}GF.coins=GF.coins.filter(c=>c.t<c.max);
   (GF_UPD[r]||(()=>{}))(dt,free);
@@ -183,7 +185,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
 /* ---- interactions (rooms 44–52), added by setupDun in 26 ---- */
 function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(){return GF.cut?-1:(typeof reach==='function'?reach():reach);},door:!!door,onInteract:fn});
   const busyG=()=>GF.gobos.some(g=>g.st==='patrol'||g.st==='inv'||g.st==='back');
-  if(r===44){D(640,762,80,()=>dunGo(43,955,522,1));D(130,484,70,()=>dunGo(45,430,735,1));D(748,458,60,()=>dunGo(46,560,615,1));
+  if(r===44){D(640,762,80,()=>dunGo(43,955,522,1));D(130,484,70,()=>dunGo(45,430,735,1));P(748,458,()=>C3.gf_mess?60:-1,()=>dunGo(46,560,615,1),1);
     GFR[44].torches.forEach(([,, sx,sy],i)=>P(sx,sy,()=>C3['gf_t'+i]?-1:70,()=>{C3['gf_t'+i]=1;try{sfxSnuff();}catch(e){}if([0,1,2].every(j=>C3['gf_t'+j])&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if([0,1,2].every(j=>C3['gf_t'+j]))C3.gf_mess=1;}));
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
     P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
@@ -192,14 +194,14 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){say("A bubbling green stew. It smells like old socks.");return;}
       gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In it goes… the whole jar.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
     P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
-  if(r===46){D(480,612,70,()=>dunGo(44,748,482,1));D(935,482,60,()=>dunGo(47,640,735,1));D(1262,545,70,()=>dunGo(51,330,735,1));
+  if(r===46){D(480,612,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1262,545,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
     P(548,524,()=>C3.gf_bridge?-1:70,()=>{C3.gf_bridge=1;shake=6;try{sfxCrumble(.6);}catch(e){}const a=GF.gobos.find(g=>g.id===460),b=GF.gobos.find(g=>g.id===461);
       talk([['Lum',"(The bridge rope is tied off here… one tug…)"]],false,()=>{if(!a){GF.cut=0;return;}GF.cut=1;GF.ct=0;GF.c1=0;a.st='fly';a.hide=1;if(b){b.st='cut';b.mv=0;}const tx=b?b.x:a.x,ty=b?b.y:620;const T_=.75;GF.fly.push({x:a.x,y:a.y,tx,ty,z:0,vx:(tx-a.x)/T_,vy:(ty-a.y)/T_,vz:250,rot:0,g:a});});});}
   if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
     P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}gfUseUp('gfroast');gfSmashStart();});
     P(675,450,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
     P(1100,600,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
-  if(r===48){D(240,690,70,()=>dunGo(47,760,430,1));D(745,455,55,()=>dunGo(49,1080,735,1));D(950,444,60,()=>dunGo(52,1000,735,1));D(1210,494,60,()=>dunGo(50,640,740,1));
+  if(r===48){D(240,690,70,()=>dunGo(47,760,430,1));P(745,455,()=>C3.gf_forge?55:-1,()=>dunGo(49,1080,735,1),1);P(950,444,()=>C3.gf_forge?60:-1,()=>dunGo(52,1000,735,1),1);P(1210,494,()=>C3.gf_forge?60:-1,()=>dunGo(50,640,740,1),1);
     P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});
     P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
       if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
@@ -235,8 +237,6 @@ function drawNib(x,y,h,mode,a){const im=IMG.nib_hd;
     ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
   const run=mode==='run',an=run?'run':mode||'down';
   c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,run,a,0);}
-/* beating the jailer in battle also wins the Cell Key (he drops it), so Nib can always be freed; also mends saves where he was beaten before this */
-function gfJailerKey(){if(C3['gfb510']&&!C3.gf_dungeon&&!C3.gf_nib&&!BAG.includes('gfcellkey')&&!DLG.active&&!BATTLE.on){C3.gf_dungeon=1;talk([['Lum',"(The jailer dropped his keys as he fled… the Cell Key!)"]],false,()=>giveItem('gfcellkey'));}}
 function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
     talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
   const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);

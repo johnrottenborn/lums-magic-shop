@@ -1631,15 +1631,22 @@ const CASES = {
     await wait(200); await p.screenshot({ path: path.join(SHOTS, `dragon-dust-${vp}.png`) });
     check(r && r.n > 0, 'the walking dragon should kick up dust: ' + JSON.stringify(r));
   },
-  async 'jailer-key'(p) {
-    // beating the dungeon's jailer in battle (instead of locking him in the cell) still wins the Cell Key, so Nib can always be freed
+  async 'gobo-gates'(p) {
+    // every fortress room must be solved to go on: gobos beaten in battle come back to their posts, and the way onward only appears once the room's puzzle is done
     const g_ = (f, a) => p.evaluate(f, a);
     await g_(() => window.__g.startChapter3()); await wait(1500);
-    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(51, 330, 735, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.gfin44 = 1; g.C3.gfin51 = 1; g.enterDun(44, 640, 735, 1); }); await wait(1200);
+    const door = () => g_(() => window.__g.DUNINT.some(o => o.door && o.reach > 0 && Math.abs(o.x - 748) < 5 && Math.abs(o.y - 458) < 5));
+    check(!await door(), 'the way to the bridges hall should be hidden while the torches burn');
+    await g_(() => { const g = window.__g; g.lum.x = 560; g.lum.y = 600; }); await wait(800); await p.screenshot({ path: path.join(SHOTS, `gobo-guards-${p.viewportSize().width < 600 ? 'phone' : 'desktop'}.png`) });
+    check(await g_(() => window.__g.GF.gobos.length === 2 && window.__g.GF.gobos.every(x => x.y < 490 && x.x > 690 && x.x < 810)), 'two gobos should guard the stairs to the bridges hall');
+    await g_(() => { const g = window.__g; g.GF.gobos[0].gone = 1; }); await wait(500);
+    check(await g_(() => { const g = window.__g, x = g.GF.gobos.find(o => o.id === 440); return x && !x.gone && Math.abs(x.x - 706) < 2 && x.calm > 0; }), 'a gobo beaten in battle should come back to its post');
+    await g_(() => { const g = window.__g; g.DLG.active = false; [0, 1, 2].forEach(i => g.C3['gf_t' + i] = 1); g.C3.gf_mess = 1; g.GF.gobos = []; }); await wait(300);
+    check(await door(), 'the way to the bridges hall should open once all three torches are out');
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.enterDun(51, 330, 735, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.DLG.active = false; const j = g.GF.gobos.find(x => x.id === 510); if (j) j.gone = 1; }); await wait(600);
-    for (let i = 0; i < 10; i++) { await g_(() => { const g = window.__g; if (g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } }); await wait(200); }
-    const r = await g_(() => { const g = window.__g; return { key: g.BAG.includes('gfcellkey'), done: !!g.C3.gf_dungeon, beat: !!g.C3.gfb510 }; });
-    check(r.key && r.done && r.beat, 'a beaten jailer should drop the Cell Key: ' + JSON.stringify(r));
+    check(await g_(() => { const g = window.__g; return !g.BAG.includes('gfcellkey') && !g.C3.gf_dungeon && g.GF.gobos.some(x => x.id === 510); }), 'beating the jailer should not give the key: he comes back, and the cell trick is still needed');
   },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
