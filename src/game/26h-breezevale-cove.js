@@ -200,6 +200,13 @@ const FOLK_LOOKS={rose:{hue:-40,sat:1.1,lit:1},teal:{hue:150,sat:1,lit:1},moss:{
 /* the Chapter 3 ship's captain (the designer's sheets; the harbor town is still to be built): up 5, side walk 4 and run 6 facing right, down 6,
    spy 4 = looking through the spyglass from behind, side-on, side-on with one eye shut, kneeling; cells bottom-aligned at the feet */
 C1ATL.captain={"cw":200,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6],"spy":[4,4]}};
+/* townsfolk sheets from the designer, for any townsman or townswoman (recolour with folkSheet('folk_fisher','teal') etc.):
+   folk_fisher: a townsman with a fishing rod: up 5, down 2, side 2 (standing, no rod: facing right, facing left), cast 4 and fish 6
+   (waiting 4, laughing at a bite, holding up the catch), the side-on rows facing right;
+   folk_sitter: a townswoman: up 5 (from behind, standing then sitting down), side 4 (sitting, facing right), turn 6 (sitting, turning
+   toward the viewer), sit 6 (sitting facing front, blinking; the last a wink); cells bottom-aligned at the feet or seat */
+C1ATL.folk_fisher={"cw":320,"ch":300,"rows":{"up":[0,5],"down":[1,2],"side":[2,2],"cast":[3,4],"fish":[4,6]}};
+C1ATL.folk_sitter={"cw":200,"ch":229,"rows":{"up":[0,5],"side":[1,4],"turn":[2,6],"sit":[3,6]}};
 const CAPTAIN_H=96;   /* his height on a map at full size, hat to boots (about Amroth's) */
 function drawCaptain(x,y,h,anim,face,i,a){const A=C1ATL.captain,n=(A.rows[anim]||A.rows.down)[1];
   i=i??(anim==='spy'?0:Math.floor(T*(anim==='run'?12:7))%n);c1Frame(ctx,'captain',A.rows[anim]?anim:'down',i,x,y,h*232/224,face<0&&anim!=='up'&&anim!=='down',a??1,0);}

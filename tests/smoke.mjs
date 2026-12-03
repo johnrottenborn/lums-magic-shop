@@ -1654,6 +1654,14 @@ const CASES = {
       const out = { w: g.IMG.captain && g.IMG.captain.naturalWidth, rows: Object.keys(g.C1ATL.captain.rows) }; try { for (const an of out.rows) g.drawCaptain(200, 300, g.CAPTAIN_H, an, -1); out.ok = 1; } catch (e) { out.err = e.message; } return out; });
     check(r.w === 1200 && r.ok && r.rows.join() === 'up,side,run,down,spy', 'the captain sheet should load and draw: ' + JSON.stringify(r));
   },
+  async 'folk-sheets'(p) {
+    // the townsfolk sheets load, draw, and recolour with folkSheet
+    const r = await p.evaluate(async () => { const g = window.__g, ok = n => g.IMG[n] && g.IMG[n].complete && g.IMG[n].naturalWidth;
+      for (let i = 0; i < 40 && !(ok('folk_fisher') && ok('folk_sitter')); i++) await new Promise(r => setTimeout(r, 100));
+      const k1 = g.folkSheet('folk_fisher', 'rose'), k2 = g.folkSheet('folk_sitter', 'teal'); await new Promise(r => setTimeout(r, 300));
+      return { w: [g.IMG.folk_fisher.naturalWidth, g.IMG.folk_sitter.naturalWidth], k1, k2, rec: !!(g.IMG[k1] && g.C1ATL[k1] && g.IMG[k2] && g.C1ATL[k2]) }; });
+    check(r.w[0] === 1920 && r.w[1] === 1200 && r.k1 === 'folk_fisher_rose' && r.k2 === 'folk_sitter_teal' && r.rec, 'the townsfolk sheets should load and recolour: ' + JSON.stringify(r));
+  },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
