@@ -16,11 +16,23 @@ function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=88*k
   c1Frame(ctx,sh,an,fi,g.x,g.y,H*ch/fh,g.face<0,g.a??1,0);ctx.restore();
   if(g.alert>0){ctx.save();ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a3a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(34*k)}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText('!',g.x,g.y-H-10*k);ctx.fillText('!',g.x,g.y-H-10*k);ctx.restore();}}
 /* the dragon on a room map: the painting at rest or walking (faces left; flipped to face right), the sheet's stomp frame when it pounds the floor */
-function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=440*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*5))*6*k:Math.sin(T*1.6)*2*k;
-  ctx.save();ctx.globalAlpha=d.a??1;ctx.fillStyle='rgba(20,16,10,.32)';ctx.beginPath();ctx.ellipse(d.x,d.y,w*.36,w*.06,0,0,TAU);ctx.fill();
+const RD_MAPW=550,RD_SLOW=.72;   /* the dragon on the map: drawn this wide (scaled by depth), and its walking speeds scaled by RD_SLOW (the yard's two charges stay fast) */
+/* a brownish dusty cloud kicked up round its feet as it moves, and a big burst when it stomps; puffs behind its feet drawn before it, the rest after */
+function rdDust(d,w,k){const D=d.dust||(d.dust=[]),dt=Math.min(.1,Math.max(0,T-(d.dT??T)));d.dT=T;const a0=d.a??1;
+  const puff=(n,big)=>{for(let i=0;i<n;i++)D.push({x:d.x+rnd(-.34,.34)*w,y:d.y+rnd(-.05,.035)*w-(Math.random()<.35?rnd(.03,.14)*w:0),vx:-(d.face||-1)*rnd(8,34)*k+rnd(-14,14)*k*(big?3:1),vy:-rnd(4,16)*k*(big?1.6:1),r:w*rnd(.06,.11)*(big?1.4:1),g:w*rnd(.1,.17)*(big?1.5:1),t:0,life:rnd(1.1,1.9)*(big?1.2:1)});};
+  if(d.mv&&a0>.05&&!d.stomp)d.dAcc=(d.dAcc||0)+dt*24;while(d.dAcc>=1){d.dAcc--;puff(1);}
+  if(d.stomp>0&&!d.dStomp){d.dStomp=1;if(a0>.05)puff(22,1);}if(!(d.stomp>0))d.dStomp=0;
+  for(const p of D){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*.8;p.r+=p.g*dt;}d.dust=D.filter(p=>p.t<p.life);}
+function drawRDDust(d,front){for(const p of d.dust||[]){if((p.y>=d.y)!==front)continue;const u=p.t/p.life,al=(u<.15?u/.15:1-(u-.15)/.85)*.78*(d.a??1);if(al<=.01)continue;
+  const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,`rgba(200,170,128,${al})`);gr.addColorStop(.55,`rgba(172,140,100,${al*.65})`);gr.addColorStop(1,'rgba(160,128,92,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,TAU);ctx.fill();}}
+function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*3.8))*7*k:Math.sin(T*1.6)*2*k;
+  rdDust(d,w,k);drawRDDust(d,false);
+  if(d.mv){ctx.save();ctx.globalAlpha=.45*(d.a??1);ctx.translate(d.x,d.y);ctx.scale(1,.18);const hz=ctx.createRadialGradient(0,0,0,0,0,w*.46);hz.addColorStop(0,'rgba(186,154,112,.8)');hz.addColorStop(.6,'rgba(170,138,100,.4)');hz.addColorStop(1,'rgba(160,128,92,0)');ctx.fillStyle=hz;ctx.beginPath();ctx.arc(0,0,w*.46,0,TAU);ctx.fill();ctx.restore();}   /* a low haze of dust along the ground under it */
+  ctx.save();ctx.globalAlpha=d.a??1;ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,.17);const sg=ctx.createRadialGradient(0,0,0,0,0,w*.4);sg.addColorStop(0,'rgba(20,16,10,.4)');sg.addColorStop(.7,'rgba(20,16,10,.22)');sg.addColorStop(1,'rgba(20,16,10,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,w*.4,0,TAU);ctx.fill();ctx.restore();
   if(d.stomp>0&&ready(IMG.rockdragon)){const sh=w*1.08,sw=sh*700/660;ctx.translate(d.x,d.y);if(d.face<0)ctx.scale(-1,1);ctx.drawImage(IMG.rockdragon,1400,0,700,660,-sw/2,-sh*.985,sw,sh);}   /* the stomp frame faces right */
   else{ctx.translate(d.x,d.y-bob);if(d.face>0)ctx.scale(-1,1);ctx.drawImage(im,-w*.52,-h*.99,w,h);}
-  ctx.restore();}
+  ctx.restore();drawRDDust(d,true);}
 function drawBoulder(r){const im=mtImg('crockegg');if(!im)return;const k=goboK(r.x,r.y),s=(r.s||46)*k;ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(r.x,r.y,s*.55,s*.14,0,0,TAU);ctx.fill();
   ctx.translate(r.x,r.y-s*.45-(r.z||0));ctx.rotate(r.rot||0);ctx.globalAlpha=r.a??1;ctx.drawImage(im,-s*.55,-s*.5,s*1.1,s);ctx.restore();}
 function drawSight(g){if(g.alert>0||g.a<1)return;const k=goboK(g.x,g.y),R=GF_SIGHT*k;ctx.save();ctx.globalAlpha=.16+.05*Math.sin(T*3);ctx.fillStyle='#ffe28a';ctx.beginPath();ctx.moveTo(g.x,g.y-4);
@@ -59,7 +71,7 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
   if(t>2.9&&t<4.5){go(650,450,260);hit(-1);}   /* and back to the left: over the cliff they go */
   if(t>1.6)for(const g of GF.gobos)if(g.y>520&&!g.flung){g.run=1;g.mv=1;g.face=-1;g.y+=150*dt;g.x-=40*dt;if(g.y>770)g.a=0;}   /* the ones on the path flee down it */
   if(t>4.5&&t<4.9&&!GF.s3){GF.s3=1;stomp();}
-  if(t>4.9){if(GF.wi===0){if(go(1000,452,120))GF.wi=1;}else if(GF.wi<=GF_DR_ROUTE.length){const [x,y]=GF_DR_ROUTE[GF.wi-1];if(go(x,y,110))GF.wi++;}
+  if(t>4.9){if(GF.wi===0){if(go(1000,452,120*RD_SLOW))GF.wi=1;}else if(GF.wi<=GF_DR_ROUTE.length){const [x,y]=GF_DR_ROUTE[GF.wi-1];if(go(x,y,110*RD_SLOW))GF.wi++;}
     if(GF.wi>GF_DR_ROUTE.length-1){d.a=Math.max(0,d.a-dt*1.2);}}   /* along behind the wall, over the bridge and into the cave on the right */
   for(const f of GF.fly){f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;if(f.z<0)f.g.y+=(f.vy+(-f.z)*1.5)*dt;f.rot+=dt*9;f.g.a=Math.max(0,(f.g.a??1)-(f.z<-60?dt*1.6:0));}   /* thrown, then dropping down the cliff */
   if(d.a<=0&&GF.cut===1&&!DLG.active){GF.cut=2;WEVENT.on=false;C3.gfYard=1;GF.fall=[];
@@ -88,7 +100,7 @@ function updateGFHall(dt){const free=!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE
   /* the dragon lumbers from point to point, stops to pound the floor */
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);
     if(d.wait>0){d.wait-=dt;d.mv=0;}else{const [tx,ty]=GF_DR_PATH[d.wp],dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);d.mv=1;if(Math.abs(dx)>4)d.face=dx<0?-1:1;
-      if(L>6){d.x+=dx/L*75*dt;d.y+=dy/L*75*dt;}else{d.wp=(d.wp+1)%GF_DR_PATH.length;d.wait=rnd(.8,1.6);}}
+      if(L>6){d.x+=dx/L*75*RD_SLOW*dt;d.y+=dy/L*75*RD_SLOW*dt;}else{d.wp=(d.wp+1)%GF_DR_PATH.length;d.wait=rnd(.8,1.6);}}
     d.next-=dt;if(d.next<=0){d.next=rnd(3,4.5);d.stomp=.5;shake=10;try{sfxRumble(.4,.5);}catch(e){}
       for(let i=0;i<2;i++){const x=clamp(lum.x+rnd(-160,160),160,1240),y=clamp(lum.y+rnd(-60,60),520,740);GF.falls.push({x,y,t:0,max:1.1});}   /* rocks shaken loose from the ceiling */
       if(Math.random()<.6){const y=rnd(560,720),dir=d.x<lum.x?1:-1;GF.rocks.push({x:d.x+dir*90,y,vx:dir*rnd(200,260),rot:0,s:50});}}   /* a boulder kicked rolling across the hall */
@@ -140,7 +152,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
   const active=GF.gobos.filter(g=>g.st==='run'||g.st==='atk'),left=GF.gobos.filter(g=>g.st==='wait'||g.st==='run'||g.st==='atk');
   if(GF.hs===2){
     /* the dragon swats and stomps; each blow knocks gobos flying and brings rocks down from the ceiling */
-    const hx=d.hx+Math.sin(t*.7)*40,dx=hx-d.x;if(Math.abs(dx)>4&&!d.stomp){d.x+=Math.sign(dx)*40*dt;d.mv=1;}else d.mv=0;
+    const hx=d.hx+Math.sin(t*.7)*40,dx=hx-d.x;if(Math.abs(dx)>4&&!d.stomp){d.x+=Math.sign(dx)*40*RD_SLOW*dt;d.mv=1;}else d.mv=0;
     d.next-=dt;const ready_=active.filter(g=>g.st==='atk'&&g.atkT>1.2);   /* the gobos get a few blows in before it answers */
     if(d.next<=0&&(ready_.length||t>20)){d.next=rnd(1.5,2.1);GF.acts++;const big=GF.acts%4===0||t>22;
       const tg=(ready_.length?ready_:active).slice().sort((a,b)=>Math.abs(a.x-d.x)-Math.abs(b.x-d.x))[0];if(tg)d.face=tg.x<d.x?-1:1;d.stomp=.45;shake=big?18:12;try{sfxRumble(big?.7:.5,.6);}catch(e){}rockfall(big?4:2);
@@ -148,7 +160,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
     if(!left.length&&t>2&&!GF.gobos.some(g=>g.st==='fly')){GF.hs=3;GF.t=0;d.stomp=.6;shake=16;d.wi=0;try{sfxRumble(.8,.8);}catch(e){}}}
   else if(GF.hs===3){if(t<1.1){d.mv=0;return;}   /* a last roar over the wreckage, then off into the tunnel at the back */
     const [tx,ty]=GFH_TUNNEL[Math.min(d.wi,GFH_TUNNEL.length-1)],dx=tx-d.x,dy=ty-d.y,L_=Math.hypot(dx,dy);d.mv=1;d.face=dx<0?-1:1;
-    if(L_>6){d.x+=dx/L_*90*dt;d.y+=dy/L_*90*dt;}else if(d.wi<GFH_TUNNEL.length-1)d.wi++;else{d.a=Math.max(0,d.a-dt*1.1);d.s=Math.max(.85,d.s-dt*.1);}
+    if(L_>6){d.x+=dx/L_*90*RD_SLOW*dt;d.y+=dy/L_*90*RD_SLOW*dt;}else if(d.wi<GFH_TUNNEL.length-1)d.wi++;else{d.a=Math.max(0,d.a-dt*1.1);d.s=Math.max(.85,d.s-dt*.1);}
     if(d.a<=0&&!DLG.active){GF.hs=4;
       talk([['Amroth',"(…Every last one of them.)"],['Alma',"(Those poor little things never stood a chance.)"],['Sariel',"(It went into the tunnel at the back!)"],['Lum',"(Then that's our way on. Quietly, everyone… and keep well behind it.)"]],false,()=>{
         C3.gfHallCut=1;C3.gfDone=1;GF.cut=0;GF.dr=null;GF.gobos=[];GF.falls=[];GF.sparks=[];WEVENT.on=false;hsGoal('Find a way through the gobo fortress');});}}}

@@ -106,7 +106,7 @@ function gfQuake(dt){GF.qT-=dt;if(GF.qT<=0&&!GF.cut){GF.qT=rnd(7,11);shake=Math.
   for(const r of GF.rocks){r.x+=r.vx*dt;r.rot+=r.vx*dt/26;if(Math.abs(lum.x-r.x)<30&&Math.abs(lum.y-r.y)<22){gfHit();r.vx*=.4;lum.y+=r.y<lum.y?14:-14;}}
   GF.rocks=GF.rocks.filter(r=>r.x>200&&r.x<1320);}
 function gfDragon(dt){const d=GF.dr,P=GFR[DUN.room].dragon;if(!d||!P)return;d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);
-  if(d.wait>0){d.wait-=dt;d.mv=0;}else{const [tx,ty]=P[d.wp],dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);d.mv=1;if(Math.abs(dx)>4)d.face=dx<0?-1:1;if(L>6){d.x+=dx/L*70*dt;d.y+=dy/L*70*dt;}else{d.wp=(d.wp+1)%P.length;d.wait=rnd(.8,1.6);}}
+  if(d.wait>0){d.wait-=dt;d.mv=0;}else{const [tx,ty]=P[d.wp],dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);d.mv=1;if(Math.abs(dx)>4)d.face=dx<0?-1:1;if(L>6){d.x+=dx/L*70*RD_SLOW*dt;d.y+=dy/L*70*RD_SLOW*dt;}else{d.wp=(d.wp+1)%P.length;d.wait=rnd(.8,1.6);}}
   d.next-=dt;if(d.next<=0){d.next=rnd(3.5,5);d.stomp=.5;shake=10;try{sfxRumble(.4,.5);}catch(e){}
     if(Math.random()<.55){const y=rnd(560,700),dir=d.x<lum.x?1:-1;GF.rocks.push({x:d.x+dir*70,y,vx:dir*rnd(190,240),rot:0,s:46});}}
   const k=goboK(d.x,d.y)*d.s;if(Math.abs(lum.x-d.x)<150*k&&Math.abs(lum.y-d.y)<40*k){GF.swat=1;shake=16;try{sfxRumble(.5,.7);}catch(e){}gfHurtAll(3);
@@ -174,7 +174,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
   GF.smA=Math.max(0,GF.smA-dt*1.2);
   if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{gfLeave(GF.gobos,640,768);});}
-  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,745,446,50,dt);if(Math.hypot(d.x-745,d.y-446)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
+  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,745,446,50*RD_SLOW,dt);if(Math.hypot(d.x-745,d.y-446)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
   if(GF.s6&&t-GF.et>1.4&&d){d.face=-1;d.mv=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}
   if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];
     talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}

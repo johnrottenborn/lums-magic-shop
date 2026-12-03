@@ -1622,6 +1622,15 @@ const CASES = {
     await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 560; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `bridges-${vp}.png`) });
   },
+  async 'dragon-dust'(p) {
+    // the rock dragon prowling the forge (room 48) kicks up a brownish dust cloud round its feet as it walks
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(48, 330, 735, 1); }); await wait(2600);
+    const r = await g_(() => { const g = window.__g, d = g.GF.dr; if (d && g.WCAM) g.WCAM.x = d.x; return d ? { n: (d.dust || []).length, mv: d.mv, s: d.s, sample: (d.dust || []).slice(0, 3).map(p => [Math.round(p.x), Math.round(p.y), Math.round(p.r), +p.t.toFixed(2)]), dx: Math.round(d.x), dy: Math.round(d.y) } : null; });
+    await wait(200); await p.screenshot({ path: path.join(SHOTS, `dragon-dust-${vp}.png`) });
+    check(r && r.n > 0, 'the walking dragon should kick up dust: ' + JSON.stringify(r));
+  },
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
