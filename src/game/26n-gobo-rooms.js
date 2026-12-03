@@ -133,6 +133,7 @@ function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,f
   lum.alpha=gfHidden()?.55:1;
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
   GF.gobos=GF.gobos.filter(g=>{if(g.gone){C3['gfb'+g.id]=1;return false;}return true;});
+  gfJailerKey();
   for(const f of GF.fly){f.vz-=620*dt;f.z+=f.vz*dt;f.x+=f.vx*dt;f.y+=(f.vy||0)*dt;f.rot+=dt*9;if(f.z<=0&&f.vz<0){f.z=0;f.done=1;}}
   for(const c of GF.coins){c.t+=dt;}GF.coins=GF.coins.filter(c=>c.t<c.max);
   (GF_UPD[r]||(()=>{}))(dt,free);
@@ -234,6 +235,8 @@ function drawNib(x,y,h,mode,a){const im=IMG.nib_hd;
     ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
   const run=mode==='run',an=run?'run':mode||'down';
   c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,run,a,0);}
+/* beating the jailer in battle also wins the Cell Key (he drops it), so Nib can always be freed; also mends saves where he was beaten before this */
+function gfJailerKey(){if(C3['gfb510']&&!C3.gf_dungeon&&!C3.gf_nib&&!BAG.includes('gfcellkey')&&!DLG.active&&!BATTLE.on){C3.gf_dungeon=1;talk([['Lum',"(The jailer dropped his keys as he fled… the Cell Key!)"]],false,()=>giveItem('gfcellkey'));}}
 function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
     talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
   const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
