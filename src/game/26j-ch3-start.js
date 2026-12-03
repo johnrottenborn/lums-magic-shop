@@ -78,7 +78,7 @@ function c3AmrInside(){lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<AMR.x?1:-
     ['Lum',"I met your sister, Alma. Sage Luma."],
     ['Lum',"She says I must cross the sea to Noma and seek out King Bramt."],
     ['Alma',"Noma… that is a long way to go alone."],
-    ['Amroth',"Then perhaps we should at least see you as far as the port town, where the ships cross the sea."],
+    ['Amroth',"Then perhaps we should at least see you as far as Undara Harbor, where the ships cross the sea."],
     ['Alma',"The river near here flows right down to the port. It's the safest way to travel."],
     ['Amroth',"And I wouldn't mind seeing the coastline again. It's been years."]],false,c3Commotion);}
 /* a crash outside: the boy has felled the trees */

@@ -97,7 +97,7 @@ function drawMTTitle(){if(!inMT()||MTT.t>=4.5||SCENE!=='thorn')return;MTT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Mountainside Trail',W/2,H*.3+10);ctx.restore();}
 /* the story on the trail (placeholder lines): setting out along the river; the trail gives out and they are lost; the waterfall */
 function updateMT(dt){if(inMT())MTS.t=(MTS.t||0)+(dt||0);updateMTGobos(dt||0);if(!inMT()||SCENE!=='thorn'||CH<3||DLG.active||FADE.dir||BATTLE.on||BATTLE.pending||WEVENT.on||MENU.open)return;const lx=lum.x-MTX,ly=lum.y-MTY;
-  if(!C3.mtIn&&MTS.t>1.8){C3.mtIn=1;talk([['Amroth',"There's the river. This trail follows it all the way down to the harbor town."],['Alma',"Then we'll be there in no time."],['Sariel',"Race you!"]],false,()=>hsGoal('Follow the river trail to the harbor town'));return;}
+  if(!C3.mtIn&&MTS.t>1.8){C3.mtIn=1;talk([['Amroth',"There's the river. This trail follows it all the way down to Undara Harbor."],['Alma',"Then we'll be there in no time."],['Sariel',"Race you!"]],false,()=>hsGoal('Follow the river trail to the harbor town'));return;}
   if(!C3.mtLost&&lx>MT_LOST-60){C3.mtLost=1;talk([['Lum',"The trail… it just stops."],['Amroth',"It was right here. I was sure of it."],['Alma',"Are we lost?"],['Amroth',"…We're not lost. We're exploring."],['Alma',"Then let's keep to the river. It has to lead somewhere."]],false,()=>hsGoal('Follow the river'));return;}
   if(!C3.mtFalls&&lx>MT_POOL.x-650){C3.mtFalls=1;mtGoboRun();}}
 /* at the falls: a little band of gobos scurries along the ledge and vanishes behind the water, showing the party the secret way (placeholder lines) */
