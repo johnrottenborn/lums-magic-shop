@@ -242,7 +242,7 @@ function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellke
   GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
 
 /* ---- drawing ---- */
-function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,aR,nS,nR]=GOBO_MAP[g.look],br=g.bridge,k=br?.5:goboK(g.x,g.y),Hh=88*k;ctx.save();ctx.globalAlpha=g.a;
+function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,aR,nS,nR]=GOBO_MAP[g.look],br=g.bridge,k=br?.5:goboK(g.x,g.y),Hh=GOBO_MAPH*k;ctx.save();ctx.globalAlpha=g.a;
   if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
   if(g.st==='sleep'&&g.look==='goblin')c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*ch/fh,g.face<0,g.a,0);
   else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
@@ -265,13 +265,13 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
     if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
     if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellBars]);}
   if(r===51&&C3.gf_dungeon&&!GF.gobos.length)L.push([GF_CELL.y1+4,drawCellBars]);
-  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=88*k;drawNib(n.x,n.y,h,n.out?'run':'stand',n.a);
+  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=GOBO_MAPH*k;drawNib(n.x,n.y,h,n.out?'run':'stand',n.a);
     if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
       for(const f of [-.3,-.02,.26]){ctx.beginPath();ctx.moveTo(n.x+h*f,n.y-h*1.05);ctx.lineTo(n.x+h*f,n.y+1);ctx.stroke();}ctx.restore();}}]);}
   if(GF.dr)L.push([GF.dr.y,()=>drawRockDragonMap(GF.dr)]);
   if(GF.roast)L.push([GF.roast.y,()=>{ctx.save();ctx.fillStyle='#6b3a1c';ctx.strokeStyle='#2a160a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(GF.roast.x,GF.roast.y-8,20,11,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);
   for(const f of GF.fly){if(f.rock){if(!f.done)L.push([f.y,()=>drawBoulder({x:f.x,y:f.y,z:f.z,s:f.s,rot:f.rot})]);continue;}
-    L.push([f.y,()=>{const g=f.g;if(!g)return;ctx.save();ctx.translate(f.x,f.y-f.z);ctx.rotate(f.rot);ctx.translate(-f.x,-f.y);const [sh,ch,fh,aS]=GOBO_MAP[g.look],k=goboK(f.x,f.y);c1Frame(ctx,sh,aS,0,f.x,f.y,88*k*ch/fh,g.face<0,1,0);ctx.restore();}]);}
+    L.push([f.y,()=>{const g=f.g;if(!g)return;ctx.save();ctx.translate(f.x,f.y-f.z);ctx.rotate(f.rot);ctx.translate(-f.x,-f.y);const [sh,ch,fh,aS]=GOBO_MAP[g.look],k=goboK(f.x,f.y);c1Frame(ctx,sh,aS,0,f.x,f.y,GOBO_MAPH*k*ch/fh,g.face<0,1,0);ctx.restore();}]);}
   for(const r_ of GF.rocks)L.push([r_.y,()=>drawBoulder(r_)]);
   for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);
     L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}
@@ -281,7 +281,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===44){const out=[0,1,2].filter(i=>C3['gf_t'+i]).length;for(const [i,[tx,ty]] of GFR[44].torches.entries())if(!C3['gf_t'+i])L.push([9e3+1,()=>{ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.17})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,44,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,GOBO_MAPH/2,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}

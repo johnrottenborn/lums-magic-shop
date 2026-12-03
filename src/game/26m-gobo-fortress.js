@@ -11,12 +11,13 @@
 const GF={t:0,cut:0,dr:null,gobos:[],rocks:[],falls:[],fly:[],swat:0,stun:0,hurtT:0,room:0};
 const GOBO_SH={garcher:['goblinarcher_map',240,206],grock:['goblinrock_map',250,222]};   /* map sheet, cell height, figure height */
 function goboK(x,y){return dunH(y,x)/151;}
-function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=88*k,mv=g.mv,an=mv?(g.run?'run':'side'):'side',n=an==='run'?6:4,fi=mv?Math.floor(g.ph*(g.run?11:7))%n:0;
+const GOBO_MAPH=98;   /* every gobo on a map (and Nib) stands this tall at full size */
+function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=GOBO_MAPH*k,mv=g.mv,an=mv?(g.run?'run':'side'):'side',n=an==='run'?6:4,fi=mv?Math.floor(g.ph*(g.run?11:7))%n:0;
   ctx.save();ctx.globalAlpha=g.a??1;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   c1Frame(ctx,sh,an,fi,g.x,g.y,H*ch/fh,g.face<0,g.a??1,0);ctx.restore();
   if(g.alert>0){ctx.save();ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a3a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(34*k)}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText('!',g.x,g.y-H-10*k);ctx.fillText('!',g.x,g.y-H-10*k);ctx.restore();}}
 /* the dragon on a room map: the painting at rest or walking (faces left; flipped to face right), the sheet's stomp frame when it pounds the floor */
-const RD_MAPW=620,RD_SLOW=.62;   /* the dragon on the map: drawn this wide (scaled by depth), and its walking speeds scaled by RD_SLOW (the yard's two charges stay fast) */
+const RD_MAPW=680,RD_SLOW=.62;   /* the dragon on the map: drawn this wide (scaled by depth), and its walking speeds scaled by RD_SLOW (the yard's two charges stay fast) */
 /* a brownish dusty cloud kicked up round its feet as it moves, and a big burst when it stomps; puffs behind its feet drawn before it, the rest after */
 function rdDust(d,w,k){const D=d.dust||(d.dust=[]),dt=Math.min(.1,Math.max(0,T-(d.dT??T)));d.dT=T;const a0=d.a??1;
   const puff=(n,big)=>{for(let i=0;i<n;i++)D.push({x:d.x+rnd(-.34,.34)*w,y:d.y+rnd(-.05,.035)*w-(Math.random()<.35?rnd(.03,.14)*w:0),vx:-(d.face||-1)*rnd(8,34)*k+rnd(-14,14)*k*(big?3:1),vy:-rnd(4,16)*k*(big?1.6:1),r:w*rnd(.06,.11)*(big?1.4:1),g:w*rnd(.1,.17)*(big?1.5:1),t:0,life:rnd(1.1,1.9)*(big?1.2:1)});};
@@ -28,11 +29,14 @@ function drawRDBank(d,w,h){const b=d.bank||0;if(b<=.01)return;const a=b*(d.a??1)
   for(let i=0;i<11;i++){const u=i/10,bx=d.x+(u-.5)*w*.94+Math.sin(T*1.3+i*1.7)*w*.02,ly=.06+.13*Math.abs(Math.sin(i*2.3)),by=d.y-h*ly+Math.sin(T*1.9+i)*h*.012,r=w*(.12+.04*Math.sin(T*1.1+i*1.3))*(1-Math.abs(u-.5)*.5);
     const gr=ctx.createRadialGradient(bx,by,0,bx,by,r);gr.addColorStop(0,`rgba(196,164,122,${.92*a})`);gr.addColorStop(.55,`rgba(176,142,102,${.75*a})`);gr.addColorStop(1,'rgba(160,128,92,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(bx,by,r,r*.78,0,0,TAU);ctx.fill();}
+  for(let i=0;i<9;i++){const u=i/8,bx=d.x+(u-.5)*w*.98+Math.sin(T*1.6+i*2.1)*w*.02,by=d.y+h*.015+Math.sin(T*2.2+i*1.4)*h*.01,r=w*(.13+.03*Math.sin(T*1.3+i));   /* a low row along the ground that buries the feet */
+    const gr=ctx.createRadialGradient(bx,by,0,bx,by,r);gr.addColorStop(0,`rgba(190,158,116,${.95*a})`);gr.addColorStop(.6,`rgba(172,138,98,${.8*a})`);gr.addColorStop(1,'rgba(160,128,92,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(bx,by,r,r*.55,0,0,TAU);ctx.fill();}
   ctx.restore();}
 function drawRDDust(d,front){for(const p of d.dust||[]){if((p.y>=d.y)!==front)continue;const u=p.t/p.life,al=(u<.15?u/.15:1-(u-.15)/.85)*.78*(d.a??1);if(al<=.01)continue;
   const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,`rgba(200,170,128,${al})`);gr.addColorStop(.55,`rgba(172,140,100,${al*.65})`);gr.addColorStop(1,'rgba(160,128,92,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,TAU);ctx.fill();}}
-function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*3.8))*7*k:Math.sin(T*1.6)*2*k;
+function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*3.8))*2.5*k:Math.sin(T*1.6)*1.5*k;
   rdDust(d,w,k);drawRDDust(d,false);
   if(d.mv){ctx.save();ctx.globalAlpha=.45*(d.a??1);ctx.translate(d.x,d.y);ctx.scale(1,.18);const hz=ctx.createRadialGradient(0,0,0,0,0,w*.46);hz.addColorStop(0,'rgba(186,154,112,.8)');hz.addColorStop(.6,'rgba(170,138,100,.4)');hz.addColorStop(1,'rgba(160,128,92,0)');ctx.fillStyle=hz;ctx.beginPath();ctx.arc(0,0,w*.46,0,TAU);ctx.fill();ctx.restore();}   /* a low haze of dust along the ground under it */
   ctx.save();ctx.globalAlpha=d.a??1;ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,.17);const sg=ctx.createRadialGradient(0,0,0,0,0,w*.4);sg.addColorStop(0,'rgba(20,16,10,.4)');sg.addColorStop(.7,'rgba(20,16,10,.22)');sg.addColorStop(1,'rgba(20,16,10,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,w*.4,0,TAU);ctx.fill();ctx.restore();
@@ -54,7 +58,7 @@ function gfTunnelUpdate(dt){GF.room=53;if(C3.tunGobo||GF.tun||FADE.dir||DLG.acti
     setTimeout(()=>talk([['Alma',"…He's gone. Rest now, little one."],['Amroth',"A rock dragon. If he's right, we'll need to be careful."]],false,()=>{WEVENT.on=false;}),1400);});}
 function drawTunnelGobo(){const g=GF_TGOBO,k=dunH(g.y,g.x)/151,dead=C3.tunGobo,u=dead?Math.min(1,(performance.now()-(GF.tunDie||0))/1400):0,br=dead?0:Math.sin(T*1.8)*.012;
   ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(g.x,g.y,48*k,10*k,0,0,TAU);ctx.fill();ctx.translate(g.x+12*k,g.y);ctx.rotate(-.06-u*.16);ctx.scale(1,1+br);ctx.translate(-g.x-12*k,-g.y);
-  if(dead)ctx.filter='saturate(.55) brightness(.8)';c1Frame(ctx,'goblin','act',5,g.x,g.y,88*k*1.7*250/225,true,1,0);ctx.filter='none';ctx.restore();}   /* sitting slumped (the Patchwork Gobo's dazed frame), facing the path */
+  if(dead)ctx.filter='saturate(.55) brightness(.8)';c1Frame(ctx,'goblin','act',5,g.x,g.y,GOBO_MAPH*k*1.7*250/225,true,1,0);ctx.filter='none';ctx.restore();}   /* sitting slumped (the Patchwork Gobo's dazed frame), facing the path */
 /* ---- the yard: the Rock Dragon charges through the gobos, knocking them down the cliffs, while rocks tumble from the mountain on the
    right and the fortress burns; then it lumbers along behind the wall and into the cave on the right (the way in). ---- */
 const GF_FIRES=[[528,236,30],[648,270,24],[756,232,22],[410,318,26],[858,196,20],[1108,214,24],[598,300,18],[968,300,16]];   /* little fires on the fortress (the same flames as Chapter 2's burning woods) */
@@ -172,7 +176,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
         C3.gfHallCut=1;C3.gfDone=1;GF.cut=0;GF.dr=null;GF.gobos=[];GF.falls=[];GF.sparks=[];WEVENT.on=false;hsGoal('Find a way through the gobo fortress');});}}}
 /* the camera: on a narrow screen it follows the fight (the dragon) while the party hide, otherwise Lum */
 function camTargetX(){return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}
-function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=88*k,a=g.a,z=g.z||0;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
   if(g.look==='goblin'){const an=g.st==='run'?'run':'act',fi=g.st==='run'?Math.floor(g.ph*11)%4:g.st==='atk'?Math.floor(g.ph*9)%4:g.st==='fly'?4:5;c1Frame(ctx,'goblin',an,fi,g.x,g.y,Hb*250/236,g.face<0,a,0);}
