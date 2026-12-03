@@ -20,6 +20,7 @@ The game should feel soft, whimsical and enchanting, like a children's storybook
 - **Lumi**, Cosmic's mother, is another mirror image (she looks very much like Lum). She is mayor of a sea town across Stranglethorn Forest. She sent Cosmic to watch over Lum, partly to protect him, because she had heard a faint shadowy voice.
 - **Spar** is a hero of legend: the wielder of fire and the most powerful sword user. He is reborn like a phoenix, but only by dying in fire.
 - **Gram** is a hero of legend: an immortal king living one single life. His element is earth.
+- **Undinia** is the southern continent (the designer's map, `map_undinia`): mountains along its whole west side and south-west tail; a river runs down from them through a great central forest and out to the south coast; **Undara** (Undara Harbor, with its lighthouse) on the north coast; the Sanctuary of Water on the east coast; **Breezevale** on the south-east point. Sea serpents in the north-east sea, a small rocky island off the south coast. **Noma** lies north across the sea. In Chapter 3 the historian in Undara Harbor uses this map to explain the land.
 - Main arc: Lum must find and reseal the Demon God. She regains her power by reuniting with all of Lumia's mirror images, then defeats him alongside the other heroes.
 
 ## Chapter 1 (in progress, name not decided)
