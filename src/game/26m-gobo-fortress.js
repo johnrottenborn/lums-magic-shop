@@ -16,13 +16,19 @@ function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=88*k
   c1Frame(ctx,sh,an,fi,g.x,g.y,H*ch/fh,g.face<0,g.a??1,0);ctx.restore();
   if(g.alert>0){ctx.save();ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a3a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(34*k)}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText('!',g.x,g.y-H-10*k);ctx.fillText('!',g.x,g.y-H-10*k);ctx.restore();}}
 /* the dragon on a room map: the painting at rest or walking (faces left; flipped to face right), the sheet's stomp frame when it pounds the floor */
-const RD_MAPW=550,RD_SLOW=.72;   /* the dragon on the map: drawn this wide (scaled by depth), and its walking speeds scaled by RD_SLOW (the yard's two charges stay fast) */
+const RD_MAPW=620,RD_SLOW=.62;   /* the dragon on the map: drawn this wide (scaled by depth), and its walking speeds scaled by RD_SLOW (the yard's two charges stay fast) */
 /* a brownish dusty cloud kicked up round its feet as it moves, and a big burst when it stomps; puffs behind its feet drawn before it, the rest after */
 function rdDust(d,w,k){const D=d.dust||(d.dust=[]),dt=Math.min(.1,Math.max(0,T-(d.dT??T)));d.dT=T;const a0=d.a??1;
   const puff=(n,big)=>{for(let i=0;i<n;i++)D.push({x:d.x+rnd(-.34,.34)*w,y:d.y+rnd(-.05,.035)*w-(Math.random()<.35?rnd(.03,.14)*w:0),vx:-(d.face||-1)*rnd(8,34)*k+rnd(-14,14)*k*(big?3:1),vy:-rnd(4,16)*k*(big?1.6:1),r:w*rnd(.06,.11)*(big?1.4:1),g:w*rnd(.1,.17)*(big?1.5:1),t:0,life:rnd(1.1,1.9)*(big?1.2:1)});};
   if(d.mv&&a0>.05&&!d.stomp)d.dAcc=(d.dAcc||0)+dt*24;while(d.dAcc>=1){d.dAcc--;puff(1);}
   if(d.stomp>0&&!d.dStomp){d.dStomp=1;if(a0>.05)puff(22,1);}if(!(d.stomp>0))d.dStomp=0;
+  d.bank=clamp((d.bank||0)+((d.mv||d.stomp>0)&&a0>.05?dt*2.2:-dt*1.1),0,1);   /* the thick bank of dust that hides its legs while it walks (they are not animated) */
   for(const p of D){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*.8;p.r+=p.g*dt;}d.dust=D.filter(p=>p.t<p.life);}
+function drawRDBank(d,w,h){const b=d.bank||0;if(b<=.01)return;const a=b*(d.a??1);ctx.save();
+  for(let i=0;i<11;i++){const u=i/10,bx=d.x+(u-.5)*w*.94+Math.sin(T*1.3+i*1.7)*w*.02,ly=.06+.13*Math.abs(Math.sin(i*2.3)),by=d.y-h*ly+Math.sin(T*1.9+i)*h*.012,r=w*(.12+.04*Math.sin(T*1.1+i*1.3))*(1-Math.abs(u-.5)*.5);
+    const gr=ctx.createRadialGradient(bx,by,0,bx,by,r);gr.addColorStop(0,`rgba(196,164,122,${.92*a})`);gr.addColorStop(.55,`rgba(176,142,102,${.75*a})`);gr.addColorStop(1,'rgba(160,128,92,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(bx,by,r,r*.78,0,0,TAU);ctx.fill();}
+  ctx.restore();}
 function drawRDDust(d,front){for(const p of d.dust||[]){if((p.y>=d.y)!==front)continue;const u=p.t/p.life,al=(u<.15?u/.15:1-(u-.15)/.85)*.78*(d.a??1);if(al<=.01)continue;
   const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,`rgba(200,170,128,${al})`);gr.addColorStop(.55,`rgba(172,140,100,${al*.65})`);gr.addColorStop(1,'rgba(160,128,92,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,TAU);ctx.fill();}}
@@ -32,7 +38,7 @@ function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rock
   ctx.save();ctx.globalAlpha=d.a??1;ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,.17);const sg=ctx.createRadialGradient(0,0,0,0,0,w*.4);sg.addColorStop(0,'rgba(20,16,10,.4)');sg.addColorStop(.7,'rgba(20,16,10,.22)');sg.addColorStop(1,'rgba(20,16,10,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,w*.4,0,TAU);ctx.fill();ctx.restore();
   if(d.stomp>0&&ready(IMG.rockdragon)){const sh=w*1.08,sw=sh*700/660;ctx.translate(d.x,d.y);if(d.face<0)ctx.scale(-1,1);ctx.drawImage(IMG.rockdragon,1400,0,700,660,-sw/2,-sh*.985,sw,sh);}   /* the stomp frame faces right */
   else{ctx.translate(d.x,d.y-bob);if(d.face>0)ctx.scale(-1,1);ctx.drawImage(im,-w*.52,-h*.99,w,h);}
-  ctx.restore();drawRDDust(d,true);}
+  ctx.restore();drawRDBank(d,w,h);drawRDDust(d,true);}
 function drawBoulder(r){const im=mtImg('crockegg');if(!im)return;const k=goboK(r.x,r.y),s=(r.s||46)*k;ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(r.x,r.y,s*.55,s*.14,0,0,TAU);ctx.fill();
   ctx.translate(r.x,r.y-s*.45-(r.z||0));ctx.rotate(r.rot||0);ctx.globalAlpha=r.a??1;ctx.drawImage(im,-s*.55,-s*.5,s*1.1,s);ctx.restore();}
 function drawSight(g){if(g.alert>0||g.a<1)return;const k=goboK(g.x,g.y),R=GF_SIGHT*k;ctx.save();ctx.globalAlpha=.16+.05*Math.sin(T*3);ctx.fillStyle='#ffe28a';ctx.beginPath();ctx.moveTo(g.x,g.y-4);

@@ -1770,7 +1770,7 @@ const CASES = {
     check(await g_(() => window.__g.DUNX.room === 42 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the light at the end of the tunnel should lead to the fortress yard');
     // the yard: the gobos lose to the Rock Dragon, which chases the last one into the cave
     await wait(1300); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fight-${vp}.png`) });
-    for (let i = 0; i < 60 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    for (let i = 0; i < 100 && !await g_(() => window.__g.DLG.active && window.__g.C3.gfYard); i++) await wait(200);
     check(await g_(() => /rock dragon/i.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should watch the dragon beat the gobos');
     await end(); await wait(400);
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(500);
