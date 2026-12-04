@@ -33,6 +33,9 @@ function drawRuinRubble(o){const im=IMG.ruins_arch;if(!ready(im))return;const [u
 const BW_OFF=66,BSPUR=300;   /* a short side path north from the hump up to the door back to Evergreen Grove */
 const bspurDist=(x,y)=>{const lx=x-BWX-BENTRY.x,ly=y-BWY;return Math.hypot(lx,ly<BENTRY.y-BSPUR?ly-(BENTRY.y-BSPUR):ly>BENTRY.y?ly-BENTRY.y:0);};
 const bwClear=(lx,ly,m)=>Math.abs(lx-BENTRY.x)<m&&ly<BENTRY.y+30||Math.abs(lx-BNORTH.x)<m&&ly<BNORTH.y+30;
+/* the side path north is a stream bed: in Chapter 2 fast water rushes down it and spills over the cliff into the sea; in Chapter 3 it runs slower; once the party have reached Evermist Ridge (C3.erSeen) it has stopped and the path leads on to Misty Shores */
+const bwStream=()=>typeof CH==='undefined'||CH<3?2:(typeof C3!=='undefined'&&(C3.erSeen||C3.gfOut)?0:1);
+const BWST={said:0};
 const bnorthDist=(x,y)=>{const lx=x-BWX-BNORTH.x,ly=y-BWY,t=BNORTH.y-BNORTH.len;return Math.hypot(lx,ly<t?ly-t:ly>BNORTH.y?ly-BNORTH.y:0);};   /* nothing grows on the way up to the grove (trees and flowers line its edges) */   /* path centre to the top of the cliff strip */
 const inBW=()=>lum.x>BWX-300&&lum.x<BWX+5000;   /* (Breezevale Cove lies further east) */
 /* sharp bends in the path: the cliff strip fans out or folds there and leaves a seam, so a big rock formation covers each one */
@@ -41,7 +44,8 @@ const BBENDS=[];{const P=BPATH_PTS,n=P.length,c=[];for(let i=10;i<n-10;i++){cons
 const BH_=(a,b)=>hash(a,b,5153);
 function bpathDist(x,y){let best=1e9;for(let i=0;i<BPATH_PTS.length-1;i++){const [ax,ay]=BPATH_PTS[i],[bx,by]=BPATH_PTS[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-ax-dx*t,y-ay-dy*t));}return best;}
 /* the path only, from the west edge of the view to the east edge */
-function bwFree(x,y){const lx=x-BWX;if(lx<24||lx>BWW-20)return false;return bpathDist(x,y)<78||bspurDist(x,y)<44||bnorthDist(x,y)<44||(typeof C2!=='undefined'&&C2.ruinWay&&Math.abs(lx-BRUIN.x)<26&&y-BWY>BRUIN.ey+8&&y-BWY<BRUIN.ay+40);}
+function bwFree(x,y){const lx=x-BWX;if(lx<24||lx>BWW-20)return false;if(bwStream()&&Math.abs(lx-BNORTH.x)<60&&y-BWY<BNORTH.y-70&&bnorthDist(x,y)<60)return bpathDist(x,y)<78;   /* the current pushes back up the side path */
+  return bpathDist(x,y)<78||bspurDist(x,y)<44||bnorthDist(x,y)<44||(typeof C2!=='undefined'&&C2.ruinWay&&Math.abs(lx-BRUIN.x)<26&&y-BWY>BRUIN.ey+8&&y-BWY<BRUIN.ay+40);}
 function bwRuinY(){if(BRUIN.ay)return;BRUIN.ay=Math.min(...BARCHES.map(([ax])=>{let y=BPATH_PTS.reduce((b,p)=>Math.abs(p[0]-BWX-ax)<Math.abs(b[0]-BWX-ax)?p:b)[1];while(bpathDist(BWX+ax,y)<88)y-=4;return y-BWY;}));BRUIN.ey=BRUIN.ay-560;}
 /* evergreens filling the land, hydrangeas along the path's north side, rocks along the path and sea stacks out in the water */
 function bwProps(P){const X=x=>x+BWX,Y=y=>y+BWY;let k=0;bwRuinY();
@@ -101,7 +105,24 @@ function drawBWGround(x0,y0,x1,y1){if(x1<BWX-300)return;if(!BPATHP)BPATHP=buildP
   drawBWCliff(x0,y0,x1,y1);
   if(!BSPURP)BSPURP=buildPath([[BWX+BENTRY.x,BWY+BENTRY.y+50],[BWX+BENTRY.x+6,BWY+BENTRY.y-BSPUR*.5],[BWX+BENTRY.x-8,BWY+BENTRY.y-BSPUR-260],[BWX+BENTRY.x+4,BWY-400]],100,7.1);drawPath(BSPURP,x0,x1);
   if(!BNORTHP)BNORTHP=buildPath([[BWX+BNORTH.x,BWY+BNORTH.y+50],[BWX+BNORTH.x-6,BWY+BNORTH.y-BNORTH.len*.5],[BWX+BNORTH.x+8,BWY+BNORTH.y-BNORTH.len-260],[BWX+BNORTH.x-4,BWY-400]],100,7.3);drawPath(BNORTHP,x0,x1);
-  drawPath(BPATHP,x0,x1);}
+  drawPath(BPATHP,x0,x1);drawBWStream(x0,y0,x1,y1);}
+function drawBWStream(x0,y0,x1,y1){const lv=bwStream();if(!lv)return;const cx=BWX+BNORTH.x,top=BWY-420,py=BWY+BNORTH.y,lip=py+BW_OFF+4,sea=lip+300;if(cx<x0-200||cx>x1+200)return;
+  const spd=lv===2?260:110,hw=lv===2?40:34;ctx.save();
+  /* the stream down the side path and across the coastal path */
+  ctx.beginPath();for(let y=top;y<=lip;y+=24){const w=hw+Math.sin(y*.05+T*(lv===2?3:1.5))*3;ctx.lineTo(cx+Math.sin(y*.013)*6+w,y);}for(let y=lip;y>=top;y-=24){const w=hw+Math.sin(y*.05+1+T*(lv===2?3:1.5))*3;ctx.lineTo(cx+Math.sin(y*.013)*6-w,y);}ctx.closePath();
+  ctx.save();ctx.clip();const pat=waterPattern(ctx,'water_rocks',.55);if(pat){try{pat.setTransform(new DOMMatrix().translateSelf(0,(T*spd)%2000).scaleSelf(.55,.55));}catch(e){}ctx.fillStyle=pat;ctx.fillRect(cx-80,top,160,lip-top+4);}
+  ctx.strokeStyle='rgba(240,250,252,.55)';ctx.lineWidth=1.6;for(let i=0;i<(lv===2?26:12);i++){const q=(T*spd/600+hash(i,1,733))%1,y=top+q*(lip-top),x=cx+(hash(i,2,733)-.5)*hw*1.6;ctx.globalAlpha=.7*Math.sin(q*Math.PI);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(hash(i,3,733)-.5)*4,y+(lv===2?26:12));ctx.stroke();}ctx.restore();   /* streaks rushing downhill */
+  ctx.strokeStyle='rgba(40,32,22,.45)';ctx.lineWidth=2;ctx.stroke();
+  /* white water where it pours over the edge of the cliff, falling into the sea */
+  const fw=hw+6;ctx.beginPath();ctx.moveTo(cx-fw,lip);ctx.lineTo(cx+fw,lip);ctx.quadraticCurveTo(cx+fw+8,(lip+sea)/2,cx+fw+16,sea);ctx.lineTo(cx-fw-16,sea);ctx.quadraticCurveTo(cx-fw-8,(lip+sea)/2,cx-fw,lip);ctx.closePath();
+  ctx.save();ctx.clip();const pf=waterPattern(ctx,'water_tile',.75);if(pf){try{pf.setTransform(new DOMMatrix().translateSelf(0,(T*spd*1.8)%2000).scaleSelf(.6,1.8));}catch(e){}ctx.fillStyle=pf;ctx.fillRect(cx-fw-20,lip,2*fw+40,sea-lip);}
+  ctx.fillStyle='rgba(236,246,250,.28)';ctx.fillRect(cx-fw-20,lip,2*fw+40,sea-lip);ctx.strokeStyle='rgba(250,253,255,.7)';ctx.lineWidth=2;for(let i=0;i<(lv===2?16:8);i++){const q=(T*spd/240+hash(i,4,733))%1,x=cx+(hash(i,5,733)-.5)*2*fw,y=lip+q*(sea-lip);ctx.globalAlpha=Math.sin(q*Math.PI)*.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+30);ctx.stroke();}ctx.restore();
+  ctx.fillStyle='rgba(250,253,255,.75)';for(let i=0;i<(lv===2?14:7);i++){const q=(T*(lv===2?.9:.5)+i/14)%1,r=(lv===2?14:9)+hash(i,6,733)*14;ctx.globalAlpha=(1-q)*.8;ctx.beginPath();ctx.ellipse(cx+(hash(i,7,733)-.5)*(fw*2+30),sea-q*18,r*(1+q),r*.42*(1+q),0,0,TAU);ctx.fill();}   /* foam where it hits the sea */
+  ctx.globalAlpha=.85;ctx.fillStyle='rgba(250,253,255,.8)';for(let i=0;i<8;i++){const q=(T*1.4+i/8)%1;ctx.beginPath();ctx.ellipse(cx+(hash(i,8,733)-.5)*fw*2,lip-2-q*6,7+q*6,3+q*2,0,0,TAU);ctx.fill();}   /* spray at the lip */
+  ctx.restore();}
+/* walking up into the current: Lum stops and says so (once each time she tries) */
+function bwStreamCheck(){const lv=bwStream();if(!lv||!inBW()||SCENE!=='thorn')return;const dx=lum.x-BWX-BNORTH.x,dy=lum.y-BWY-BNORTH.y;
+  if(Math.abs(dx)<50&&dy<-40){if(!BWST.said&&!DLG.active&&!WEVENT.on&&!FADE.dir){BWST.said=1;lum.vx=lum.vy=0;say(lv===2?"The current is too strong.":"The current is still too strong.");}}else if(Math.abs(dx)>90||dy>-10)BWST.said=0;}
 /* the designer's cliff strip, laid slice by slice along the outer edge of the path (grass on the path side, surf on the sea side) */
 function drawBWCliff(x0,y0,x1,y1){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=300,k=BAND/im.naturalHeight,iw=im.naturalWidth,OFF=BW_OFF;let u=0;
   for(let i=0;i<BPATH_PTS.length-1;i++){const [ax,ay]=BPATH_PTS[i],[bx,by]=BPATH_PTS[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ox=-dy/L,oy=dx/L;   /* outward, toward the sea */
@@ -115,7 +136,7 @@ function enterBreezeway(){SCENE='thorn';lum.x=BWX+BENTRY.x;lum.y=BWY+BENTRY.y-BS
 function drawBWTitle(){if(!inBW()||BWT.t>=4.5||SCENE!=='thorn')return;BWT.t+=1/60;const a=Math.min(1,BWT.t*1.5,(4.5-BWT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Coastal Breezeway',W/2,H*.3+10);ctx.restore();}
 /* the way back up to Evergreen Grove and the road on to Breezevale Cove (east; map still to come). The archways are scenery only */
-THINT.push({get x(){return BWX+BNORTH.x;},get y(){return BWY+BNORTH.y-BNORTH.len;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>say("(The way north is still to come.)")});   /* the new map, still to come */
+THINT.push({get x(){return BWX+BNORTH.x;},get y(){return BWY+BNORTH.y-BNORTH.len;},get reach(){return inBW()&&!bwStream()?80:-1;},door:true,onInteract:()=>say("(Misty Shores is still to come.)")});   /* the road north to Misty Shores (map still to come), open once the water has stopped */
 THINT.push({get x(){return BWX+BENTRY.x;},get y(){return BWY+BENTRY.y-BSPUR;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(()=>enterGrove(true))},
   {get x(){return BWX+BWW-70;},get y(){return BWY+BEAST.y;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(enterBreezevale)});
 /* the west end of the path leads out to the Ruins Overlook (room 24) and back */
@@ -134,7 +155,7 @@ function bwSurfPts(){const out=[],D=BW_OFF+276;for(let i=0;i<BPATH_PTS.length-1;
 function seabirdImg(idx){if(SEAB_IMG[idx])return SEAB_IMG[idx];const im=IMG['bird'+idx];if(!ready(im))return null;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
   try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255,o=255-(1-v)*150;p[i]=o-6;p[i+1]=o-2;p[i+2]=o;}g.putImageData(d,0,0);}catch(e){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(248,250,252,.8)';g.fillRect(0,0,c.width,c.height);}
   return SEAB_IMG[idx]=c;}
-function drawBWFx(){if(!inBW()||SCENE!=='thorn')return;bwRuinY();if(typeof jak2In==='function'&&jak2In()&&!C2.ruinWay&&!DLG.active&&!FADE.dir&&!WEVENT.on&&Math.abs(lum.x-BWX-BRUIN.x)<70&&lum.y-BWY>BRUIN.ay){C2.ruinWay=1;lum.vx=lum.vy=0;lum.state='idle';talk([['Jak',"Here we are. The hidden passage lies just beyond that archway."],['Jak',"Stay close, Lum. We don't know what awaits us inside."]]);}   /* Jak stops Lum by the first archway */const dt=1/60,vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;
+function drawBWFx(){if(!inBW()||SCENE!=='thorn')return;bwStreamCheck();bwRuinY();if(typeof jak2In==='function'&&jak2In()&&!C2.ruinWay&&!DLG.active&&!FADE.dir&&!WEVENT.on&&Math.abs(lum.x-BWX-BRUIN.x)<70&&lum.y-BWY>BRUIN.ay){C2.ruinWay=1;lum.vx=lum.vy=0;lum.state='idle';talk([['Jak',"Here we are. The hidden passage lies just beyond that archway."],['Jak',"Stay close, Lum. We don't know what awaits us inside."]]);}   /* Jak stops Lum by the first archway */const dt=1/60,vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;
   if(!BWSURF)BWSURF=bwSurfPts();
   for(const [x,y] of BWSURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.01)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=3+(Math.random()*4|0);   /* a little burst of spray and a foam ring */
     BWSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.1});for(let j=0;j<n;j++)BWSPL.push({k:'drop',x:sx+rnd(-6,6),y:sy,z:0,vx:rnd(-55,55),vz:rnd(130,210),t:0,life:rnd(.7,1.05),r:rnd(3.2,5.4)});}

@@ -256,7 +256,7 @@ function drawERTitle(){if(!inER()||ERT.t>=4.5||SCENE!=='thorn')return;ERT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Evermist Ridge',W/2,H*.3+10);ctx.restore();}
 /* out of the fortress: the party come out by the top-left door; the first time, Winkl thanks them and runs off down the path (placeholder lines) */
 const ER_NIBH=NIB_H;
-function enterER(fromFortress){SCENE='thorn';const p=fromFortress?ER_IN:ER_OUT;lum.x=ERX+p.x+(fromFortress?70:-70);lum.y=ERY+p.y+(fromFortress?8:-40);lum.face=fromFortress?1:-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;
+function enterER(fromFortress){SCENE='thorn';if(typeof C3!=='undefined')C3.erSeen=1;   /* the stream on the Coastal Breezeway's side path has stopped by now */const p=fromFortress?ER_IN:ER_OUT;lum.x=ERX+p.x+(fromFortress?70:-70);lum.y=ERY+p.y+(fromFortress?8:-40);lum.face=fromFortress?1:-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;
   cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;ERT.t=fromFortress?0:99;if(typeof resetAmrFollow==='function')resetAmrFollow();
   if(fromFortress&&CH>=3&&!C3.erIn){ERS.nib=1;ERS.t=0;ERS.nibA=1;ERS.nx=lum.x+120;ERS.ny=lum.y+4;WEVENT.on=true;}}
 function leaveERToFortress(){dunGo(52,1010,530,-1);}

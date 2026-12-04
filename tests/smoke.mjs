@@ -1725,7 +1725,8 @@ const CASES = {
     // the fortress yard: from the gate the party can walk to the dark opening at the back (the way in, with its door) and onto the dirt there,
     // but never down the face of the stone wall to the rope bridge and the dragon's cave
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(1500);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.gfYard = 1; g.enterDun(42, 600, 745, 1); }); await wait(1200);
     const r = await g_(() => { const g = window.__g, S = 6, seen = new Set(), q = [[100, 124]]; seen.add('100,124'); let door = false, wall = false;
       while (q.length) { const [x, y] = q.shift(), X = x * S, Y = y * S; if (Math.hypot(X - 940, Y - 446) < 60) door = true; if (X > 1080 && Y > 540) wall = true;
@@ -1811,7 +1812,8 @@ const CASES = {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     // coming back out from behind the falls, Lum stands on the ledge and can walk away; the cliff right of the falls is solid; the yard's floor stays off the gates
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(1500);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     // all the grass north of the river is walkable up to the mountain face (only its rocks and trunks block)
     check(await g_(() => { const g = window.__g; let f = 0, n = 0, rs = 0, cr = 0; for (let lx = 200; lx < 2600; lx += 40) for (let ly = 470; ly < 1100; ly += 40) { const x = g.MTX + lx, y = g.MTY + ly; if (g.mrivSide(x, y) > -100) continue; n++; if (g.mtFree(x, y)) f++; else if (g.MT_NSOLID.some(([cx, cy, rx, ry]) => ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2 < 1)) rs++; else if (g.MT_CRAGS.some(([cx, cy, r]) => ((lx - cx) / r) ** 2 + ((ly - cy) / (r * .5)) ** 2 < 1)) cr++; } return [f / n, g.mtFree(g.MTX + 1000, g.MTY + 420), rs / n, cr / n]; }).then(r => r[0] > .75 && !r[1]), 'the grass north of the river should be walkable up to the mountain');
     check(await g_(() => { const g = window.__g; g.DLG.active = false; g.enterMT(true); const x0 = g.lum.x, y0 = g.lum.y; let moved = 0;
@@ -2052,13 +2054,22 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `goblin-slash-${vp}.png`) });
   },
   async 'bw-north'(p) {
-    // a side path runs north off the Coastal Breezeway's east stretch to a door (the new map is still to come)
+    // a side path runs north off the Coastal Breezeway's east stretch: a strong stream in Chapter 2, a slower one in Chapter 3, gone once the party have reached Evermist Ridge (door to Misty Shores)
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
     await g_(() => { const g = window.__g; g.startChapter2(); g.c2Skip(); g.WB10.st = 2; g.chPlaytestBreezeway(); }); await wait(1500);
-    await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; g.lum.x = x - 40; g.lum.y = y; g.cam.x = x; g.cam.y = y - 120; }); await wait(900);
-    await p.screenshot({ path: path.join(SHOTS, `bw-north-${vp}.png`) });
-    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwFree(x, y - 150) && g.bwFree(x, y - g.BNORTH.len + 10) && !g.bwFree(x + 120, y - 150); }), 'the side path north should be walkable, its sides not');
-    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y - g.BNORTH.len; return g.THINTS().some(t => t.door && Math.hypot(t.x - x, t.y - y) < 5); }), 'a door should stand at the top of the side path');
+    const go = () => g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; g.lum.x = x - 10; g.lum.y = y - 60; g.cam.x = x; g.cam.y = y + 20; g.DLG.active = false; });
+    await go(); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `bw-north-ch2-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwStream() === 2 && !g.bwFree(x, y - 150) && g.bwFree(x, y); }), 'in Chapter 2 the stream should block the side path but not the coastal path');
+    check(await g_(() => /too strong/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'Lum should say the current is too strong');
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
+    await g_(() => { const g = window.__g; g.C3.erSeen = 0; g.DLG.active = false; g.WEVENT.on = false; g.enterBWEast(); }); await wait(600); await go(); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `bw-north-ch3-${vp}.png`) });
+    check(await g_(() => window.__g.bwStream() === 1 && /still too strong/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'in Chapter 3 the slower stream should still turn Lum back');
+    await g_(() => { const g = window.__g; g.C3.erSeen = 1; g.DLG.active = false; }); await go(); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `bw-north-open-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwStream() === 0 && g.bwFree(x, y - 150) && g.bwFree(x, y - g.BNORTH.len + 10) && g.THINTS().some(t => t.door && t.reach > 0 && Math.hypot(t.x - x, t.y - (y - g.BNORTH.len)) < 5); }), 'after Evermist Ridge the side path should be open with a door at its top');
   },
   async 'foe-layout'(p) {
     // foes stand well back on the right; ranged gobos take the slots furthest away
