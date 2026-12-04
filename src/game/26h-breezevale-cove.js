@@ -59,7 +59,7 @@ function bvFree(x,y){const lx=x-BVX,ly=y-BVY;
 const BVTINT={};
 function bvTinted(img,k){const key=img+'|'+k;if(BVTINT[key])return BVTINT[key];const im=IMG[img];if(!ready(im))return null;
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
-  const T_={pink:[-35,1.25,.04],coral:[-65,1.3,.06],blue:[-12,1.15,0],lilac:[25,1.1,.03],cream:[0,.18,.22],white:[0,.08,.3]}[k]||[0,1,0];
+  const T_={pink:[-35,1.25,.04],coral:[-65,1.3,.06],blue:[-12,1.15,0],lilac:[25,1.1,.03],cream:[0,.18,.22],white:[0,.08,.3],rose:[150,1.05,.02],slate:[40,.35,-.02]}[k]||[0,1,0];
   try{const d=g.getImageData(0,0,c.width,c.height),p=d.data,a=T_[0]*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
     const M=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.140,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];
     for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2],sat=Math.max(r,gg,b)-Math.min(r,gg,b);if(sat<18&&r+gg+b<200)continue;   /* keep the ink lines */

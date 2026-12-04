@@ -141,7 +141,7 @@ function drawMSTitle(){if(!inMS()||MST.t>=4.5||SCENE!=='thorn')return;MST.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Misty Shores',W/2,H*.3+10);ctx.restore();}
 function msCam(vw,vh){cam.x=vw>=MSW?MSX+MSW/2:clamp(cam.x,MSX+vw/2,MSX+MSW-vw/2);cam.y=vh>=MSH?MSY+MSH/2:clamp(cam.y,MSY+vh/2,MSY+MSH-vh/2);}
 /* in from the Breezeway's north side path (south door) or from Evermist Ridge (west door) */
-function enterMS(from){SCENE='thorn';const s=from==='west';MS.from=from;lum.x=MSX+(s?MS_WEST.x+80:MS_IN.x);lum.y=MSY+(s?MS_WEST.y+6:MS_IN.y-80);lum.face=1;lum.dir=s?'side':'up';lum.state='idle';lum.vx=lum.vy=0;
+function enterMS(from){SCENE='thorn';const s=from==='west',t=from==='top';MS.from=from;lum.x=MSX+(s?MS_WEST.x+80:t?MS_TOP.x:MS_IN.x);lum.y=MSY+(s?MS_WEST.y+6:t?MS_TOP.y+90:MS_IN.y-80);lum.face=1;lum.dir=s?'side':t?'down':'up';lum.state='idle';lum.vx=lum.vy=0;
   cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MST.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();}
 const MS={from:'south'};
 /* back down the Breezeway's north side path: Lum arrives at its top, by the door */
@@ -149,5 +149,5 @@ function enterBWNorth(){SCENE='thorn';lum.x=BWX+BNORTH.x;lum.y=BWY+BNORTH.y-BNOR
 function msManTalk(){MS_MAN.talking=1;lum.face=lum.x<MSX+MS_MAN.x?1:-1;talk([['Townsman',"All the rain flooded the path, but this bridge is still standing!"]]);}
 THINT.push({get x(){return MSX+MS_IN.x;},get y(){return MSY+MS_IN.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(enterBWNorth)},   /* back to the Coastal Breezeway */
   {get x(){return MSX+MS_WEST.x;},get y(){return MSY+MS_WEST.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(()=>enterER(false))},   /* to Evermist Ridge */
-  {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>say("(Undara Harbor is still to come.)")},   /* the town, still to come */
+  {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(enterUH)},   /* on to Undara Harbor (26q) */
   {get x(){return MSX+MS_MAN.x;},get y(){return MSY+MS_MAN.y+10;},get reach(){return inMS()?85:-1;},onInteract:msManTalk});

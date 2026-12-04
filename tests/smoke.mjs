@@ -2092,6 +2092,21 @@ const CASES = {
     await g_(() => { const g = window.__g; g.enterBWNorth(); }); await wait(800);
     check(await g_(() => { const g = window.__g; return g.bwFree(g.lum.x, g.lum.y); }), 'back on the Breezeway side path, on open ground');
   },
+  async 'undara'(p) {
+    // Undara Harbor (26q): the plateau town, the steps down to the ticket office, the stepping rock, the dock and the ship
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterUH(); }); await wait(1500);
+    await p.screenshot({ path: path.join(SHOTS, `undara-in-${vp}.png`) });
+    const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.UHX + lx; g.lum.y = g.UHY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
+    check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, f = (x, y) => g.uhFree(X + x, Y + y), [bx, by] = g.uhBoat(.4, .48); return f(1400, 1300) && f(900, 540) && !f(880, 300) && f(2360, 1130) && f(bx, by) && f(g.UH_STONE.x, g.UH_STONE.y) && f(g.UH_DOCK.x, 1500) && !f(2700, 900) && !f(3370, 1300); }), 'streets, steps, the rock, the stepping stone and the dock walkable; buildings and the sea not');
+    await at(1400, 540); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-top-${vp}.png`) });
+    await at(1900, 980); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-homes-${vp}.png`) });
+    await at(2500, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-boat-${vp}.png`) });
+    await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });
+    await at(700, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
+  },
   async 'foe-layout'(p) {
     // foes stand well back on the right; ranged gobos take the slots furthest away
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

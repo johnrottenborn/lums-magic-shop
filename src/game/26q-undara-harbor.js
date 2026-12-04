@@ -1,0 +1,112 @@
+/* ---------- Chapter 3: Undara Harbor, the port town (first layout pass) ----------
+   From the designer's sketch (art/hq/sketch_undara.jpg). The town stands on a raised, squared-off plateau laid out like a proper
+   city: straight cobbled streets in a grid, the inn and the museum (the historian's hall) along the top street, the lighthouse on the
+   plateau's top-right corner, two homes on the middle street and the shop below the inn. The party come in at the middle of the
+   plateau's south side (the door back to Misty Shores). East of the plateau the ground drops to the sea: stone steps lead down from
+   the end of the middle street to the ticket office (the boathouse on its rock, with its little jetty), a stepping rock leads on to
+   the long boat dock, and the captain's ship is moored alongside it, ready to sail. Interiors are still to come.
+   Built as another region of the Stranglethorn world, east of Misty Shores. */
+const UHX=MSX+3500,UHY=500,UHW=3800,UHH=2500,UHT={t:99};
+const inUH=()=>lum.x>UHX-300;
+const UHH_=(a,b)=>hash(a,b,9137);
+/* the raised plateau (local coords); everything east of its edge is the sea, far below */
+const UH_PLAT=[[-400,-400],[2760,-400],[2760,420],[2620,660],[2420,940],[2330,1090],[2120,1260],[1820,1380],[1680,1560],[1620,1900],[1600,2900],[-400,2900]];
+/* the streets: a neat grid of cobbles [x0,y0,x1,y1] */
+const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[220,1220,1500,1380],[220,450,400,1380]];
+/* the buildings: the designer's harbor watercolours (tinted where two would otherwise match); door = where its door is across the art */
+const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.66,name:'the inn'},
+  {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.66,name:"the historian's hall"},
+  {id:'light',img:'harbor_lighthouse',cx:2480,by:440,w:380,door:.56,name:'the lighthouse'},
+  {id:'home1',img:'harbor_cottage_teal',cx:1740,by:882,w:460,door:.52,name:'the cottage'},
+  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2205,by:882,w:440,door:.52,name:'the cottage'},
+  {id:'shop',img:'harbor_cottage_navy',cx:860,by:1202,w:560,door:.45,name:'the shop'}];
+const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
+const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
+/* down by the water: the steps, the ticket office on its rock, its jetty, the stepping rock, the dock and the ship */
+const UH_STEPS=[[2280,1010],[2440,1250]],UH_BOAT={x:2600,y:1565,w:560};   /* x,y = the bottom middle of the boathouse art */
+const UH_STONE={x:2850,y:1470,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
+const UH_SHIP={x:3370,y:1350,len:1250};
+const UH_IN={x:1400,y:2440};
+const uhBoat=(fx,fy)=>{const h=UH_BOAT.w*667/766;return [UH_BOAT.x-UH_BOAT.w/2+fx*UH_BOAT.w,UH_BOAT.y-h+fy*h];};   /* a point on the boathouse art */
+const UH_BOATDOOR=uhBoat(.6,.33);
+function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
+  if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
+    for(const b of UH_B){const h=uhBH(b);if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
+    for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
+    return true;}
+  if(segDist(lx,ly,UH_STEPS[0],UH_STEPS[1])<52)return true;   /* the steps down */
+  {const [ax,ay]=uhBoat(.17,.5),[bx,by]=uhBoat(.56,.44);if(segDist(lx,ly,[ax,ay],[bx,by])<44)return true;}   /* the rock in front of the ticket office */
+  {const [ax,ay]=uhBoat(.36,.52),[bx,by]=uhBoat(.86,.72);if(segDist(lx,ly,[ax,ay],[bx,by])<40)return true;}   /* its jetty */
+  if(((lx-UH_STONE.x)/UH_STONE.rx)**2+((ly-UH_STONE.y)/UH_STONE.ry)**2<1)return true;   /* the stepping rock */
+  if(Math.abs(lx-UH_DOCK.x)<UH_DOCK.deck&&ly>UH_DOCK.y0+40)return true;   /* the dock */
+  return false;}
+const UH_TRUNKS=[];
+/* scenery */
+function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
+  for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.by),w:b.w,solid:1});
+  /* tidy rows of trees: along the plateau's west side, and a small park in the south-west */
+  const tree=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];UH_TRUNKS.push([lx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
+  for(let ly=700,k=0;ly<2500;ly+=190,k++)tree(110,ly,k,.95);
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++)tree(470+c*300+(r%2)*150,1700+r*420,30+r*4+c,.8);
+  for(let ly=1560,k=60;ly<2350;ly+=260,k++){tree(1230,ly,k,.65);tree(1570,ly,k+20,.65);}   /* along the avenue */
+  /* flowerbeds and bushes in front of the houses, kept off the streets */
+  const KINDS=['lavender','rose','delph','magic','mint'];
+  for(const b of UH_B){if(b.id==='light')continue;for(let i=0;i<6;i++){const s=i<3?-1:1,lx=b.cx+s*(b.w*.5+20+(i%3)*28),ly=b.by-10-(i%3)*18;if(lx<30)continue;
+    P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,b.cx)*KINDS.length)],i:Math.floor(UHH_(i,b.cx+1)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,b.cx+2)*.3,flip:i%2===0,ph:i});}}
+  for(let i=0;i<70;i++){const lx=430+UHH_(i,41)*820,ly=1440+UHH_(i,42)*1000;if(UH_TRUNKS.some(([tx,ty])=>Math.hypot(tx-lx,ty-ly)<90))continue;P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,43)*KINDS.length)],i:Math.floor(UHH_(i,44)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,45)*.3,flip:UHH_(i,46)<.5,ph:i});}
+  P.push({t:'uh',k:'boat',x:X(UH_BOAT.x),y:Y(UH_BOAT.y-UH_BOAT.w*667/766*.38),w:UH_BOAT.w,solid:1});   /* sorted at the line of its rock, so the party stand on its jetty in front */
+  P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
+function drawUHProp(o,alpha){
+  if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
+    ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-b.w/2,o.y-h,b.w,h);return;}
+  if(o.k==='boat'){const im=IMG.harbor_boathouse;if(!ready(im))return;const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);return;}
+  if(o.k==='stone'){const im=mtImg('crockheap');if(!im)return;const w=o.w,h=w*im.height/im.width;ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#1d3640';ctx.beginPath();ctx.ellipse(o.x,o.y+30,w*.55,w*.16,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-w/2,o.y+40-h,w,h);}}
+/* the cobbled streets, baked once */
+let UHCOB=null;
+function uhCobbles(){if(UHCOB)return UHCOB;const im=IMG.cobble_strip;if(!ready(im))return null;const K=.6,x0=0,y0=300,W_=2800,H_=2700,c=document.createElement('canvas');c.width=W_*K;c.height=H_*K;const g=c.getContext('2d');
+  g.setTransform(K,0,0,K,-x0*K,-y0*K);
+  for(const [a,b,cx,d] of UH_STREETS){g.save();g.beginPath();g.rect(a,b,cx-a,d-b);g.clip();g.fillStyle='#8f8b78';g.fillRect(a,b,cx-a,d-b);
+    const vert=d-b>cx-a;if(vert)for(let x=a-20,r=0;x<cx+40;x+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[x,b-80-(r%2)*37],[x,d+80]]),false);
+    else for(let y=b-20,r=0;y<d+40;y+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[a-80-(r%2)*37,y],[cx+80,y]]),false);g.restore();}
+  g.strokeStyle='rgba(70,62,50,.55)';g.lineWidth=6;for(const [a,b,cx,d] of UH_STREETS){g.save();g.beginPath();for(const [p,q,r,s] of UH_STREETS)if(!(p===a&&q===b))g.rect(p,q,r-p,s-q);g.rect(-1000,-1000,6000,6000);g.clip('evenodd');g.strokeRect(a,b,cx-a,d-b);g.restore();}   /* a kerb round each street, not across the crossings */
+  return UHCOB={c,x0,y0,K};}
+/* the plateau's edge: the designer's cliff strip, turned to face the sea */
+function drawUHCliff(){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=230,k=BAND/im.naturalHeight,iw=im.naturalWidth,pts=splinePts(UH_PLAT.slice(1,-1).reverse().map(([x,y])=>[x+UHX,y+UHY]),14);let u=0;
+  for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ox=-dy/L,oy=dx/L;let left=(L+10)/k,du=-5/k;
+    ctx.save();ctx.translate(ax,ay);ctx.transform(dx/L,dy/L,ox,oy,0,0);while(left>0){const sw=Math.min(left,iw-u);ctx.drawImage(im,u,0,sw,im.naturalHeight,du*k,-26,sw*k,BAND);du+=sw;left-=sw;u=(u+sw)%iw;}u=(u-10/k+iw*4)%iw;ctx.restore();}}
+function uhPlatPath(){ctx.beginPath();UH_PLAT.forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();}
+function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX-300);
+  ctx.save();ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#4d8aa0';ctx.fillRect(gx,y0,x1-gx,y1-y0);ctx.restore();   /* the sea */
+  {ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;for(let i=0;i<40;i++){const x=UHX+2400+UHH_(i,91)*1500,y=UHY+UHH_(i,92)*UHH,q=(T*.3+UHH_(i,93))%1;ctx.globalAlpha=Math.sin(q*Math.PI)*.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y+1);ctx.stroke();}ctx.restore();}   /* glints on the water */
+  /* the ship's shadow, and the dock's posts' shadows */
+  {ctx.save();ctx.fillStyle='rgba(16,34,44,.16)';ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x+24,UHY+UH_SHIP.y+24,UH_SHIP.len*.17,UH_SHIP.len*.44,0,0,TAU);ctx.fill();ctx.restore();}
+  /* the plateau: grass, then the streets */
+  ctx.save();uhPlatPath();ctx.clip();drawGround(gx,y0,x1,y1);const C=uhCobbles();if(C)ctx.drawImage(C.c,UHX+C.x0,UHY+C.y0,C.c.width/C.K,C.c.height/C.K);ctx.restore();
+  drawUHCliff();
+  /* the steps down to the ticket office: stone treads */
+  {const [a,b]=UH_STEPS,ax=UHX+a[0],ay=UHY+a[1],bx=UHX+b[0],by=UHY+b[1],L=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax);ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
+    ctx.fillStyle='#8d8676';ctx.fillRect(-30,-60,L+60,120);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-30,52,L+60,10);
+    for(let s=-20;s<L+40;s+=26){ctx.fillStyle='#a49d8c';ctx.fillRect(s,-58,18,116);ctx.fillStyle='rgba(50,44,36,.45)';ctx.fillRect(s+18,-58,3,116);}
+    ctx.strokeStyle='rgba(60,52,42,.6)';ctx.lineWidth=4;ctx.strokeRect(-30,-60,L+60,120);ctx.restore();}
+  /* the dock: the designer's plank dock, laid end to end */
+  {const im=IMG.harbor_dock;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
+  /* the ship, moored alongside the dock, bow to the north */
+  {const im=IMG.harbor_ship_top;if(ready(im)){const L=UH_SHIP.len,wd=L*im.naturalHeight/im.naturalWidth,bob=Math.sin(T*.8)*3;ctx.save();ctx.translate(UHX+UH_SHIP.x,UHY+UH_SHIP.y+bob);ctx.rotate(-Math.PI/2);ctx.rotate(Math.sin(T*.6)*.004);ctx.drawImage(im,-L/2,-wd/2,L,wd);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;for(let k=0;k<2;k++){const q=(T*.25+k/2)%1;ctx.globalAlpha=(1-q)*.5;ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x,UHY+UH_SHIP.y,wd*.5+8+q*30,L*.5+8+q*30,0,0,TAU);ctx.stroke();}ctx.restore();}}}   /* ripples round the hull */
+/* gulls over the harbour */
+const UHGULLS=[];let UHGCRY=4;
+function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
+  if(!UHGULLS.length)for(let i=0;i<6;i++)UHGULLS.push({cx:2600+UHH_(i,141)*900,cy:200+UHH_(i,142)*2000,rx:120+UHH_(i,143)*200,ry:30+UHH_(i,144)*50,w:(.16+UHH_(i,145)*.16)*(i%2?1:-1),ph:UHH_(i,146)*TAU,s:.34+UHH_(i,147)*.16,spr:BIRD_SPR[i%BIRD_SPR.length],flap:0});
+  const dt=1/60;for(const g of UHGULLS){g.ph+=g.w*dt;g.flap+=dt*(Math.sin(g.ph*3)>0?7:1.5);const x=UHX+g.cx+Math.cos(g.ph)*g.rx,y=UHY+g.cy+Math.sin(g.ph)*g.ry,dir=-Math.sin(g.ph)*Math.sign(g.w)>0?1:-1,[idx,native]=g.spr,im=seabirdImg(idx);if(!im)continue;
+    const w=im.width*g.s,h=im.height*g.s,beat=Math.sin(g.flap);ctx.save();ctx.globalAlpha=.92;ctx.translate(x,y+beat);ctx.rotate(Math.sin(g.ph)*.18*dir);if(dir!==native)ctx.scale(-1,1);ctx.scale(1,.85+.15*beat);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}
+  UHGCRY-=dt;if(UHGCRY<=0){UHGCRY=6+Math.random()*10;try{sfxGull();}catch(e){}}
+  ctx.restore();}
+function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
+  ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
+function uhCam(vw,vh){cam.x=vw>=UHW?UHX+UHW/2:clamp(cam.x,UHX+vw/2,UHX+UHW-vw/2);cam.y=vh>=UHH+100?UHY+UHH/2-50:clamp(cam.y,UHY-100+vh/2,UHY+UHH-vh/2);}
+/* in from Misty Shores, at the middle of the plateau's south side */
+function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;UHT.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();}
+const uhInside=b=>say(`(Inside ${b.name} is still to come.)`);
+THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
+  {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>say('(Inside the ticket office is still to come.)')});
+for(const b of UH_B)THINT.push({get x(){return UHX+b.cx+(b.door-.5)*b.w;},get y(){return UHY+b.by+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});
