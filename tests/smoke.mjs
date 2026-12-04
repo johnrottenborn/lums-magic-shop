@@ -1609,11 +1609,11 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(47, 640, 735, 1); }); await wait(900);
     const r = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['128,147']), q = [[128, 147]]; let back = false;
       while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 745, y * S - 432) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
-      return { back, wall: F(895, 425) || F(200, 515), behind: F(600, 445) || F(400, 470) || F(760, 495) || F(650, 560), strip: F(760, 428) }; });
-    check(r.back && r.strip && !r.wall && !r.behind, 'the barracks floor should keep off the walls and the table, but reach the back passage: ' + JSON.stringify(r));
-    const top = await g_(() => { const F = window.__g.dunFree; return { barrel: F(1170, 630) || F(1150, 612), crate: F(1020, 690), bench: F(600, 625) || F(495, 610), brazier: F(850, 596) }; });
-    check(!top.barrel && !top.crate && !top.bench && !top.brazier, 'no one should stand on the barrel, the crate, the bench feet or the brazier: ' + JSON.stringify(top));
-    await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 425; }); await wait(900);
+      return { back, wall: F(895, 425) || F(200, 515) || F(300, 480), open: F(650, 560) && F(600, 470), strip: F(750, 410) }; });
+    check(r.back && r.strip && !r.wall && r.open, 'the barracks floor should keep off the walls and racks, but reach the back passage: ' + JSON.stringify(r));
+    const top = await g_(() => { const F = window.__g.dunFree; return { barrel: F(1170, 640), crate: F(1020, 690), beds: F(1120, 470) || F(1100, 520), brazier: F(420, 572) }; });
+    check(!top.barrel && !top.crate && !top.beds && !top.brazier, 'no one should stand on the barrel, the crate, the bunks or the brazier: ' + JSON.stringify(top));
+    await g_(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 600; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `barracks-${vp}.png`) });
     // the bridges hall (room 46): every way out still reachable round the tables, the crate, the shield, the rock column and the barrel
     await g_(() => { const g = window.__g; g.enterDun(46, 700, 620, 1); }); await wait(900);
@@ -1978,7 +1978,7 @@ const CASES = {
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
-    await use(1100, 600); check(await g_(() => window.__g.BAG.includes('gfhood')), 'the Patchwork Hood should be in a bunk');
+    await use(1100, 560); check(await g_(() => window.__g.BAG.includes('gfhood')), 'the Patchwork Hood should be in a bunk');
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
