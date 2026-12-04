@@ -1974,7 +1974,7 @@ const CASES = {
     check(await g_(() => { const n = window.__g.GF.nib; return !n || n.x > 650; }), 'Nib should run off toward the back steps');
     check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');
     // barracks: the roast lures the dragon through the wall
-    await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432);
+    await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432); check(await g_(() => window.__g.CHOICE.on && /Roast Boar/.test(window.__g.CHOICE.q)), 'the passage should ask to leave the roast'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-roast-${vp}.png`) });
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
