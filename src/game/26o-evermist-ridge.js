@@ -60,6 +60,7 @@ function erFree(x,y){const lx=x-ERX,ly=y-ERY;if(ly<760&&lx<175)return false;   /
   return true;}
 /* scenery */
 const ER_ROCKS=['crockspire','crockheap','crockpile','crockegg'],ER_PINES=[['htwist',250],['hfir',240],['htwist',230],['hfir',220]];
+const ER_SNOOZE=[[480,-30],[790,40],[1060,-20]];   /* Snoozecap patches on the grassy top (scenery: the jar was used up in the fortress) */
 const erNearFall=lx=>Math.abs(lx-ER_FALL.x)<ER_FALL.w/2+150;
 function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   /* the mountain above ledge 1 */
@@ -107,6 +108,14 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   for(const [lx,dly,w,img,f] of [[-40,-430,400,'crockspire',0],[20,-360,360,'crockheap',1],[-40,-330,380,'crockspire',0],[30,-250,330,'crockheap',1],[-30,-160,360,'crockspire',1],[40,-80,300,'crockspire',0],[-20,-10,330,'crockheap',0],[30,60,280,'crockpile',1],[-50,110,320,'crockspire',1]])
     P.push({t:'mt',img,x:X(lx),y:Y(erLedgeY(40,1)-ER_PR-9+dly*.001),dy:dly+ER_PR+9,w,flip:!!f,tint:1,noSh:1,solid:1});   /* all sorted just after the mountain face (dy draws each at its own height) */
   P.push({t:'er',k:'cave',x:X(ER_IN.x),y:Y(erLedgeY(ER_IN.x,1)-ER_PR-8),w:250});
+  /* rocks of every size heaped along the foot of the mountain on ledge 1, so its bottom edge never reads as a straight line (not beside the cave or behind the falls) */
+  for(let x=170,i=0;x<ER_EDGE-120;i++){const w=34+ERH_(i,91)**1.6*150;x+=w*.4+ERH_(i,92)*25;if(Math.abs(x-ER_IN.x)<150||erNearFall(x)&&Math.abs(x-ER_FALL.x)<ER_FALL.w/2+40)continue;
+    const c=erLedgeY(Math.min(Math.max(40,x),2900),1)-ER_PR;P.push({t:'mt',img:ER_ROCKS[Math.floor(ERH_(i,93)*4)],x:X(x),y:Y(c-12+ERH_(i,94)*12),w,flip:ERH_(i,95)<.5,tint:1,noSh:1});
+    if(ERH_(i,96)<.5)P.push({t:'mt',img:'crockegg',x:X(x+w*.45+8),y:Y(c-2+ERH_(i,97)*8),w:18+ERH_(i,98)*22,flip:ERH_(i,99)<.5,tint:1,noSh:1});   /* a pebble or two at its feet */
+    if(x<ER_GRASS_END)for(let j=0;j<3;j++)P.push({t:'er',k:'tuft',x:X(x+(ERH_(i*3+j,101)-.5)*w),y:Y(c+2+ERH_(i*3+j,102)*10),w:30,n:4+Math.floor(ERH_(i*3+j,103)*4),h:30+ERH_(i*3+j,104)*28,hue:ERH_(i*3+j,105),lean:(ERH_(i*3+j,106)-.5)*.3});}   /* tall grass growing up against the rocks */
+  /* bushes along the back of the grassy ledge, and patches of Snoozecaps among them */
+  for(let x=330,i=0;x<ER_GRASS_END-60;x+=150+ERH_(i,111)*110,i++){if(Math.abs(x-ER_IN.x)<170)continue;const k=Math.floor(ERH_(i,112)*SHR.length);P.push({t:'shrub',k,x:X(x),y:Y(erLedgeY(x,1)-ER_PR+10+ERH_(i,113)*14),s:SHR[k].s*(.55+ERH_(i,114)*.2),flip:ERH_(i,115)<.5,ph:x*.01});}
+  for(const [lx,dy] of ER_SNOOZE)P.push({t:'er',k:'snooze',x:X(lx),y:Y(erLedgeY(lx,1)+dy),n:lx});
   /* tall grass all over the top of the ridge, from the cave to near the first pass behind the falls */
   for(let i=0;i<460;i++){const lx=190+ERH_(i,61)*(ER_GRASS_END-140),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}}   /* the falls: in front of anyone on the ledges behind them */
@@ -123,6 +132,8 @@ function erGrassBand(){if(ERGB)return ERGB;const g=IMG.ground;if(!ready(g))retur
   return ERGB={c,x:x0,y:y0};}
 function drawERProp(o,alpha){if(o.k==='fall'){drawERFall(o);return;}
   if(o.k==='tuft'){drawTuft(o);return;}
+  if(o.k==='snooze'){const im=IMG.icon22_mush_sleepy;if(!ready(im))return;ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,o.x,o.y-12,50,'200,230,190',.14+.05*Math.sin(T*1.6+o.n));ctx.restore();
+    for(const [ox,oy,h,f] of [[-26,-4,44,0],[2,4,58,1],[30,-2,40,0],[-8,-14,34,1]]){const b=1+Math.sin(T*1.3+ox+o.n)*.03;ctx.save();ctx.translate(o.x+ox,o.y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}return;}
   if(o.k==='gband'){const B=erGrassBand();if(!B)return;const sx=o.x-B.x;if(sx>=B.c.width)return;ctx.drawImage(B.c,sx,0,Math.min(o.w,B.c.width-sx),B.c.height,o.x,B.y,Math.min(o.w,B.c.width-sx),B.c.height);return;}
   if(o.k==='cave'){const im=IMG.er_cave;if(!ready(im))return;const w=o.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,o.x-w/2,o.y-h*.93,w,h);return;}
   if(o.k==='fish'){const f=o.f,sheet=folkSheet('folk_fisher',f.look),c=(T+f.off)%14,i=c<10?Math.floor(T*2.2)%4:c<12?4:5;
