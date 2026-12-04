@@ -2051,6 +2051,17 @@ const CASES = {
     await g_(() => { const B = window.__g.BATTLE; B.foeI = 0; B.phase = 'foeLeap'; B.leapD = 9; B.t = 8.5; B.foes[0].tgt = B.heroes[0]; }); await wait(80);
     await p.screenshot({ path: path.join(SHOTS, `goblin-slash-${vp}.png`) });
   },
+  async 'foe-layout'(p) {
+    // foes stand well back on the right; ranged gobos take the slots furthest away
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { window.__g.startChapter2(); window.__g.c2Skip(); }); await wait(1500);
+    await g_(() => window.__g.startEncounter({ kind: 'goblin', kinds: ['garcher', 'goblin', 'grock'], scene: 'thorn', x: 0, y: 0, s: 1, pack: 3, calm: 0 }, 'normal'));
+    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
+    const xs = await g_(() => { const B = window.__g.BATTLE, W = innerWidth; return B.foes.map(f => [f.type, f.x / W]); });
+    const m = Object.fromEntries(xs);
+    check(m.goblin < m.garcher && m.goblin < m.grock && Math.min(...xs.map(x => x[1])) > .62, 'foes should stand well back, ranged ones furthest right: ' + JSON.stringify(xs));
+    await wait(800); await p.screenshot({ path: path.join(SHOTS, `foe-layout-${vp}.png`) });
+  },
   async 'dryad-foe'(p) {
     // the Forest Dryad enemy: the large painting floating at rest, sheet frames to gather magic and burst flowers from her hand (placeholder stats; not on a map yet)
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

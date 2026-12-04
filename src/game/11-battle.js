@@ -39,12 +39,16 @@ function setupBattle(g,mode){const B=BATTLE;B.on=true;B.graceUsed=0;B.pending=fa
   B.foeI=0;}
 const STAGE_Y=.66;
 function stageSlots(nH,nF){const S=bS(),fy=H*STAGE_Y,hs=[],fs=[];if(nH===2){hs.push([W*.3,fy+38*S],[W*.14,fy-38*S]);}else if(nH>=3){for(const [px,py] of (nH===3?[[.35,-8],[.16,-80],[.24,72]]:[[.36,-30],[.16,-90],[.30,76],[.11,16]]))hs.push([W*px,fy+py*S]);}   /* spaced up and down so no one overlaps */else for(let i=0;i<nH;i++)hs.push([W*.26-i*22*S,fy+i*26*S]);
-  const pos=[[[.72,0]],[[.64,-.03],[.84,.03]],[[.6,-.04],[.77,.02],[.9,-.03]]][Math.max(0,Math.min(3,nF)-1)];for(const p of pos)fs.push([W*p[0],fy+H*p[1]]);return {hs,fs};}
+  const pos=[[[.79,0]],[[.71,-.03],[.87,.03]],[[.67,-.01],[.8,.055],[.91,-.06]]][Math.max(0,Math.min(3,nF)-1)];   /* foes stand well back on the right, away from the party */for(const p of pos)fs.push([W*p[0],fy+H*p[1]]);return {hs,fs};}
 function layoutBattle(){const B=BATTLE,{hs,fs}=stageSlots(B.heroes.length,B.foes.length);
   /* formation (11b): all in one row keeps the usual staggered slots, moved up or back; a mixed party stands in two columns, the front row nearer the foes */
   const n=B.heroes.length,fr=B.heroes.filter(h=>rowOf(h.id)==='front'),bk=B.heroes.filter(h=>rowOf(h.id)!=='front'),S_=bS(),fy_=H*STAGE_Y;
   if(!fr.length||!bk.length){const sh=fr.length?W*.02:-W*.07;B.heroes.forEach((h,i)=>{h.x=hs[i][0]+(n===1?(fr.length?.04*W:-.01*W):sh);h.y=hs[i][1];});}
-  else{const OFF=[[0],[-58,58],[-96,0,96]];for(const [L,cx] of [[fr,W*.37],[bk,W*.19]])L.forEach((h,j)=>{h.x=cx-(j%2)*W*.07;h.y=fy_+OFF[L.length-1][j]*S_;});}B.foes.forEach((f,i)=>{f.x=fs[i][0];f.y=fs[i][1];});}
+  else{const OFF=[[0],[-58,58],[-96,0,96]];for(const [L,cx] of [[fr,W*.37],[bk,W*.19]])L.forEach((h,j)=>{h.x=cx-(j%2)*W*.07;h.y=fy_+OFF[L.length-1][j]*S_;});}layoutFoes(B.foes,fs);}
+/* foes that attack from afar (archers, rock throwers, casters) take the slots furthest right and stand back further still; the big ones keep their slot so they stay on screen */
+const FOE_RANGED=['garcher','grock','nymph','dryad','gwisp','wisp'],FOE_BIG=['rockdragon','brute','slugking','bigspider','seasnake','gsnake','glord','fokalur','reaper','bigvixen'];
+function layoutFoes(foes,fs){const ord=foes.map((f,i)=>i).sort((a,b)=>(FOE_RANGED.includes(foes[a].type)?1:0)-(FOE_RANGED.includes(foes[b].type)?1:0)||a-b),xs=fs.slice().sort((a,b)=>a[0]-b[0]);
+  ord.forEach((fi,k)=>{const f=foes[fi],sl=foes.length>1?xs[k]:fs[0];let x=sl[0];if(FOE_BIG.includes(f.type))x=Math.min(x,W*.72);else if(FOE_RANGED.includes(f.type)&&foes.length<3)x=Math.min(W*.92,x+W*.04);f.x=x;f.y=sl[1];});}
 /* Choose a camera for the battle backdrop so every hero and foe stands on ground they could really stand on. */
 const WOFF={y:0};
 function planStage(g){const {hs,fs}=stageSlots(PARTY_ORDER.length,g.pack||1);const pts=[...hs,...fs];
