@@ -11,7 +11,8 @@
 const GF={t:0,cut:0,dr:null,gobos:[],rocks:[],falls:[],fly:[],swat:0,stun:0,hurtT:0,room:0};
 const GOBO_SH={garcher:['goblinarcher_map',240,206],grock:['goblinrock_map',250,222]};   /* map sheet, cell height, figure height */
 function goboK(x,y){return dunH(y,x)/151;}
-const GOBO_MAPH=98;   /* every gobo on a map (and Nib) stands this tall at full size */
+const GOBO_MAPH=98,NIB_H=109;   /* Winkl stands exactly as tall as Lum (her figure: 213 of her 280-px frame x SPR x LUMK) */
+   /* every gobo on a map (and Winkl) stands this tall at full size */
 function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=GOBO_MAPH*k,mv=g.mv,an=mv?(g.run?'run':'side'):'side',n=an==='run'?6:4,fi=mv?Math.floor(g.ph*(g.run?11:7))%n:0;
   ctx.save();ctx.globalAlpha=g.a??1;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   c1Frame(ctx,sh,an,fi,g.x,g.y,H*ch/fh,g.face<0,g.a??1,0);ctx.restore();

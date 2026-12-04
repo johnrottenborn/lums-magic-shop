@@ -1974,7 +1974,7 @@ const CASES = {
     await go(44); await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 600; }); await wait(300);
     await p.screenshot({ path: path.join(SHOTS, `gf-nib-cell-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 600; g.lum.y = 560; });
-    await use(572, 480); check(await g_(() => window.__g.CHOICE.on && /Free Nib/.test(window.__g.CHOICE.q)), 'the key should ask "Free Nib?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end(); await wait(1200);
+    await use(572, 480); check(await g_(() => window.__g.CHOICE.on && /Free Winkl/.test(window.__g.CHOICE.q)), 'the key should ask "Free Winkl?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end(); await wait(1200);
     await p.screenshot({ path: path.join(SHOTS, `gf-nib-run-${vp}.png`) });
     check(await g_(() => { const n = window.__g.GF.nib; return !n || n.x > 650; }), 'Nib should run off toward the back steps');
     check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');

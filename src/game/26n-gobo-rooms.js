@@ -1,7 +1,7 @@
 /* ---------- Chapter 3: deeper inside the gobo fortress (rooms 44–52, the designer's paintings) ----------
    A stealth mission: the Rock Dragon is wrecking the fortress and the gobos are fighting back. The party must get through
    unseen. Every room has its own puzzle that gets rid of its gobos:
-   44 mess hall: douse the three torches, the gobos think the dragon is coming and run. A gobo prisoner (Nib) is locked in its cell.
+   44 mess hall: douse the three torches, the gobos think the dragon is coming and run. A gobo prisoner (Winkl) is locked in its cell.
    45 kitchen: drop a jar of Snoozecaps in the stew; the cook and the scullion taste it and fall asleep. Then take the roast off the spit.
    46 bridges hall: untie the bridge rope; the archer on the bridge tumbles onto the gobo below and both flee.
    47 barracks: leave the roast by the barred back passage; the dragon smells it and smashes through the wall (dun47b), the gobos flee.
@@ -10,7 +10,7 @@
    49 armory: pull the chain and the net drops over the two gobos at the workbench. The key ring opens the weapon cage (a sword).
    50 treasure room: tip the sack of gold; the coins roll down the tunnel and the gobos chase them. The key ring opens the vault (a pouch).
    51 dungeon: throw a pebble into the open cell, and when the jailer goes to look, slam the door on him. He drops the cell key.
-   52 throne room: blow the chief's war horn and the guards run off to answer it. If Nib was freed, he drops the rope ladder: the way out.
+   52 throne room: blow the chief's war horn and the guards run off to answer it. If Winkl was freed, he drops the rope ladder: the way out.
    Tools: pebbles (the pebble button, or Q / F) make a noise where they land and gobos go to look; standing in a shadow (`hides`) hides
    the party. A gobo that sees Lum starts a battle (beaten gobos stay gone, `C3.gfb<id>`); losing or fleeing restarts the room.
    Rocks shaken loose by the dragon fall now and then everywhere. Puzzle flags are `C3.gf_<name>`. Placeholder lines. */
@@ -160,7 +160,7 @@ const GF_UPD={
   51:()=>{},
   52:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,768);GF.cut=2;GF.ct=0;});}}
     if(GF.cut===2){GF.ct+=dt;if(GF.ct>2&&!GF.gobos.some(g=>g.st==='leave')){GF.cut=0;if(C3.gf_nib&&!C3.gf_ladder){GF.cut=3;GF.ct=0;}}}
-    if(GF.cut===3){GF.ct+=dt;if(GF.ct>.6&&!GF.c2){GF.c2=1;talk([['Nib',"Psst! Up here! It's me, Nib!"],['Nib',"Told ya I'd get the ladder. Here she comes!"]],false,()=>{GF.lad=0.001;GF.cut=4;});}}
+    if(GF.cut===3){GF.ct+=dt;if(GF.ct>.6&&!GF.c2){GF.c2=1;talk([['Winkl',"Psst! Up here! It's me, Winkl!"],['Winkl',"Told ya I'd get the ladder. Here she comes!"]],false,()=>{GF.lad=0.001;GF.cut=4;});}}
     if(GF.cut===4){GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;try{sfxCrumble(.3);}catch(e){}}}}};
 
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
@@ -224,11 +224,11 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
     P(700,500,()=>C3.gf_horn?-1:60,()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=2;GF.ct=9;}});});
     P(830,488,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
-    P(1022,484,()=>C3.gf_ladder?-1:70,()=>talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Nib said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]));
-    P(1022,484,()=>C3.gf_ladder?70:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the ladder and out: Evermist Ridge (26o), where Nib says goodbye */
+    P(1022,484,()=>C3.gf_ladder?-1:70,()=>talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Winkl said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]));
+    P(1022,484,()=>C3.gf_ladder?70:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
 
-/* ---- Nib, the gobo prisoner ---- */
-/* Nib's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;
+/* ---- Winkl, the gobo prisoner ---- */
+/* Winkl's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;
    moving he uses the sheet `nib` (C1ATL.nib, 160x232 cells: up 5, side 4 and run 6 facing right, down 6), kept at the sheet's full size.
    He never fights, so there is no battle art. Masters art/hq/nib_hd.jpg, nib_sheet.jpg. */
 C1ATL.nib={"cw":160,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
@@ -281,14 +281,14 @@ function drawBridgeFall(){const im=IMG.bridge_fall;if(!ready(im))return;const rm
 function drawBridgeDust(){const u=Math.min(1,GF.ct/3.2);if(u>=1)return;ctx.save();for(let k=0;k<14;k++){const x=560+k*27+Math.sin(k*2.3)*30,y=610+Math.cos(k*1.7)*40-u*40-k%3*14,r=40+k%4*16+u*40;
   ctx.globalAlpha=(1-u)*.38;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,150,120,1)');g.addColorStop(1,'rgba(170,150,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
 function gfTorchesOut(){return GFR[44].torches.every((_,i)=>C3['gf_t'+i]);}
-const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Nib's run: out of the cell, to the foot of the back steps, up them */
-function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Nib?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
+const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Winkl's run: out of the cell, to the foot of the back steps, up them */
+function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Winkl?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
   gfNibTips();}
 function gfFreeNib(){const i=BAG.indexOf('gfcellkey');if(i>=0)BAG.splice(i,1);C3.gf_nib=1;try{sfxPage&&sfxPage(.9);}catch(e){}
-    talk([['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});}
-function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
-  if(!C3.gf_smash)tips.push(['Nib',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
-  tips.push(['Nib',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Nib',"Stick to the shadows and they'll walk right past ya."]);
+    talk([['Winkl',"Free! You're alright, for big folk."],['Winkl',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Winkl',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Winkl in the chief\'s throne room');});}
+function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Winkl',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
+  if(!C3.gf_smash)tips.push(['Winkl',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
+  tips.push(['Winkl',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Winkl',"Stick to the shadows and they'll walk right past ya."]);
   GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
 
 /* ---- drawing ---- */
@@ -320,7 +320,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   for(const g of GF.gobos){L.push([g.bridge?-8e3:g.y-80,()=>drawGoboSight(g)]);L.push([g.bridge?-7e3:g.y,()=>drawGobo(g)]);
     if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
     if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellShut]);}
-  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=GOBO_MAPH*k;drawNib(n.x,n.y,h,n.out?(n.wp>=2?'up':'run'):'stand',n.a,n.out?false:undefined);
+  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=NIB_H*k;drawNib(n.x,n.y,h,n.out?(n.wp>=2?'up':'run'):'stand',n.a,n.out?false:undefined);
     if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
       for(const f of [-.3,-.02,.26]){ctx.beginPath();ctx.moveTo(n.x+h*f,n.y-h*1.05);ctx.lineTo(n.x+h*f,n.y+1);ctx.stroke();}ctx.restore();}}]);}
   if(GF.dr)L.push([GF.dr.y,()=>drawRockDragonMap(GF.dr)]);
@@ -342,7 +342,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,GOBO_MAPH/2,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,NIB_H/2,'stand',1);}]);   /* Winkl, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 /* the designer's painting of the dungeon with both cells shut (dun51b): the jailer is drawn inside, then the cell door over him, half see-through, with its bars (dun51b_bars, cut from it) solid on top */
 function drawCellShut(){const im=IMG.dun51b,bars=IMG.dun51b_bars;if(!ready(im))return;ctx.save();ctx.beginPath();ctx.rect(360,262,122,246);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(im,0,0,1375,768);ctx.restore();if(ready(bars))ctx.drawImage(bars,355,200);}

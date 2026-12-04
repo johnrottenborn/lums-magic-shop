@@ -5,7 +5,7 @@
    second time, turns again at the left and runs down through the forest to a door in the bottom-right corner (the next map, still to
    come). The waterfall falls into a pond whose river runs east. Up on the ledges the party keep to the path and no foes roam; lower
    down, by the pond, they can walk off the path among the trees below the pond and the river (neither can be waded). Fishermen by
-   the pond, berry bushes, forest foes. Nib leaves the fortress with the party, thanks them and runs off down the path.
+   the pond, berry bushes, forest foes. Winkl leaves the fortress with the party, thanks them and runs off down the path.
    Built as another region of the Stranglethorn world, east of the Verdant Forest. Placeholder lines. */
 const ERX=VFX+3700,ERY=500,ERW=3300,ERH=3500,ERT={t:99},ERS={nib:0,t:0};
 const inER=()=>lum.x>ERX-300;
@@ -235,19 +235,19 @@ function erBreezeVol(){if(!SND.ready)return;const v=BATTLE.on?0:erSeaNear()*.16;
   const c=SND.ctx,gust=.65+.35*Math.sin(T*.37)*Math.sin(T*.13+1)+.12*Math.sin(T*1.1);ERB.g.gain.setTargetAtTime(v*gust,c.currentTime,.4);ERB.f.frequency.setTargetAtTime(420+260*gust,c.currentTime,.5);}
 function drawERTitle(){if(!inER()||ERT.t>=4.5||SCENE!=='thorn')return;ERT.t+=1/60;const a=Math.min(1,ERT.t*1.5,(4.5-ERT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Evermist Ridge',W/2,H*.3+10);ctx.restore();}
-/* out of the fortress: the party come out by the top-left door; the first time, Nib thanks them and runs off down the path (placeholder lines) */
-const ER_NIBH=92;
+/* out of the fortress: the party come out by the top-left door; the first time, Winkl thanks them and runs off down the path (placeholder lines) */
+const ER_NIBH=NIB_H;
 function enterER(fromFortress){SCENE='thorn';const p=fromFortress?ER_IN:ER_OUT;lum.x=ERX+p.x+(fromFortress?70:-70);lum.y=ERY+p.y+(fromFortress?8:-40);lum.face=fromFortress?1:-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;
   cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;ERT.t=fromFortress?0:99;if(typeof resetAmrFollow==='function')resetAmrFollow();
   if(fromFortress&&CH>=3&&!C3.erIn){ERS.nib=1;ERS.t=0;ERS.nibA=1;ERS.nx=lum.x+120;ERS.ny=lum.y+4;WEVENT.on=true;}}
 function leaveERToFortress(){dunGo(52,1010,530,-1);}
 function updateER(dt){if(!inER()||SCENE!=='thorn')return;
   if(ERS.nib===1){ERS.t+=dt;if(ERS.t>1.4&&!DLG.active&&!FADE.dir){ERS.nib=1.5;lum.face=1;
-      talk([['Nib',"Fresh air! I can smell the sea!"],['Nib',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Nib?"],['Nib',"Anywhere that dragon isn't! Good luck, friends!"]],false,()=>{ERS.nib=2;ERS.i=0;let b=1e9;ER_PTS.forEach((q,i)=>{const d=Math.hypot(q[0]-ERS.nx,q[1]-ERS.ny);if(d<b){b=d;ERS.i=i;}});ERS.run=0;});}return;}
+      talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Anywhere that dragon isn't! Good luck, friends!"]],false,()=>{ERS.nib=2;ERS.i=0;let b=1e9;ER_PTS.forEach((q,i)=>{const d=Math.hypot(q[0]-ERS.nx,q[1]-ERS.ny);if(d<b){b=d;ERS.i=i;}});ERS.run=0;});}return;}
   if(ERS.nib===2){const q=ER_PTS[Math.min(ER_PTS.length-1,ERS.i+1)],dx=q[0]-ERS.nx,dy=q[1]-ERS.ny,L=Math.hypot(dx,dy),st=300*dt;if(L<st)ERS.i++;else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}ERS.run+=st;
     if(ERS.run>420)ERS.nibA=Math.max(0,1-(ERS.run-420)/260);   /* he vanishes into the mist along the ledge */
     if(ERS.nibA<=0){ERS.nib=3;C3.erIn=1;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});}}}
-/* Nib, sorted into the Stranglethorn draw list (22) while he is on the map */
+/* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
 function erList(L){if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>say("(The way on to Undara Harbor is still to come.)")});   /* the next map, still to come */
