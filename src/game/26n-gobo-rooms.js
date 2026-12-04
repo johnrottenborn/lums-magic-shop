@@ -19,11 +19,11 @@ const GFR={
   44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
     gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
   45:{key:'kitchen',entry:[430,735],hides:[[470,705,50,22],[1060,650,42,22]],asleep:1,
-    gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45}]},
+    gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40,pose:7},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45,pose:9}]},
   46:{key:'bridge',entry:[70,490],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
     gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
   47:{key:'smash',entry:[640,735],hides:[[175,575,58,26],[930,470,45,18]],
-    gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1075,y:452,st:'sleep',wake:150,face:1,bed:1},{id:472,look:'grock',x:1140,y:502,st:'sleep',wake:150,face:1,bed:1}]},
+    gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1110,y:455,st:'sleep',wake:150,face:-1,bed:1,pose:13},{id:472,look:'goblin',x:1165,y:505,st:'sleep',wake:150,face:1,bed:1,pose:4}]},
   48:{key:'forge',entry:[300,700],hides:[[290,640,42,20],[650,745,42,18]],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
     gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
   49:{key:'armory',entry:[1080,735],hides:[[1240,700,50,22],[900,705,40,18]],trapped:1,
@@ -292,9 +292,15 @@ function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big
   GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
 
 /* ---- drawing ---- */
+/* the designer's sheet of sleeping (or fallen) Patchwork Gobos, cut into gobo_sleep1..13 (master art/hq/gobo_sleep_sheet.jpg):
+   1–2 curled up, 3–4 lying on the front, 5–6 sprawled on the back, 7–8 slumped sitting, 9–12 hugging their knees, 13 lying on the side.
+   Drawn at the scale where a standing gobo (about 330 sheet pixels) is h tall, bottom-centred on its feet / where it lies. */
+const GOBO_POSE_PX=240;
+function drawGoboPose(n,x,y,h,flip,a=1){const im=IMG['gobo_sleep'+n];if(!ready(im))return;const s=h/GOBO_POSE_PX,w=im.naturalWidth*s,hh=im.naturalHeight*s;
+  ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-hh*.97,w,hh);ctx.restore();}
 function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,aR,nS,nR]=GOBO_MAP[g.look],br=g.bridge,k=br?.5:goboK(g.x,g.y),Hh=GOBO_MAPH*k;ctx.save();ctx.globalAlpha=g.a;
   if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
-  if(g.st==='sleep'&&g.look==='goblin'&&!g.bed)c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*ch/fh,g.face<0,g.a,0);
+  if(g.st==='sleep'&&g.look==='goblin')drawGoboPose(g.pose||(g.bed?13:8),g.x,g.y,Hh,g.face<0,g.a);   /* the designer's sleeping gobos */
   else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
   else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.look==='goblin'&&an===aS?(g.mv?[2,3][Math.floor(g.ph*5)%2]:3):g.mv?Math.floor(g.ph*(g.run?11:7))%n:0,   /* the patchwork gobo's walk row starts face-on: it walks on its two side frames only */wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
   ctx.restore();const bub=(t,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='#3a2a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(32*k+(br?8:0))}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText(t,g.x,g.y-Hh-10*k);ctx.fillText(t,g.x,g.y-Hh-10*k);ctx.restore();};

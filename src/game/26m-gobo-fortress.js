@@ -66,7 +66,8 @@ const GF_DR_ROUTE=[[1010,452],[1062,494],[1096,590],[1170,648],[1236,630]];
 /* gobos left lying where the dragon knocked them: some already in the yard when the party arrive, more where its charge flings them;
    the yard's and the hall's are kept (C3.gfBodies42/43) so they are still there on every later visit */
 const GF_YARD_BODIES=[[760,508,'grock',-1],[948,492,'garcher',1],[628,522,'garcher',1]];
-function drawGoboBody(b){const [x,y,look,face]=b;drawHallGobo({x,y,look:look||'goblin',face:face||1,st:'down',a:1,ph:0,z:0});}
+function drawGoboBody(b){const [x,y,look,face]=b;if((look||'goblin')==='goblin'&&IMG.gobo_sleep5){const k=goboK(x,y);ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,30*k,7*k,0,0,TAU);ctx.fill();ctx.restore();drawGoboPose(((x*7+y*3)|0)%2?5:6,x,y,GOBO_MAPH*k,(face||1)<0);return;}   /* a fallen Patchwork Gobo: the designer's sprawled poses */
+  drawHallGobo({x,y,look:look||'goblin',face:face||1,st:'down',a:1,ph:0,z:0});}
 function drawGFBodies(L){const B=DUN.room===42?(C3.gfBodies42||(GF.room===42&&GF.cut===1?GF_YARD_BODIES:null)):DUN.room===43?C3.gfBodies43:null;if(B)for(const b of B)L.push([b[1],()=>drawGoboBody(b)]);}
 function gfYardStart(){GF.room=42;GF.cut=1;GF.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idleUp';lum.face=1;GF.s1=GF.s2=GF.s3=0;GF.wi=0;
   GF.dr={x:760,y:455,face:1,ph:0,mv:0,stomp:0,s:1,a:1};GF.fall=[];GF.fly=[];GF.rocks=[];
@@ -184,7 +185,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
 function camTargetX(){if(SCENE==='dun'&&DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1)return 720;if(SCENE==='dun'&&DUN.room===42&&GF.room===42&&GF.cut===1&&GF.dr&&GF.dr.a>0)return GF.dr.x;return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}
 /* the yard's and the hall's dragon scenes pull the camera back on a narrow screen, so the whole fight is in view (RZOOM in 07) */
 function gfWideShot(){return SCENE==='dun'&&(DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1||DUN.room===42&&GF.room===42&&GF.cut===1||DUN.room===43&&GF.room===43&&GF.cut===3&&GF.hs>=2);}
-function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if(a<=0)return;if(g.st==='down'&&g.look==='goblin'&&!z){ctx.save();ctx.globalAlpha=a;drawGoboBody([g.x,g.y,'goblin',g.face]);ctx.restore();return;}ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
   if(g.look==='goblin'){const an=g.st==='run'?'run':'act',fi=g.st==='run'?Math.floor(g.ph*11)%4:g.st==='atk'?Math.floor(g.ph*9)%4:g.st==='fly'?4:5;c1Frame(ctx,'goblin',an,fi,g.x,g.y,Hb*250/236,g.face<0,a,0);}
