@@ -261,7 +261,7 @@ function enterDun(room,x,y,face){DUN.entry=[room,x,y,face];if(typeof GF!=='undef
   const prevRoom=SCENE==='dun'?DUN.room:0;buildDFoes();SCENE='dun';DUN.room=room;if(room>=6)C1['seen'+room]=1;lum.x=x??560;lum.y=y??640;lum.face=face||1;lum.vx=lum.vy=0;lum.state='idle';WCAM.x=lum.x;WTITLE.t=(prevRoom>=11&&room>=11)||DROOMS[room].home||!DROOMS[room].name?99:0;   /* no empty title band for unnamed rooms */setupDun();   /* the area title shows once, on entering the Worldbind Passage, not between its rooms */
   if(room===1&&!C1.dunSeen){C1.dunSeen=1;setTimeout(()=>talk([['Lum',"Cosmic? …Cosmic!"]]),900);}
   if(room===5)DUN.eyes=EYES5.map(()=>({b:rnd(0,6),t:0}));}
-function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room+(DUN.room===47&&C3.gf_smash?'b':'')];   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
+function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room+(DUN.room===47&&C3.gf_smash||DUN.room===45&&(C3.gf_roast||C3.gf_smash)?'b':'')];   /* the kitchen once the roast is off the spit */   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07080c';ctx.fillRect(0,0,W,H);
   const qk=DUN.room===20&&WB10.st?WB10.q:DUN.room>=15&&DUN.room<=20?WB5.q:[0,0];ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qk[0]),DPR*(qk[1]+roy));ctx.drawImage(im,0,0,1375,768);   /* room 5 trembles */
   if(DUN.room>=21&&DUN.room<=22&&HST.st<4&&ready(IMG['dun'+DUN.room+'_night']))ctx.drawImage(IMG['dun'+DUN.room+'_night'],0,0,1375,768);   /* night outside the cottage windows until Lum has slept */

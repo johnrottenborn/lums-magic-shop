@@ -1931,6 +1931,7 @@ const CASES = {
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
     await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
     await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-noboar-${vp}.png`) });
     // bridges hall: untie the rope
     await go(46); await use(548, 524);
     check(await until(() => window.__g.C3.gf_bridge && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the archer should fall and both gobos flee');
