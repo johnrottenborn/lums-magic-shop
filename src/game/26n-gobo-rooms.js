@@ -192,9 +192,8 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
     P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
-    P(510,530,()=>C3.gf_jar||C3.gf_kitchen?-1:70,()=>{C3.gf_jar=1;giveItem('gfjar');});
-    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){say("A bubbling green stew. It smells like old socks.");return;}
-      gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In it goes… the whole jar.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
+    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew. It smells like old socks.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
+      gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
     P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
   if(r===46){D(480,612,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1262,545,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
     P(548,524,()=>C3.gf_bridge?-1:70,()=>{C3.gf_bridge=1;shake=6;try{sfxCrumble(.6);}catch(e){}const a=GF.gobos.find(g=>g.id===460),b=GF.gobos.find(g=>g.id===461);

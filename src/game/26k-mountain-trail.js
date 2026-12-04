@@ -87,7 +87,14 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
   ctx.save();pool(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.4)';ctx.lineWidth=1.6;for(let i=0;i<10;i++){const q=(T*.6+i/10)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(px,py-P.ry+30,40+q*200,14+q*70,0,0,TAU);ctx.stroke();}ctx.restore();   /* rings spreading from the falls */
   pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
   ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
-  ctx.restore();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
+  ctx.restore();drawMTSnooze();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
+/* a patch of Snoozecaps by the pool under the falls (Chapter 3): the designer's sleepy mushroom, picked once for the kitchen stew in the gobo fortress (26n) */
+const MT_SNOOZE={x:3060,y:835};   /* on the grass of the north bank, just short of the pool */
+function drawMTSnooze(){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_sleepy;if(!ready(im))return;const X=MTX+MT_SNOOZE.x,Y=MTY+MT_SNOOZE.y;
+  ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,X,Y-14,60,'200,230,190',.16+.05*Math.sin(T*1.6));ctx.restore();
+  for(const [ox,oy,h,f] of [[-36,-6,56,0],[2,6,74,1],[40,-2,50,0],[-10,-20,42,1],[24,14,38,0]]){const b=1+Math.sin(T*1.3+ox)*.03;ctx.save();ctx.translate(X+ox,Y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}}
+THINT.push({get x(){return MTX+MT_SNOOZE.x;},get y(){return MTY+MT_SNOOZE.y;},get reach(){return inMT()&&CH>=3&&!C3.snooze?78:-1;},onInteract:()=>{C3.snooze=1;giveItem('gfjar');
+  if(C3.party)setTimeout(()=>talk([['Alma',"Snoozecaps! One whiff of those and you'd sleep for a week."],['Alma',"Keep them sealed tight, Lum. They might come in handy."]]),900);}});
 /* thin cloud drifting over the valley */
 function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
   for(let i=0;i<16;i++){const sp=10+MTH_(i,30)*16,x=MTX+((MTH_(i,31)*MTW+T*sp)%(MTW+1200))-600,y=MTY+400+MTH_(i,32)*1200+Math.sin(T*.25+i)*30,r=260+MTH_(i,33)*240;

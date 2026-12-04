@@ -1782,6 +1782,22 @@ const CASES = {
     check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the way on should show in the bottom-right corner');
     await at(130, 480, null, 500); check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door back into the fortress should show at the top-left');
   },
+  async 'snoozecaps'(p) {
+    // Chapter 3: the Snoozecaps for the kitchen stew are picked by the pool under the falls on the Mountainside Trail
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = g.C3.mtFalls = 1; g.enterMT(false); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(600);
+    const spot = await g_(() => { const g = window.__g, d = g.THINT.find(o => !o.door && !o.forage && Math.abs(o.x - (g.MTX + 3060)) < 2); return d ? [d.x, d.y] : null; });
+    check(!!spot, 'there should be a Snoozecap patch on the trail');
+    check(await g_(([x, y]) => window.__g.mtFree(x, y + 30) || window.__g.mtFree(x - 30, y) || window.__g.mtFree(x + 30, y), spot), 'the Snoozecap patch should be reachable');
+    for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); }
+    await g_(([x, y]) => { const g = window.__g; g.MTT.t = 99; g.lum.x = x - 40; g.lum.y = y + 20; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; }, spot); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `mt-snooze-${vp}.png`) });
+    check(await g_(() => !!(window.__g.NEAR && !window.__g.NEAR.door)), 'the patch should be in reach');
+    await g_(() => { const g = window.__g; g.THINT.find(o => !o.door && !o.forage && Math.abs(o.x - (g.MTX + 3060)) < 2).onInteract(); }); await wait(1300);
+    check(await g_(() => window.__g.BAG.includes('gfjar') && window.__g.C3.snooze && /Snoozecaps/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'picking the patch should give the Snoozecaps and Alma should name them');
+    await p.screenshot({ path: path.join(SHOTS, `mt-snooze-picked-${vp}.png`) });
+  },
   async 'mountain-trail'(p) {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
@@ -1909,7 +1925,9 @@ const CASES = {
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-mess-dark-${vp}.png`) });
     await use(1150, 592); check(await g_(() => window.__g.BAG.includes('gftunic')), 'the Patchwork Tunic should be behind the mess-hall crates');
     // kitchen: the Snoozecaps in the stew, then the roast
-    await go(45); await use(510, 530); await end(); await use(760, 682); await end();
+    await go(45); await use(760, 682); check(await g_(() => /drowsy/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'without Snoozecaps the stew should only hint'); await end();
+    check(await g_(() => !window.__g.DUNINT.some(d => d.x === 510 && d.y === 530)), 'the Snoozecaps should no longer sit on the kitchen table');
+    await g_(() => { const g = window.__g; g.C3.snooze = 1; g.giveItem('gfjar'); }); await use(760, 682); await end();
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
     await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
     await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
