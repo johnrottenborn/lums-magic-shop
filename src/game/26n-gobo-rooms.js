@@ -32,7 +32,7 @@ const GFR={
     gobos:[{id:500,look:'grock',beat:[520,860],y:612,sp:40},{id:501,look:'garcher',x:940,y:470,post:1,turn:4,face:-1}]},
   51:{key:'dungeon',entry:[330,735],hides:[[300,705,45,20],[1055,565,40,18],[870,520,40,16]],caged:1,
     gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
-  52:{key:'horn',entry:[1000,735],hides:[[328,585,30,18],[1220,700,45,20]],
+  52:{key:'horn',entry:[1000,735],hides:[[350,628,34,18],[1220,700,45,20]],
     gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
 function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
 const GF_CELL={x0:383,x1:550,y0:430,y1:504};   /* the open cell in the dungeon */
@@ -220,7 +220,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
-    P(560,538,()=>C3.gf_horn?-1:60,()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=2;GF.ct=9;}});});
+    P(700,500,()=>C3.gf_horn?-1:60,()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=2;GF.ct=9;}});});
     P(830,488,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
     P(1022,484,()=>C3.gf_ladder?-1:70,()=>talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Nib said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]));
     P(1022,484,()=>C3.gf_ladder?70:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the ladder and out: Evermist Ridge (26o), where Nib says goodbye */

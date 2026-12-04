@@ -1952,9 +1952,10 @@ const CASES = {
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
     await use(365, 626); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch');
     // throne room: the horn, then Nib drops the ladder
-    await go(52); await use(560, 538); await end();
+    await go(52); await use(700, 500); await end();
     check(await until(() => window.__g.C3.gf_ladder, 100), 'the guards should leave and Nib drop the ladder');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, R = g.DROOMS[52]; return g.dunFree ? [[560, 640], [600, 600], [480, 660]].every(([x, y]) => g.dunFree(x, y)) : true; }), 'the middle of the throne room should be open now the table is gone');
     await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
