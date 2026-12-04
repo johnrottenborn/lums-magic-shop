@@ -1787,14 +1787,17 @@ const CASES = {
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     await g_(() => window.__g.startChapter3()); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = g.C3.mtFalls = 1; g.enterMT(false); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(600);
-    const spot = await g_(() => { const g = window.__g, d = g.THINT.find(o => !o.door && !o.forage && Math.abs(o.x - (g.MTX + 3060)) < 2); return d ? [d.x, d.y] : null; });
-    check(!!spot, 'there should be a Snoozecap patch on the trail');
+    await wait(600); const spots = await g_(() => { const g = window.__g; return g.mtSnoozeSpots().map(p => [g.MTX + p.x, g.MTY + p.y]); });
+    check(spots.length >= 4, 'there should be several Snoozecap patches along the north side of the trail');
+    check(await g_(S => S.every(([x, y]) => window.__g.mtFree(x - 40, y + 20) || window.__g.mtFree(x, y + 30)), spots), 'every Snoozecap patch should be reachable');
+    const spot = spots[1];
     check(await g_(([x, y]) => window.__g.mtFree(x, y + 30) || window.__g.mtFree(x - 30, y) || window.__g.mtFree(x + 30, y), spot), 'the Snoozecap patch should be reachable');
     for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); }
-    await g_(([x, y]) => { const g = window.__g; g.MTT.t = 99; g.lum.x = x - 40; g.lum.y = y + 20; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; }, spot); await wait(900);
+    await g_(([x, y]) => { const g = window.__g; g.MTT.t = 99; g.lum.x = x - 40; g.lum.y = y + 20; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; }, spot); await wait(5000);
     await p.screenshot({ path: path.join(SHOTS, `mt-snooze-${vp}.png`) });
     check(await g_(() => !!(window.__g.NEAR && !window.__g.NEAR.door)), 'the patch should be in reach');
-    await g_(() => { const g = window.__g; g.THINT.find(o => !o.door && !o.forage && Math.abs(o.x - (g.MTX + 3060)) < 2).onInteract(); }); await wait(1300);
+    await g_(([x, y]) => { const g = window.__g; g.THINT.find(o => !o.door && !o.forage && Math.abs(o.x - x) < 2 && Math.abs(o.y - y) < 2).onInteract(); }, spot); await wait(1300);
+    check(await g_(() => !window.__g.THINT.some(o => o.reach > 0 && !o.door && !o.forage && window.__g.mtSnoozeSpots().some(p => Math.abs(o.x - window.__g.MTX - p.x) < 2))), 'picking one patch should make every other patch disappear');
     check(await g_(() => window.__g.BAG.includes('gfjar') && window.__g.C3.snooze && /Snoozecaps/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'picking the patch should give the Snoozecaps and Alma should name them');
     await p.screenshot({ path: path.join(SHOTS, `mt-snooze-picked-${vp}.png`) });
   },

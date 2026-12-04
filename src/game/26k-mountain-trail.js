@@ -89,11 +89,17 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
   ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
   ctx.restore();drawMTSnooze();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
 /* a patch of Snoozecaps by the pool under the falls (Chapter 3): the designer's sleepy mushroom, picked once for the kitchen stew in the gobo fortress (26n) */
-const MT_SNOOZE={x:3060,y:835};   /* on the grass of the north bank, just short of the pool */
-function drawMTSnooze(){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_sleepy;if(!ready(im))return;const X=MTX+MT_SNOOZE.x,Y=MTY+MT_SNOOZE.y;
-  ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,X,Y-14,60,'200,230,190',.16+.05*Math.sin(T*1.6));ctx.restore();
-  for(const [ox,oy,h,f] of [[-36,-6,56,0],[2,6,74,1],[40,-2,50,0],[-10,-20,42,1],[24,14,38,0]]){const b=1+Math.sin(T*1.3+ox)*.03;ctx.save();ctx.translate(X+ox,Y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}}
-THINT.push({get x(){return MTX+MT_SNOOZE.x;},get y(){return MTY+MT_SNOOZE.y;},get reach(){return inMT()&&CH>=3&&!C3.snooze?78:-1;},onInteract:()=>{C3.snooze=1;giveItem('gfjar');
+/* patches of Snoozecaps scattered along the foot of the mountain on the north side of the trail; picking any one takes the Snoozecaps,
+   and every other patch is gone too (C3.snooze). Each patch is nudged once onto open grass near where it is listed. */
+const MT_SNOOZE=[[520,700],[1180,700],[1760,700],[2380,720],[3060,835]].map(([x,y])=>({x,y,ok:0}));
+/* a rock or tree standing in front of (lower than) a patch would be drawn over it */
+function mtSnoozeHid(x,y){for(const [cx,cy,rx] of MT_NSOLID){const half=rx>30?rx/.36*.5:70;if(cy>y-30&&Math.abs(x-cx)<half*.8+30)return true;}return false;}
+function mtSnoozeSpots(){if(MT_NSOLID.length)for(const p of MT_SNOOZE)if(!p.ok){p.ok=1;let best=null;for(let r=0;r<420&&!best;r+=10)for(let a=0;a<TAU;a+=TAU/20){const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.6;if(mtFree(MTX+x,MTY+y)&&mtFree(MTX+x-40,MTY+y+20)&&mtFree(MTX+x,MTY+y+30)&&!mtSnoozeHid(x,y)){best=[x,y];break;}}if(best)[p.x,p.y]=best;}return MT_SNOOZE;}
+function drawMTSnooze(){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_sleepy;if(!ready(im))return;
+  for(const [n,p] of mtSnoozeSpots().entries()){const X=MTX+p.x,Y=MTY+p.y;
+    ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,X,Y-14,60,'200,230,190',.16+.05*Math.sin(T*1.6+n));ctx.restore();
+    for(const [ox,oy,h,f] of [[-36,-6,56,0],[2,6,74,1],[40,-2,50,0],[-10,-20,42,1],[24,14,38,0]]){const b=1+Math.sin(T*1.3+ox+n)*.03;ctx.save();ctx.translate(X+ox,Y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}}}
+for(const p of MT_SNOOZE)THINT.push({get x(){return MTX+p.x;},get y(){return MTY+p.y;},get reach(){return inMT()&&CH>=3&&!C3.snooze?78:-1;},onInteract:()=>{C3.snooze=1;giveItem('gfjar');
   if(C3.party)setTimeout(()=>talk([['Alma',"Snoozecaps! One whiff of those and you'd sleep for a week."],['Alma',"Keep them sealed tight, Lum. They might come in handy."]]),900);}});
 /* thin cloud drifting over the valley */
 function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
