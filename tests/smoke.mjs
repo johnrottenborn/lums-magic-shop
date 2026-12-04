@@ -2108,6 +2108,19 @@ const CASES = {
     await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });
     await at(700, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
   },
+  async 'tunnel-party'(p) {
+    // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => window.__g.startChapter3()); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = g.C3.mtFalls = 1; g.C3.tunGobo = 1; g.C3.tunPot = 1; g.enterMT(false); }); await wait(600);
+    await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_DOOR.x; g.lum.y = g.MTY + g.MT_DOOR.y + 22; }); await wait(700);
+    await g_(() => window.__g.NEAR.onInteract()); await wait(1800);
+    for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; g.DLG.active = false; }); await wait(150); }
+    await g_(() => { const g = window.__g; g.lum.y -= 70; }); await wait(1500);
+    check(await g_(() => window.__g.SCENE === 'dun' && window.__g.DUNX.room === 53), 'in the tunnel');
+    await p.screenshot({ path: path.join(SHOTS, `tunnel-party-${vp}.png`) });
+  },
   async 'foe-layout'(p) {
     // foes stand well back on the right; ranged gobos take the slots furthest away
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
