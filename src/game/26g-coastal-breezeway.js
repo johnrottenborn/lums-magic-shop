@@ -135,7 +135,7 @@ function enterBreezeway(){SCENE='thorn';lum.x=BWX+BENTRY.x;lum.y=BWY+BENTRY.y-BS
 function drawBWTitle(){if(!inBW()||BWT.t>=4.5||SCENE!=='thorn')return;BWT.t+=1/60;const a=Math.min(1,BWT.t*1.5,(4.5-BWT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Coastal Breezeway',W/2,H*.3+10);ctx.restore();}
 /* the way back up to Evergreen Grove and the road on to Breezevale Cove (east; map still to come). The archways are scenery only */
-THINT.push({get x(){return BWX+BNORTH.x;},get y(){return BWY+BNORTH.y-BNORTH.len;},get reach(){return inBW()&&!bwStream()?80:-1;},door:true,onInteract:()=>say("(Misty Shores is still to come.)")});   /* the road north to Misty Shores (map still to come), open once the water has stopped */
+THINT.push({get x(){return BWX+BNORTH.x;},get y(){return BWY+BNORTH.y-BNORTH.len;},get reach(){return inBW()&&!bwStream()?80:-1;},door:true,onInteract:()=>goScene(()=>enterMS('south'))});   /* the road north to Misty Shores (26p), open once the water has stopped */
 THINT.push({get x(){return BWX+BENTRY.x;},get y(){return BWY+BENTRY.y-BSPUR;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(()=>enterGrove(true))},
   {get x(){return BWX+BWW-70;},get y(){return BWY+BEAST.y;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(enterBreezevale)});
 /* the west end of the path leads out to the Ruins Overlook (room 24) and back */

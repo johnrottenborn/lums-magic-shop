@@ -2071,6 +2071,27 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `bw-north-open-${vp}.png`) });
     check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwStream() === 0 && g.bwFree(x, y - 150) && g.bwFree(x, y - g.BNORTH.len + 10) && g.THINTS().some(t => t.door && t.reach > 0 && Math.hypot(t.x - x, t.y - (y - g.BNORTH.len)) < 5); }), 'after Evermist Ridge the side path should be open with a door at its top');
   },
+  async 'misty-shores'(p) {
+    // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
+    await g_(() => { const g = window.__g; g.C3.erSeen = 1; g.DLG.active = false; g.WEVENT.on = false; g.enterMS('south'); }); await wait(1500);
+    await p.screenshot({ path: path.join(SHOTS, `misty-in-${vp}.png`) });
+    const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.MSX + lx; g.lum.y = g.MSY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
+    check(await g_(() => { const g = window.__g, X = g.MSX, Y = g.MSY, ry = g.msRivY(1790); return g.msFree(X + 1770, Y + ry) && !g.msFree(X + 1500, Y + g.msRivY(1500)) && !g.msFree(X + 2700, Y + 800) && g.msFree(X + 600, Y + 1000) && !g.msFree(X + 600, Y + 300) && g.msFree(X + 2100, Y + 200) && g.msFree(X + 2200, Y + 1300) && g.msFree(X + 1790, Y + 2500); }), 'bridge walkable, river and sea not, grass and beach walkable, woods not');
+    await at(1760, 2150); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-bridge-${vp}.png`) });
+    await g_(() => window.__g.msManTalk()); await wait(500);
+    check(await g_(() => /bridge is still standing/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the townsman on the bridge talks about the flood');
+    await g_(() => { window.__g.DLG.active = false; });
+    await at(2150, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-beach-${vp}.png`) });
+    await at(700, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-grass-${vp}.png`) });
+    await at(200, 960); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-west-${vp}.png`) });
+    await at(2122, 140); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-top-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, d = g.THINTS().filter(t => t.door && t.reach > 0); return [g.MS_IN, g.MS_WEST, g.MS_TOP].every(q => d.some(t => Math.hypot(t.x - g.MSX - q.x, t.y - g.MSY - q.y) < 5)); }), 'three doors on Misty Shores');
+    await g_(() => { const g = window.__g; g.enterBWNorth(); }); await wait(800);
+    check(await g_(() => { const g = window.__g; return g.bwFree(g.lum.x, g.lum.y); }), 'back on the Breezeway side path, on open ground');
+  },
   async 'foe-layout'(p) {
     // foes stand well back on the right; ranged gobos take the slots furthest away
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

@@ -250,7 +250,7 @@ function drawERGulls(){if(!ERGULLS.length)for(let i=0;i<6;i++)ERGULLS.push({cx:2
 function erSeaNear(){if(!inER()||SCENE!=='thorn')return 0;const lx=lum.x-ERX,ly=lum.y-ERY;if(ly>ER_SEAB+200)return 0;return Math.max(0,Math.min(1,(lx-1900)/700));}
 /* a soft sea breeze, a filtered hiss that swells in gusts, heard near the cliff edge (05's ambient bus) */
 const ERB={src:null,g:null,f:null};
-function erBreezeVol(){if(!SND.ready)return;const v=BATTLE.on?0:erSeaNear()*.16;if(!ERB.src){if(v<=0)return;const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.white;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=520;f.Q.value=.7;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(SND.amb);s.start();Object.assign(ERB,{src:s,g,f});}
+function erBreezeVol(){if(!SND.ready)return;const v=BATTLE.on?0:Math.max(erSeaNear(),msSeaNear())*.16;if(!ERB.src){if(v<=0)return;const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.white;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=520;f.Q.value=.7;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(SND.amb);s.start();Object.assign(ERB,{src:s,g,f});}
   const c=SND.ctx,gust=.65+.35*Math.sin(T*.37)*Math.sin(T*.13+1)+.12*Math.sin(T*1.1);ERB.g.gain.setTargetAtTime(v*gust,c.currentTime,.4);ERB.f.frequency.setTargetAtTime(420+260*gust,c.currentTime,.5);}
 function drawERTitle(){if(!inER()||ERT.t>=4.5||SCENE!=='thorn')return;ERT.t+=1/60;const a=Math.min(1,ERT.t*1.5,(4.5-ERT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Evermist Ridge',W/2,H*.3+10);ctx.restore();}
@@ -269,7 +269,7 @@ function updateER(dt){if(!inER()||SCENE!=='thorn')return;
 /* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
 function erList(L){if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
-  {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>say("(The way on to Undara Harbor is still to come.)")});   /* the next map, still to come */
+  {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 for(const f of ER_FISH)THINT.push({x:ERX+f.x,y:ERY+f.y,get reach(){return inER()?84:-1},onInteract:()=>talk(f.lines.map(l=>['Fisherman',l[0]]))});
 /* roaming foes, only on the open ground lower down (ids 5800+, kept dead in C1.thDead): Jade Vipers, Forest Foxes, Forest Dryads, and Tidegold Turtles by the water */
