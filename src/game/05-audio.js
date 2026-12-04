@@ -99,6 +99,8 @@ function sfxFizzle(near){if(!SND.ready||!near)return;const t=SND.ctx.currentTime
 /* torch catching: soft whoosh then a crackle */
 /* torches snuffed all at once: a gust and a hiss */
 function sfxSnuff(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.7,'bandpass',1400,.7,.14,SND.sfx,200);noiseHit(t+.05,.5,'lowpass',500,1,.1,SND.sfx);}
+/* a fire crackling: a pop or two of filtered noise, v = how near Lum is */
+function sfxCrackle(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime;const n=1+(Math.random()<.4);for(let i=0;i<n;i++)noiseHit(t+i*(.02+Math.random()*.05),.02+Math.random()*.03,'highpass',1800+Math.random()*2500,1,(.025+Math.random()*.03)*v,SND.sfx);if(Math.random()<.15)noiseHit(t,.18,'bandpass',260,.9,.035*v,SND.sfx);}
 function sfxIgnite(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.5,'bandpass',300,.8,.12,SND.sfx,1800);for(let i=0;i<6;i++)noiseHit(t+.3+i*.09+Math.random()*.05,.04,'highpass',2500,1,.04,SND.sfx);}
 function sfxBabyCry(v=1){if(!SND.ready)return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),f2=c.createBiquadFilter(),g=c.createGain(),vib=c.createOscillator(),vg=c.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(430,t);o.frequency.linearRampToValueAtTime(560,t+.25);o.frequency.linearRampToValueAtTime(520,t+.75);o.frequency.exponentialRampToValueAtTime(330,t+1.15);

@@ -1617,7 +1617,7 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `barracks-${vp}.png`) });
     // the bridges hall (room 46): every way out still reachable round the tables, the crate, the shield, the rock column and the barrel
     await g_(() => { const g = window.__g; g.enterDun(46, 700, 620, 1); }); await wait(900);
-    const h = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['140,124']), q = [[140, 124]], D = [[30, 482, 70], [935, 482, 60], [1262, 545, 70], [432, 560, 70]], hit = D.map(() => false);
+    const h = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['140,124']), q = [[140, 124]], D = [[30, 482, 70], [935, 482, 60], [1272, 560, 70], [432, 560, 70]], hit = D.map(() => false);
       while (q.length) { const [x, y] = q.shift(); D.forEach(([dx, dy, r], i) => { if (Math.hypot(x * S - dx, y * S - dy) < r) hit[i] = true; }); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + ax) + ',' + (y + ay); if (seen.has(k) || !F((x + ax) * S, (y + ay) * S)) continue; seen.add(k); q.push([x + ax, y + ay]); } }
       return { hit, rock: F(1100, 560), table: F(660, 575) }; });
     check(h.hit.every(Boolean) && !h.rock && !h.table, 'the bridges hall should keep off its furniture but reach every door: ' + JSON.stringify(h));
@@ -1936,7 +1936,10 @@ const CASES = {
     // kitchen: the Snoozecaps in the stew, then the roast
     await go(45); await use(760, 682); check(await g_(() => /drowsy/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'without Snoozecaps the stew should only hint'); await end();
     check(await g_(() => !window.__g.DUNINT.some(d => d.x === 510 && d.y === 530)), 'the Snoozecaps should no longer sit on the kitchen table');
-    await g_(() => { const g = window.__g; g.C3.snooze = 1; g.giveItem('gfjar'); }); await use(760, 682); await end();
+    await g_(() => { const g = window.__g; g.C3.snooze = 1; g.giveItem('gfjar'); });
+    check(await g_(() => { const d = window.__g.DUNINT.find(d => d.x === 760 && d.y === 682); return d && d.grab && d.grab(); }), 'with Snoozecaps the stew should show the hand emote');
+    await use(760, 682); check(await g_(() => window.__g.CHOICE.on && /Toss in the Snoozecaps/.test(window.__g.CHOICE.q)), 'the stew should ask to toss in the Snoozecaps'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end();
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-fire-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
     await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
     await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
@@ -1953,6 +1956,7 @@ const CASES = {
     check(await until(() => window.__g.C3.gf_bridge && !window.__g.GF.cut && !window.__g.GF.gobos.length && window.__g.C3.gfBodies46.length === 2), 'both gobos should lie dead in the rubble and the way on open');
     // dungeon: pebble into the cell, slam the door on the jailer
     await go(51); await g_(() => { const g = window.__g; g.lum.x = 740; g.lum.y = 540; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `gf-dungeon-${vp}.png`) });
+    check(await g_(() => { const n = window.__g.NEAR; return n && n.fire; }), 'the dungeon brazier should be a fire Lum can mix at');
     await g_(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; g.lum.aimx = 0; g.lum.aimy = -1; g.gfThrow(); }); await wait(300);
     await g_(() => { const g = window.__g; g.lum.x = 300; g.lum.y = 705; });
     check(await until(() => { const j = window.__g.GF.gobos[0]; return j && j.x < 520 && j.y < 500; }, 80), 'the jailer should go into the cell to look: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.tx, g.ty]).concat([window.__g.GF.rings.length, window.__g.lum.x, window.__g.lum.y]))));
@@ -1965,8 +1969,9 @@ const CASES = {
     await go(44); await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 600; }); await wait(300);
     await p.screenshot({ path: path.join(SHOTS, `gf-nib-cell-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 600; g.lum.y = 560; });
-    await use(572, 480); await end(); await wait(350);
+    await use(572, 480); check(await g_(() => window.__g.CHOICE.on && /Free Nib/.test(window.__g.CHOICE.q)), 'the key should ask "Free Nib?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end(); await wait(1200);
     await p.screenshot({ path: path.join(SHOTS, `gf-nib-run-${vp}.png`) });
+    check(await g_(() => { const n = window.__g.GF.nib; return !n || n.x > 650; }), 'Nib should run off toward the back steps');
     check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');
     // barracks: the roast lures the dragon through the wall
     await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432);

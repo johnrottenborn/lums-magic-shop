@@ -18,7 +18,7 @@ const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
 const GFR={
   44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
     gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
-  45:{key:'kitchen',entry:[430,735],hides:[[365,700,55,24],[1060,650,42,22]],asleep:1,
+  45:{key:'kitchen',entry:[430,735],hides:[[470,705,50,22],[1060,650,42,22]],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45}]},
   46:{key:'bridge',entry:[70,490],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
     gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
@@ -132,7 +132,7 @@ function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('c
   ctx.restore();}
 
 /* ---- the update for rooms 44–52 ---- */
-function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);
+function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);gfCrackleStep(dt);
   lum.alpha=gfHidden()?.55:1;
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
   for(const g of GF.gobos)if(g.gone)gfReturn(g);   /* a gobo beaten in battle picks itself up and goes back to its post: only the room's puzzle gets rid of them */
@@ -144,7 +144,8 @@ function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,f
   GF.stun=Math.max(0,GF.stun-dt);GF.hurtT=Math.max(0,GF.hurtT-dt);if(GF.stun>0){lum.vx*=.5;lum.vy*=.5;}
   for(const g of GF.gobos){gfGoboStep(g,dt);if(!GF.cut&&!g.fought&&lum.bumpT<=0&&gfSees(g)){gfFight(g);break;}}}
 const GF_UPD={
-  44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.x-=dt*120;n.y+=(500-n.y)*Math.min(1,dt*2);n.a=Math.max(0,n.a-dt*.6);if(n.a<=0)GF.nib=null;}
+  44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.wp=n.wp||0;const P=GF_NIB_RUN[Math.min(n.wp,GF_NIB_RUN.length-1)];if(gfWalkTo(n,P[0],P[1],150,dt)&&n.wp<GF_NIB_RUN.length-1)n.wp++;   /* out of his cell, across and up the back steps to the bridges hall */
+    if(n.wp>=GF_NIB_RUN.length-1)n.a=Math.max(0,n.a-dt*1.4);if(n.a<=0)GF.nib=null;}
     if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"Oi! Who put the lights out?!"],['Gobo',"It's the dragon! It's coming! RUN!"]],false,()=>{gfLeave(GF.gobos,748,456);GF.cut=0;});}}},
   45:(dt)=>{if(GF.cut===1){GF.ct+=dt;const cook=GF.gobos.find(g=>g.id===450),sc=GF.gobos.find(g=>g.id===451);
       if(cook)gfWalkTo(cook,575,650,70,dt);if(sc)gfWalkTo(sc,950,655,70,dt);
@@ -192,10 +193,11 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
     P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew. It smells like old socks.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
-      gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});});
+      askChoice('Toss in the Snoozecaps?',[['Yes',()=>{gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});}],['No',()=>{}]]);});
+    DUNINT[DUNINT.length-1].grab=()=>!C3.gf_kitchen&&BAG.includes('gfjar');   /* the hand emote once Lum has Snoozecaps to toss in */
     P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
-  if(r===46){D(30,482,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1262,545,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
-    P(432,560,()=>C3.gf_bridge||GF.cut?-1:70,()=>askChoice('Untie the rope?',[['Yes',gfBridgeStart],['No',()=>{}]]));}
+  if(r===46){D(30,482,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1272,560,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
+    P(432,560,()=>C3.gf_bridge||GF.cut?-1:70,()=>askChoice('Untie the rope?',[['Yes',gfBridgeStart],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>true;}
   if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
     P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}gfUseUp('gfroast');gfSmashStart();});
     P(675,450,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
@@ -211,12 +213,12 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(800,540,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, right at the top of the slope… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:790+rnd(-14,14),y0:520,x1:930+rnd(-30,30),y1:405+rnd(-8,8),j:rnd(0,9)});
       if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
     P(365,626,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
-  if(r===51){D(300,762,80,()=>dunGo(46,1262,565,-1));
+  if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
       if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;try{sfxCrumble(.5);}catch(e){}shake=5;
         talk([['Gobo',"Oi! Lemme out! LEMME OUT!"]],false,()=>giveItem('gfcellkey'));}
       else say("(An open cell door. If I could get someone inside…)");});
-    P(740,470,()=>GF.cut?-1:70,()=>say("(A heavy iron door, barred shut. No way through there.)"));   /* the designer's second painting: the back tunnel is now a barred door */
+    DUNINT.push({x:740,y:478,get reach(){return GF.cut?-1:95;},fire:true,onInteract:()=>{if(canLumMix())openMix();else say("The brazier crackles and spits.");}});   /* the brazier: Lum can mix here */
     P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
@@ -230,13 +232,37 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
    moving he uses the sheet `nib` (C1ATL.nib, 160x232 cells: up 5, side 4 and run 6 facing right, down 6), kept at the sheet's full size.
    He never fights, so there is no battle art. Masters art/hq/nib_hd.jpg, nib_sheet.jpg. */
 C1ATL.nib={"cw":160,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
-function drawNib(x,y,h,mode,a){const im=IMG.nib_hd;
+function drawNib(x,y,h,mode,a,flip){const im=IMG.nib_hd;
   if(mode==='stand'&&ready(im)){const br=1+Math.sin(T*2.4)*.012,hh=h*br,w=hh*im.naturalWidth/im.naturalHeight;
     ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,h*.2,h*.05,0,0,TAU);ctx.fill();
     ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
   const run=mode==='run',an=run?'run':mode||'down';
-  c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,run,a,0);}
+  c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,flip??run,a,0);}
+/* every sconce and fire in the fortress is lit: the paintings' torches are mostly unlit, so flames are drawn on (x, y = the cup's top, size);
+   the big fires (the kitchen's hearth and cauldron fire, the braziers) get extra flames, a flickering glow and rising embers */
+const GF_TORCHES={43:[[77,345,14],[320,375,13]],45:[[385,315,13]],46:[[510,436,15],[1046,398,20],[1304,412,22]],48:[[394,331,13],[655,347,12],[1044,347,12],[1300,390,15]],
+  49:[[400,335,12],[660,355,12]],50:[[403,338,13],[653,348,12],[1047,343,12],[1300,398,15]],52:[[400,335,13]]};
+const GF_HEARTHS={45:[[895,420,30],[932,424,38],[968,420,30],[742,598,28],[774,602,34],[806,598,26]],47:[[853,522,30]],51:[[733,448,34]],52:[[620,412,34]]};
+function gfFlick(i){return .78+.12*Math.sin(T*9.3+i*2.1)+.07*Math.sin(T*15.7+i*.7)+.05*Math.sin(T*4.1+i);}
+function gfFireLayer(L){const r=DUN.room;
+  for(const [i,[tx,ty,sz]] of (GF_TORCHES[r]||[]).entries())L.push([9e3+1,()=>{const f=gfFlick(i);drawFlames(ctx,tx,ty,sz*(.92+.1*f),.95);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty-8,sz*3.4*f,'255,150,70',.32*f);ctx.restore();}]);
+  const F=GF_HEARTHS[r];if(!F)return;
+  L.push([9e3+1,()=>{ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const [i,[fx,fy,sz]] of F.entries()){const f=gfFlick(i+3);drawFlames(ctx,fx,fy,sz*(.9+.14*f),.9);drawGlow(ctx,fx,fy-sz*.4,sz*3.2*f,'255,140,60',.28*f);
+      for(let k=0;k<4;k++){const q=(T*.7+k/4+i*.29)%1,ex=fx+Math.sin(q*9+k*2+i)*sz*.35+(hash(k,i,7)-.5)*sz*.5,ey=fy-sz*.6-q*sz*2.4;   /* embers drifting up */
+        ctx.globalAlpha=(1-q)*.85;ctx.fillStyle=k%2?'#ffd27a':'#ff8a3a';ctx.beginPath();ctx.arc(ex,ey,1.6+(1-q)*1.2,0,TAU);ctx.fill();}}
+    ctx.restore();}]);}
+/* the kitchen's stew: a scent rising off it, pale green-gold wisps that curl as they climb */
+function drawStewAroma(){ctx.save();ctx.lineCap='round';const cx=768,cy=402;
+  for(let k=0;k<7;k++){const q=(T*.16+k/7)%1,a=Math.sin(q*Math.PI)*.42,x0=cx+(k-3)*22,ph=k*1.7;ctx.strokeStyle=`rgba(${k%2?'226,240,200':'236,230,190'},${a})`;ctx.lineWidth=5-q*3;ctx.beginPath();
+    for(let j=0;j<=14;j++){const u=j/14,yy=cy-q*150-u*70,xx=x0+Math.sin(u*5+T*1.3+ph)*(8+u*16)+Math.sin(q*4+ph)*14;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();}
+  for(let k=0;k<3;k++){const q=(T*.12+k/3)%1,x=cx-30+k*30+Math.sin(T+k)*20,y=cy-40-q*190;ctx.globalAlpha=Math.sin(q*Math.PI)*.5;ctx.strokeStyle='rgba(240,236,200,1)';ctx.lineWidth=2;   /* little scent curls */
+    ctx.beginPath();ctx.arc(x,y,7+q*5,T*2+k,T*2+k+4.2);ctx.stroke();}
+  ctx.restore();}
+/* the dungeon's brazier: it crackles, louder the closer Lum is */
+function gfCrackleStep(dt){const F=GF_HEARTHS[DUN.room];if(!F)return;GF.crT=(GF.crT||0)-dt;if(GF.crT>0)return;GF.crT=.12+Math.random()*.35;
+  let v=0;for(const [fx,fy] of F)v=Math.max(v,1-Math.hypot(lum.x-fx,lum.y-fy)/700);if(v>0)try{sfxCrackle(v);}catch(e){}}
 /* the bridges hall's rope: Lum unties it, the party back off to the front steps, and the designer's animation (bridge_fall: 30 frames
    at 10 a second, 640x360 each in a 6x5 sheet, drawn over the painting it was made from) plays once: the lower bridge and the lookout
    tower come down on the two gobos. When the dust clears they lie dead in the rubble (C3.gfBodies46). */
@@ -255,9 +281,12 @@ function drawBridgeFall(){const im=IMG.bridge_fall;if(!ready(im))return;const rm
 function drawBridgeDust(){const u=Math.min(1,GF.ct/3.2);if(u>=1)return;ctx.save();for(let k=0;k<14;k++){const x=560+k*27+Math.sin(k*2.3)*30,y=610+Math.cos(k*1.7)*40-u*40-k%3*14,r=40+k%4*16+u*40;
   ctx.globalAlpha=(1-u)*.38;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,150,120,1)');g.addColorStop(1,'rgba(170,150,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
 function gfTorchesOut(){return GFR[44].torches.every((_,i)=>C3['gf_t'+i]);}
-function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
-    talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
-  const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
+const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Nib's run: out of the cell, to the foot of the back steps, up them */
+function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Nib?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
+  gfNibTips();}
+function gfFreeNib(){const i=BAG.indexOf('gfcellkey');if(i>=0)BAG.splice(i,1);C3.gf_nib=1;try{sfxPage&&sfxPage(.9);}catch(e){}
+    talk([['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});}
+function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
   if(!C3.gf_smash)tips.push(['Nib',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
   tips.push(['Nib',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Nib',"Stick to the shadows and they'll walk right past ya."]);
   GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
@@ -285,7 +314,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   for(const g of GF.gobos){L.push([g.bridge?-8e3:g.y-80,()=>drawGoboSight(g)]);L.push([g.bridge?-7e3:g.y,()=>drawGobo(g)]);
     if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
     if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellShut]);}
-  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=GOBO_MAPH*k;drawNib(n.x,n.y,h,n.out?'run':'stand',n.a);
+  if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=GOBO_MAPH*k;drawNib(n.x,n.y,h,n.out?(n.wp>=2?'up':'run'):'stand',n.a,n.out?false:undefined);
     if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
       for(const f of [-.3,-.02,.26]){ctx.beginPath();ctx.moveTo(n.x+h*f,n.y-h*1.05);ctx.lineTo(n.x+h*f,n.y+1);ctx.stroke();}ctx.restore();}}]);}
   if(GF.dr)L.push([GF.dr.y,()=>drawRockDragonMap(GF.dr)]);
@@ -302,7 +331,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
     for(const [i,[tx,ty]] of TT.entries()){if(lit(i))L.push([9e3+1,()=>{drawFlames(ctx,tx,ty+2,22,.95);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty-8,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);   /* the sconces in the painting are unlit: the flames are drawn on */
       else L.push([9e3+1,()=>{ctx.save();for(let k=0;k<3;k++){const q=(T*.35+k/3+i*.17)%1;ctx.globalAlpha=(1-q)*.25;ctx.fillStyle='rgb(150,150,150)';ctx.beginPath();ctx.arc(tx+Math.sin(q*6+i)*5,ty-q*46,4+q*9,0,TAU);ctx.fill();}ctx.restore();}]);}   /* a thin curl of smoke from a doused torch */
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.1})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
-  if(r===46)for(const [i,[tx,ty,sz]] of [[510,436,15],[1046,398,20],[1304,412,22]].entries())L.push([9e3+1,()=>{drawFlames(ctx,tx,ty,sz,.95);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty-8,60+6*Math.sin(T*8+i),'255,150,70',.3);ctx.restore();}]);   /* the painting's sconces are unlit: flames drawn on */
+  if(r===45)L.push([9e3+1,drawStewAroma]);
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
