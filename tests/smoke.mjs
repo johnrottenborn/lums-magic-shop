@@ -1608,9 +1608,9 @@ const CASES = {
     await g_(() => window.__g.startChapter3()); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(47, 640, 735, 1); }); await wait(900);
     const r = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['128,147']), q = [[128, 147]]; let back = false;
-      while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 745, y * S - 432) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
-      return { back, wall: F(895, 425) || F(200, 515) || F(300, 480), open: F(650, 560) && F(600, 470), strip: F(750, 410) }; });
-    check(r.back && r.strip && !r.wall && r.open, 'the barracks floor should keep off the walls and racks, but reach the back passage: ' + JSON.stringify(r));
+      while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 830, y * S - 620) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
+      return { back, wall: F(895, 425) || F(200, 515) || F(300, 480), open: F(650, 560) && F(560, 470), strip: !F(750, 470) && !F(830, 570) }; });
+    check(r.back && r.strip && !r.wall && r.open, 'the barracks floor should keep off the walls, racks, bunk bed and dish, but reach the dish: ' + JSON.stringify(r));
     const top = await g_(() => { const F = window.__g.dunFree; return { barrel: F(1170, 640), crate: F(1020, 690), beds: F(1120, 470) || F(1100, 520), brazier: F(420, 572) }; });
     check(!top.barrel && !top.crate && !top.beds && !top.brazier, 'no one should stand on the barrel, the crate, the bunks or the brazier: ' + JSON.stringify(top));
     await g_(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 600; }); await wait(900);
@@ -1974,7 +1974,7 @@ const CASES = {
     check(await g_(() => { const n = window.__g.GF.nib; return !n || n.x > 650; }), 'Nib should run off toward the back steps');
     check(await g_(() => window.__g.C3.gf_nib && !window.__g.BAG.includes('gfcellkey')), 'the cell key should free Nib');
     // barracks: the roast lures the dragon through the wall
-    await go(47); await g_(() => { const g = window.__g; g.lum.x = 745; g.lum.y = 470; }); await use(745, 432); check(await g_(() => window.__g.CHOICE.on && /Roast Boar/.test(window.__g.CHOICE.q)), 'the passage should ask to leave the roast'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-roast-${vp}.png`) });
+    await go(47); await g_(() => { const g = window.__g; g.lum.x = 830; g.lum.y = 640; }); await use(830, 600); check(await g_(() => window.__g.CHOICE.on && /Roast Boar/.test(window.__g.CHOICE.q)), 'the passage should ask to leave the roast'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-roast-${vp}.png`) });
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });

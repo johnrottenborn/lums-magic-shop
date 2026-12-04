@@ -164,7 +164,7 @@ const GF_UPD={
     if(GF.cut===4){GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;try{sfxCrumble(.3);}catch(e){}}}}};
 
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
-function gfSmashStart(){GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:745,y:440};}
+function gfSmashStart(){GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
 function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
   if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
   if(GF.s1&&!GF.s4){const dx=640-lum.x,dy=690-lum.y,L=Math.hypot(dx,dy);if(L>4){lum.x+=dx/L*Math.min(L,160*dt);lum.y+=dy/L*Math.min(L,160*dt);}}
@@ -172,12 +172,12 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   if(t>1.8&&!GF.s2){GF.s2=1;shake=10;try{sfxRumble(.5,.6);}catch(e){}}
   if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDemonRoar(1);}catch(e){}}
   if(t>3.8&&!GF.s4){GF.s4=1;shake=24;try{sfxRumble(.9,1);sfxCrumble(1);}catch(e){}C3.gf_smash=1;GF.smA=1;
-    for(let i=0;i<14;i++)GF.fly.push({x:775+rnd(-80,80),y:430,z:rnd(40,160),vx:rnd(-260,260),vy:rnd(40,200),vz:rnd(120,320),rot:0,rock:1,s:rnd(16,30)});
-    GF.dr={x:775,y:430,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='patrol';g.deep=0;g.alert=.8;}}
+    for(let i=0;i<14;i++)GF.fly.push({x:760+rnd(-110,110),y:452,z:rnd(40,160),vx:rnd(-260,260),vy:rnd(40,200),vz:rnd(120,320),rot:0,rock:1,s:rnd(16,30)});
+    GF.dr={x:760,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='patrol';g.deep=0;g.alert=.8;}}
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
   GF.smA=Math.max(0,GF.smA-dt*1.2);
   if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{gfLeave(GF.gobos,640,768);});}
-  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,745,446,50*RD_SLOW,dt);if(Math.hypot(d.x-745,d.y-446)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
+  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,50*RD_SLOW,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
   if(GF.s6&&t-GF.et>1.4&&d){d.face=-1;d.mv=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}
   if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];
     talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
@@ -199,10 +199,10 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===46){D(30,482,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1272,560,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
     P(432,560,()=>C3.gf_bridge||GF.cut?-1:70,()=>askChoice('Untie the rope?',[['Yes',gfBridgeStart],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>true;}
   if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
-    P(745,432,()=>C3.gf_smash?-1:70,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A passage, barred from the other side. Something huge is stomping around back there…)"]]);return;}askChoice('Leave the Roast Boar here?',[['Yes',()=>{gfUseUp('gfroast');gfSmashStart();}],['No',()=>{}]]);});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_smash&&BAG.includes('gfroast');
-    P(780,430,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
+    P(830,600,()=>C3.gf_smash?-1:80,()=>{if(!BAG.includes('gfroast')){talk([['Lum',"(A big metal dish. Something huge is stomping around behind that wall…)"]]);return;}askChoice('Place the Roast Boar on the dish?',[['Yes',()=>{gfUseUp('gfroast');gfSmashStart();}],['No',()=>{}]]);});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_smash&&BAG.includes('gfroast');
+    P(760,440,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
     P(1100,560,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
-  if(r===48){D(240,690,70,()=>dunGo(47,780,445,1));P(745,455,()=>C3.gf_forge?55:-1,()=>dunGo(49,1080,735,1),1);P(950,444,()=>C3.gf_forge?60:-1,()=>dunGo(52,1000,735,1),1);P(1210,494,()=>C3.gf_forge?60:-1,()=>dunGo(50,640,740,1),1);
+  if(r===48){D(240,690,70,()=>dunGo(47,760,462,1));P(745,455,()=>C3.gf_forge?55:-1,()=>dunGo(49,1080,735,1),1);P(950,444,()=>C3.gf_forge?60:-1,()=>dunGo(52,1000,735,1),1);P(1210,494,()=>C3.gf_forge?60:-1,()=>dunGo(50,640,740,1),1);
     P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;});
     P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
       if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
