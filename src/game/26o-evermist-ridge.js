@@ -101,7 +101,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   /* the cracked opening in the mountain where the fortress comes out (the designer's mock-up, er_cave), drawn over the rock face behind the ledge */
   P.push({t:'er',k:'cave',x:X(ER_IN.x),y:Y(erLedgeY(ER_IN.x,1)-ER_PR+4),w:250});
   /* tall grass all over the top of the ridge, from the cave to near the first pass behind the falls */
-  for(let i=0;i<120;i++){const lx=10+ERH_(i,61)*(ER_GRASS_END+40),c=erLedgeY(Math.max(40,lx),1),ly=c+(ERH_(i,62)-.5)*2*(ER_PR+8);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
+  for(let i=0;i<340;i++){const lx=10+ERH_(i,61)*(ER_GRASS_END+40),c=erLedgeY(Math.max(40,lx),1),ly=c+(ERH_(i,62)-.5)*2*(ER_PR+8);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}}   /* the falls: in front of anyone on the ledges behind them */
 function drawERProp(o,alpha){if(o.k==='fall'){drawERFall(o);return;}
   if(o.k==='tuft'){drawTuft(o);return;}
@@ -138,7 +138,7 @@ function drawERGround(x0,y0,x1,y1){if(x1<ERX-300)return;if(!ERPATH)ERPATH=buildP
   /* the top of the ridge is all grass, from the cave to near the first pass behind the falls, where the dirt path begins */
   if(x0<ERX+ER_GRASS_END+120&&y0<ERY+700){if(!ER_GRASSP)ER_GRASSP=[[ERX-320,ER_PTS[0][1]],...ER_PTS.slice(0,ER_PTS.findIndex(([x])=>x>ERX+ER_GRASS_END+140))];
     const fx0=ERX+ER_GRASS_END-140,fx1=ERX+ER_GRASS_END+120;
-    for(const [off,la] of [[ER_PR+44,.3],[ER_PR+32,.45],[ER_PR+20,.7],[ER_PR+6,1]]){ctx.save();erRibbon(ER_GRASSP,off);ctx.clip();   /* soft edges: wider, fainter layers under the full one */
+    for(const [off,la] of [[ER_PR+40,1]]){   /* one solid layer: stacked see-through layers showed their edges as curved bands */ctx.save();erRibbon(ER_GRASSP,off);ctx.clip();   /* soft edges: wider, fainter layers under the full one */
       for(let gx=Math.max(x0,ERX-300);gx<Math.min(x1,fx1);gx+=20){const a=gx<fx0?1:Math.max(0,1-(gx-fx0)/(fx1-fx0));if(a<=0)break;ctx.save();ctx.globalAlpha=a*la;ctx.beginPath();ctx.rect(gx,ERY+250,20.5,400);ctx.clip();drawGround(gx,ERY+250,gx+21,ERY+650);ctx.restore();}
       ctx.restore();}}
   /* the river (the designer's stony-stream water) and the pond (open water) */
