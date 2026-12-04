@@ -16,7 +16,7 @@ const ER_CTRL=[[40,470],[700,480],[1400,500],[2100,525],[2550,560],[2800,625],[2
 const ER_P3I=15;   /* where the last stretch (down through the forest) begins in ER_CTRL */
 const ER_PTS=splinePts(ER_CTRL.map(([x,y])=>[x+ERX,y+ERY]),18);let ERPATH=null;
 const ER_GRASS_END=1220;let ER_GRASSP=null;   /* the grass runs to here along ledge 1; the dirt path starts beyond it */
-const ER_IN={x:170,y:452},ER_OUT={x:2970,y:3300};   /* the door back into the fortress; the way on (still to come) */
+const ER_IN={x:250,y:452},ER_OUT={x:2970,y:3300};   /* the door back into the fortress; the way on (still to come) */
 const ER_FALL={x:1500,w:170},ER_LAKE={x:1520,y:1560,rx:300,ry:150},ER_RW=46;   /* the falls, the pond under them, half the river's width */
 const ER_RIVL=[[1760,1585],[2100,1680],[2450,1790],[2800,1880],[3150,1960],[3500,2020]];
 const ER_RIV=splinePts(ER_RIVL.map(([x,y])=>[x+ERX,y+ERY]),18);
@@ -50,7 +50,8 @@ const erNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of ER_TRUNKS)b=Math.min(b
 const ER_FORAGE=[[900,1720,6],[1300,1880,0],[1700,2000,4],[2150,2150,6],[2700,2250,0],[2250,3150,4],[2700,2900,6],[1900,2800,0]]
   .map(([x,y,k])=>({x:x+ERX,y:y+ERY,k,id:FORAGE_MAP[k],n:2,picked:0}));
 for(const f of ER_FORAGE){let best=null;for(let r=0;r<360&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-ERX,ly=y-ERY;if(!erOpen(lx,ly)||erPathD(x,y)<120||erNearTree(lx,ly)<70||erInLake(lx,ly,60)||ER_FISH.some(q=>Math.hypot(q.x-lx,q.y-ly)<120))continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
-function erFree(x,y){const lx=x-ERX,ly=y-ERY;if(lx<20||lx>ERW-20||ly<380||ly>ERH-30)return false;
+function erFree(x,y){const lx=x-ERX,ly=y-ERY;if(ly<760&&lx<175)return false;   /* the rock wall on the left of the top ledge */
+  if(lx<20||lx>ERW-20||ly<380||ly>ERH-30)return false;
   if(erPathD(x,y)<ER_PR)return true;   /* the path, all the way down */
   if(!erOpen(lx,ly))return false;
   for(const [tx,ty] of ER_TRUNKS)if(Math.abs(lx-tx)<44&&ly-ty<18&&ty-ly<26)return false;
@@ -62,7 +63,7 @@ const ER_ROCKS=['crockspire','crockheap','crockpile','crockegg'],ER_PINES=[['htw
 const erNearFall=lx=>Math.abs(lx-ER_FALL.x)<ER_FALL.w/2+150;
 function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   /* the mountain above ledge 1 */
-  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-54),dy:40,noSh:1,w:1180,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* sorted a little higher (dy) so the grass band over its foot is drawn after it; no foot shadow on the grass */
+  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-14),noSh:1,w:1180,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* drawn over the grass band so its own ragged foot edges the grass; no foot shadow on the grass */
   /* the rock face between the ledges, sized so it never reaches up over ledge 1; it stops either side of the falls */
   const face=(x,top,base,k)=>{let b=base,r=0;while(b-top>80&&r<4){const h=Math.min(300,b-top),w=h*940/400;P.push({t:'mt',img:'worldbind_cliff',x:X(x+(ERH_(x,k+r)-.5)*60),y:Y(b),w,flip:ERH_(x,k+r+9)<.5,solid:1});b-=h*.78;r++;}};   /* stacked rows of rock face fill the drop from one level to the next */
   for(let x=80;x<2700;x+=230){if(erNearFall(x))continue;face(x,erLedgeY(x,1)+ER_PR+16,erLedgeY(x,2)-ER_PR-8,1);}
@@ -100,11 +101,14 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   P.push({t:'er',k:'fall',x:X(ER_FALL.x),y:Y(ER_LAKE.y-ER_LAKE.ry+20),w:420,solid:1});
   /* the cracked opening in the mountain where the fortress comes out (the designer's mock-up, er_cave), drawn over the rock face behind the ledge */
   /* a band of grass laid over the foot of the mountain, so the rock's soft lower edge doesn't show as curved dark patches on the grass */
-  for(let x=-300;x<ER_GRASS_END+140;x+=40)P.push({t:'er',k:'gband',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-12),w:40});   /* after the mountain (ER_PR+14 above the ledge), before the cave */
+  for(let x=-300;x<ER_GRASS_END+140;x+=40)P.push({t:'er',k:'gband',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-50),w:40});   /* before the mountain, so the rock's ragged foot lies over the grass */
   /* the cracked opening in the mountain where the fortress comes out (the designer's mock-up, er_cave): it stands behind everyone on the ledge */
+  /* a craggy wall closing the ridge on the left: grey rock spires stacked from the cliff top down to the drop */
+  for(const [lx,dly,w,img,f] of [[-40,-430,400,'crockspire',0],[20,-360,360,'crockheap',1],[-40,-330,380,'crockspire',0],[30,-250,330,'crockheap',1],[-30,-160,360,'crockspire',1],[40,-80,300,'crockspire',0],[-20,-10,330,'crockheap',0],[30,60,280,'crockpile',1],[-50,110,320,'crockspire',1]])
+    P.push({t:'mt',img,x:X(lx),y:Y(erLedgeY(40,1)-ER_PR-9+dly*.001),dy:dly+ER_PR+9,w,flip:!!f,tint:1,noSh:1,solid:1});   /* all sorted just after the mountain face (dy draws each at its own height) */
   P.push({t:'er',k:'cave',x:X(ER_IN.x),y:Y(erLedgeY(ER_IN.x,1)-ER_PR-8),w:250});
   /* tall grass all over the top of the ridge, from the cave to near the first pass behind the falls */
-  for(let i=0;i<460;i++){const lx=10+ERH_(i,61)*(ER_GRASS_END+40),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
+  for(let i=0;i<460;i++){const lx=190+ERH_(i,61)*(ER_GRASS_END-140),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}}   /* the falls: in front of anyone on the ledges behind them */
 /* the grass laid over the foot of the mountain, baked once into a canvas: a feathered top edge into the rock, following the ledge,
    and a soft fade on the right where the dirt path takes over; drawn in 40-wide slices (gband props) so each slice sorts with the
@@ -114,7 +118,7 @@ function erGrassBand(){if(ERGB)return ERGB;const g=IMG.ground;if(!ready(g))retur
   const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d'),tw=g.naturalWidth*GS,th=g.naturalHeight*GS;
   for(let ty=Math.floor(y0/th)*th;ty<y0+H;ty+=th)for(let tx=Math.floor(x0/tw)*tw;tx<x1;tx+=tw)q.drawImage(g,tx-x0,ty-y0,tw+.6,th+.6);
   q.globalCompositeOperation='destination-in';const fade=ERX+ER_GRASS_END-140;
-  for(let x=0;x<W;x+=4){const wx=x0+x,top=ERY+erLedgeY(Math.max(40,wx-ERX),1)-ER_PR-48-y0,ra=Math.max(0,Math.min(1,(fade-wx)/200)),gr=q.createLinearGradient(0,top,0,top+40);
+  for(let x=0;x<W;x+=4){const wx=x0+x,top=ERY+erLedgeY(Math.max(40,wx-ERX),1)-ER_PR-48-y0+Math.round(12*Math.sin(wx*.011)+8*Math.sin(wx*.037+1.3)+5*Math.sin(wx*.09+.4)),   /* a ragged edge, not a straight line */ra=Math.max(0,Math.min(1,(fade-wx)/200)),gr=q.createLinearGradient(0,top,0,top+40);
     gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${ra})`);q.fillStyle=gr;q.fillRect(x,0,4,top+40);q.fillStyle=`rgba(0,0,0,${ra})`;q.fillRect(x,top+40,4,H);}
   return ERGB={c,x:x0,y:y0};}
 function drawERProp(o,alpha){if(o.k==='fall'){drawERFall(o);return;}

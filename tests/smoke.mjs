@@ -1775,7 +1775,7 @@ const CASES = {
     check(await g_(() => { const g = window.__g, L = g.ER_LAKE; return !g.erFree(g.ERX + L.x, g.ERY + L.y) && !g.erFree(g.ERX + 2450, g.ERY + 1790); }), 'the pond and the river should not be wadeable');
     await at(1500, 0, null, 10); await g_(() => { const g = window.__g; g.lum.y = g.ERY + g.erLedgeY(1500, 1); g.cam.y = g.lum.y + 200; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `er-falls1-${vp}.png`) });
     await at(1150, 495, 'grass-end');
-    await at(170, 400, 'cave-front'); check(await g_(() => { const g = window.__g; return !g.erFree(g.ERX + 170, g.ERY + g.erLedgeY(170, 1) - 80); }), 'no one should walk into the cave mouth');
+    await at(250, 420, 'cave-front'); check(await g_(() => { const g = window.__g; return !g.erFree(g.ERX + 250, g.ERY + g.erLedgeY(250, 1) - 80) && !g.erFree(g.ERX + 120, g.ERY + g.erLedgeY(120, 1)); }), 'no one should walk into the cave mouth or the rock wall on the left');
     await at(2880, 780, 'turn');
     await g_(() => { const g = window.__g; g.lum.x = g.ERX + 1500; g.lum.y = g.ERY + g.erLedgeY(1500, 2); g.cam.x = g.lum.x; g.cam.y = g.lum.y + 150; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `er-falls2-${vp}.png`) });
     await at(400, 1480, 'leftturn');
@@ -1783,7 +1783,7 @@ const CASES = {
     await at(2300, 2500, 'forest');
     await at(2900, 3260, 'exit', 500);
     check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the way on should show in the bottom-right corner');
-    await at(130, 480, null, 500); check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door back into the fortress should show at the top-left');
+    await at(290, 480, null, 500); check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door back into the fortress should show at the top-left');
   },
   async 'snoozecaps'(p) {
     // Chapter 3: the Snoozecaps for the kitchen stew are picked by the pool under the falls on the Mountainside Trail
