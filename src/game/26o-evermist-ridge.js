@@ -62,7 +62,7 @@ const ER_ROCKS=['crockspire','crockheap','crockpile','crockegg'],ER_PINES=[['htw
 const erNearFall=lx=>Math.abs(lx-ER_FALL.x)<ER_FALL.w/2+150;
 function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   /* the mountain above ledge 1 */
-  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-14),w:1180,flip:(Math.round((x+300)/640))%2===1,solid:1});
+  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-54),dy:40,noSh:1,w:1180,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* sorted a little higher (dy) so the grass band over its foot is drawn after it; no foot shadow on the grass */
   /* the rock face between the ledges, sized so it never reaches up over ledge 1; it stops either side of the falls */
   const face=(x,top,base,k)=>{let b=base,r=0;while(b-top>80&&r<4){const h=Math.min(300,b-top),w=h*940/400;P.push({t:'mt',img:'worldbind_cliff',x:X(x+(ERH_(x,k+r)-.5)*60),y:Y(b),w,flip:ERH_(x,k+r+9)<.5,solid:1});b-=h*.78;r++;}};   /* stacked rows of rock face fill the drop from one level to the next */
   for(let x=80;x<2700;x+=230){if(erNearFall(x))continue;face(x,erLedgeY(x,1)+ER_PR+16,erLedgeY(x,2)-ER_PR-8,1);}
@@ -104,7 +104,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY;
   /* the cracked opening in the mountain where the fortress comes out (the designer's mock-up, er_cave): it stands behind everyone on the ledge */
   P.push({t:'er',k:'cave',x:X(ER_IN.x),y:Y(erLedgeY(ER_IN.x,1)-ER_PR-8),w:250});
   /* tall grass all over the top of the ridge, from the cave to near the first pass behind the falls */
-  for(let i=0;i<340;i++){const lx=10+ERH_(i,61)*(ER_GRASS_END+40),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
+  for(let i=0;i<460;i++){const lx=10+ERH_(i,61)*(ER_GRASS_END+40),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}}   /* the falls: in front of anyone on the ledges behind them */
 /* the grass laid over the foot of the mountain, baked once into a canvas: a feathered top edge into the rock, following the ledge,
    and a soft fade on the right where the dirt path takes over; drawn in 40-wide slices (gband props) so each slice sorts with the
