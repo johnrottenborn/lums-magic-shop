@@ -1617,12 +1617,13 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `barracks-${vp}.png`) });
     // the bridges hall (room 46): every way out still reachable round the tables, the crate, the shield, the rock column and the barrel
     await g_(() => { const g = window.__g; g.enterDun(46, 700, 620, 1); }); await wait(900);
-    const h = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['140,124']), q = [[140, 124]], D = [[480, 612, 70], [935, 482, 60], [1262, 545, 70]], hit = D.map(() => false);
+    const h = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['140,124']), q = [[140, 124]], D = [[30, 482, 70], [935, 482, 60], [1262, 545, 70], [432, 560, 70]], hit = D.map(() => false);
       while (q.length) { const [x, y] = q.shift(); D.forEach(([dx, dy, r], i) => { if (Math.hypot(x * S - dx, y * S - dy) < r) hit[i] = true; }); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + ax) + ',' + (y + ay); if (seen.has(k) || !F((x + ax) * S, (y + ay) * S)) continue; seen.add(k); q.push([x + ax, y + ay]); } }
       return { hit, rock: F(1100, 560), table: F(660, 575) }; });
     check(h.hit.every(Boolean) && !h.rock && !h.table, 'the bridges hall should keep off its furniture but reach every door: ' + JSON.stringify(h));
     await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 560; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `bridges-${vp}.png`) });
+    for (const [n, x, y] of [['top', 70, 490], ['steps', 230, 640], ['rope', 440, 596]]) { await g_(([x, y]) => { const g = window.__g; g.lum.x = x; g.lum.y = y; }, [x, y]); await wait(900); await p.screenshot({ path: path.join(SHOTS, `bridges-${n}-${vp}.png`) }); }
   },
   async 'dragon-dust'(p) {
     // the rock dragon prowling the forge (room 48) kicks up a brownish dust cloud round its feet as it walks
@@ -1941,8 +1942,15 @@ const CASES = {
     await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-noboar-${vp}.png`) });
     // bridges hall: untie the rope
-    await go(46); await use(548, 524);
-    check(await until(() => window.__g.C3.gf_bridge && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the archer should fall and both gobos flee');
+    await go(46); await g_(() => { const g = window.__g; g.lum.x = 440; g.lum.y = 596; }); await use(432, 560);
+    check(await g_(() => window.__g.CHOICE.on && /Untie the rope/.test(window.__g.CHOICE.q)), 'the rope should ask "Untie the rope?"');
+    await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); });
+    check(await until(() => window.__g.GF.ph === 1, 60), 'Lum should walk back to the front steps and the bridge should start to fall');
+    check(await g_(() => Math.hypot(window.__g.lum.x - 250, window.__g.lum.y - 600) < 8), 'Lum should be on the front steps');
+    await wait(1400); await p.screenshot({ path: path.join(SHOTS, `gf-bridge-fall-${vp}.png`) });
+    check(await until(() => window.__g.GF.ph === 2, 60), 'the animation should play through once');
+    await wait(3000); await p.screenshot({ path: path.join(SHOTS, `gf-bridge-after-${vp}.png`) }); await end();
+    check(await until(() => window.__g.C3.gf_bridge && !window.__g.GF.cut && !window.__g.GF.gobos.length && window.__g.C3.gfBodies46.length === 2), 'both gobos should lie dead in the rubble and the way on open');
     // dungeon: pebble into the cell, slam the door on the jailer
     await go(51);
     await g_(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; g.lum.aimx = 0; g.lum.aimy = -1; g.gfThrow(); }); await wait(300);
