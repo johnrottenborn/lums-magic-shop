@@ -77,8 +77,8 @@ function bwProps(P){const X=x=>x+BWX,Y=y=>y+BWY;let k=0;bwRuinY();
     if(!(turn>.12&&i%4===0)&&!(i%10===0&&BH_(i,21)<.35))continue;const off=BW_OFF+4+BH_(i,22)*8,x=ax+ox*off,y=ay+oy*off;if(bpathDist(x,y)<BW_OFF+6||x-BWX<20)continue;
     P.push({t:'tree',img:SB[Math.floor(BH_(i,23)*SB.length)],x,y:y+4,w:38+BH_(i,24)*26,flip:BH_(i,25)<.5,base:.9});}
   /* hydrangeas and the odd small evergreen lining the side path north off the east stretch */
-  for(let j=0,uy=BNORTH.y-70;uy>-220;uy-=92,j++)for(const sd of [-1,1]){const q=j*2+(sd>0)+300,r=BH_(q,41),x=X(BNORTH.x+sd*(112+BH_(q,42)*24)),y=Y(uy+(BH_(q,43)-.5)*30);
-    if(r<.78){const [img,w]=HY[Math.floor(BH_(q,44)*3)];P.push({t:'tree',img,x,y,w:w*(.5+BH_(q,45)*.2),flip:sd>0,base:.97});}
+  for(let j=0,uy=BNORTH.y-72;uy>-220;uy-=66,j++)for(const sd of [-1,1]){const q=j*2+(sd>0)+300,r=BH_(q,41),x=X(BNORTH.x+sd*(96+BH_(q,42)*18)),y=Y(uy+(BH_(q,43)-.5)*30);
+    if(r<.78){const [img,w]=HY[Math.floor(BH_(q,44)*3)];P.push({t:'tree',img,x,y,w:w*(.62+BH_(q,45)*.22),flip:sd>0,base:.97});}
     else{const [img,w]=HTREES[Math.floor(BH_(q,46)*HTREES.length)];P.push({t:'tree',img,x:x+sd*40,y,w:w*.6,flip:sd<0,base:.95});}}
   /* hydrangeas and the odd small evergreen lining both edges of the side path up to the grove, all the way off the top of the map */
   for(let j=0,uy=BENTRY.y-70;uy>-220;uy-=92,j++)for(const sd of [-1,1]){const r=BH_(j*2+(sd>0),41),x=X(BENTRY.x+sd*(112+BH_(j*2+(sd>0),42)*24)),y=Y(uy+(BH_(j*2+(sd>0),43)-.5)*30);
@@ -107,14 +107,13 @@ function drawBWGround(x0,y0,x1,y1){if(x1<BWX-300)return;if(!BPATHP)BPATHP=buildP
   if(!BNORTHP)BNORTHP=buildPath([[BWX+BNORTH.x,BWY+BNORTH.y+50],[BWX+BNORTH.x-6,BWY+BNORTH.y-BNORTH.len*.5],[BWX+BNORTH.x+8,BWY+BNORTH.y-BNORTH.len-260],[BWX+BNORTH.x-4,BWY-400]],100,7.3);drawPath(BNORTHP,x0,x1);
   drawPath(BPATHP,x0,x1);drawBWStream(x0,y0,x1,y1);}
 function drawBWStream(x0,y0,x1,y1){const lv=bwStream();if(!lv)return;const cx=BWX+BNORTH.x,top=BWY-420,py=BWY+BNORTH.y,lip=py+BW_OFF+4,sea=lip+300;if(cx<x0-200||cx>x1+200)return;
-  const spd=lv===2?260:110,hw=lv===2?40:34;ctx.save();
+  const spd=lv===2?260:110,hw=lv===2?84:76;   /* wider than the dirt path, so its banks run under the trees and hydrangeas lining it */ctx.save();
   /* the stream down the side path and across the coastal path */
   ctx.beginPath();for(let y=top;y<=lip;y+=24){const w=hw+Math.sin(y*.05+T*(lv===2?3:1.5))*3;ctx.lineTo(cx+Math.sin(y*.013)*6+w,y);}for(let y=lip;y>=top;y-=24){const w=hw+Math.sin(y*.05+1+T*(lv===2?3:1.5))*3;ctx.lineTo(cx+Math.sin(y*.013)*6-w,y);}ctx.closePath();
-  ctx.save();ctx.clip();const pat=waterPattern(ctx,'water_rocks',.55);if(pat){try{pat.setTransform(new DOMMatrix().translateSelf(0,(T*spd)%2000).scaleSelf(.55,.55));}catch(e){}ctx.fillStyle=pat;ctx.fillRect(cx-80,top,160,lip-top+4);}
+  ctx.save();ctx.clip();const pat=waterPattern(ctx,'water_rocks',.55);if(pat){try{pat.setTransform(new DOMMatrix().translateSelf(0,(T*spd)%2000).scaleSelf(.55,.55));}catch(e){}ctx.fillStyle=pat;ctx.fillRect(cx-hw-20,top,2*hw+40,lip-top+4);}
   ctx.strokeStyle='rgba(240,250,252,.55)';ctx.lineWidth=1.6;for(let i=0;i<(lv===2?26:12);i++){const q=(T*spd/600+hash(i,1,733))%1,y=top+q*(lip-top),x=cx+(hash(i,2,733)-.5)*hw*1.6;ctx.globalAlpha=.7*Math.sin(q*Math.PI);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(hash(i,3,733)-.5)*4,y+(lv===2?26:12));ctx.stroke();}ctx.restore();   /* streaks rushing downhill */
-  ctx.strokeStyle='rgba(40,32,22,.45)';ctx.lineWidth=2;ctx.stroke();
   /* white water where it pours over the edge of the cliff, falling into the sea */
-  const fw=hw+6;ctx.beginPath();ctx.moveTo(cx-fw,lip);ctx.lineTo(cx+fw,lip);ctx.quadraticCurveTo(cx+fw+8,(lip+sea)/2,cx+fw+16,sea);ctx.lineTo(cx-fw-16,sea);ctx.quadraticCurveTo(cx-fw-8,(lip+sea)/2,cx-fw,lip);ctx.closePath();
+  const fw=hw-4;ctx.beginPath();ctx.moveTo(cx-fw,lip);ctx.lineTo(cx+fw,lip);ctx.quadraticCurveTo(cx+fw+8,(lip+sea)/2,cx+fw+16,sea);ctx.lineTo(cx-fw-16,sea);ctx.quadraticCurveTo(cx-fw-8,(lip+sea)/2,cx-fw,lip);ctx.closePath();
   ctx.save();ctx.clip();const pf=waterPattern(ctx,'water_tile',.75);if(pf){try{pf.setTransform(new DOMMatrix().translateSelf(0,(T*spd*1.8)%2000).scaleSelf(.6,1.8));}catch(e){}ctx.fillStyle=pf;ctx.fillRect(cx-fw-20,lip,2*fw+40,sea-lip);}
   ctx.fillStyle='rgba(236,246,250,.28)';ctx.fillRect(cx-fw-20,lip,2*fw+40,sea-lip);ctx.strokeStyle='rgba(250,253,255,.7)';ctx.lineWidth=2;for(let i=0;i<(lv===2?16:8);i++){const q=(T*spd/240+hash(i,4,733))%1,x=cx+(hash(i,5,733)-.5)*2*fw,y=lip+q*(sea-lip);ctx.globalAlpha=Math.sin(q*Math.PI)*.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+30);ctx.stroke();}ctx.restore();
   ctx.fillStyle='rgba(250,253,255,.75)';for(let i=0;i<(lv===2?14:7);i++){const q=(T*(lv===2?.9:.5)+i/14)%1,r=(lv===2?14:9)+hash(i,6,733)*14;ctx.globalAlpha=(1-q)*.8;ctx.beginPath();ctx.ellipse(cx+(hash(i,7,733)-.5)*(fw*2+30),sea-q*18,r*(1+q),r*.42*(1+q),0,0,TAU);ctx.fill();}   /* foam where it hits the sea */
@@ -122,7 +121,7 @@ function drawBWStream(x0,y0,x1,y1){const lv=bwStream();if(!lv)return;const cx=BW
   ctx.restore();}
 /* walking up into the current: Lum stops and says so (once each time she tries) */
 function bwStreamCheck(){const lv=bwStream();if(!lv||!inBW()||SCENE!=='thorn')return;const dx=lum.x-BWX-BNORTH.x,dy=lum.y-BWY-BNORTH.y;
-  if(Math.abs(dx)<50&&dy<-40){if(!BWST.said&&!DLG.active&&!WEVENT.on&&!FADE.dir){BWST.said=1;lum.vx=lum.vy=0;say(lv===2?"The current is too strong.":"The current is still too strong.");}}else if(Math.abs(dx)>90||dy>-10)BWST.said=0;}
+  if(Math.abs(dx)<50&&dy<-40){if(!BWST.said&&!DLG.active&&!WEVENT.on&&!FADE.dir){BWST.said=1;lum.vx=lum.vy=0;say(lv===2?"The current is too strong…":"The current is still too strong…");}}else if(Math.abs(dx)>90||dy>-10)BWST.said=0;}
 /* the designer's cliff strip, laid slice by slice along the outer edge of the path (grass on the path side, surf on the sea side) */
 function drawBWCliff(x0,y0,x1,y1){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=300,k=BAND/im.naturalHeight,iw=im.naturalWidth,OFF=BW_OFF;let u=0;
   for(let i=0;i<BPATH_PTS.length-1;i++){const [ax,ay]=BPATH_PTS[i],[bx,by]=BPATH_PTS[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ox=-dy/L,oy=dx/L;   /* outward, toward the sea */
