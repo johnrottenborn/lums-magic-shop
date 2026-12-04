@@ -2051,6 +2051,15 @@ const CASES = {
     await g_(() => { const B = window.__g.BATTLE; B.foeI = 0; B.phase = 'foeLeap'; B.leapD = 9; B.t = 8.5; B.foes[0].tgt = B.heroes[0]; }); await wait(80);
     await p.screenshot({ path: path.join(SHOTS, `goblin-slash-${vp}.png`) });
   },
+  async 'bw-north'(p) {
+    // a side path runs north off the Coastal Breezeway's east stretch to a door (the new map is still to come)
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter2(); g.c2Skip(); g.WB10.st = 2; g.chPlaytestBreezeway(); }); await wait(1500);
+    await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; g.lum.x = x - 40; g.lum.y = y; g.cam.x = x; g.cam.y = y - 120; }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `bw-north-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwFree(x, y - 150) && g.bwFree(x, y - g.BNORTH.len + 10) && !g.bwFree(x + 120, y - 150); }), 'the side path north should be walkable, its sides not');
+    check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y - g.BNORTH.len; return g.THINTS().some(t => t.door && Math.hypot(t.x - x, t.y - y) < 5); }), 'a door should stand at the top of the side path');
+  },
   async 'foe-layout'(p) {
     // foes stand well back on the right; ranged gobos take the slots furthest away
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

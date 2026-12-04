@@ -7,10 +7,12 @@ const BWX=GROVEX+3000,BWY=500,BWW=4140,BWH=2880,BWT={t:99};
 const bp=a=>a.map(([x,y])=>[x*1.8,y*1.8]);
 const BPATH_L=bp([[-260,690],[20,690],[95,690],[300,700],[410,760],[435,950],[440,1180],[480,1360],[580,1430],[720,1410],[840,1290],[940,1150],[1010,1110],[1090,1130],[1200,1210],[1340,1300],[1500,1350],[1640,1350],[1730,1260],[1745,1080],[1700,920],[1600,760],[1500,600],[1480,500],[1550,455],[1750,455],[2000,460],[2330,440]]);
 const BPATH_CTRL=BPATH_L.map(([x,y])=>[x+BWX,y+BWY]);
-const BPATH_PTS=splinePts(BPATH_CTRL,16);let BPATHP=null,BSPURP=null;
+const BPATH_PTS=splinePts(BPATH_CTRL,16);let BPATHP=null,BSPURP=null,BNORTHP=null;
 /* the land: everything north of the path (the path itself runs along the cliff top) */
 const BLAND=[...BPATH_PTS.map(([x,y])=>[x-BWX,y-BWY]),[BWW+300,-300],[BPATH_L[0][0]-200,-300],[BPATH_L[0][0]-200,BPATH_L[0][1]]];
 const BENTRY={x:1010*1.8,y:1110*1.8},BEAST={x:BWW-60,y:0};
+/* a second side path north off the east stretch, to a new map (still to come) */
+const BNORTH={x:3390,y:0,len:300};BNORTH.y=(()=>{let b=null;for(const [x,y] of BPATH_PTS)if(y-BWY<1000&&(!b||Math.abs(x-BWX-BNORTH.x)<Math.abs(b[0]-BWX-BNORTH.x)))b=[x,y];return b[1]-BWY;})();
 BEAST.y=(()=>{let b=null;for(const [x,y] of BPATH_PTS)if(!b||Math.abs(x-BWX-BEAST.x)<Math.abs(b[0]-BWX-BEAST.x))b=[x,y];return b[1]-BWY;})();
 const BARCHES=[[135,250,false,'crown'],[375,250,true,'pillars'],[615,250,false,'left']],BARCH_X1=780;   /* x, width, flipped, how it has crumbled */
 /* the secret way to the old ruins: once Jak has shown Lum (C2.ruinWay), she can walk straight north through the first archway's opening to a sunken entrance hidden in the trees */
@@ -30,7 +32,8 @@ function drawRuinRubble(o){const im=IMG.ruins_arch;if(!ready(im))return;const [u
   ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle='rgba(20,30,15,.28)';ctx.beginPath();ctx.ellipse(0,0,o.w*.55,o.w*.16,0,0,TAU);ctx.fill();ctx.rotate(o.rot);if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,u0*iw,v0*ih,sw,sh,-sw*k/2,-sh*k*.8,sw*k,sh*k);ctx.restore();}
 const BW_OFF=66,BSPUR=300;   /* a short side path north from the hump up to the door back to Evergreen Grove */
 const bspurDist=(x,y)=>{const lx=x-BWX-BENTRY.x,ly=y-BWY;return Math.hypot(lx,ly<BENTRY.y-BSPUR?ly-(BENTRY.y-BSPUR):ly>BENTRY.y?ly-BENTRY.y:0);};
-const bwClear=(lx,ly,m)=>Math.abs(lx-BENTRY.x)<m&&ly<BENTRY.y+30;   /* nothing grows on the way up to the grove (trees and flowers line its edges) */   /* path centre to the top of the cliff strip */
+const bwClear=(lx,ly,m)=>Math.abs(lx-BENTRY.x)<m&&ly<BENTRY.y+30||Math.abs(lx-BNORTH.x)<m&&ly<BNORTH.y+30;
+const bnorthDist=(x,y)=>{const lx=x-BWX-BNORTH.x,ly=y-BWY,t=BNORTH.y-BNORTH.len;return Math.hypot(lx,ly<t?ly-t:ly>BNORTH.y?ly-BNORTH.y:0);};   /* nothing grows on the way up to the grove (trees and flowers line its edges) */   /* path centre to the top of the cliff strip */
 const inBW=()=>lum.x>BWX-300&&lum.x<BWX+5000;   /* (Breezevale Cove lies further east) */
 /* sharp bends in the path: the cliff strip fans out or folds there and leaves a seam, so a big rock formation covers each one */
 const BBENDS=[];{const P=BPATH_PTS,n=P.length,c=[];for(let i=10;i<n-10;i++){const [ax,ay]=P[i-10],[bx,by]=P[i],[cx,cy]=P[i+10];let t=Math.atan2(cy-by,cx-bx)-Math.atan2(by-ay,bx-ax);while(t>Math.PI)t-=TAU;while(t<-Math.PI)t+=TAU;if(Math.abs(t)>.38)c.push([Math.abs(t),i]);}
@@ -38,7 +41,7 @@ const BBENDS=[];{const P=BPATH_PTS,n=P.length,c=[];for(let i=10;i<n-10;i++){cons
 const BH_=(a,b)=>hash(a,b,5153);
 function bpathDist(x,y){let best=1e9;for(let i=0;i<BPATH_PTS.length-1;i++){const [ax,ay]=BPATH_PTS[i],[bx,by]=BPATH_PTS[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-ax-dx*t,y-ay-dy*t));}return best;}
 /* the path only, from the west edge of the view to the east edge */
-function bwFree(x,y){const lx=x-BWX;if(lx<24||lx>BWW-20)return false;return bpathDist(x,y)<78||bspurDist(x,y)<44||(typeof C2!=='undefined'&&C2.ruinWay&&Math.abs(lx-BRUIN.x)<26&&y-BWY>BRUIN.ey+8&&y-BWY<BRUIN.ay+40);}
+function bwFree(x,y){const lx=x-BWX;if(lx<24||lx>BWW-20)return false;return bpathDist(x,y)<78||bspurDist(x,y)<44||bnorthDist(x,y)<44||(typeof C2!=='undefined'&&C2.ruinWay&&Math.abs(lx-BRUIN.x)<26&&y-BWY>BRUIN.ey+8&&y-BWY<BRUIN.ay+40);}
 function bwRuinY(){if(BRUIN.ay)return;BRUIN.ay=Math.min(...BARCHES.map(([ax])=>{let y=BPATH_PTS.reduce((b,p)=>Math.abs(p[0]-BWX-ax)<Math.abs(b[0]-BWX-ax)?p:b)[1];while(bpathDist(BWX+ax,y)<88)y-=4;return y-BWY;}));BRUIN.ey=BRUIN.ay-560;}
 /* evergreens filling the land, hydrangeas along the path's north side, rocks along the path and sea stacks out in the water */
 function bwProps(P){const X=x=>x+BWX,Y=y=>y+BWY;let k=0;bwRuinY();
@@ -69,6 +72,10 @@ function bwProps(P){const X=x=>x+BWX,Y=y=>y+BWY;let k=0;bwRuinY();
   const SB=['crockegg','crockpile','crockheap'];for(let i=2;i<BPATH_PTS.length-3;i++){const [ax,ay]=BPATH_PTS[i],[bx,by]=BPATH_PTS[i+1],[cx,cy]=BPATH_PTS[i+2],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ox=-dy/L,oy=dx/L,turn=Math.abs(Math.atan2(dx*(cy-by)-dy*(cx-bx),dx*(cx-bx)+dy*(cy-by)));
     if(!(turn>.12&&i%4===0)&&!(i%10===0&&BH_(i,21)<.35))continue;const off=BW_OFF+4+BH_(i,22)*8,x=ax+ox*off,y=ay+oy*off;if(bpathDist(x,y)<BW_OFF+6||x-BWX<20)continue;
     P.push({t:'tree',img:SB[Math.floor(BH_(i,23)*SB.length)],x,y:y+4,w:38+BH_(i,24)*26,flip:BH_(i,25)<.5,base:.9});}
+  /* hydrangeas and the odd small evergreen lining the side path north off the east stretch */
+  for(let j=0,uy=BNORTH.y-70;uy>-220;uy-=92,j++)for(const sd of [-1,1]){const q=j*2+(sd>0)+300,r=BH_(q,41),x=X(BNORTH.x+sd*(112+BH_(q,42)*24)),y=Y(uy+(BH_(q,43)-.5)*30);
+    if(r<.78){const [img,w]=HY[Math.floor(BH_(q,44)*3)];P.push({t:'tree',img,x,y,w:w*(.5+BH_(q,45)*.2),flip:sd>0,base:.97});}
+    else{const [img,w]=HTREES[Math.floor(BH_(q,46)*HTREES.length)];P.push({t:'tree',img,x:x+sd*40,y,w:w*.6,flip:sd<0,base:.95});}}
   /* hydrangeas and the odd small evergreen lining both edges of the side path up to the grove, all the way off the top of the map */
   for(let j=0,uy=BENTRY.y-70;uy>-220;uy-=92,j++)for(const sd of [-1,1]){const r=BH_(j*2+(sd>0),41),x=X(BENTRY.x+sd*(112+BH_(j*2+(sd>0),42)*24)),y=Y(uy+(BH_(j*2+(sd>0),43)-.5)*30);
     if(r<.78){const [img,w]=HY[Math.floor(BH_(j*2+(sd>0),44)*3)];P.push({t:'tree',img,x,y,w:w*(.5+BH_(j*2+(sd>0),45)*.2),flip:sd>0,base:.97});}
@@ -93,6 +100,7 @@ function drawBWGround(x0,y0,x1,y1){if(x1<BWX-300)return;if(!BPATHP)BPATHP=buildP
   ctx.save();ctx.strokeStyle='#5d4a35';ctx.lineWidth=2*(BW_OFF+14);ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();BPATH_PTS.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.restore();   /* earth under the path and the cliff's soft top edge, so no sea shows through */
   drawBWCliff(x0,y0,x1,y1);
   if(!BSPURP)BSPURP=buildPath([[BWX+BENTRY.x,BWY+BENTRY.y+50],[BWX+BENTRY.x+6,BWY+BENTRY.y-BSPUR*.5],[BWX+BENTRY.x-8,BWY+BENTRY.y-BSPUR-260],[BWX+BENTRY.x+4,BWY-400]],100,7.1);drawPath(BSPURP,x0,x1);
+  if(!BNORTHP)BNORTHP=buildPath([[BWX+BNORTH.x,BWY+BNORTH.y+50],[BWX+BNORTH.x-6,BWY+BNORTH.y-BNORTH.len*.5],[BWX+BNORTH.x+8,BWY+BNORTH.y-BNORTH.len-260],[BWX+BNORTH.x-4,BWY-400]],100,7.3);drawPath(BNORTHP,x0,x1);
   drawPath(BPATHP,x0,x1);}
 /* the designer's cliff strip, laid slice by slice along the outer edge of the path (grass on the path side, surf on the sea side) */
 function drawBWCliff(x0,y0,x1,y1){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=300,k=BAND/im.naturalHeight,iw=im.naturalWidth,OFF=BW_OFF;let u=0;
@@ -107,6 +115,7 @@ function enterBreezeway(){SCENE='thorn';lum.x=BWX+BENTRY.x;lum.y=BWY+BENTRY.y-BS
 function drawBWTitle(){if(!inBW()||BWT.t>=4.5||SCENE!=='thorn')return;BWT.t+=1/60;const a=Math.min(1,BWT.t*1.5,(4.5-BWT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Coastal Breezeway',W/2,H*.3+10);ctx.restore();}
 /* the way back up to Evergreen Grove and the road on to Breezevale Cove (east; map still to come). The archways are scenery only */
+THINT.push({get x(){return BWX+BNORTH.x;},get y(){return BWY+BNORTH.y-BNORTH.len;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>say("(The way north is still to come.)")});   /* the new map, still to come */
 THINT.push({get x(){return BWX+BENTRY.x;},get y(){return BWY+BENTRY.y-BSPUR;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(()=>enterGrove(true))},
   {get x(){return BWX+BWW-70;},get y(){return BWY+BEAST.y;},get reach(){return inBW()?80:-1;},door:true,onInteract:()=>goScene(enterBreezevale)});
 /* the west end of the path leads out to the Ruins Overlook (room 24) and back */
@@ -116,7 +125,7 @@ function leaveOverlook(){SCENE='thorn';lum.x=BWX+150;lum.y=bwWestY();lum.face=1;
 /* the same foes as Evergreen Grove, out along the path */
 function addBWFoes(){if(CH>=3){for(let i=THFOES.length-1;i>=0;i--)if(THFOES[i].bw)THFOES.splice(i,1);return;}if(THFOES.some(g=>g.bw))return;   /* the coastal path is quiet in Chapter 3 */let id=5200;const dead=new Set(C1.thDead||[]),n=BPATH_PTS.length;
   for(const [f,kind,pack] of [[.07,'gwisp',1],[.16,'ffox',1],[.27,'nymph',1],[.36,'ffox',2],[.47,'gwisp',2],[.58,'ffox',1],[.67,'nymph',1],[.76,'gwisp',1],[.86,'ffox',2],[.94,'gwisp',1]]){
-    const [x,y]=BPATH_PTS[Math.floor(f*n)],myid=id++;if(dead.has(myid)||Math.hypot(x-BWX-BENTRY.x,y-BWY-BENTRY.y)<400)continue;
+    const [x,y]=BPATH_PTS[Math.floor(f*n)],myid=id++;if(dead.has(myid)||Math.hypot(x-BWX-BENTRY.x,y-BWY-BENTRY.y)<400||Math.hypot(x-BWX-BNORTH.x,y-BWY-BNORTH.y)<300)continue;
     THFOES.push({kind,bw:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}
 /* splashes where the sea meets the white surf at the foot of the cliff, and white seabirds (the prologue's bluebirds, whitened) */
 let BWSURF=null;const BWSPL=[],SEAB=[],SEAB_IMG={};
