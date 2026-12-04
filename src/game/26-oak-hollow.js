@@ -87,7 +87,7 @@ const DROOMS={
      fg:[{y:532,poly:[[425,440],[650,440],[650,580],[425,580]]}]},
   51:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[150,560],[262,600],[372,520],[382,442],[548,442],[555,500],[650,470],[820,470],[950,500],[1060,520],[1100,600],[1080,680],[960,768],[260,768],[180,680]],
      block:[{x:740,y:478,rx:38,ry:16}],
-     fg:[{y:505,poly:[[365,215],[470,215],[470,503],[365,503]]}]},
+     fg:[{y:505,poly:[[365,215],[470,215],[470,503],[365,503]]}],fgB:[]},   /* once the cell is shut, the jailer shows through its bars instead (drawCellShut) */
   52:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[300,520],[450,470],[600,462],[700,482],[960,474],[1050,468],[1100,520],[1150,560],[1265,620],[1265,768],[975,768],[955,712],[770,706],[745,768],[262,768],[252,690],[300,610]],   /* the designer's second painting: the feast table is gone, the middle of the hall is open */
      block:[{x0:290,y0:505,x1:415,y1:598},{x0:1060,y0:490,x1:1160,y1:560}],
      fg:[{y:768,poly:[[762,712],[860,700],[958,706],[975,768],[748,768]]}]},
@@ -261,7 +261,8 @@ function enterDun(room,x,y,face){DUN.entry=[room,x,y,face];if(typeof GF!=='undef
   const prevRoom=SCENE==='dun'?DUN.room:0;buildDFoes();SCENE='dun';DUN.room=room;if(room>=6)C1['seen'+room]=1;lum.x=x??560;lum.y=y??640;lum.face=face||1;lum.vx=lum.vy=0;lum.state='idle';WCAM.x=lum.x;WTITLE.t=(prevRoom>=11&&room>=11)||DROOMS[room].home||!DROOMS[room].name?99:0;   /* no empty title band for unnamed rooms */setupDun();   /* the area title shows once, on entering the Worldbind Passage, not between its rooms */
   if(room===1&&!C1.dunSeen){C1.dunSeen=1;setTimeout(()=>talk([['Lum',"Cosmic? …Cosmic!"]]),900);}
   if(room===5)DUN.eyes=EYES5.map(()=>({b:rnd(0,6),t:0}));}
-function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room+(DUN.room===47&&C3.gf_smash||DUN.room===45&&(C3.gf_roast||C3.gf_smash)?'b':'')];   /* the kitchen once the roast is off the spit */   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
+function dunVarB(){const r=DUN.room;return CH>=3&&(r===47&&C3.gf_smash||r===45&&(C3.gf_roast||C3.gf_smash)||r===46&&C3.gf_bridge||r===51&&C3.gf_dungeon);}   /* rooms whose painting changes once something happens there */
+function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+(isB?'b':'')];   /* 45 kitchen once the roast is off the spit, 46 bridges hall once its bridge is down, 47 barracks once the dragon has smashed its back wall, 51 dungeon once the jailer is locked in */   /* the kitchen once the roast is off the spit */   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07080c';ctx.fillRect(0,0,W,H);drawRoomZBack(im);
   const qk=DUN.room===20&&WB10.st?WB10.q:DUN.room>=15&&DUN.room<=20?WB5.q:[0,0];ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qk[0]),DPR*(qk[1]+roy));ctx.drawImage(im,0,0,1375,768);   /* room 5 trembles */
   if(DUN.room>=21&&DUN.room<=22&&HST.st<4&&ready(IMG['dun'+DUN.room+'_night']))ctx.drawImage(IMG['dun'+DUN.room+'_night'],0,0,1375,768);   /* night outside the cottage windows until Lum has slept */
@@ -289,7 +290,7 @@ function drawDun(){const R=DROOMS[DUN.room],im=IMG['dun'+DUN.room+(DUN.room===47
     if(DUN.room===20&&(WB10.chest||WB10.spark>0)){const cy=WB10.chest?WB10.chest.y:WB10.sy;L.push([cy,drawWB10Chest]);}
     if(DUN.room===18&&WB8.boss){const g=WB8.boss;L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,2,g)]);}
     if(DUN.room>=15&&DUN.room<=19)for(const g of [WB5.chaser,WB5.brown])if(g){L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,g.big,g)]);if(g.trio)for(const [tx,ty] of trioPos(g))L.push([ty,()=>drawDemonOW(tx,ty,g.face,g.a,g.mv,0)]);}
-    for(const F of (R.fg||[]))L.push([F.y,()=>{ctx.save();ctx.beginPath();F.poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* furniture that stands in front of whoever is behind it */
+    for(const F of ((isB&&R.fgB)||R.fg||[]))L.push([F.y,()=>{ctx.save();ctx.beginPath();F.poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* furniture that stands in front of whoever is behind it */
     if(DUN.room>=42&&DUN.room<=53)gfProps(L);   /* the gobo fortress: the dragon, gobos and rocks (26m) */
     if(DUN.room===37&&RL6.t>=0)L.push([RL6.y,drawRL6]);
     if(RUINS_ROOMS.includes(DUN.room))L.push([9994,drawRuinsAir]);   /* drips from the ceiling and haunted fog in every underground ruins room */

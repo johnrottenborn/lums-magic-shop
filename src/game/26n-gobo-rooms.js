@@ -35,7 +35,7 @@ const GFR={
   52:{key:'horn',entry:[1000,735],hides:[[350,628,34,18],[1220,700,45,20]],
     gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
 function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
-const GF_CELL={x0:383,x1:550,y0:430,y1:504};   /* the open cell in the dungeon */
+const GF_CELL={x0:383,x1:550,y0:430,y1:504},GF_CAGED={x:420,y:478};   /* the open cell in the dungeon; where the jailer stands once it is shut on him */   /* the open cell in the dungeon */
 const GOBO_MAP={garcher:['goblinarcher_map',240,206,'side','run',4,6],grock:['goblinrock_map',250,222,'side','run',4,6],goblin:['goblin',250,225,'walk','run',4,4]};
 const gfFree=()=>!DLG.active&&!MENU.open&&!FADE.dir&&!BATTLE.on&&!BATTLE.pending&&!WEVENT.on&&!CHOICE.on;
 const gfBridgeY=x=>250+28*Math.sin(Math.PI*clamp((x-520)/420,0,1));
@@ -50,7 +50,7 @@ function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.fa
     g.hx=g.x;g.hy=g.y;return g;});
   if(solved){if(R.asleep)for(const g of GF.gobos){g.st='sleep';g.deep=1;g.mv=0;}
     else if(R.trapped)for(const g of GF.gobos){g.st='trapped';g.mv=0;}
-    else if(R.caged)for(const g of GF.gobos){g.st='caged';g.x=465;g.y=470;g.mv=0;}
+    else if(R.caged)for(const g of GF.gobos){g.st='caged';g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;g.mv=0;}
     else GF.gobos=[];}
   if(r===44&&!C3.gf_nib)GF.nib={x:575,y:497,a:1,out:0};else GF.nib=null;
   if(r===48)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
@@ -213,9 +213,10 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(365,626,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
   if(r===51){D(300,762,80,()=>dunGo(46,1262,565,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
-      if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;try{sfxCrumble(.5);}catch(e){}shake=5;
+      if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;try{sfxCrumble(.5);}catch(e){}shake=5;
         talk([['Gobo',"Oi! Lemme out! LEMME OUT!"]],false,()=>giveItem('gfcellkey'));}
       else say("(An open cell door. If I could get someone inside…)");});
+    P(740,470,()=>GF.cut?-1:70,()=>say("(A heavy iron door, barred shut. No way through there.)"));   /* the designer's second painting: the back tunnel is now a barred door */
     P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
@@ -283,8 +284,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===47&&GF.smA>0)L.push([-9e3+1,()=>{const im=IMG.dun47;if(!ready(im))return;ctx.save();ctx.globalAlpha=GF.smA;ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* the old wall, fading as the dust settles */
   for(const g of GF.gobos){L.push([g.bridge?-8e3:g.y-80,()=>drawGoboSight(g)]);L.push([g.bridge?-7e3:g.y,()=>drawGobo(g)]);
     if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
-    if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellBars]);}
-  if(r===51&&C3.gf_dungeon&&!GF.gobos.length)L.push([GF_CELL.y1+4,drawCellBars]);
+    if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellShut]);}
   if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=GOBO_MAPH*k;drawNib(n.x,n.y,h,n.out?'run':'stand',n.a);
     if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
       for(const f of [-.3,-.02,.26]){ctx.beginPath();ctx.moveTo(n.x+h*f,n.y-h*1.05);ctx.lineTo(n.x+h*f,n.y+1);ctx.stroke();}ctx.restore();}}]);}
@@ -308,6 +308,8 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
   if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,GOBO_MAPH/2,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
+/* the designer's painting of the dungeon with both cells shut (dun51b): the jailer is drawn inside, then the cell door over him, half see-through, with its bars (dun51b_bars, cut from it) solid on top */
+function drawCellShut(){const im=IMG.dun51b,bars=IMG.dun51b_bars;if(!ready(im))return;ctx.save();ctx.beginPath();ctx.rect(360,262,122,246);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(im,0,0,1375,768);ctx.restore();if(ready(bars))ctx.drawImage(bars,355,200);}
 function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}
 function drawLadder(){const u=GF.lad,x0=1008,x1=1040,y0=190,y1=190+(478-190)*u;ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();

@@ -1952,11 +1952,12 @@ const CASES = {
     await wait(3000); await p.screenshot({ path: path.join(SHOTS, `gf-bridge-after-${vp}.png`) }); await end();
     check(await until(() => window.__g.C3.gf_bridge && !window.__g.GF.cut && !window.__g.GF.gobos.length && window.__g.C3.gfBodies46.length === 2), 'both gobos should lie dead in the rubble and the way on open');
     // dungeon: pebble into the cell, slam the door on the jailer
-    await go(51);
+    await go(51); await g_(() => { const g = window.__g; g.lum.x = 740; g.lum.y = 540; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `gf-dungeon-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; g.lum.aimx = 0; g.lum.aimy = -1; g.gfThrow(); }); await wait(300);
     await g_(() => { const g = window.__g; g.lum.x = 300; g.lum.y = 705; });
     check(await until(() => { const j = window.__g.GF.gobos[0]; return j && j.x < 520 && j.y < 500; }, 80), 'the jailer should go into the cell to look: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.tx, g.ty]).concat([window.__g.GF.rings.length, window.__g.lum.x, window.__g.lum.y]))));
     await g_(() => { const g = window.__g; g.lum.x = 525; g.lum.y = 560; }); await use(520, 524); await end();
+    await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-dungeon-shut-${vp}.png`) });
     check(await g_(() => window.__g.C3.gf_dungeon && window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in and drop the cell key');
     await use(272, 640); check(await g_(() => window.__g.BAG.includes('gfboots')), 'the Patchwork Boots should be in the empty cell');
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
