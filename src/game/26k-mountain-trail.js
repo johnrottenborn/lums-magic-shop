@@ -58,7 +58,7 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
   P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});}   /* the falls, in front of anyone on the ledge behind them */
 function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
-  ctx.save();ctx.globalAlpha=alpha??1;if(!o.noSh){ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-2,w*.42,w*.07,0,0,TAU);ctx.fill();}
+  ctx.save();if(o.erClip){const R=new Path2D();R.rect(ERX-2000,ERY-2000,ERW+6000,ERH+6000);R.addPath(erSeaPath());ctx.clip(R,'evenodd');}   /* rock faces on Evermist Ridge stop at the cliff edge over the sea */ctx.globalAlpha=alpha??1;if(!o.noSh){ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-2,w*.42,w*.07,0,0,TAU);ctx.fill();}
   ctx.translate(o.x,o.y+(o.dy||0));if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.97,w,h);ctx.restore();}
 /* the waterfall: the designer's water art, scrolling down, with white streaks, foam and spray */
 function drawMTFall(o){const top=MTY+MT_FALL.top,bot=o.y,w=o.w,x0=o.x-w/2;ctx.save();
