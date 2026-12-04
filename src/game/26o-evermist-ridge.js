@@ -29,7 +29,15 @@ let ERSEA=null,ERSEAP=null;
 function erSeaPoly(){if(ERSEA)return ERSEA;const C=[2620,780],D=ER_PR+16,out=[];let started=0;
   for(let i=1;i<ER_PTS.length-1;i++){const lx=ER_PTS[i][0]-ERX,ly=ER_PTS[i][1]-ERY;if(!started){if(lx<2400)continue;started=1;}else if(ly>800&&lx<2640)break;
     const a=ER_PTS[i-1],b=ER_PTS[i+1],dl=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=-(b[1]-a[1])/dl,ny=(b[0]-a[0])/dl;if(nx*(lx-C[0])+ny*(ly-C[1])<0){nx=-nx;ny=-ny;}out.push([lx+nx*D,ly+ny*D]);}
-  const e=out[out.length-1];ERSEA=[[2400,-700],[ERW+1000,-700],[ERW+1000,ER_SEAB],[2780,ER_SEAB],[e[0]+70,e[1]+230],...out.reverse(),[2400,out[out.length-1][1]]];return ERSEA;}
+  let ai=0;out.forEach((q,i)=>{if(q[0]>out[ai][0])ai=i;});const [ax,ay]=out[ai];ERSEAOUT=out;
+  /* under the path's tip the mountain drops into the sea: a cliff face whose right side falls straight from the tip, then flares out as it goes down (the designer's line) */
+  ERCLIFF=[[ax,ay],[ax+4,ay+70],[ax-6,ay+250],[ax+30,ay+400],[ax+110,ay+590],[ax+210,ay+790],[ax+280,ER_SEAB]];
+  ERUNDER=[...out.slice(ai),[out[out.length-1][0],ER_SEAB],...ERCLIFF.slice().reverse()];   /* the cliff face's whole area, below the path */
+  /* above ledge 1 the mountain ends in a slope down to the path's edge near the tip (the designer's line): sky past it */
+  let mi=0;out.forEach((q,i)=>{if(i<ai&&q[0]<=2830)mi=i;});
+  ERLIPI=mi;ERSEA=[[2530,-700],[ERW+1000,-700],[ERW+1000,ER_SEAB],...ERCLIFF.slice().reverse(),...out.slice(mi,ai).reverse(),[2700,330],[2600,100]];return ERSEA;}
+let ERLIPI=0,ERSEAOUT=null,ERCLIFF=null,ERUNDER=null;
+const erUnder=(lx,ly)=>{erSeaPoly();return inPoly(lx,ly,ERUNDER);};
 const erInSea=(lx,ly)=>inPoly(lx,ly,erSeaPoly());
 function erSeaPath(){if(!ERSEAP){ERSEAP=new Path2D();erSeaPoly().forEach(([x,y],i)=>i?ERSEAP.lineTo(ERX+x,ERY+y):ERSEAP.moveTo(ERX+x,ERY+y));ERSEAP.closePath();}return ERSEAP;}
 const erRivD=(x,y)=>{let b=1e9;for(let i=0;i<ER_RIV.length-1;i++)b=Math.min(b,segDist(x,y,ER_RIV[i],ER_RIV[i+1]));return b;};
@@ -72,7 +80,7 @@ const ER_SNOOZE=[[480,-30],[790,40],[1060,-20]];   /* Snoozecap patches on the g
 const erNearFall=lx=>Math.abs(lx-ER_FALL.x)<ER_FALL.w/2+150;
 function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   /* the mountain above ledge 1 */
-  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-14),noSh:1,w:1180,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* drawn over the grass band so its own ragged foot edges the grass; no foot shadow on the grass */
+  for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-14),noSh:1,w:1180,erClip:1,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* drawn over the grass band so its own ragged foot edges the grass; no foot shadow on the grass */
   /* the rock face between the ledges, sized so it never reaches up over ledge 1; it stops either side of the falls */
   const face=(x,top,base,k)=>{let b=base,r=0;while(b-top>80&&r<4){const h=Math.min(300,b-top),w=h*940/400;P.push({t:'mt',img:'worldbind_cliff',x:X(x+(ERH_(x,k+r)-.5)*60),y:Y(b),w,flip:ERH_(x,k+r+9)<.5,solid:1,erClip:1});b-=h*.78;r++;}};   /* stacked rows of rock face fill the drop from one level to the next */
   for(let x=80;x<2700;x+=230){if(erNearFall(x))continue;face(x,erLedgeY(x,1)+ER_PR+16,erLedgeY(x,2)-ER_PR-8,1);}
@@ -92,7 +100,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   for(let i=0;i<40;i++){const lx=40+ERH_(i,41)*1650,ly=1900+ERH_(i,42)*1600;if(ly<erP3Y(lx)+230)continue;P.push({t:'mt',img:ER_ROCKS[Math.floor(ERH_(i,43)*3)],x:X(lx),y:Y(ly),w:240+ERH_(i,44)*220,flip:ERH_(i,45)<.5,tint:1});}
   /* the cliff edge on the right, over the sea */
   /* a big rock standing out of the sea far below */
-  P.push({t:'er',k:'searock',x:X(3220),y:Y(1180),w:300});
+  P.push({t:'er',k:'searock',x:X(3330),y:Y(1150),w:300});
   /* little stones along the outer lip of the ledges */
   for(let i=0;i<ER_PTS.length;i+=4){const [x,y]=ER_PTS[i],ly=y-ERY;if(ly>1500)break;const a=ER_PTS[Math.max(0,i-1)],b=ER_PTS[Math.min(ER_PTS.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;if(ny<0){nx=-nx;ny=-ny;}
     if(ERH_(i,61)<.55)P.push({t:'mt',img:'crockegg',x:x+nx*(ER_PR+10),y:y+ny*(ER_PR+6),w:24+ERH_(i,62)*22,flip:ERH_(i,63)<.5,tint:1});}
@@ -129,7 +137,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   for(let i=0;i<460;i++){const lx=190+ERH_(i,61)*(ER_GRASS_END-140),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}
   /* nothing stands out over the sea: drop any rock, tree, bush or flower past the edge (the mountain and the rock faces are clipped instead) */
-  for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.img==='worldbind_cliff'||o.k==='searock'||o.k==='fall')continue;const lx=o.x-ERX,ly=o.y-ERY,r=o.t==='tree'?(o.w||200)*.3:o.w?o.w*.35:20;if(erInSea(lx,ly)||erInSea(lx+r,ly)||erInSea(lx-r,ly))P.splice(i,1);}}   /* the falls: in front of anyone on the ledges behind them */
+  for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.img==='worldbind_cliff'||o.k==='searock'||o.k==='fall')continue;const lx=o.x-ERX,ly=o.y-ERY,r=o.t==='tree'?(o.w||200)*.3:o.w?o.w*.35:20;if(erInSea(lx,ly)||erInSea(lx+r,ly)||erInSea(lx-r,ly)||erUnder(lx,ly))P.splice(i,1);}}   /* the falls: in front of anyone on the ledges behind them */
 /* the grass laid over the foot of the mountain, baked once into a canvas: a feathered top edge into the rock, following the ledge,
    and a soft fade on the right where the dirt path takes over; drawn in 40-wide slices (gband props) so each slice sorts with the
    mountain above it */
@@ -168,6 +176,13 @@ function drawERFall(o){const top=ERY-300,bot=o.y,w=ER_FALL.w,x0=o.x-w/2;ctx.save
 /* ground: grey stone high up fading to the forest floor, the sky and far sea past the cliff edge, the path, the pond and the river */
 function erRibbon(P,off){const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,[x,y]=P[i];L.push([x+nx*off,y+ny*off]);R.push([x-nx*off,y-ny*off]);}
   ctx.beginPath();ctx.moveTo(...L[0]);for(const p of L)ctx.lineTo(...p);for(let i=R.length-1;i>=0;i--)ctx.lineTo(...R[i]);ctx.closePath();}
+/* the mountain under the path's tip, falling away into the sea: rows of the rock face art clipped to its shape, hazier toward the bottom */
+function drawERCliff(){const im=IMG.worldbind_cliff;if(!ready(im))return;erSeaPoly();ctx.save();ctx.beginPath();ERUNDER.forEach(([x,y],i)=>i?ctx.lineTo(ERX+x,ERY+y):ctx.moveTo(ERX+x,ERY+y));ctx.closePath();ctx.clip();
+  const w=560,h=w*im.naturalHeight/im.naturalWidth,y0=ERSEAOUT[ERSEAOUT.length-1][1]-300;
+  for(let r=0,y=ER_SEAB+40;y>y0;y-=h*.62,r++)for(let x=2520+(r%2)*230;x<3500;x+=430){ctx.save();ctx.translate(ERX+x,ERY+y);if((r+Math.round(x/430))%2)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();}
+  const g=ctx.createLinearGradient(0,ERY+900,0,ERY+ER_SEAB);g.addColorStop(0,'rgba(214,222,226,0)');g.addColorStop(1,'rgba(214,222,226,.55)');ctx.fillStyle=g;ctx.fillRect(ERX+2400,ERY+800,1300,ER_SEAB-780);   /* it falls away into the haze */
+  ctx.restore();
+  ctx.save();ctx.strokeStyle='rgba(60,54,46,.45)';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ERCLIFF.forEach(([x,y],i)=>i?ctx.lineTo(ERX+x,ERY+y):ctx.moveTo(ERX+x,ERY+y));ctx.stroke();ctx.restore();}   /* its outline against the sea */
 function drawERGround(x0,y0,x1,y1){if(x1<ERX-300)return;if(!ERPATH)ERPATH=buildPath(ER_CTRL.map(([x,y])=>[x+ERX,y+ERY]),150,8.7);const gx=Math.max(x0,ERX-300);
   {ctx.save();ctx.globalCompositeOperation='multiply';const g=ctx.createLinearGradient(0,ERY+1350,0,ERY+1750);g.addColorStop(0,'rgb(176,172,160)');g.addColorStop(1,'rgb(255,255,255)');ctx.fillStyle=g;ctx.fillRect(gx,y0,x1-gx,y1-y0);ctx.restore();}   /* grey stone up on the mountain */
   {ctx.save();ctx.globalAlpha=.3;const g=ctx.createLinearGradient(0,ERY+1350,0,ERY+1750);g.addColorStop(0,'rgba(190,186,172,1)');g.addColorStop(1,'rgba(190,186,172,0)');ctx.fillStyle=g;ctx.fillRect(gx,y0,x1-gx,y1-y0);ctx.restore();}
@@ -180,9 +195,9 @@ function drawERGround(x0,y0,x1,y1){if(x1<ERX-300)return;if(!ERPATH)ERPATH=buildP
     ctx.globalAlpha=1;const fb=ctx.createLinearGradient(0,ERY+ER_SEAB-220,0,ERY+ER_SEAB);fb.addColorStop(0,'rgba(48,66,52,0)');fb.addColorStop(1,'rgba(48,66,52,.9)');ctx.fillStyle=fb;ctx.fillRect(ERX+2300,ERY+ER_SEAB-220,ERW+1000,230);   /* the treetops far below */
     ctx.restore();
 }   /* the cliff's lip */
+  if(x1>ERX+2500)drawERCliff();
   drawPath(ERPATH,x0,x1);
-  if(x1>ERX+2300){ctx.save();ctx.beginPath();ctx.rect(ERX+2300,ERY-800,ERW+1200,ER_SEAB+900);ctx.clip();const S=erSeaPoly();ctx.strokeStyle='rgba(74,64,52,.7)';ctx.lineWidth=6;ctx.lineJoin='round';ctx.beginPath();
-    for(let i=4;i<S.length-1;i++){const [x,y]=S[i];i>4?ctx.lineTo(ERX+x,ERY+y):ctx.moveTo(ERX+x,ERY+y);}ctx.stroke();ctx.restore();}   /* a dark rocky lip along the cliff's edge */
+  if(x1>ERX+2300){erSeaPoly();ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='rgba(74,64,52,.7)';ctx.lineWidth=6;ctx.beginPath();ERSEAOUT.forEach(([x,y],i)=>{if(i<ERLIPI)return;ctx.lineTo(ERX+x,ERY+y);});ctx.stroke();ctx.restore();}   /* a dark rocky lip along the path's edge round the tip */
   /* the top of the ridge is all grass, from the cave to near the first pass behind the falls, where the dirt path begins */
   if(x0<ERX+ER_GRASS_END+120&&y0<ERY+700){if(!ER_GRASSP)ER_GRASSP=[[ERX-320,ER_PTS[0][1]],...ER_PTS.slice(0,ER_PTS.findIndex(([x])=>x>ERX+ER_GRASS_END+140))];
     const fx0=ERX+ER_GRASS_END-140,fx1=ERX+ER_GRASS_END+120;
