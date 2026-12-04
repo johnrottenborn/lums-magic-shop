@@ -1993,11 +1993,11 @@ const CASES = {
     await wait(1500); await use(1000, 714); await end(); await wait(1900);
     check(await g_(() => ['gfkeys', 'gfmap', 'gfhammer'].every(id => window.__g.BAG.includes(id))), "the chief's key and the map should be on the map table");
     // armory: the net, then the cage
-    await go(49); await use(930, 522); await end();
+    await go(49); await use(945, 632); await end();
     check(await until(() => window.__g.C3.gf_armory), 'the net should trap the armory gobos');
     check(await g_(() => window.__g.GF.gobos.filter(g => g.st === 'trapped').length === 2), 'both armory gobos should be under the net: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.a, g.hide, g.look]))));
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-net-${vp}.png`) });
-    await use(1010, 586); await end(); check(await g_(() => window.__g.BAG.includes('gfsword')), 'the cage should hold a sword');
+    await use(1085, 578); await end(); check(await g_(() => window.__g.BAG.includes('gfsword')), 'the cage should hold a sword');
     // treasure: tip the gold, open the vault
     await go(50); await use(800, 540); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');

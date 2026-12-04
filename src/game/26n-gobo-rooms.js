@@ -7,7 +7,7 @@
    47 barracks: leave the roast by the barred back passage; the dragon smells it and smashes through the wall (dun47b), the gobos flee.
    48 forge: steal the smith's hammer while he studies the map; he storms off to find it. The chief's key ring is on the map table.
       The dragon prowls the back of the forge.
-   49 armory: pull the chain and the net drops over the two gobos at the workbench. The key ring opens the weapon cage (a sword).
+   49 armory: pull the chain and the net drops over the two gobos pacing under it. The key ring opens the weapon cage (a sword).
    50 treasure room: tip the sack of gold; the coins roll down the tunnel and the gobos chase them. The key ring opens the vault (a pouch).
    51 dungeon: throw a pebble into the open cell, and when the jailer goes to look, slam the door on him. He drops the cell key.
    52 throne room: blow the chief's war horn and the guards run off to answer it. If Winkl was freed, he drops the rope ladder: the way out.
@@ -27,7 +27,7 @@ const GFR={
   48:{key:'forge',entry:[300,700],hides:[[290,640,42,20],[650,745,42,18]],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
     gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
   49:{key:'armory',entry:[1080,735],hides:[[1240,700,50,22],[900,705,40,18]],trapped:1,
-    gobos:[{id:490,look:'goblin',beat:[575,705],y:478,sp:30},{id:491,look:'goblin',beat:[665,792],y:484,sp:34}]},
+    gobos:[{id:490,look:'goblin',beat:[575,705],y:546,sp:30},{id:491,look:'goblin',beat:[665,792],y:552,sp:34}]},   /* pacing under the hanging net */
   50:{key:'treasure',entry:[640,740],hides:[[425,645,40,18],[935,705,40,18]],
     gobos:[{id:500,look:'grock',beat:[520,860],y:612,sp:40},{id:501,look:'garcher',x:940,y:470,post:1,turn:4,face:-1}]},
   51:{key:'dungeon',entry:[330,735],hides:[[300,705,45,20],[1055,565,40,18],[870,520,40,16]],caged:1,
@@ -64,7 +64,7 @@ const GF_FIRST=()=>({
   46:[['Amroth',"(An archer up on the bridge, watching the floor. Keep out of its gaze.)"]],
   47:[['Lum',"(The barracks… some of them are asleep. Don't wake them.)"]],
   48:[['Alma',"(The dragon! It's in here too…)"],['Amroth',"(Stay well away from it.)"]],
-  49:[['Lum',"(The armory. Those two are busy at the workbench.)"]],
+  49:[['Lum',"(The armory. Two of them, pacing right under that net…)"]],
   50:[['Sariel',"(Treasure! Look at all that gold!)"],['Amroth',"(Quietly, Sariel.)"]],
   51:[['Lum',"(The dungeon… One of those cells is still open.)"]],
   52:[['Lum',"(The chief's hall. That ladder… daylight up there!)"]]});
@@ -154,7 +154,7 @@ const GF_UPD={
   47:(dt)=>{if(GF.cut===1)gfSmashStep(dt);},
   48:(dt)=>{if(GF.cut===1){GF.ct+=dt;const g=GF.gobos.find(g=>g.id===480);if(g){g.posts=null;g.post=0;g.beat=null;gfWalkTo(g,520,600,70,dt);}
       if(GF.ct>2&&!GF.c1){GF.c1=1;talk([['Gobo',"…Me hammer? Where's me hammer?!"],['Gobo',"Somebody's nicked me hammer! When I find 'em…!"]],false,()=>{gfLeave(GF.gobos,950,440);GF.cut=0;C3.gf_forge=1;});}}},
-  49:(dt)=>{if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<510){g.st='trapped';g.mv=0;}
+  49:(dt)=>{if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<575){g.st='trapped';g.mv=0;}
         talk([['Gobo',"Mmmph! Get it off!"],['Gobo',"I'm all tangled!"]],false,()=>{GF.cut=0;if(!GF.gobos.some(g=>g.st!=='trapped'))C3.gf_armory=1;});}}},
   50:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Gold! The gold's rolling away!"],['Gobo',"Mine! It's MINE!"]],false,()=>{gfLeave(GF.gobos,940,415);GF.cut=0;C3.gf_treasure=1;});}}},
   51:()=>{},
@@ -207,8 +207,8 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
       if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
-    P(930,522,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over the workbench… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
-    P(1010,586,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
+    P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
+    P(1085,578,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(800,540,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, right at the top of the slope… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:790+rnd(-14,14),y0:520,x1:930+rnd(-30,30),y1:405+rnd(-8,8),j:rnd(0,9)});
       if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
@@ -318,7 +318,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   L.push([-9e3,drawShadowPools]);
   if(r===47&&GF.smA>0)L.push([-9e3+1,()=>{const im=IMG.dun47;if(!ready(im))return;ctx.save();ctx.globalAlpha=GF.smA;ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* the old wall, fading as the dust settles */
   for(const g of GF.gobos){L.push([g.bridge?-8e3:g.y-80,()=>drawGoboSight(g)]);L.push([g.bridge?-7e3:g.y,()=>drawGobo(g)]);
-    if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<510))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
+    if(r===49&&(g.st==='trapped'||GF.net>0&&g.x>540&&g.x<820&&g.y<575))L.push([g.y+.5,()=>drawNet(g,g.st==='trapped'?1:Math.min(1,GF.net))]);
     if(r===51&&g.st==='caged')L.push([GF_CELL.y1+4,drawCellShut]);}
   if(GF.nib){const n=GF.nib;L.push([n.y,()=>{const k=goboK(n.x,n.y),h=NIB_H*k;drawNib(n.x,n.y,h,n.out?(n.wp>=2?'up':'run'):'stand',n.a,n.out?false:undefined);
     if(!n.out){ctx.save();ctx.globalAlpha=n.a;ctx.strokeStyle='rgba(30,24,18,.8)';ctx.lineCap='round';ctx.lineWidth=2.6;   /* he stands just inside the cell door: a few of its bars cross him */
