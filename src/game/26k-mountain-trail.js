@@ -56,8 +56,9 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
     for(const side of [-1,1]){let cx=0,cy=0;for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
       if(!cx)continue;const R=[['crockpile',92,0,0],['crockegg',54,-30*side,10],['crockegg',40,34,-8*side],['crockegg',26,-8,22],['crockegg',22,22,18],['crockegg',18,-40,-4]];
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
-  P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});}   /* the falls, in front of anyone on the ledge behind them */
-function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
+  P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});
+  mtSnoozeSpots().forEach((p,n)=>P.push({t:'mt',k:'snooze',n,p,x:X(p.x),y:Y(p.y+16)}));}   /* the Snoozecap patches sort by depth, so they stand in front of the rocks behind them */   /* the falls, in front of anyone on the ledge behind them */
+function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.k==='snooze'){drawMTSnooze1(o.p,o.n);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
   ctx.save();if(o.erClip){const R=new Path2D();R.rect(ERX-2000,ERY-2000,ERW+6000,ERH+6000);R.addPath(erSeaPath());ctx.clip(R,'evenodd');}   /* rock faces on Evermist Ridge stop at the cliff edge over the sea */ctx.globalAlpha=alpha??1;if(!o.noSh){ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-2,w*.42,w*.07,0,0,TAU);ctx.fill();}
   ctx.translate(o.x,o.y+(o.dy||0));if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.97,w,h);ctx.restore();}
 /* the waterfall: the designer's water art, scrolling down, with white streaks, foam and spray */
@@ -95,8 +96,9 @@ const MT_SNOOZE=[[520,700],[1180,700],[1760,700],[2380,720],[3060,835]].map(([x,
 /* a rock or tree standing in front of (lower than) a patch would be drawn over it */
 function mtSnoozeHid(x,y){for(const [cx,cy,rx] of MT_NSOLID){const half=rx>30?rx/.36*.5:70;if(cy>y-30&&Math.abs(x-cx)<half*.8+30)return true;}return false;}
 function mtSnoozeSpots(){if(MT_NSOLID.length)for(const p of MT_SNOOZE)if(!p.ok){p.ok=1;let best=null;for(let r=0;r<420&&!best;r+=10)for(let a=0;a<TAU;a+=TAU/20){const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.6;if(mtFree(MTX+x,MTY+y)&&mtFree(MTX+x-40,MTY+y+20)&&mtFree(MTX+x,MTY+y+30)&&!mtSnoozeHid(x,y)){best=[x,y];break;}}if(best)[p.x,p.y]=best;}return MT_SNOOZE;}
-function drawMTSnooze(){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_sleepy;if(!ready(im))return;
-  for(const [n,p] of mtSnoozeSpots().entries()){const X=MTX+p.x,Y=MTY+p.y;
+function drawMTSnooze(){}   /* now drawn with the props (drawMTSnooze1), sorted by depth */
+function drawMTSnooze1(p,n){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_sleepy;if(!ready(im))return;
+  {const X=MTX+p.x,Y=MTY+p.y;
     ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,X,Y-14,60,'200,230,190',.16+.05*Math.sin(T*1.6+n));ctx.restore();
     for(const [ox,oy,h,f] of [[-36,-6,56,0],[2,6,74,1],[40,-2,50,0],[-10,-20,42,1],[24,14,38,0]]){const b=1+Math.sin(T*1.3+ox+n)*.03;ctx.save();ctx.translate(X+ox,Y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}}}
 for(const p of MT_SNOOZE)THINT.push({get x(){return MTX+p.x;},get y(){return MTY+p.y;},get reach(){return inMT()&&CH>=3&&!C3.snooze?78:-1;},onInteract:()=>{C3.snooze=1;giveItem('gfjar');

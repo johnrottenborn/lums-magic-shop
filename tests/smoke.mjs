@@ -1797,6 +1797,7 @@ const CASES = {
     await wait(600); const spots = await g_(() => { const g = window.__g; return g.mtSnoozeSpots().map(p => [g.MTX + p.x, g.MTY + p.y]); });
     check(spots.length >= 4, 'there should be several Snoozecap patches along the north side of the trail');
     check(await g_(S => S.every(([x, y]) => window.__g.mtFree(x - 40, y + 20) || window.__g.mtFree(x, y + 30)), spots), 'every Snoozecap patch should be reachable');
+    for (let i = 0; i < spots.length; i++) { await g_(([x, y]) => { const g = window.__g; g.MTT.t = 99; g.DLG.active = false; g.lum.x = x - 120; g.lum.y = y + 60; g.cam.x = x; g.cam.y = y - 40; }, spots[i]); await wait(700); await p.screenshot({ path: path.join(SHOTS, `mt-snooze-spot${i}-${vp}.png`) }); }   // each patch stands in front of the rocks behind it
     const spot = spots[1];
     check(await g_(([x, y]) => window.__g.mtFree(x, y + 30) || window.__g.mtFree(x - 30, y) || window.__g.mtFree(x + 30, y), spot), 'the Snoozecap patch should be reachable');
     for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); }
