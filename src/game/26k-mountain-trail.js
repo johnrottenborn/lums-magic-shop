@@ -49,15 +49,15 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
   for(let i=0;i<90;i++){const lx=-100+MTH_(i,61)*(MT_POOL.x+200),ly=900+MTH_(i,62)*900,x=X(lx),y=Y(ly),s=mrivSide(x,y);if(s<MT_RW+50||s>520||Math.hypot(lx-MT_POOL.x,ly-MT_POOL.y)<480)continue;   /* the pool and falls stay in view */
     if(MTH_(i,63)<.35)P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,64)*4)],x,y,w:150+MTH_(i,65)*150,flip:MTH_(i,66)<.5,tint:1,solid:1});
     else{const [img,w]=MT_TREES[Math.floor(MTH_(i,67)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,68)*.3),flip:MTH_(i,69)<.5,base:.95});}}
-  for(let x=-400;x<MTW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(x>2700?MT_DOOR.y-10:420),w:1180,flip:(x/760|0)%2===1,solid:1});   /* the mountain face along the top; it closes in round the falls */
-  P.push({t:'mt',img:'worldbind_cliff',x:X(MT_POOL.x+620),y:Y(MT_POOL.y+260),w:1100,flip:true,solid:1});   /* and past them */
+  for(let x=-400;x<MTW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(x>2700?MT_DOOR.y-10:420),w:1180,flip:(x/760|0)%2===1,solid:1,mtOnly:x+590>MTW});   /* the mountain face along the top; it closes in round the falls */
+  P.push({t:'mt',img:'worldbind_cliff',x:X(MT_POOL.x+620),y:Y(MT_POOL.y+260),w:1100,flip:true,solid:1,mtOnly:1});   /* and past them */
   /* rocks and pebbles where the river's banks meet the pool's rim, so the corners read as a natural shore */
   {const Q=MT_POOL,inPool=(x,y,m)=>((x-MTX-Q.x)/(Q.rx+m))**2+((y-MTY-Q.y)/(Q.ry+m))**2<1;
     for(const side of [-1,1]){let cx=0,cy=0;for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
       if(!cx)continue;const R=[['crockpile',92,0,0],['crockegg',54,-30*side,10],['crockegg',40,34,-8*side],['crockegg',26,-8,22],['crockegg',22,22,18],['crockegg',18,-40,-4]];
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
   P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});}   /* the falls, in front of anyone on the ledge behind them */
-function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
+function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
   ctx.save();ctx.globalAlpha=alpha??1;ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-2,w*.42,w*.07,0,0,TAU);ctx.fill();
   ctx.translate(o.x,o.y);if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.97,w,h);ctx.restore();}
 /* the waterfall: the designer's water art, scrolling down, with white streaks, foam and spray */

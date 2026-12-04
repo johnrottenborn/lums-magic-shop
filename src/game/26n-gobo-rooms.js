@@ -222,8 +222,8 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
     P(560,538,()=>C3.gf_horn?-1:60,()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=2;GF.ct=9;}});});
     P(830,488,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
-    P(1022,484,70,()=>{if(!C3.gf_ladder){talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Nib said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]);return;}
-      if(!C3.gfOut){C3.gfOut=1;talk([['Nib',"Up you come! This way leads out the far side of the mountain."],['Lum',"Thank you, Nib!"],['Amroth',"We made it through the whole fortress without a fight… well, nearly."],['Lum',"(The way beyond the fortress is still to come.)"]],false,()=>hsGoal('Climb out of the gobo fortress'));}else say("(The way beyond the fortress is still to come.)");});}}
+    P(1022,484,()=>C3.gf_ladder?-1:70,()=>talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Nib said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]));
+    P(1022,484,()=>C3.gf_ladder?70:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the ladder and out: Evermist Ridge (26o), where Nib says goodbye */
 
 /* ---- Nib, the gobo prisoner ---- */
 /* Nib's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;

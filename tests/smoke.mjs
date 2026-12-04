@@ -1590,8 +1590,10 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `vf-river-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = g.VFX + g.VF_OUT.x - 60; g.lum.y = g.VFY + g.VF_OUT.y + 40; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `vf-meet-${vp}.png`) });
-    check(await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2560; g.lum.y = g.VFY + 1500; return g.THINT.some(d => d.door && d.reach > 0 && Math.hypot(d.x - g.lum.x, d.y - g.lum.y) < d.reach); }), 'anywhere along the east edge should offer the door on');
+    check(await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2560; g.lum.y = g.VFY + 1500; return !g.THINT.some(d => d.door && d.reach > 0 && Math.hypot(d.x - g.lum.x, d.y - g.lum.y) < d.reach); }), 'only the top-right corner of the east edge should offer the door on');
+    check(await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2560; g.lum.y = g.VFY + g.VF_OUT.y + 40; return g.THINT.some(d => d.door && d.reach > 0 && Math.hypot(d.x - g.lum.x, d.y - g.lum.y) < d.reach); }), 'the top-right corner should offer the door on');
     await g_(() => { const g = window.__g; g.VFT.t = 99; g.lum.x = g.VFX + 2250; g.lum.y = g.VFY + 520; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(1500); await p.screenshot({ path: path.join(SHOTS, `vf-pool-${vp}.png`) });
+    for (const [nm, lx, ly] of [['source', 900, 360], ['northwest', 180, 520], ['seams', 1950, 700]]) { await g_(([lx, ly]) => { const g = window.__g; g.lum.x = g.VFX + lx; g.lum.y = g.VFY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }, [lx, ly]); await wait(900); await p.screenshot({ path: path.join(SHOTS, `vf-${nm}-${vp}.png`) }); }
     await g_(() => { const g = window.__g; g.lum.x = g.VFX + 2540; g.lum.y = g.VFY + g.VF_OUT.y + 60; }); await wait(500);
     check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door on should show by the east edge');
     await g_(() => window.__g.NEAR.onInteract()); await wait(1600);
@@ -1747,6 +1749,39 @@ const CASES = {
     check(r.mt && r.tunnel, 'the Verdant music should play on the trail and in the tunnel: ' + JSON.stringify(r));
     check(r.gobo && r.steps > 0 && !r.err, 'fortress fights should use the gobo battle music: ' + JSON.stringify(r));
   },
+  async 'evermist-ridge'(p) {
+    // Chapter 3: out of the gobo fortress by the rope ladder onto Evermist Ridge; Nib says goodbye and runs off; the ledges, the falls (twice), the pond, the way down
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    const at = async (lx, ly, name, ms = 900) => { await g_(([lx, ly]) => { const g = window.__g; g.ERT.t = 99; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); }, [lx, ly]); await wait(ms); if (name) await p.screenshot({ path: path.join(SHOTS, `er-${name}-${vp}.png`) }); };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => window.__g.enterER(true)); await wait(1000);
+    check(await g_(() => { const g = window.__g; return g.inER() && g.erFree(g.lum.x, g.lum.y) && g.ERS.nib === 1; }), 'the ladder should come out at the top-left of Evermist Ridge with Nib');
+    await p.screenshot({ path: path.join(SHOTS, `er-arrive-${vp}.png`) });
+    for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
+    check(await g_(() => /break out/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'Nib should thank the party for helping him break out');
+    await p.screenshot({ path: path.join(SHOTS, `er-nib-${vp}.png`) }); await end(); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `er-nib-run-${vp}.png`) });
+    for (let i = 0; i < 30 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
+    await end(); check(await g_(() => window.__g.C3.erIn && window.__g.ERS.nib === 3 && !window.__g.WEVENT.on), 'Nib should run off and disappear');
+    // the whole path is walkable from the top door to the bottom-right door; the ledges are only the path
+    const reach = await g_(() => { const g = window.__g, S = 24, sx = Math.round((g.ERX + g.ER_IN.x + 60) / S), sy = Math.round((g.ERY + g.ER_IN.y) / S), tx = g.ERX + g.ER_OUT.x, ty = g.ERY + g.ER_OUT.y, seen = new Set([sx + ',' + sy]), q = [[sx, sy]]; let best = 1e9, n = 0;
+      while (q.length) { const [x, y] = q.shift(); n++; best = Math.min(best, Math.hypot(x * S - tx, y * S - ty)); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.erFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } } return [best, n]; });
+    check(reach[0] < 80, 'the path should lead all the way down to the bottom-right door: ' + reach);
+    check(await g_(() => { const g = window.__g; return !g.erFree(g.ERX + 1000, g.ERY + g.erLedgeY(1000, 1) + 140) && !g.erFree(g.ERX + 1000, g.ERY + g.erLedgeY(1000, 1) - 120) && g.erFree(g.ERX + 1000, g.ERY + g.erLedgeY(1000, 1)); }), 'up on the ledge the party should keep to the path');
+    check(await g_(() => window.__g.THFOES.filter(f => f.er).length >= 6 && window.__g.THFOES.filter(f => f.er).every(f => f.hy - window.__g.ERY > 1600)), 'foes should roam only the lower ground');
+    check(await g_(() => { const g = window.__g, L = g.ER_LAKE; return !g.erFree(g.ERX + L.x, g.ERY + L.y) && !g.erFree(g.ERX + 2450, g.ERY + 1790); }), 'the pond and the river should not be wadeable');
+    await at(1500, 0, null, 10); await g_(() => { const g = window.__g; g.lum.y = g.ERY + g.erLedgeY(1500, 1); g.cam.y = g.lum.y + 200; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `er-falls1-${vp}.png`) });
+    await at(2880, 780, 'turn');
+    await g_(() => { const g = window.__g; g.lum.x = g.ERX + 1500; g.lum.y = g.ERY + g.erLedgeY(1500, 2); g.cam.x = g.lum.x; g.cam.y = g.lum.y + 150; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `er-falls2-${vp}.png`) });
+    await at(400, 1480, 'leftturn');
+    await at(1520, 1800, 'pond');
+    await at(2300, 2500, 'forest');
+    await at(2900, 3260, 'exit', 500);
+    check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the way on should show in the bottom-right corner');
+    await at(130, 480, null, 500); check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the door back into the fortress should show at the top-left');
+  },
   async 'mountain-trail'(p) {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
@@ -1769,7 +1804,7 @@ const CASES = {
     check(await g_(() => window.__g.inMT() && window.__g.mtFree(window.__g.lum.x, window.__g.lum.y)), 'the east door should lead to the Mountainside Trail');
     for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
     const intro = await g_(() => { const g = window.__g; return (g.DLG.active ? g.DLG.lines.map(l => l[1]).join(' ') : 'none') + ' / ' + JSON.stringify({ t: g.C3.mtIn, scene: g.SCENE, x: g.lum.x - g.MTX, b: g.BATTLE.on, w: g.WEVX.on, f: g.FADEX.dir, mt: g.MTT.t, m: g.MENU.open, ch: g.CH, pend: g.BATTLE.pending }); });
-    check(/harbor/.test(intro), 'Amroth should say the trail follows the river to the harbor: ' + intro);
+    check(/harbor/i.test(intro), 'Amroth should say the trail follows the river to the harbor: ' + intro);
     await p.screenshot({ path: path.join(SHOTS, `mt-start-${vp}.png`) }); await end(); await p.keyboard.down('ArrowRight'); await wait(1600); await p.keyboard.up('ArrowRight'); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `mt-party-${vp}.png`) });
     // the whole valley can be walked from the way in to the ledge behind the falls
@@ -1840,7 +1875,7 @@ const CASES = {
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     const go = async (r) => { await g_(r => { const g = window.__g, [x, y] = g.GFR[r].entry; g.enterDun(r, x, y, 1); }, r); await wait(1400); await end(); await wait(300); };
-    const use = async (x, y) => { await g_(([x, y]) => { const g = window.__g, d = g.DUNINT.find(d => d.x === x && d.y === y); if (!d) throw new Error('no spot ' + x + ',' + y); d.onInteract(); }, [x, y]); await wait(400); };
+    const use = async (x, y) => { await g_(([x, y]) => { const g = window.__g, d = g.DUNINT.find(d => d.x === x && d.y === y && d.reach > 0) || g.DUNINT.find(d => d.x === x && d.y === y); if (!d) throw new Error('no spot ' + x + ',' + y); d.onInteract(); }, [x, y]); await wait(400); };
     const until = async (f, n = 60) => { for (let i = 0; i < n; i++) { await end(); if (await g_(f)) return true; await wait(200); } return false; };
     await g_(() => window.__g.startChapter3()); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); Object.assign(g.C3, { gfYard: 1, gfHall: 1, gfDone: 1 }); }); await wait(500); await end();
@@ -1923,8 +1958,9 @@ const CASES = {
     await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
-    await use(1022, 484); check(await g_(() => /far side/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the ladder should lead out');
-    await end(); check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
+    await use(1022, 484); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
+    check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
+    await g_(() => { const g = window.__g; g.ERS.nib = 0; g.C3.erIn = 1; g.WEVENT.on = false; g.DLG.active = false; });   /* skip Nib's goodbye (the evermist-ridge case plays it) */
     check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');
     // a gobo that spots the party starts a battle
     await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; }); await go(52);

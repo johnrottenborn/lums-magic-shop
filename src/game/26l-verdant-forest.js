@@ -4,7 +4,7 @@
    through) and all meet in the top-right corner, where a door leads on to the riverside trail (the Mountainside Trail, 26k).
    Built as another region of the Stranglethorn world, east of the Mountainside Trail. */
 const VFX=MTX+4500,VFY=500,VFW=2600,VFH=3000,VFT={t:99};
-const inVF=()=>lum.x>VFX-300;
+const inVF=()=>lum.x>VFX-300&&lum.x<VFX+VFW+800;   /* (Evermist Ridge lies further east) */
 const VFH_=(a,b)=>hash(a,b,5521);
 const VF_IN={x:230,y:2830},VF_OUT={x:2440,y:330},VF_MEET={x:2300,y:560},VF_RW=36;   /* the way in (back to Amroth's home); the way on (the riverside trail); where the rivers meet */
 /* the rivers, each winding to where they meet; the last runs out east past the door */
@@ -51,7 +51,7 @@ function vfProps(P){const X=x=>x+VFX,Y=y=>y+VFY;
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<420;i++){const lx=60+VFH_(i,81)*(VFW-120),ly=160+VFH_(i,82)*(VFH-260),x=X(lx),y=Y(ly);if(!vfFree(x,y)||vfRiverDist(x,y)<VF_RW+30||vfNearTree(lx,ly)>150)continue;
     const n=1+Math.floor(VFH_(i,83)*3);for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(VFH_(i,84)*KINDS.length)],i:Math.floor(VFH_(i+j,85)*4),x:x+j*22-20,y:y+(j%2)*10,s:.8+VFH_(i+j,86)*.4,flip:VFH_(i+j,87)<.5,ph:VFH_(i+j,88)*TAU});}
-  for(const f of VF_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01});}
+  for(const f of VF_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01});vfSeamProps(P);}
 /* the rivers: muddy banks, the designer's stony-stream water, ripples running toward the meeting point; a ring round anyone wading */
 function vfRibbon(P,off){const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,[x,y]=P[i];L.push([x+nx*off,y+ny*off]);R.push([x-nx*off,y-ny*off]);}
   ctx.moveTo(...L[0]);for(const p of L)ctx.lineTo(...p);for(let i=R.length-1;i>=0;i--)ctx.lineTo(...R[i]);ctx.closePath();}
@@ -59,6 +59,21 @@ function vfRibbon(P,off){const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[M
    meeting, muddy pebbly banks, the designer's stony-stream water, ripples running downstream and little rocks along the banks and in the shallows */
 const VF_STONES=(()=>{const out=[];VF_RIVERS.forEach((P,ri)=>{for(let i=3;i<P.length-3;i+=3){const h=VFH_(ri*97+i,5);if(h>.55)continue;const [ax,ay]=P[i],[bx,by]=P[i+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,side=VFH_(ri*97+i,6)<.5?-1:1,inw=VFH_(ri*97+i,7)<.35,o=VF_RWS[ri]*(inw?VFH_(ri*97+i,8)*.7:1+VFH_(ri*97+i,8)*.25)*side;
   out.push({x:ax+nx*o,y:ay+ny*o,s:inw?12+VFH_(ri*97+i,9)*8:14+VFH_(ri*97+i,9)*14,img:['crockegg','crockpile','crockheap'][Math.floor(VFH_(ri*97+i,10)*3)],inw,flip:VFH_(ri*97+i,11)<.5});}});return out;})();
+/* rocks heaped over every seam where two rivers' banks meet (and where a river meets the pool), so the joins never show a sharp corner
+   (on phones the softened river shape can't be drawn, so these do the job); and a heap where the north stream leaves the mountain wall */
+const VF_SEAMS=(()=>{const out=[],segD=(x,y,P)=>{let b=1e9;for(let i=0;i<P.length-1;i++)b=Math.min(b,segDist(x,y,P[i],P[i+1]));return b;},
+    mx=VFX+VF_MEET.x+12,my=VFY+VF_MEET.y,inPool=(x,y,m)=>Math.hypot(x-mx,(y-my)*1.55)<95+m;
+  VF_RIVERS.forEach((A,ai)=>{for(let i=1;i<A.length-1;i++){const a=A[i-1],b=A[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;
+    for(const sd of [-1,1]){const x=A[i][0]+nx*sd*VF_RWS[ai],y=A[i][1]+ny*sd*VF_RWS[ai];let hit=false,inside=false;
+      VF_RIVERS.forEach((B,bi)=>{if(bi===ai)return;const dd=segD(x,y,B)-VF_RWS[bi];if(Math.abs(dd)<9)hit=true;else if(dd<-9)inside=true;});
+      const pd=Math.hypot(x-mx,(y-my)*1.55)-95;if(Math.abs(pd)<9)hit=true;else if(pd<-9)inside=true;
+      if(hit&&!inside&&!out.some(p=>Math.hypot(p[0]-x,p[1]-y)<70))out.push([x,y]);}}});
+  return out;})();
+function vfSeamProps(P){VF_SEAMS.forEach(([x,y],i)=>{const R=[['crockpile',84,0,0],['crockheap',58,-34,12],['crockegg',44,36,8],['crockegg',30,-12,26],['crockegg',24,22,-14]];
+    R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:x+ox*(VFH_(i,j+20)<.5?1:-1),y:y+oy,w:w*(.85+VFH_(i,j+30)*.35),flip:VFH_(i,j+40)<.5,tint:1}));});
+  const S=VF_RIVERS[3];let k=0;while(k<S.length-1&&S[k][1]<VFY+VF_NORTH+12)k++;const [sx,sy]=S[k];   /* the north stream, where it comes out from under the mountain */
+  [['crockpile',150,0,4],['crockheap',110,-80,-2],['crockheap',96,84,0],['crockpile',80,-40,22],['crockegg',54,50,24],['crockegg',40,-104,18],['crockegg',34,112,18],['crockegg',26,8,34]]
+    .forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:sx+ox,y:sy+oy,w,flip:j%2===1,tint:1}));}
 /* The rivers' shape is drawn once, then softened (blurred and cut back to a hard edge) so every fork and join is a smooth, rounded
    curve instead of the sharp V two crossing strokes leave. The banks are baked into one picture at half size; the water is the
    designer's water_rocks art, laid over the screen each frame and cut to the softened shape, so it stays crisp. */
@@ -83,8 +98,13 @@ function drawVFGround(x0,y0,x1,y1){if(x1<VFX-300)return;ctx.save();ctx.lineJoin=
     {const a=Q[0],b=Q[1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}ctx.closePath();if(extra)ctx.lineWidth=extra*2;else ctx.lineWidth=.1;ctx.fill();ctx.stroke();};
   if(!vfRiverArt(strokeAll)){strokeAll(16,'rgba(84,74,52,.42)');strokeAll(7,'rgba(150,132,96,.55)');strokeAll(1.6,'rgba(40,32,20,.5)');const wp=waterPattern(ctx,'water_rocks',.5)||'#4d7b86';strokeAll(0,wp);}
   ctx.save();ctx.strokeStyle='rgba(232,246,250,.34)';ctx.lineWidth=1.4;
-  for(const [ri,P] of VF_RIVERS.entries())for(let i=0;i<(ri===4?10:14);i++){const q=(T*.45+VFH_(ri,i+40))%1,j=Math.min(P.length-2,Math.floor(((VFH_(ri,i+60)+q*.08)%1)*(P.length-1))),[ax,ay]=P[j],[bx,by]=P[j+1],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=(VFH_(ri,i+80)-.5)*VF_RWS[ri]*1.2,L_=16+VFH_(ri,i+90)*14;
+  for(const [ri,P] of VF_RIVERS.entries())for(let i=0;i<(ri===4?18:28);i++){const q=(T*.85+VFH_(ri,i+40))%1,j=Math.min(P.length-2,Math.floor(((VFH_(ri,i+60)+q*.08)%1)*(P.length-1))),[ax,ay]=P[j],[bx,by]=P[j+1],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=(VFH_(ri,i+80)-.5)*VF_RWS[ri]*1.2,L_=16+VFH_(ri,i+90)*14;
     ctx.globalAlpha=Math.sin(q*Math.PI)*.9;ctx.beginPath();ctx.moveTo(ax-uy*o,ay+ux*o);ctx.quadraticCurveTo(ax-uy*o+ux*L_*.5-uy*3,ay+ux*o+uy*L_*.5+ux*3,ax-uy*o+ux*L_,ay+ux*o+uy*L_);ctx.stroke();}   /* ripples running downstream */
+  /* foam flecks and long glints carried downstream at a steady pace, so the water visibly runs */
+  ctx.lineCap='round';for(const [ri,P] of VF_RIVERS.entries()){const len=(P.length-1)*18,n=ri===4?14:Math.round(len/55);
+    for(let i=0;i<n;i++){const f=((T*(ri===4?52:78))/len+VFH_(ri,i+200))%1,u=f*(P.length-1),j=Math.min(P.length-2,Math.floor(u)),t=u-j,[ax,ay]=P[j],[bx,by]=P[j+1],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=(VFH_(ri,i+300)-.5)*VF_RWS[ri]*1.3,x=ax+(bx-ax)*t-uy*o,y=ay+(by-ay)*t+ux*o,L_=VFH_(ri,i+400)<.5?26:10;
+      ctx.globalAlpha=Math.min(1,f*8,(1-f)*8)*(L_>20?.32:.7);ctx.strokeStyle=L_>20?'rgba(236,248,252,1)':'rgba(250,252,252,1)';ctx.lineWidth=L_>20?2.2:3;ctx.beginPath();ctx.moveTo(x-ux*L_/2,y-uy*L_/2);ctx.lineTo(x+ux*L_/2,y+uy*L_/2);ctx.stroke();}}
+  ctx.lineWidth=1.4;ctx.strokeStyle='rgba(232,246,250,.34)';
   {const mx=VFX+VF_MEET.x+12,my=VFY+VF_MEET.y;for(let i=0;i<4;i++){const q=(T*.35+i/4)%1;ctx.globalAlpha=(1-q)*.45;ctx.beginPath();ctx.ellipse(mx+Math.sin(i*2.3)*30,my+Math.cos(i*1.7)*14,10+q*46,4+q*18,0,0,TAU);ctx.stroke();}}   /* slow rings where the waters swirl together */
   ctx.restore();
   for(const st of VF_STONES){if(st.x<x0-60||st.x>x1+60||st.y<y0-60||st.y>y1+60)continue;const im=mtImg(st.img);if(!im)continue;const w=st.s*1.5,h=w*im.height/im.width;ctx.save();ctx.globalAlpha=st.inw?.8:.92;
@@ -96,7 +116,7 @@ function drawVFTitle(){if(!inVF()||VFT.t>=4.5||SCENE!=='thorn')return;VFT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Verdant Forest',W/2,H*.3+10);ctx.restore();}
 function enterVF(fromTrail){SCENE='thorn';const p=fromTrail?VF_OUT:VF_IN;lum.x=VFX+p.x+(fromTrail?-80:60);lum.y=VFY+p.y+(fromTrail?60:-60);lum.face=fromTrail?-1:1;lum.dir=fromTrail?'down':'up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;VFT.t=fromTrail?99:0;}
 THINT.push({get x(){return VFX+VF_IN.x;},get y(){return VFY+VF_IN.y;},get reach(){return inVF()?80:-1;},door:true,onInteract:()=>goScene(enterHomeFromMT)},   /* back to Amroth's home */
-  {get x(){return VFX+VFW-44;},get y(){return clamp(lum.y,VFY+VF_NORTH+40,VFY+VFH-80);},get reach(){return inVF()&&lum.x>VFX+VFW-150?110:-1;},door:true,onInteract:()=>goScene(()=>enterMT(false))});   /* on to the riverside trail: the whole east edge is the way out, the door shows wherever Lum walks up to it */
+  {get x(){return VFX+VFW-44;},get y(){return clamp(lum.y,VFY+VF_NORTH+40,VFY+VF_OUT.y+160);},get reach(){return inVF()&&lum.x>VFX+VFW-150&&lum.y<VFY+VF_OUT.y+200?110:-1;},door:true,onInteract:()=>goScene(()=>enterMT(false))});   /* on to the riverside trail: only in the top-right corner, by the wide river (the designer's call) */
 for(const f of VF_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inVF()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 /* roamers: Forest Foxes, Verdant Wisps and a Forest Dryad (ids 5700+, kept dead in C1.thDead) */
 function addVFFoes(){if(CH<3||typeof VFX==='undefined'||THFOES.some(g=>g.vf))return;let id=5700;const dead=new Set(C1.thDead||[]);
