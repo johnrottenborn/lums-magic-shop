@@ -1644,8 +1644,8 @@ const CASES = {
     check(await g_(() => window.__g.GF.gobos.length === 2 && window.__g.GF.gobos.every(x => x.y < 490 && x.x > 690 && x.x < 810)), 'two gobos should guard the stairs to the bridges hall');
     await g_(() => { const g = window.__g; g.GF.gobos[0].gone = 1; }); await wait(500);
     check(await g_(() => { const g = window.__g, x = g.GF.gobos.find(o => o.id === 440); return x && !x.gone && Math.abs(x.x - 706) < 2 && x.calm > 0; }), 'a gobo beaten in battle should come back to its post');
-    await g_(() => { const g = window.__g; g.DLG.active = false; [0, 1, 2].forEach(i => g.C3['gf_t' + i] = 1); g.C3.gf_mess = 1; g.GF.gobos = []; }); await wait(300);
-    check(await door(), 'the way to the bridges hall should open once all three torches are out');
+    await g_(() => { const g = window.__g; g.DLG.active = false; [0, 1, 2, 3, 4].forEach(i => g.C3['gf_t' + i] = 1); g.C3.gf_mess = 1; g.GF.gobos = []; }); await wait(300);
+    check(await door(), 'the way to the bridges hall should open once all five torches are out');
     await g_(() => { const g = window.__g; g.DLG.active = false; g.enterDun(51, 330, 735, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.DLG.active = false; const j = g.GF.gobos.find(x => x.id === 510); if (j) j.gone = 1; }); await wait(600);
     check(await g_(() => { const g = window.__g; return !g.BAG.includes('gfcellkey') && !g.C3.gf_dungeon && g.GF.gobos.some(x => x.id === 510); }), 'beating the jailer should not give the key: he comes back, and the cell trick is still needed');
@@ -1902,7 +1902,9 @@ const CASES = {
     check(await g_(() => window.__g.gfHidden()), 'standing in a shadow should hide the party');
     await p.screenshot({ path: path.join(SHOTS, `gf-hidden-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 640; g.lum.y = 735; }); await wait(300);
-    for (const [x, y] of [[520, 476], [662, 462], [118, 506]]) await use(x, y);
+    await use(520, 476); check(await g_(() => /afraid|dark/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'a guard should say he is afraid of the dark after the first torch goes out');
+    await p.screenshot({ path: path.join(SHOTS, `gf-dark1-${vp}.png`) }); await end();
+    for (const [x, y] of [[662, 462], [118, 506], [1000, 492], [1255, 615]]) { await use(x, y); await end(); }
     check(await until(() => window.__g.C3.gf_mess && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'dousing the torches should send the mess-hall gobos running');
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-mess-dark-${vp}.png`) });
     await use(1150, 592); check(await g_(() => window.__g.BAG.includes('gftunic')), 'the Patchwork Tunic should be behind the mess-hall crates');

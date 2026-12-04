@@ -17,7 +17,7 @@
 const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
 const GFR={
   44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
-    gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[497,382,520,476],[655,367,662,462],[40,402,118,506]]},
+    gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
   45:{key:'kitchen',entry:[430,735],hides:[[365,700,55,24],[1060,650,42,22]],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45}]},
   46:{key:'bridge',entry:[560,615],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
@@ -186,7 +186,9 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
 function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(){return GF.cut?-1:(typeof reach==='function'?reach():reach);},door:!!door,onInteract:fn});
   const busyG=()=>GF.gobos.some(g=>g.st==='patrol'||g.st==='inv'||g.st==='back');
   if(r===44){D(640,762,80,()=>dunGo(43,955,522,1));D(130,484,70,()=>dunGo(45,430,735,1));P(748,458,()=>C3.gf_mess?60:-1,()=>dunGo(46,560,615,1),1);
-    GFR[44].torches.forEach(([,, sx,sy],i)=>P(sx,sy,()=>C3['gf_t'+i]?-1:70,()=>{C3['gf_t'+i]=1;try{sfxSnuff();}catch(e){}if([0,1,2].every(j=>C3['gf_t'+j])&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if([0,1,2].every(j=>C3['gf_t'+j]))C3.gf_mess=1;}));
+    GFR[44].torches.forEach(([,, sx,sy],i)=>P(sx,sy,()=>C3['gf_t'+i]||C3.gf_mess?-1:70,()=>{C3['gf_t'+i]=1;try{sfxSnuff();}catch(e){}const all=gfTorchesOut();
+      if(all&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if(all)C3.gf_mess=1;
+      else if(!C3.gf_dark1&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_dark1=1;talk([['Gobo',"W-wait… did a torch just go out?"],['Gobo',"I don't like the dark. I really, REALLY don't like the dark…"],['Gobo',"Quit whimpering. It's just a draft."]]);}}));   /* the first torch out: one of the guards admits he's afraid of the dark */
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
     P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
@@ -237,6 +239,7 @@ function drawNib(x,y,h,mode,a){const im=IMG.nib_hd;
     ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
   const run=mode==='run',an=run?'run':mode||'down';
   c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,run,a,0);}
+function gfTorchesOut(){return GFR[44].torches.every((_,i)=>C3['gf_t'+i]);}
 function gfNibTalk(){if(BAG.includes('gfcellkey')){const i=BAG.indexOf('gfcellkey');BAG.splice(i,1);C3.gf_nib=1;
     talk([['Nib',"The key! You got the key! Quick, lemme out!"],['Lum',"There you go."],['Nib',"Free! You're alright, for big folk."],['Nib',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Nib',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Nib in the chief\'s throne room');});return;}
   const tips=[];if(!C3.gf_dungeon)tips.push(['Nib',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
@@ -281,8 +284,10 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   for(const p of GF.peb){const u=Math.min(1,p.t),x=p.x0+(p.x1-p.x0)*u,y=p.y0+(p.y1-p.y0)*u-Math.sin(u*Math.PI)*90;L.push([9e3,()=>{ctx.save();ctx.fillStyle='#8d8a80';ctx.strokeStyle='#3b3832';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,5,4,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);}
   for(const g of GF.rings){L.push([g.y-2,()=>{ctx.save();ctx.strokeStyle=`rgba(255,250,230,${(1-g.t/.9)*.8})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(g.x,g.y,8+g.t*60,3+g.t*20,0,0,TAU);ctx.stroke();ctx.restore();}]);}
   for(const c of GF.coins){if(c.t<0)continue;const u=Math.min(1,c.t/1.2),x=c.x0+(c.x1-c.x0)*u,y=c.y0+(c.y1-c.y0)*u-Math.abs(Math.sin(u*9+c.j))*10*(1-u);L.push([y,()=>{ctx.save();ctx.globalAlpha=1-Math.max(0,(c.t-1.2)/.4);ctx.fillStyle='#f2c64a';ctx.strokeStyle='#8a6414';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,4,3,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore();}]);}
-  if(r===44){const out=[0,1,2].filter(i=>C3['gf_t'+i]).length;for(const [i,[tx,ty]] of GFR[44].torches.entries())if(!C3['gf_t'+i])L.push([9e3+1,()=>{ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);
-    if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.17})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
+  if(r===44){const TT=GFR[44].torches,lit=i=>!C3.gf_mess&&!C3['gf_t'+i],out=TT.filter((_,i)=>!lit(i)).length;
+    for(const [i,[tx,ty]] of TT.entries()){if(lit(i))L.push([9e3+1,()=>{drawFlames(ctx,tx,ty+2,22,.95);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty-8,70+6*Math.sin(T*8+i),'255,150,70',.35);ctx.restore();}]);   /* the sconces in the painting are unlit: the flames are drawn on */
+      else L.push([9e3+1,()=>{ctx.save();for(let k=0;k<3;k++){const q=(T*.35+k/3+i*.17)%1;ctx.globalAlpha=(1-q)*.25;ctx.fillStyle='rgb(150,150,150)';ctx.beginPath();ctx.arc(tx+Math.sin(q*6+i)*5,ty-q*46,4+q*9,0,TAU);ctx.fill();}ctx.restore();}]);}   /* a thin curl of smoke from a doused torch */
+    if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.1})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===52&&GF.lad>0)L.push([GF.cut===4||GF.lad<1?470:470,drawLadder]);
   if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,GOBO_MAPH/2,'stand',1);}]);   /* Nib, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
