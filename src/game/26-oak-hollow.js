@@ -86,9 +86,8 @@ const DROOMS={
      fg:[{y:716,poly:[[398,600],[440,584],[480,592],[520,600],[594,612],[596,726],[455,732],[400,692]]},   /* the barrel and crate, front left */
          {y:724,poly:[[605,628],[640,611],[690,614],[707,640],[705,726],[640,752],[555,750],[555,690],[605,672]]},   /* the rope crate and the basket of chain */
          {y:610,poly:[[818,560],[850,539],[905,544],[916,565],[913,613],[860,621],[819,613]]}]},   /* the two barrels in the middle */
-  50:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[340,600],[420,560],[600,480],[700,455],[880,447],[1000,457],[1060,482],[890,528],[885,640],[1000,680],[1000,768],[480,768],[400,690],[330,660]],
-     block:[{x0:430,y0:452,x1:645,y1:532},{x0:470,y0:515,x1:560,y1:575},{x0:665,y0:478,x1:760,y1:535},{x:790,y:512,rx:25,ry:14}],
-     fg:[{y:532,poly:[[425,440],[650,440],[650,580],[425,580]]}]},
+  50:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[140,452],[335,452],[420,472],[650,472],[690,540],[760,572],[900,588],[990,585],[995,640],[975,768],[365,768],[350,650],[250,605],[140,590]],   /* the designer's second treasure room painting (512 wide, scaled up): the floor between the vault door, the bench, the great heap of gold and the crates */
+     block:[{x0:360,y0:690,x1:445,y1:768}]},
   51:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[150,560],[262,600],[372,520],[382,442],[548,442],[555,500],[650,470],[820,470],[950,500],[1060,520],[1100,600],[1080,680],[960,768],[260,768],[180,680]],
      block:[{x:740,y:478,rx:38,ry:16}],
      fg:[{y:505,poly:[[365,215],[470,215],[470,503],[365,503]]}],fgB:[]},   /* once the cell is shut, the jailer shows through its bars instead (drawCellShut) */
@@ -265,7 +264,7 @@ function enterDun(room,x,y,face){DUN.entry=[room,x,y,face];if(typeof GF!=='undef
   const prevRoom=SCENE==='dun'?DUN.room:0;buildDFoes();SCENE='dun';DUN.room=room;if(room>=6)C1['seen'+room]=1;lum.x=x??560;lum.y=y??640;lum.face=face||1;lum.vx=lum.vy=0;lum.state='idle';WCAM.x=lum.x;WTITLE.t=(prevRoom>=11&&room>=11)||DROOMS[room].home||!DROOMS[room].name?99:0;   /* no empty title band for unnamed rooms */setupDun();   /* the area title shows once, on entering the Worldbind Passage, not between its rooms */
   if(room===1&&!C1.dunSeen){C1.dunSeen=1;setTimeout(()=>talk([['Lum',"Cosmic? …Cosmic!"]]),900);}
   if(room===5)DUN.eyes=EYES5.map(()=>({b:rnd(0,6),t:0}));}
-function dunVarB(){const r=DUN.room;return CH>=3&&(r===47&&C3.gf_smash||r===45&&(C3.gf_roast||C3.gf_smash)||r===46&&C3.gf_bridge||r===51&&C3.gf_dungeon);}   /* rooms whose painting changes once something happens there */
+function dunVarB(){const r=DUN.room;return CH>=3&&(r===47&&C3.gf_smash||r===45&&(C3.gf_roast||C3.gf_smash)||r===46&&C3.gf_bridge||r===51&&C3.gf_dungeon||r===50&&C3.gf_vault);}   /* rooms whose painting changes once something happens there */
 function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+(isB?'b':'')];   /* 45 kitchen once the roast is off the spit, 46 bridges hall once its bridge is down, 47 barracks once the dragon has smashed its back wall, 51 dungeon once the jailer is locked in */   /* the kitchen once the roast is off the spit */   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07080c';ctx.fillRect(0,0,W,H);drawRoomZBack(im);
   const qk=DUN.room===20&&WB10.st?WB10.q:DUN.room>=15&&DUN.room<=20?WB5.q:[0,0];ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qk[0]),DPR*(qk[1]+roy));ctx.drawImage(im,0,0,1375,768);   /* room 5 trembles */

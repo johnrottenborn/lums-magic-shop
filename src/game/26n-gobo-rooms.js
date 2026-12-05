@@ -28,8 +28,8 @@ const GFR={
     gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
   49:{key:'armory',entry:[1080,735],hides:[[1240,700,50,22],[900,705,40,18]],trapped:1,
     gobos:[{id:490,look:'goblin',beat:[575,705],y:546,sp:30},{id:491,look:'goblin',beat:[665,792],y:552,sp:34}]},   /* pacing under the hanging net */
-  50:{key:'treasure',entry:[640,740],hides:[[425,645,40,18],[935,705,40,18]],
-    gobos:[{id:500,look:'grock',beat:[520,860],y:612,sp:40},{id:501,look:'garcher',x:940,y:470,post:1,turn:4,face:-1}]},
+  50:{key:'treasure',entry:[640,740],hides:[[420,560,45,20],[900,700,40,18]],
+    gobos:[{id:500,look:'grock',beat:[450,800],y:640,sp:40},{id:501,look:'garcher',x:880,y:600,post:1,turn:4,face:-1}]},
   51:{key:'dungeon',entry:[330,735],hides:[[300,705,45,20],[1055,565,40,18],[870,520,40,16]],caged:1,
     gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
   52:{key:'horn',entry:[1000,735],hides:[[350,628,34,18],[1220,700,45,20]],
@@ -156,7 +156,7 @@ const GF_UPD={
       if(GF.ct>2&&!GF.c1){GF.c1=1;talk([['Gobo',"…Me hammer? Where's me hammer?!"],['Gobo',"Somebody's nicked me hammer! When I find 'em…!"]],false,()=>{gfLeave(GF.gobos,950,440);GF.cut=0;C3.gf_forge=1;});}}},
   49:(dt)=>{if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<575){g.st='trapped';g.mv=0;}
         talk([['Gobo',"Mmmph! Get it off!"],['Gobo',"I'm all tangled!"]],false,()=>{GF.cut=0;if(!GF.gobos.some(g=>g.st!=='trapped'))C3.gf_armory=1;});}}},
-  50:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Gold! The gold's rolling away!"],['Gobo',"Mine! It's MINE!"]],false,()=>{gfLeave(GF.gobos,940,415);GF.cut=0;C3.gf_treasure=1;});}}},
+  50:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Gold! The gold's rolling away!"],['Gobo',"Mine! It's MINE!"]],false,()=>{gfLeave(GF.gobos,660,420);GF.cut=0;C3.gf_treasure=1;});}}},
   51:()=>{},
   52:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,768);GF.cut=2;GF.ct=0;});}}
     if(GF.cut===2){GF.ct+=dt;if(GF.ct>2&&!GF.gobos.some(g=>g.st==='leave')){GF.cut=0;if(C3.gf_nib&&!C3.gf_ladder){GF.cut=3;GF.ct=0;}}}
@@ -210,9 +210,9 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
     P(1085,578,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
-    P(800,540,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, right at the top of the slope… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:790+rnd(-14,14),y0:520,x1:930+rnd(-30,30),y1:405+rnd(-8,8),j:rnd(0,9)});
+    P(930,555,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, propped against the pile… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:930+rnd(-14,14),y0:545,x1:660+rnd(-30,30),y1:430+rnd(-8,8),j:rnd(0,9)});
       if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
-    P(365,626,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
+    P(225,478,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
       if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;try{sfxCrumble(.5);}catch(e){}shake=5;

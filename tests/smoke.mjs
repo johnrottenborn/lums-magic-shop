@@ -1999,9 +1999,9 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-net-${vp}.png`) });
     await use(1085, 578); await end(); check(await g_(() => window.__g.BAG.includes('gfsword')), 'the cage should hold a sword');
     // treasure: tip the gold, open the vault
-    await go(50); await use(800, 540); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
+    await go(50); await use(930, 555); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
-    await use(365, 626); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch');
+    await use(225, 478); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     // throne room: the horn, then Nib drops the ladder
     await go(52); await use(700, 500); await end();
     check(await until(() => window.__g.C3.gf_ladder, 100), 'the guards should leave and Nib drop the ladder');
