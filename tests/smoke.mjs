@@ -2002,20 +2002,28 @@ const CASES = {
     await go(50); await use(930, 555); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
     await use(225, 478); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
-    // throne room: the horn, then Nib drops the ladder
-    await go(52); await use(700, 500); await end();
-    check(await until(() => window.__g.C3.gf_ladder, 100), 'the guards should leave and Nib drop the ladder');
+    // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
+    await go(52); await use(700, 500);
+    let shotEat = 0, shotShrink = 0;
+    for (let i = 0; i < 160; i++) { const c = await g_(() => window.__g.GF.cut); if (c === 5 && !shotEat && await g_(() => window.__g.GF.dr && window.__g.GF.dr.y < 760)) { shotEat = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-eat-${vp}.png`) }); }
+      if (c === 9 && !shotShrink) { await wait(900); shotShrink = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-shrink-${vp}.png`) }); }
+      if (await g_(() => window.__g.BATTLE.on)) break; await end(); await wait(150); }
+    check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes[0].type === 'rockdragon' && window.__g.GF.gobos.every(g => g.st === 'gone') && window.__g.C3.gf_rd), 'the dragon should eat both guards, shrink, and fight the party');
+    await wait(1500); await p.screenshot({ path: path.join(SHOTS, `gf-rd-battle-${vp}.png`) });
+    await g_(() => window.__g.endBattle('win'));
+    check(await until(() => window.__g.C3.gf_ladder && !window.__g.WEVENT.on, 150), 'beaten, the dragon should turn to stone and Winkl drop the ladder onto it');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
+    check(await g_(() => { const g = window.__g; return !g.dunFree(990, 585) && g.dunFree(930, 652); }), 'the stone dragon should block the floor, with room to climb on at its foot');
     check(await g_(() => { const g = window.__g, R = g.DROOMS[52]; return g.dunFree ? [[560, 640], [600, 600], [480, 660]].every(([x, y]) => g.dunFree(x, y)) : true; }), 'the middle of the throne room should be open now the table is gone');
     await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
-    await use(1022, 484); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
+    await use(930, 652); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
     check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     await g_(() => { const g = window.__g; g.ERS.nib = 0; g.C3.erIn = 1; g.WEVENT.on = false; g.DLG.active = false; });   /* skip Nib's goodbye (the evermist-ridge case plays it) */
     check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');
     // a gobo that spots the party starts a battle
-    await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; }); await go(52);
+    await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; g.C3.gf_rd = 0; g.C3.gf_rdBeat = 0; }); await go(52);
     await g_(() => { const g = window.__g, s = g.GF.gobos[1]; g.lum.x = s.x + s.face * 60; g.lum.y = s.y + 2; }); await wait(1000);
     check(await g_(() => window.__g.BATTLE.pending || window.__g.BATTLE.on), 'a gobo that sees the party should start a battle');
     check(await g_(() => window.__g.RESCH.ch3.score().spotted === 1), 'being spotted should count on the Chapter 3 card');
