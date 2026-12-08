@@ -256,10 +256,19 @@ const JKLEAVE={t:-1,pts:null,i:0,x:0,y:0,face:1,dir:'up',ph:0};
 function jakLeaves(){if(!jak2In()||C2.jakLeft||!inBV())return;WEVENT.on=true;lum.vx=lum.vy=0;JK2.x=lum.x+60;JK2.y=lum.y;JK2.dir='side';JK2.face=-1;JK2.moving=0;lum.face=1;
   talk([['Jak',"Whatever that spirit left within you, Sage Luma may know what it means."],['Lum',"Aren't you coming with me?"],['Jak',"Not this time. That serpent skin might finally buy me passage north."],['Jak',"Perhaps I'll find a trace of my father. It's time I stopped wondering and started looking."],['Jak',"But first, a hot meal and a good night's sleep! Take care, Lum."],['Lum',"Thank you, Jak. For everything."]],false,()=>{
     C2.jakLeft=1;C2.jak=0;const i=PARTY_ORDER.indexOf('jak');if(i>=0)PARTY_ORDER.splice(i,1);WEVENT.on=false;
-    Object.assign(JKLEAVE,{t:0,i:0,x:JK2.x,y:JK2.y,face:1,dir:'up',ph:0,pts:[[BVX+BVSOUTH.x+60,BVY+BVSOUTH.y-260],[BVX+BVBR.x0-40,BVY+BVBR.y+30]]});});}
+    Object.assign(JKLEAVE,{t:0,i:0,x:JK2.x,y:JK2.y,face:1,dir:'up',ph:0,pts:jakHomeRoute(JK2.x,JK2.y)});});}
+/* Jak's way home to the islet door, found over the ground Lum may walk (bvFree), so he never crosses houses, the fountain or the sea */
+function jakHomeRoute(sx,sy){const h=BVHOUSES[4],gx=BVX+bvDoorX(h),gy=BVY+h.y+40,S=16,x0=BVX-200,y0=BVY,W=Math.ceil(3200/S),H=Math.ceil(2000/S);
+  const ci=(x,y)=>[Math.round((x-x0)/S),Math.round((y-y0)/S)],ok=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&bvFree(x0+i*S,y0+j*S);
+  const near=(x,y)=>{const [a,b]=ci(x,y);for(let r=0;r<8;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++)if(ok(a+di,b+dj))return [a+di,b+dj];return null;};
+  const s=near(sx,sy),g=near(gx,gy);if(!s||!g)return [[gx,gy]];const prev=new Int32Array(W*H).fill(-1),q=[s[1]*W+s[0]];prev[q[0]]=q[0];
+  for(let k=0;k<q.length;k++){const c=q[k],i=c%W,j=(c-i)/W;if(i===g[0]&&j===g[1])break;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=(j+dj)*W+i+di;if(ok(i+di,j+dj)&&prev[n]<0&&(!di||!dj||(ok(i+di,j)&&ok(i,j+dj)))){prev[n]=c;q.push(n);}}}
+  let c=g[1]*W+g[0];if(prev[c]<0)return [[gx,gy]];const P=[];while(c!==prev[c]){const i=c%W;P.push([x0+i*S,y0+(c-i)/W*S]);c=prev[c];}P.reverse();
+  const see=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6);for(let t=1;t<n;t++)if(!bvFree(a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n))return false;return true;};
+  const out=[];let a=[sx,sy];for(let k=0;k<P.length;){let m=k;while(m+1<P.length&&see(a,P[m+1]))m++;out.push(P[m]);a=P[m];k=m+1;}return out;}
 function drawJakLeaving(){if(JKLEAVE.t<0||!inBV())return;const J=JKLEAVE,dt=1/60;J.t+=dt;const P=J.pts[J.i];
   if(P){const dx=P[0]-J.x,dy=P[1]-J.y,d=Math.hypot(dx,dy),m=Math.min(d,150*dt);if(d<4)J.i++;else{J.x+=dx/d*m;J.y+=dy/d*m;J.ph+=m;if(Math.abs(dy)>Math.abs(dx))J.dir=dy<0?'up':'down';else{J.dir='side';J.face=dx<0?-1:1;}}}
-  const a=J.i>=J.pts.length||J.t>7?Math.max(0,1-(J.t-Math.min(J.t,7))/.8):1;if(J.i>=J.pts.length&&!J.fade)J.fade=J.t;const al=J.fade?Math.max(0,1-(J.t-J.fade)/.8):1;if(al<=0||J.t>9){J.t=-1;return;}
+  const a=J.t>40?Math.max(0,1-(J.t-40)/.8):1;if(J.i>=J.pts.length&&!J.fade)J.fade=J.t;const al=J.fade?Math.max(0,1-(J.t-J.fade)/.8):1;if(al<=0||J.t>41){J.t=-1;return;}
   const an=J.dir==='side'?'side':J.dir,n=C1ATL.jak2.rows[an][1];ctx.save();ctx.globalAlpha=al*a;ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(J.x,J.y+2,30,8,0,0,TAU);ctx.fill();
   c1Frame(ctx,'jak2',an,Math.floor(J.ph/16)%n,J.x,J.y+3,JAK2_H,an==='side'&&J.face<0,al*a,0);ctx.restore();}
 function jakTalk(){if(C2.jakLeft){talk([['Jak',"Still here, Lum? Go on. Sage Luma is waiting. I've got a journey of my own to begin!"]]);return;}if(!(MATS.snakeskin>0)){talk([['Lum',"Are you Jak? I'm Lum. I need help reaching the ruins to the west. Could I hire you to guide me?"],['Jak',"I'd be happy to help, Lum, but these rains have attracted a large Sea Serpent."],['Jak',"I've hunted that beast for years. Its skin could buy passage on a ship."],['Jak',"My father sailed north long ago in search of a fabled island. He never returned."],['Jak',"I've always dreamed of following him. That serpent skin may be my ticket."],['Jak',"I'm sorry, Lum. I can't give up the hunt now."]]);return;}

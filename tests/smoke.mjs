@@ -2202,6 +2202,9 @@ const CASES = {
     await end(); await wait(1200);
     check(await g_(() => { const g = window.__g; return g.C2.jakLeft && !g.jak2In() && !g.PARTY_ORDER.includes('jak') && g.JKLEAVE.t > 0; }), 'Jak should leave the party and walk off');
     await p.screenshot({ path: path.join(SHOTS, `jak-walks-home-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, J = g.JKLEAVE; let a = [J.x, J.y]; if (!J.pts || J.pts.length < 2) return false; for (const b of J.pts) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8); for (let t = 1; t <= n; t++) if (!g.bvFree(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n)) return false; a = b; } return true; }), 'Jak should walk home only over ground Lum can walk');
+    await g_(() => { const J = window.__g.JKLEAVE; const P = J.pts[Math.floor(J.pts.length / 2)]; window.__g.cam.x = P[0]; window.__g.cam.y = P[1]; }); await wait(4000);
+    await p.screenshot({ path: path.join(SHOTS, `jak-walks-home2-${vp}.png`) });
     await g_(() => window.__g.jakTalk()); await wait(200);
     check(await g_(() => /journey of my own/.test(window.__g.DLG.lines[0][1])), 'at home Jak should say he has a journey of his own'); await end();
   },
@@ -2432,6 +2435,27 @@ const CASES = {
     const fox = await p.evaluate(() => { const f = window.__g.DFOES.find(f => f.kind === 'bigvixen'); return f && { face: f.face, asleep: f.asleep }; });
     check(fox && fox.asleep, 'sleeping fox missing from Deeproot');
     check(fox.face > 0, 'sleeping fox turned to face Lum instead of facing right');
+  },
+  async 'room-foes-stay-beaten'(p) {
+    // a spider beaten in the oak hollow is still gone after the page reloads and the game continues
+    await startCh1(p);
+    await p.evaluate(() => { const g = window.__g; g.enterDun(3, 300, 600, 1); }); await wait(1200);
+    const id = await p.evaluate(() => { const g = window.__g, f = g.DFOES.find(f => f.room === 3 && f.kind === 'spider'); g.startEncounter(f, 'normal'); return f.id; });
+    for (let i = 0; i < 30 && !await p.evaluate(() => window.__g.BATTLE.on && window.__g.BATTLE.field); i++) await wait(200); await wait(600);
+    await p.evaluate(() => window.__g.endBattle('win')); await wait(2500);
+    check(await p.evaluate(i => (window.__g.C1X.dfDead || []).includes(i), id), 'a beaten room foe should be remembered');
+    await p.evaluate(() => { window.__g.DLG.active = false; window.__g.saveGame(); }); await p.reload(); await wait(2500);
+    await p.evaluate(() => window.__g.continueGame()); await wait(2500);
+    await p.evaluate(() => window.__g.enterDun(3, 300, 600, 1)); await wait(800);
+    check(await p.evaluate(i => !window.__g.DFOES.some(f => f.id === i), id), 'a beaten room foe should stay gone after a reload');
+  },
+  async 'vane-cross-glint'(p) {
+    // Vane's lost cross shines in the fox's nest (oak hollow room 4) once the vixen is beaten
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop';
+    await startCh1(p);
+    await p.evaluate(() => { const g = window.__g; g.C1X.vixen = 1; g.C1X.charmFound = 0; g.enterDun(4, 760, 640, 1); for (let i = g.DFOES.length - 1; i >= 0; i--) g.DFOES.splice(i, 1); }); await wait(1800);
+    await p.evaluate(() => { window.__g.DLG.active = false; }); await wait(400);
+    await p.screenshot({ path: path.join(SHOTS, `vane-cross-glint-${vp}.png`) });
   },
 };
 

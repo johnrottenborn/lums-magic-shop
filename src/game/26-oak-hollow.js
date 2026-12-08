@@ -247,7 +247,8 @@ function buildDFoes(){if(dfoesBuilt)return;dfoesBuilt=true;DFOES.length=0;let id
   if(!C1.lairBoss)DFOES.push({id:95,kind:'bigspider',scene:'dun',room:10,x:720,y:575,hx:720,hy:575,tx:720,ty:575,s:1,pack:1,calm:0,ph:0,t:0,face:-1,still:1,lair:1,over:{name:'Webmother',hp:46,atk:5,def:2,loot:'foxsuit',flag:'lairBoss'}});
   for(const [room,x,y,pack] of [[32,760,610,1],[33,500,680,1],[34,560,560,1],[35,760,560,1],[36,520,600,1]])DFOES.push({id:id++,kind:'ghost',scene:'dun',room,x,y,hx:x,hy:y,tx:x,ty:y,s:1,pack,calm:1,ph:rnd(0,TAU),t:0,face:-1});   /* ghosts drifting through underground ruins rooms 1–5: one ghost and one skeleton a room, each a single foe in battle */
   for(const [room,x,y,pack] of [[32,900,560,1],[33,880,690,1],[34,860,620,1],[35,560,600,1],[36,840,600,1]])DFOES.push({id:id++,kind:'rskel',scene:'dun',room,x,y,hx:x,hy:y,tx:x,ty:y,s:1,pack,calm:1,ph:rnd(0,TAU),t:0,face:-1,over:{hp:18,atk:4,def:2}});   /* skeletons in underground ruins rooms 1–5 */
-  for(const [room,x,y] of [[2,520,700],[2,950,690],[5,900,690]])DFOES.push({id:id++,kind:'bat',scene:'dun',room,x,y,hx:x,hy:y,tx:x,ty:y,s:1,pack:1,calm:0,ph:rnd(0,TAU),t:0,face:-1});}
+  for(const [room,x,y] of [[2,520,700],[2,950,690],[5,900,690]])DFOES.push({id:id++,kind:'bat',scene:'dun',room,x,y,hx:x,hy:y,tx:x,ty:y,s:1,pack:1,calm:0,ph:rnd(0,TAU),t:0,face:-1});
+  const dd=new Set(C1.dfDead||[]);for(let i=DFOES.length-1;i>=0;i--)if(dd.has(DFOES[i].id))DFOES.splice(i,1);}   /* beaten ones stay gone (saved in C1.dfDead) */
 function updateDFoes(dt){const ok=!DLG.active&&!WEVENT.on&&!MENU.open&&!FADE.dir&&!BATTLE.on&&!BATTLE.pending&&!CHOICE.on&&!MIX.on;
   for(const g of DFOES){if(g.room!==DUN.room)continue;g.ph+=dt;g.t+=dt;g.calm=Math.max(0,g.calm-dt);const d=Math.hypot(lum.x-g.x,lum.y-g.y);
     if(g.still){if(g.lair){g.face=-1;if(ok&&d<190&&lum.bumpT<=0)startEncounter(g,'normal');continue;}g.face=g.asleep?1:lum.x<g.x?-1:1;if(g.kind==='vixen'&&ok&&!g.calm&&d<130&&lum.bumpT<=0)startEncounter(g,'normal');continue;}
@@ -265,6 +266,13 @@ function enterDun(room,x,y,face){DUN.entry=[room,x,y,face];if(typeof GF!=='undef
   if(room===1&&!C1.dunSeen){C1.dunSeen=1;setTimeout(()=>talk([['Lum',"Cosmic? …Cosmic!"]]),900);}
   if(room===5)DUN.eyes=EYES5.map(()=>({b:rnd(0,6),t:0}));}
 function dunVarB(){const r=DUN.room;return CH>=3&&(r===47&&C3.gf_smash||r===45&&(C3.gf_roast||C3.gf_smash)||r===46&&C3.gf_bridge||r===51&&C3.gf_dungeon||r===50&&C3.gf_vault);}   /* rooms whose painting changes once something happens there */
+/* Vane's cross in the fox's nest (room 4), drawn over the room's darkness so it shines through: a warm halo, a bright core, a twinkling star and motes circling it */
+function drawCrossGlint(gx,gy,z){const pu=.5+.5*Math.sin(T*3.2);ctx.save();ctx.globalCompositeOperation='lighter';
+  drawGlow(ctx,gx,gy,(46+10*pu)*z,'255,225,150',.45+.2*pu);drawGlow(ctx,gx,gy,(22+5*pu)*z,'255,245,215',.8);drawGlow(ctx,gx,gy,9*z,'255,255,255',1);
+  const tw=(T*.9)%1,st=tw<.35?Math.sin(tw/.35*Math.PI):0,R=(14+22*st)*z;ctx.globalAlpha=.35+.65*st;ctx.strokeStyle='rgba(255,250,225,1)';ctx.lineCap='round';
+  for(const [a,l] of [[0,1],[Math.PI/2,1],[Math.PI/4,.5],[-Math.PI/4,.5]]){ctx.lineWidth=(l>.6?2.4:1.6)*Math.max(1,z);ctx.beginPath();ctx.moveTo(gx-Math.cos(a)*R*l,gy-Math.sin(a)*R*l);ctx.lineTo(gx+Math.cos(a)*R*l,gy+Math.sin(a)*R*l);ctx.stroke();}
+  ctx.globalAlpha=1;for(let i=0;i<4;i++){const a=T*1.3+i*Math.PI/2,r=(26+6*Math.sin(T*2+i))*z,f=.5+.5*Math.sin(T*3+i*1.7);drawGlow(ctx,gx+Math.cos(a)*r,gy+Math.sin(a)*r*.6,(4+2*f)*z,'255,240,200',.5+.5*f);}
+  ctx.restore();}
 function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+(isB?'b':'')];   /* 45 kitchen once the roast is off the spit, 46 bridges hall once its bridge is down, 47 barracks once the dragon has smashed its back wall, 51 dungeon once the jailer is locked in */   /* the kitchen once the roast is off the spit */   /* the barracks once the dragon has smashed its back wall */if(!ready(im))return;const [rz,roy]=roomView();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07080c';ctx.fillRect(0,0,W,H);drawRoomZBack(im);
   const qk=DUN.room===20&&WB10.st?WB10.q:DUN.room>=15&&DUN.room<=20?WB5.q:[0,0];ctx.setTransform(DPR*rz,0,0,DPR*rz,DPR*(W/2-WCAM.x*rz+qk[0]),DPR*(qk[1]+roy));ctx.drawImage(im,0,0,1375,768);   /* room 5 trembles */
@@ -277,7 +285,6 @@ function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+
       for(let r_=20;r_<120;r_+=18){ctx.beginPath();for(let i=0;i<=14;i++){const a=i/14*Math.PI-Math.PI;const x=cx+Math.cos(a)*r_,y=cy+Math.sin(a)*-r_*.83+80*r_/120;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}ctx.restore();}
     ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const x=1150+i*28+Math.sin(T*1.3+i)*8,y=515+Math.sin(T*2+i*2)*4;drawGlow(ctx,x,y,14,'130,230,255',.25+.15*Math.sin(T*3+i));}ctx.restore();}
   if(DUN.room===5){ctx.save();ctx.fillStyle='#1c1f28';EYES5.forEach(([x,y],i)=>{const e=DUN.eyes[i];if(!e)return;e.b-=1/60;if(e.b<0){e.t=.22;e.b=rnd(2,7);}if(e.t>0){e.t-=1/60;ctx.beginPath();ctx.ellipse(x,y,16,7,0,0,TAU);ctx.fill();}});ctx.restore();}
-  if(DUN.room===4&&C1.vixen&&!C1.charmFound){ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,895,528,10+3*Math.sin(T*4),'235,240,255',.6);ctx.restore();}
   if(DUN.room===8&&hoodOut()&&!C1.foxHood){const im=IMG.icon5_hood_fox,b=Math.sin(T*2.2)*2;ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(HOOD.x,HOOD.y,22,6,0,0,TAU);ctx.fill();
     if(ready(im))ctx.drawImage(im,HOOD.x-22,HOOD.y-44+b,44,44);ctx.globalCompositeOperation='lighter';drawGlow(ctx,HOOD.x,HOOD.y-22,30,'255,226,150',.25+.12*Math.sin(T*3));ctx.restore();}
   // characters, depth-sorted; the cellar's table is drawn over anyone standing behind it
@@ -322,6 +329,7 @@ function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+
   if(DUN.room===21||DUN.room===22){ctx.save();ctx.globalCompositeOperation='lighter';const fl=1+.06*Math.sin(T*7)+.04*Math.sin(T*13);   /* the hearth fire / the oil lamp */
     const [fx,fy]=wellToScreen(...(DUN.room===21?[862,560]:[1122,430]));drawGlow(ctx,fx,fy,(DUN.room===21?330:220)*rz*fl,'255,150,70',.2);drawGlow(ctx,fx,fy,90*rz*fl,'255,210,140',.3);ctx.restore();}
   if(R.light){const [lx,ly,lr]=R.light,[px,py]=wellToScreen(lx,ly);drawGlow(ctx,px,py,lr*rz,'180,210,255',.22);}
+  if(DUN.room===4&&C1.vixen&&!C1.charmFound){const [px,py]=wellToScreen(895,528);drawCrossGlint(px,py,rz);}
   ctx.restore();
   if(WTITLE.t<4.5&&!CAPTURE.on){const a=Math.min(1,WTITLE.t*1.5,(4.5-WTITLE.t)*1.2);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle='rgba(10,8,14,.5)';ctx.fillRect(0,H*.3-40,W,80);
     ctx.fillStyle='#e8eef6';ctx.font='700 26px "Alegreya SC", Georgia, serif';ctx.fillText(R.name,W/2,H*.3+10);ctx.restore();}}
