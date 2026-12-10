@@ -14,7 +14,7 @@ function lumPowderHit(h,f,c){const B=BATTLE,S=bS(),st=heroStats(h.id),p=B.powder
   else if(p==='moon'){if(UNDEAD(f.type)){dmg=Math.round(dmg*1.8);if(f.charged){f.charged=0;pop(f.x+f.ox,tp-80*S,'Interrupted!','nice');}else pop(f.x+f.ox,tp-80*S,'Soothed!','info');}else if(c.nice){f.skip=1;f.drowsy=1;pop(f.x+f.ox,tp-80*S,'Drowsy…','nice');}}
   if(weak&&p!=='venom'){if(!(p==='moon'&&UNDEAD(f.type)))dmg=Math.max(dmg+2,Math.ceil(dmg*1.6));(C1.weak=C1.weak||{})[f.type]=1;pop(f.x+f.ox+50*S,tp-45*S,'Weak!','weak');B.hitstop=Math.max(B.hitstop,.08);}
   if(p!=='spark')POWDERS[p]=Math.max(0,POWDERS[p]-1);
-  if(c.nice){C1.combo=Math.min(COMBO_MAX,(C1.combo||0)+1);if(C1.combo===COMBO_MAX)setTimeout(()=>{if(BATTLE.on)pop(h.x,h.y-210*S,'Starfall ready!','nice');},500);}else C1.combo=0;
+  if(c.nice){C1.combo=Math.min(COMBO_MAX,(C1.combo||0)+1);if(C1.combo===COMBO_MAX)setTimeout(()=>{if(BATTLE.on)pop(h.x,h.y-210*S,'Starfall ready!','nice');},500);}
   spawnPowderFx(p,f);hurtFoe(f,dmg,c.nice);}
 
 

@@ -1689,6 +1689,20 @@ const CASES = {
     }
     check(bad.length === 0, 'rooms that do not cover the screen: ' + bad.join(' '));
   },
+  async 'combo-keeps-on-miss'(p) {
+    // a missed timed attack earns no star but keeps the stars already earned (Lum, Amroth, Sariel)
+    const g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    await g_(() => window.__g.startChapter3()); await wait(1500); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'turtle', scene: 'thorn', x: 0, y: 0, s: 1, pack: 1, calm: 0, over: { hp: 999 } }, 'normal'); });
+    for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
+    const res = {};
+    for (const [id, key] of [['lum', 'combo'], ['amroth', 'comboA'], ['spar', 'comboS']]) {
+      res[id] = await g_(async ([id, key]) => { const g = window.__g, B = g.BATTLE; B.cur = B.heroes.findIndex(h => h.id === id); g.C1[key] = 3; B.foes[0].hp = 999; B.phase = 'bonkWind'; B.windD = .85; B.t = 2; B.cmd = { nice: false, done: true }; await new Promise(r => setTimeout(r, 300)); return g.C1[key]; }, [id, key]);
+    }
+    check(res.lum === 3 && res.amroth === 3 && res.spar === 3, 'a missed attack should keep the combo stars already earned: ' + JSON.stringify(res));
+  },
   async 'alma-battle'(p) {
     // Alma's kit: Heal with a timing ring (scales with missing HP; a perfect tap heals more and Shelters), Bless (Renew/Ward/Vigor/Cleanse/Revive),
     // a nature Attack that may root a foe, Alma's Grace once a battle, and her link with Amroth
