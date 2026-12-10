@@ -81,7 +81,7 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
   for(const r of GF.fall){if(r.y<r.ty){r.vy+=900*dt;r.y+=r.vy*dt;r.rot+=dt*5;}else{r.a-=dt*1.2;}}GF.fall=GF.fall.filter(r=>r.a>0);
   const hit=dir=>{for(const g of GF.gobos)if(!g.flung&&!g.run&&Math.hypot(g.x-d.x,(g.y-d.y)*1.6)<70)gfFling(g,dir);};
   const go=(tx,ty,sp)=>{const dx=tx-d.x,dy=ty-d.y,L=Math.hypot(dx,dy);if(L>6){d.mv=1;d.face=dx>0?1:-1;d.x+=dx/L*sp*dt;d.y+=dy/L*sp*dt;return false;}d.mv=0;return true;};
-  if(t>.3&&!GF.s1){GF.s1=1;stomp();for(const g of GF.gobos)g.alert=1.2;}   /* it roars; every gobo freezes */
+  if(t>.3&&!GF.s1){GF.s1=1;stomp();try{sfxDragonRoar(1);}catch(e){}for(const g of GF.gobos)g.alert=1.2;}   /* it roars; every gobo freezes */
   for(const g of GF.gobos)g.alert=Math.max(0,g.alert-dt);
   if(t>1.1&&t<2.6){go(1000,454,260);hit(1);}   /* the charge to the right: gobos go flying over the wall */
   if(t>2.6&&t<2.9&&!GF.s2){GF.s2=1;stomp();}
@@ -175,7 +175,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
     if(d.next<=0&&(ready_.length||t>20)){d.next=rnd(1.5,2.1);GF.acts++;const big=GF.acts%4===0||t>22;
       const tg=(ready_.length?ready_:active).slice().sort((a,b)=>Math.abs(a.x-d.x)-Math.abs(b.x-d.x))[0];if(tg)d.face=tg.x<d.x?-1:1;d.stomp=.45;shake=big?18:12;try{sfxRumble(big?.7:.5,.6);}catch(e){}rockfall(big?4:2);
       for(const g of active){const near=tg&&Math.abs(g.x-tg.x)<110*k&&Math.abs(g.y-tg.y)<60*k;if(big&&g.st==='atk'&&g.atkT>.8&&Math.abs(g.x-d.x)<260*k||near||t>22)fling(g,g.x<d.x?-1:1);}}
-    if(!left.length&&t>2&&!GF.gobos.some(g=>g.st==='fly')){GF.hs=3;GF.t=0;d.stomp=.6;shake=16;d.wi=0;try{sfxRumble(.8,.8);}catch(e){}}}
+    if(!left.length&&t>2&&!GF.gobos.some(g=>g.st==='fly')){GF.hs=3;GF.t=0;d.stomp=.6;shake=16;d.wi=0;try{sfxRumble(.8,.8);sfxDragonRoar(1);}catch(e){}}}
   else if(GF.hs===3){if(t<1.1){d.mv=0;return;}   /* a last roar over the wreckage, then off into the tunnel at the back */
     const [tx,ty]=GFH_TUNNEL[Math.min(d.wi,GFH_TUNNEL.length-1)],dx=tx-d.x,dy=ty-d.y,L_=Math.hypot(dx,dy);d.mv=1;d.face=dx<0?-1:1;
     if(L_>6){d.x+=dx/L_*90*RD_SLOW*dt;d.y+=dy/L_*90*RD_SLOW*dt;}else if(d.wi<GFH_TUNNEL.length-1)d.wi++;else{d.a=Math.max(0,d.a-dt*1.1);d.s=Math.max(.85,d.s-dt*.1);}
@@ -200,7 +200,13 @@ function drawGFHallCut(L){const d=GF.dr;if(d&&d.a>0)L.push([d.y,()=>drawRockDrag
   for(const s_ of GF.sparks)L.push([2001,()=>{const u=s_.t/.3;ctx.save();drawGlow(ctx,s_.x,s_.y,26*(1-u*.5),'255,240,200',.8*(1-u));ctx.strokeStyle=`rgba(255,250,230,${(1-u).toFixed(2)})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const an=i*Math.PI/4+.3;ctx.beginPath();ctx.moveTo(s_.x-Math.cos(an)*14*(1+u),s_.y-Math.sin(an)*14*(1+u));ctx.lineTo(s_.x+Math.cos(an)*14*(1+u),s_.y+Math.sin(an)*14*(1+u));ctx.stroke();}ctx.restore();}]);}   /* blades and rocks glancing off its hide */
 /* hooks from the room engine (26) and the update loop (27) */
 function gfProps(L){if(CH<3)return;if(DUN.room>=43&&DUN.room<=52)gfFireLayer(L);if(DUN.room>=44&&DUN.room<=52){gfRoomDraw(L);return;}drawGFBodies(L);if(DUN.room===42){drawGFFires(L);if(GF.room===42&&GF.cut===1)drawGFYard(L);}if(DUN.room===53)L.push([GF_TGOBO.y,drawTunnelGobo]);if(DUN.room===43&&GF.room===43)(GF.cut===3?drawGFHallCut(L):drawGFHall(L));}
-function updateGF(dt){if(lum.alpha===.55&&!(SCENE==='dun'&&DUN.room>=44&&DUN.room<=52))lum.alpha=1;   /* hidden in a shadow (26n) */
+/* the Rock Dragon's sounds wherever it walks on a map: heavy footfalls while it moves, a boom on every stomp, and now and then
+   a low growl; quieter once Winkl's tonic has shrunk it */
+function gfDragonSfx(dt){const d=GF.dr;if(!d||(d.a!=null&&d.a<.1)||BATTLE.on){GF.sfxSt=0;return;}const k=clamp((d.s||1)/.78,.45,1.1);
+  if((d.stomp||0)>(GF.sfxSt||0)+.2)try{sfxDragonStomp(k);}catch(e){}GF.sfxSt=d.stomp||0;
+  if(d.mv){GF.stepT=(GF.stepT||0)-dt;if(GF.stepT<=0){GF.stepT=.62;try{sfxDragonStep(.8*k);}catch(e){}}}else GF.stepT=.15;
+  GF.growlT=(GF.growlT==null?rnd(3,5):GF.growlT)-dt;if(GF.growlT<=0){GF.growlT=rnd(6,10);try{sfxDragonGrowl(k);}catch(e){}}}
+function updateGF(dt){if(SCENE==='dun'&&CH>=3&&DUN.room>=42&&DUN.room<=52)gfDragonSfx(dt);if(lum.alpha===.55&&!(SCENE==='dun'&&DUN.room>=44&&DUN.room<=52))lum.alpha=1;   /* hidden in a shadow (26n) */
   if(SCENE!=='dun'||CH<3)return;
   if(DUN.room===53){gfTunnelUpdate(dt);return;}
   if(DUN.room===42){if(!C3.gfYard&&GF.cut!==1&&!FADE.dir&&C3.party)gfYardStart();if(GF.cut===1)updateGFYard(dt);return;}

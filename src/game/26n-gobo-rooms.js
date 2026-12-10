@@ -167,7 +167,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   if(GF.s1&&!GF.s4){const dx=640-lum.x,dy=690-lum.y,L=Math.hypot(dx,dy);if(L>4){lum.x+=dx/L*Math.min(L,160*dt);lum.y+=dy/L*Math.min(L,160*dt);}}
   for(const g of GF.gobos)if(g.st==='leave')gfGoboStep(g,dt);
   if(t>1.8&&!GF.s2){GF.s2=1;shake=10;try{sfxRumble(.5,.6);}catch(e){}}
-  if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDemonRoar(1);}catch(e){}}
+  if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDragonRoar(1);}catch(e){}}
   if(t>3.8&&!GF.s4){GF.s4=1;shake=24;try{sfxRumble(.9,1);sfxCrumble(1);}catch(e){}C3.gf_smash=1;GF.smA=1;
     for(let i=0;i<14;i++)GF.fly.push({x:760+rnd(-110,110),y:452,z:rnd(40,160),vx:rnd(-260,260),vy:rnd(40,200),vz:rnd(120,320),rot:0,rock:1,s:rnd(16,30)});
     GF.dr={x:760,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='patrol';g.deep=0;g.alert=.8;}}
@@ -370,25 +370,25 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   for(const p of GF.spk){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;}GF.spk=GF.spk.filter(p=>p.t<p.max);
   const c=GF.cut;
   if(c===1){if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,780);GF.cut=5;GF.ct=0;});}}
-  else if(c===5){if(!GF.dr){GF.dr={x:1010,y:860,face:-1,ph:0,mv:1,stomp:0,s:.78,a:1};WEVENT.on=true;lum.vx=lum.vy=0;shake=10;try{sfxDemonRoar(1);sfxRumble(.5,.6);}catch(e){}}   /* up the forge tunnel, right into the fleeing guards */
+  else if(c===5){if(!GF.dr){GF.dr={x:1010,y:860,face:-1,ph:0,mv:1,stomp:0,s:.78,a:1};WEVENT.on=true;lum.vx=lum.vy=0;shake=10;try{sfxDragonRoar(1);sfxRumble(.5,.6);}catch(e){}}   /* up the forge tunnel, right into the fleeing guards */
     const d=GF.dr,prey=GF.gobos.filter(g=>g.st!=='gone');
     if(prey.length){const g=prey.reduce((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)<Math.hypot(b.x-d.x,b.y-d.y)?a:b);gfWalkTo(d,g.x,g.y+10,95,dt);
       for(const g of prey)if(Math.hypot(g.x-d.x,g.y-d.y)<120||GF.ct>9){g.st='gone';g.a=0;d.stomp=.5;shake=9;try{sfxCrumble(.5);}catch(e){}   /* snap: one gulp */
         for(let i=0;i<10;i++)GF.spk.push({x:g.x+rnd(-20,20),y:g.y-rnd(10,50),vx:rnd(-70,70),vy:rnd(-90,-20),t:0,max:rnd(.4,.8),col:'200,180,150'});}}
     else if(gfWalkTo(d,900,618,70,dt)){d.face=-1;GF.cut=6;GF.ct=0;}}
-  else if(c===6){if(GF.ct>.5&&!GF.c2){GF.c2=1;GF.dr.stomp=.6;shake=12;try{sfxDemonRoar(1);}catch(e){}
+  else if(c===6){if(GF.ct>.5&&!GF.c2){GF.c2=1;GF.dr.stomp=.6;shake=12;try{sfxDragonRoar(1);}catch(e){}
     talk([['Lum',"It… it swallowed them whole!"],['Amroth',"Behind me, all of you! Stay together!"]],false,()=>{GF.cut=7;GF.ct=0;GF.wk={a:0};});}}
   else if(c===7){if(GF.ct>.7&&!GF.c3){GF.c3=1;talk([['Winkl',"Oi! Up here, ya great lump of gravel!"],['Winkl',"Winkl's shrinking tonic! Open wide!"]],false,()=>{GF.cut=8;GF.ct=0;GF.pot={t:0};});}}
   else if(c===8){const P=GF.pot;P.t+=dt;if(P.t>=.9){GF.pot=null;C3.gf_rd=1;GF.cut=9;GF.ct=0;GF.s0=GF.dr.s;try{sfxSplash();}catch(e){}shake=6;   /* right down its throat */
       const d=GF.dr,k=goboK(d.x,d.y)*d.s;for(let i=0;i<30;i++)GF.spk.push({x:d.x-120*k,y:d.y-300*k+rnd(-30,30),vx:rnd(-120,120),vy:rnd(-160,40),t:0,max:rnd(.6,1.4),col:'230,150,255'});}}
   else if(c===9){const u=clamp(GF.ct/1.6,0,1),d=GF.dr;d.s=GF.s0+(.5-GF.s0)*u*u*(3-2*u)+Math.sin(GF.ct*30)*.015*(1-u);   /* it shudders and shrinks */
     if(Math.random()<dt*30)GF.spk.push({x:d.x+rnd(-140,140),y:d.y-rnd(20,220),vx:rnd(-30,30),vy:rnd(-60,-10),t:0,max:rnd(.5,1),col:'230,150,255'});
-    if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDemonRoar(0);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
+    if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
   else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"],['Amroth',"Shrunk or not, that was a dragon. Well fought, all of you."]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
     if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach the ladder. Hang on, I'll drop it down to ya!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
   else if(c===14){if(GF.ct>.3){if(!GF.lad)GF.lad=.001;GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;WEVENT.on=false;try{sfxCrumble(.3);}catch(e){}}}}
-  else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDemonRoar(0);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
+  else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
 function gfThroneDraw(L){
   if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
     if(ready(a)&&s.st<1)ctx.drawImage(a,S.x,S.top,S.w,h);if(ready(b)&&s.st>0){ctx.globalAlpha=s.st;ctx.drawImage(b,S.x,S.top,S.w,h);}ctx.restore();}]);}   /* the slain dragon, crossfading to its stone copy */
