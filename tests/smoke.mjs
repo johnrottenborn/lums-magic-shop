@@ -1466,6 +1466,8 @@ const CASES = {
     const l = await g_(() => { const g = window.__g; g.DLG.active = false; g.lumaTalk(); return g.DLG.lines.map(x => x[1]).join(' '); });
     check(/trapper/.test(l), 'Sage Luma should mention a trapper in town');
     await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); g.DLG.active = false; g.lum.quip = ''; });
+    const lj = await g_(() => { const g = window.__g; g.DLG.active = false; const s = { m: g.C2.lumaMet, j: g.C2.jak }; Object.assign(g.C2, { lumaMet: 1, jak: 1 }); g.lumaTalk(); const t = g.DLG.lines.map(x => x[1]).join(' '); g.DLG.active = false; Object.assign(g.C2, { lumaMet: s.m, jak: s.j }); return t; });
+    check(/Jak/.test(lj) && /careful/i.test(lj) && !/alone/.test(lj), 'with Jak along, Sage Luma should thank him and say to be careful, not warn against going alone: ' + lj);
     const r2 = await door(); check(!/Gone Fishing/.test(r2.quip + r2.dlg), 'Jak\'s door should open after meeting Sage Luma');
     await wait(900);
   },
