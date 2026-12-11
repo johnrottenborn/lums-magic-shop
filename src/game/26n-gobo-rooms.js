@@ -132,7 +132,7 @@ function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('c
   ctx.restore();}
 
 /* ---- the update for rooms 44–52 ---- */
-function gfRoomUpdate(dt){if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);gfCrackleStep(dt);
+function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AMR,ALMF,C3.boy])if(F&&F.x>GF_CELL.x0-14&&F.x<GF_CELL.x1+14&&F.y<GF_CELL.y1+8)F.y=GF_CELL.y1+16;   /* anyone left in the doorway steps out as the door shuts */if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);gfCrackleStep(dt);
   lum.alpha=gfHidden()?.55:1;
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
   for(const g of GF.gobos)if(g.gone)gfReturn(g);   /* a gobo beaten in battle picks itself up and goes back to its post: only the room's puzzle gets rid of them */
@@ -266,10 +266,22 @@ function gfCrackleStep(dt){const F=GF_HEARTHS[DUN.room];if(!F)return;GF.crT=(GF.
    at 10 a second, 640x360 each in a 6x5 sheet, drawn over the painting it was made from) plays once: the lower bridge and the lookout
    tower come down on the two gobos. When the dust clears they lie dead in the rubble (C3.gfBodies46). */
 const GF_BRIDGE_STEPS={x:250,y:600},GF_BRIDGE_BODIES=[[700,640,'garcher',1],[835,656,'grock',-1]],BF_N=30,BF_FPS=10;
-function gfBridgeStart(){GF.cut=1;GF.ph=0;GF.ct=0;GF.snd=0;WEVENT.on=true;lum.vx=lum.vy=0;}
+function gfBridgeStart(){GF.cut=1;GF.ph=0;GF.ct=0;GF.snd=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.route=dunRoute(lum.x,lum.y,GF_BRIDGE_STEPS.x,GF_BRIDGE_STEPS.y);GF.rs=0;GF.rtrail=[[lum.x,lum.y]];}
+/* a walk across a room that keeps to the floor: a coarse grid search over dunFree, then the corners smoothed off */
+function dunRoute(sx,sy,gx,gy){const S=12,Wd=Math.ceil(1400/S),Hd=Math.ceil(800/S),id=(c,r)=>r*Wd+c,ok=(c,r)=>c>=0&&r>=0&&c<Wd&&r<Hd&&dunFree(c*S,r*S);
+  const near=(x,y)=>{let c=Math.round(x/S),r=Math.round(y/S);if(ok(c,r))return[c,r];for(let k=1;k<12;k++)for(let dc=-k;dc<=k;dc++)for(const dr of[-k,k]){if(ok(c+dc,r+dr))return[c+dc,r+dr];if(ok(c+dr,r+dc))return[c+dr,r+dc];}return[c,r];};
+  const [c0,r0]=near(sx,sy),[c1,r1]=near(gx,gy),prev=new Int32Array(Wd*Hd).fill(-1),q=[id(c0,r0)];prev[q[0]]=q[0];
+  for(let h=0;h<q.length;h++){const v=q[h],c=v%Wd,r=(v-c)/Wd;if(c===c1&&r===r1)break;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nc=c+dc,nr=r+dr;if(!ok(nc,nr))continue;const n=id(nc,nr);if(prev[n]>=0)continue;prev[n]=v;q.push(n);}}
+  const e=id(c1,r1);if(prev[e]<0)return[[gx,gy]];const pts=[];for(let v=e;;v=prev[v]){pts.push([v%Wd*S,Math.floor(v/Wd)*S]);if(v===prev[v])break;}pts.reverse();pts.push([gx,gy]);
+  const out=[];for(let i=0;i<pts.length;i+=3)out.push(pts[i]);out.push([gx,gy]);return out;}
+/* the party walk behind Lum along her own footsteps while she crosses to the steps */
+function gfBridgeParty(dt){const tr=GF.rtrail;if(!tr)return;const last=tr[tr.length-1];if(Math.hypot(lum.x-last[0],lum.y-last[1])>6)tr.push([lum.x,lum.y]);
+  const at=d=>{let acc=0;for(let i=tr.length-1;i>0;i--){const a=tr[i],b=tr[i-1],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(acc+l>=d){const u=(d-acc)/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}acc+=l;}return null;};
+  const fs=[[AMR,58],[ALMF,112],[C3.boy,160]];for(const [F,d] of fs){if(!F)continue;const p=at(d);if(!p)continue;const dd=Math.hypot(p[0]-F.x,p[1]-F.y);if(typeof stepTo==='function')stepTo(F,p[0],p[1],Math.min(260,90+dd*3),dt);else if(dd>1){const m=Math.min(dd,Math.min(260,90+dd*3)*dt);F.x+=(p[0]-F.x)/dd*m;F.y+=(p[1]-F.y)/dd*m;F.face=p[0]<F.x?-1:1;F.mv=1;}}}
 function gfBridgeStep(dt){GF.ct+=dt;
-  if(GF.ph===0){const dx=GF_BRIDGE_STEPS.x-lum.x,dy=GF_BRIDGE_STEPS.y-lum.y,L_=Math.hypot(dx,dy);
-    if(L_>5){const m=Math.min(L_,170*dt);lum.x+=dx/L_*m;lum.y+=dy/L_*m;lum.state='walk';lum.face=dx<0?-1:1;return;}
+  if(GF.ph===0){const R=GF.route||[[GF_BRIDGE_STEPS.x,GF_BRIDGE_STEPS.y]];while(GF.rs<R.length-1&&Math.hypot(R[GF.rs][0]-lum.x,R[GF.rs][1]-lum.y)<8)GF.rs++;
+    const [tx,ty]=R[GF.rs],dx=tx-lum.x,dy=ty-lum.y,L_=Math.hypot(dx,dy);gfBridgeParty(dt);   /* she keeps to the floor, the others walk behind her */
+    if(GF.rs<R.length-1||L_>5){if(L_>.01){const m=Math.min(L_,170*dt);lum.x+=dx/L_*m;lum.y+=dy/L_*m;}lum.state='walk';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
     lum.state='idle';lum.face=1;GF.ph=1;GF.ct=0;for(const g of GF.gobos)g.hide=1;return;}
   if(GF.ph===1){const t=GF.ct;if(t>1.1&&!GF.snd){GF.snd=1;try{sfxCrumble(1);}catch(e){}}if(t>1.1&&t<2.4)shake=Math.max(shake,7);
     if(t>=BF_N/BF_FPS){GF.ph=2;GF.ct=0;GF.gobos=[];C3.gf_bridge=1;C3.gfBodies46=GF_BRIDGE_BODIES;}return;}
@@ -395,3 +407,6 @@ function gfThroneDraw(L){
   if(GF.pot&&GF.dr){const P=GF.pot,d=GF.dr,k=goboK(d.x,d.y)*d.s,u=P.t/.9,x0=GF_WINKL.x-10,y0=GF_WINKL.y-30,x1=d.x-140*k,y1=d.y-300*k,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*120;   /* the tonic, tumbling down into its mouth */
     L.push([9e3,()=>{const im=IMG.icon9_bottle_violet;ctx.save();ctx.translate(x,y);ctx.rotate(P.t*12);ctx.globalAlpha=.5;ctx.fillStyle='rgba(220,150,255,.6)';ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.globalAlpha=1;if(ready(im))ctx.drawImage(im,-17,-17,34,34);ctx.restore();}]);}
   if(GF.spk.length)L.push([9e3+1,()=>{ctx.save();for(const p of GF.spk){ctx.globalAlpha=Math.max(0,1-p.t/p.max);ctx.fillStyle=`rgb(${p.col})`;ctx.beginPath();ctx.arc(p.x,p.y,3,0,TAU);ctx.fill();}ctx.restore();}]);}
+
+/* the gobo who is speaking: the nearest one in the room still standing (sentries, the cook, the jailer…); the text box sits over him */
+function gfSpeakerGobo(){if(SCENE!=='dun'||typeof GF==='undefined'||!GF.gobos)return null;let b=null,bd=1e9;for(const g of GF.gobos){if(g.gone||(g.a??1)<.2)continue;const d=Math.hypot(g.x-lum.x,g.y-lum.y);if(d<bd){bd=d;b=g;}}return b;}

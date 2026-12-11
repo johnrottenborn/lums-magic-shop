@@ -100,7 +100,7 @@ function sfxFizzle(near){if(!SND.ready||!near)return;const t=SND.ctx.currentTime
 /* torches snuffed all at once: a gust and a hiss */
 function sfxSnuff(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.7,'bandpass',1400,.7,.14,SND.sfx,200);noiseHit(t+.05,.5,'lowpass',500,1,.1,SND.sfx);}
 /* a fire crackling: a pop or two of filtered noise, v = how near Lum is */
-function sfxCrackle(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime;const n=1+(Math.random()<.4);for(let i=0;i<n;i++)noiseHit(t+i*(.02+Math.random()*.05),.02+Math.random()*.03,'highpass',1800+Math.random()*2500,1,(.025+Math.random()*.03)*v,SND.sfx);if(Math.random()<.15)noiseHit(t,.18,'bandpass',260,.9,.035*v,SND.sfx);}
+function sfxCrackle(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime;const n=1+(Math.random()<.4);for(let i=0;i<n;i++)noiseHit(t+i*(.02+Math.random()*.05),.03+Math.random()*.04,'bandpass',500+Math.random()*700,1.6,(.03+Math.random()*.03)*v,SND.sfx);   /* low, woody pops, no hiss */if(Math.random()<.15)noiseHit(t,.18,'bandpass',260,.9,.035*v,SND.sfx);}
 function sfxIgnite(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.5,'bandpass',300,.8,.12,SND.sfx,1800);for(let i=0;i<6;i++)noiseHit(t+.3+i*.09+Math.random()*.05,.04,'highpass',2500,1,.04,SND.sfx);}
 function sfxBabyCry(v=1){if(!SND.ready)return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),f2=c.createBiquadFilter(),g=c.createGain(),vib=c.createOscillator(),vg=c.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(430,t);o.frequency.linearRampToValueAtTime(560,t+.25);o.frequency.linearRampToValueAtTime(520,t+.75);o.frequency.exponentialRampToValueAtTime(330,t+1.15);
@@ -263,9 +263,9 @@ function scheduleVerdantMusic(){const c=SND.ctx,BEAT=.92,BAR=BEAT*4;if(!SND.vfNe
     if(i===7||i===15)bell(t+BEAT*2,NOTE(ch[2]+24),.02,5,SND.music,.4);}}
 /* a gull's cry: a quick bright yelp that falls, twice */
 /* crumbling rock: a gritty slide of grit, then a scatter of stones clattering down (Worldbind quakes) */
-function sfxCrumble(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime,out=SND.sfxVerb||SND.sfx;noiseHit(t,1.4,'bandpass',900,1.2,.12*v,out,300);noiseHit(t+.1,1.1,'highpass',2400,.7,.05*v,SND.sfx);
-  for(let i=0;i<9;i++){const d=.08+Math.random()*1.2;noiseHit(t+d,.05+Math.random()*.06,'bandpass',500+Math.random()*1600,4,(.08+Math.random()*.12)*v,out);}}
-function sfxPebble(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.05+Math.random()*.05,'bandpass',700+Math.random()*1400,5,.05+Math.random()*.05,SND.sfx);}
+function sfxCrumble(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime,out=SND.sfxVerb||SND.sfx;noiseHit(t,1.4,'bandpass',900,1.2,.12*v,out,300);
+  for(let i=0;i<9;i++){const d=.08+Math.random()*1.2;noiseHit(t+d,.05+Math.random()*.06,'bandpass',300+Math.random()*700,4,(.08+Math.random()*.12)*v,out);}}
+function sfxPebble(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.05+Math.random()*.05,'bandpass',450+Math.random()*700,5,.05+Math.random()*.05,SND.sfx);}
 function sfxGhost(){if(!SND.ready)return;try{const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(220,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(SND.master||c.destination);o.start(t);o.stop(t+.45);}catch(e){}}   /* the ghost blinks in */
 function sfxGull(){if(!SND.ready||!SND.on)return;const c=SND.ctx,t0=c.currentTime,pn=panNode(Math.random()-.5);pn.connect(SND.sfx||SND.master||SND.music);
   for(let k=0;k<2+(Math.random()<.5?1:0);k++){const t=t0+k*.28,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';f.type='bandpass';f.frequency.value=2200;f.Q.value=3;

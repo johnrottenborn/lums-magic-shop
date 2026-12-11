@@ -1788,6 +1788,32 @@ const CASES = {
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `rd-walk-up-${vp}.png`) });
     check(await g_(() => window.__g.GF.dr && window.__g.GF.dr.wdir === 'up'), 'walking off into the entrance the dragon should be seen from behind');
   },
+  async 'gf-bubbles'(p) {
+    // in the gobo fortress a speaker's text box sits over the speaker, not in the top-left corner
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(2000);
+    for (const [room, who] of [[44, 'Amroth'], [44, 'Gobo'], [45, 'Alma'], [52, 'Lum'], [42, 'Sariel']]) {
+      await g_(([room]) => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gfYard = 1; g.C3.gfHallCut = 1; g.enterDun(room, null, null, 1); }, [room]); await wait(1500);
+      await g_(([who]) => { const g = window.__g; g.DLG.active = false; g.talk([[who, 'Testing where this box sits.']]); }, [who]); await wait(600);
+      await p.screenshot({ path: path.join(SHOTS, `gf-bubble-${room}-${who}-${vp}.png`) });
+      const b = await g_(() => window.__g.LASTBUBBLE);
+      check(b && b.sx > 40 && b.sy > 60, `the ${who} box in room ${room} should sit near the speaker, not the corner: ` + JSON.stringify(b));
+    }
+  },
+  async 'gf-walk-fixes'(p) {
+    // mess hall: the floor in front of the crates is open; dungeon: the shut cell can't be entered; bridges hall: Lum keeps to the floor on her way to the steps, the party behind her
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.enterDun(44, null, null, 1); }); await wait(1200);
+    check(await g_(() => window.__g.dunFree(1060, 560) && window.__g.dunFree(1120, 600)), 'the floor in front of the mess-hall crates should be walkable');
+    check(await g_(() => !window.__g.dunFree(575, 490)), "Winkl's cell should not be walkable");
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.gf_dungeon = 1; g.enterDun(51, null, null, 1); }); await wait(1200);
+    check(await g_(() => !window.__g.dunFree(460, 470)), 'the shut cell should not be walkable');
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.gf_bridge = 0; g.enterDun(46, null, null, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 640; g.gfBridgeStart(); });
+    let off = 0; for (let i = 0; i < 40; i++) { await wait(100); if (await g_(() => { const g = window.__g; return g.GF.ph === 0 && !g.dunFree(g.lum.x, g.lum.y); })) off++; if (i === 12) await p.screenshot({ path: path.join(SHOTS, `bridge-walk-${vp}.png`) }); }
+    check(off === 0, 'walking to the steps Lum should stay on the floor (' + off + ' steps off it)');
+  },
   async 'area-music'(p) {
     // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
     const g_ = (f, a) => p.evaluate(f, a);

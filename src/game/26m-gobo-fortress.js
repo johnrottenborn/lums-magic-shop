@@ -191,7 +191,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
 /* the camera: on a narrow screen it follows the fight (the dragon) while the party hide, otherwise Lum */
 function camTargetX(){if(SCENE==='dun'&&DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1)return 720;if(SCENE==='dun'&&DUN.room===42&&GF.room===42&&GF.cut===1&&GF.dr&&GF.dr.a>0)return GF.dr.x;return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}
 /* the yard's and the hall's dragon scenes pull the camera back on a narrow screen, so the whole fight is in view (RZOOM in 07) */
-function gfWideShot(){return SCENE==='dun'&&(DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1);}
+function gfWideShot(){return false;}   /* no cutscene pulls the camera back any more: every scene plays full screen */
 function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if(a<=0)return;if(g.st==='down'&&g.look==='goblin'&&!z){ctx.save();ctx.globalAlpha=a;drawGoboBody([g.x,g.y,'goblin',g.face]);ctx.restore();return;}ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
