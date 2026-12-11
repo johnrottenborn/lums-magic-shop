@@ -9,7 +9,7 @@ const MTX=ISX+3600,MTY=500,MTW=4000,MTH=1700,MTT={t:99},MTS={said:0};
 const inMT=()=>lum.x>MTX-300&&lum.x<MTX+4200;   /* (the Verdant Forest lies further east) */
 const MTH_=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
 /* the lake south of the river below the falls (the designer asked for water there): joined to the pool and the river's mouth, running off the bottom of the map */
-const MT_LAKE=[[1700,1380],[2000,1340],[2300,1320],[2560,1260],[2760,1215],[2900,1150],[3050,1060],[3250,985],[3420,935],[3600,930],[3760,1010],[3860,1200],[3900,1500],[3900,1900],[1500,1900],[1520,1600],[1580,1440]];
+const MT_LAKE=[[2700,1230],[2860,1150],[3050,1060],[3250,985],[3420,935],[3600,930],[3760,1010],[3860,1200],[3900,1500],[3900,1900],[2560,1900],[2560,1560],[2600,1340]];
 function mtInLake(lx,ly,m=0){const P=MT_LAKE;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>ly)!==(yj>ly)&&lx<(xj-xi)*(ly-yi)/(yj-yi)+xi)c=!c;}
   if(c||!m)return c;for(const [dx,dy] of [[m,0],[-m,0],[0,m],[0,-m]])if(mtInLake(lx+dx,ly+dy))return true;return false;}
 function mtLakePath(o=0){const P=MT_LAKE.map(([x,y])=>[x+MTX,y+MTY]),cx=MTX+3250,cy=MTY+1400,Q=P.map(([x,y])=>{const d=Math.hypot(x-cx,y-cy)||1;return [x+(x-cx)/d*o,y+(y-cy)/d*o];});
