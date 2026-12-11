@@ -1814,6 +1814,18 @@ const CASES = {
     let off = 0; for (let i = 0; i < 40; i++) { await wait(100); if (await g_(() => { const g = window.__g; return g.GF.ph === 0 && !g.dunFree(g.lum.x, g.lum.y); })) off++; if (i === 12) await p.screenshot({ path: path.join(SHOTS, `bridge-walk-${vp}.png`) }); }
     check(off === 0, 'walking to the steps Lum should stay on the floor (' + off + ' steps off it)');
   },
+  async 'gf-smash-line'(p) {
+    // placing the roast: the party back off and line up at the front-left of the barracks, away from the dragon
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gf_smash = 0; g.enterDun(47, 830, 640, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.GF.gobos = []; g.gfSmashStart(); });
+    for (let i = 0; i < 30; i++) { await wait(150); await g_(() => { const g = window.__g; if (g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } }); }
+    await p.screenshot({ path: path.join(SHOTS, `smash-line-${vp}.png`) });
+    check(await g_(() => { const g = window.__g; return g.lum.x < 360 && g.AMR.x < 440 && g.ALMF.x < 520; }), 'the party should line up at the front-left, away from the dragon: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.x, g.GF.ct, g.GF.s1, !!g.GF.ln, g.DUN.room]); }));
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_forge = 1; g.enterDun(48, 860, 700, 1); }); await wait(1200);
+    await p.screenshot({ path: path.join(SHOTS, `forge-fg-${vp}.png`) });
+  },
   async 'area-music'(p) {
     // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
     const g_ = (f, a) => p.evaluate(f, a);

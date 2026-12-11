@@ -161,10 +161,14 @@ const GF_UPD={
   52:(dt)=>gfThroneUpdate(dt)};
 
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
-function gfSmashStart(){GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
+const GF_SMASH_LINE=[[330,700],[410,704],[490,700],[566,704]];   /* Lum, Amroth, Alma, Sariel */
+function gfSmashStart(){GF.ln=null;GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
 function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
   if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
-  if(GF.s1&&!GF.s4){const dx=640-lum.x,dy=690-lum.y,L=Math.hypot(dx,dy);if(L>4){lum.x+=dx/L*Math.min(L,160*dt);lum.y+=dy/L*Math.min(L,160*dt);}}
+  if(GF.s1&&!GF.ln){GF.ln=GF_SMASH_LINE.map(([x,y],i)=>{const F=[lum,AMR,ALMF,C3.boy][i];if(!F)return null;if(Math.hypot(F.x-lum.x,F.y-lum.y)>700){F.x=lum.x-30*i;F.y=lum.y+8;}return{F,r:dunRoute(F.x,F.y,x,y),i:0};}).filter(Boolean);}
+  if(GF.ln)for(const o of GF.ln){const F=o.F;while(o.i<o.r.length-1&&Math.hypot(o.r[o.i][0]-F.x,o.r[o.i][1]-F.y)<8)o.i++;const [tx,ty]=o.r[o.i],dx=tx-F.x,dy=ty-F.y,L=Math.hypot(dx,dy);
+    if(L>3){const m=Math.min(L,170*dt);F.x+=dx/L*m;F.y+=dy/L*m;if(Math.abs(dx)>1)F.face=dx<0?-1:1;if(F===lum)lum.state='walk';else{F.moving=1;F.dir=Math.abs(dx)>Math.abs(dy)?'side':dy<0?'up':'down';F.ph=(F.ph||0)+dt*60;}}
+    else{F.face=1;if(F===lum)lum.state='idle';else{F.moving=0;F.dir='side';}}}   /* the party back off to the front-left of the barracks and line up there, well away from the dragon, facing it */
   for(const g of GF.gobos)if(g.st==='leave')gfGoboStep(g,dt);
   if(t>1.8&&!GF.s2){GF.s2=1;shake=10;try{sfxRumble(.5,.6);}catch(e){}}
   if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDragonRoar(1);}catch(e){}}
