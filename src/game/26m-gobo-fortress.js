@@ -63,7 +63,7 @@ function drawTunnelGobo(){const g=GF_TGOBO,k=dunH(g.y,g.x)/151*(.4/.58),   /* th
 /* ---- the yard: the Rock Dragon charges through the gobos, knocking them down the cliffs, while rocks tumble from the mountain on the
    right and the fortress burns; then it lumbers along behind the wall and into the cave on the right (the way in). ---- */
 const GF_FIRES=[[528,236,30],[648,270,24],[756,232,22],[410,318,26],[858,196,20],[1108,214,24],[598,300,18],[968,300,16]];   /* little fires on the fortress (the same flames as Chapter 2's burning woods) */
-const GF_DR_ROUTE=[[1010,452],[1062,494],[1096,590],[1170,648],[1236,630]];
+const GF_DR_ROUTE=[[940,452],[940,436],[940,420]];   /* into the fortress's main entrance at the back of the yard, where the party go in after it */
 /* gobos left lying where the dragon knocked them: some already in the yard when the party arrive, more where its charge flings them;
    the yard's and the hall's are kept (C3.gfBodies42/43) so they are still there on every later visit */
 const GF_YARD_BODIES=[[760,508,'grock',-1],[948,492,'garcher',1],[628,522,'garcher',1]];
@@ -88,8 +88,8 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
   if(t>2.9&&t<4.5){go(650,450,260);hit(-1);}   /* and back to the left: over the cliff they go */
   if(t>1.6)for(const g of GF.gobos)if(g.y>520&&!g.flung){g.run=1;g.mv=1;g.face=-1;g.y+=150*dt;g.x-=40*dt;if(g.y>770)g.a=0;}   /* the ones on the path flee down it */
   if(t>4.5&&t<4.9&&!GF.s3){GF.s3=1;stomp();}
-  if(t>4.9){if(GF.wi===0){if(go(1000,452,120*RD_SLOW))GF.wi=1;}else if(GF.wi<=GF_DR_ROUTE.length){const [x,y]=GF_DR_ROUTE[GF.wi-1];if(go(x,y,110*RD_SLOW))GF.wi++;}
-    if(GF.wi>GF_DR_ROUTE.length-1){d.a=Math.max(0,d.a-dt*1.2);}}   /* along behind the wall, over the bridge and into the cave on the right */
+  if(t>4.9){if(GF.wi===0){if(go(940,470,120*RD_SLOW))GF.wi=1;}else if(GF.wi<=GF_DR_ROUTE.length){const [x,y]=GF_DR_ROUTE[GF.wi-1];if(go(x,y,110*RD_SLOW))GF.wi++;}
+    if(GF.wi>GF_DR_ROUTE.length-1){d.a=Math.max(0,d.a-dt*1.2);}}   /* across the yard and in through the main entrance, fading into its dark */
   for(const f of GF.fly)if(f.land&&!f.g.down){f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;f.g.y+=f.vy*dt;f.rot+=dt*9;if(f.z<=0&&f.vz<0){f.z=0;f.g.down=1;shake=Math.max(shake,6);}}   /* every third one lands in the yard and stays down */
   for(const f of GF.fly){if(f.land)continue;f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;if(f.z<0)f.g.y+=(f.vy+(-f.z)*1.5)*dt;f.rot+=dt*9;f.g.a=Math.max(0,(f.g.a??1)-(f.z<-60?dt*1.6:0));}   /* thrown, then dropping down the cliff */
   if(d.a<=0&&GF.cut===1&&!DLG.active){GF.cut=2;WEVENT.on=false;C3.gfYard=1;GF.fall=[];C3.gfBodies42=GF_YARD_BODIES.concat(GF.gobos.filter(g=>g.down).map(g=>[Math.round(g.x),Math.round(g.y),g.look,g.face]));
@@ -185,7 +185,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
 /* the camera: on a narrow screen it follows the fight (the dragon) while the party hide, otherwise Lum */
 function camTargetX(){if(SCENE==='dun'&&DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1)return 720;if(SCENE==='dun'&&DUN.room===42&&GF.room===42&&GF.cut===1&&GF.dr&&GF.dr.a>0)return GF.dr.x;return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}
 /* the yard's and the hall's dragon scenes pull the camera back on a narrow screen, so the whole fight is in view (RZOOM in 07) */
-function gfWideShot(){return SCENE==='dun'&&(DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1||DUN.room===42&&GF.room===42&&GF.cut===1||DUN.room===43&&GF.room===43&&GF.cut===3&&GF.hs>=2);}
+function gfWideShot(){return SCENE==='dun'&&(DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1||DUN.room===43&&GF.room===43&&GF.cut===3&&GF.hs>=2);}
 function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if(a<=0)return;if(g.st==='down'&&g.look==='goblin'&&!z){ctx.save();ctx.globalAlpha=a;drawGoboBody([g.x,g.y,'goblin',g.face]);ctx.restore();return;}ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
