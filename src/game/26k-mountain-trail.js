@@ -58,7 +58,7 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
   P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});
   mtSnoozeSpots().forEach((p,n)=>P.push({t:'mt',k:'snooze',n,p,x:X(p.x),y:Y(p.y+16)}));}   /* the Snoozecap patches sort by depth, so they stand in front of the rocks behind them */   /* the falls, in front of anyone on the ledge behind them */
-function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.k==='snooze'){drawMTSnooze1(o.p,o.n);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
+function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.k==='gobo1'){drawMTGobo1();return;}if(o.k==='snooze'){drawMTSnooze1(o.p,o.n);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
   ctx.save();if(o.erClip){const R=new Path2D();R.rect(ERX-2000,ERY-2000,ERW+6000,ERH+6000);R.addPath(erSeaPath());ctx.clip(R,'evenodd');}   /* rock faces on Evermist Ridge stop at the cliff edge over the sea */ctx.globalAlpha=alpha??1;if(!o.noSh){ctx.fillStyle='rgba(20,18,16,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-2,w*.42,w*.07,0,0,TAU);ctx.fill();}
   ctx.translate(o.x,o.y+(o.dy||0));if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.97,w,h);ctx.restore();}
 /* the waterfall: the designer's water art, scrolling down, with white streaks, foam and spray */
@@ -116,14 +116,26 @@ function updateMT(dt){if(inMT())MTS.t=(MTS.t||0)+(dt||0);updateMTGobos(dt||0);if
   if(!C3.mtLost&&lx>MT_LOST-60){C3.mtLost=1;talk([['Lum',"The trail… it just stops."],['Amroth',"It was right here. I was sure of it."],['Alma',"Are we lost?"],['Amroth',"…We're not lost. We're exploring."],['Alma',"Then let's keep to the river. It has to lead somewhere."]],false,()=>hsGoal('Follow the river'));return;}
   if(!C3.mtFalls&&lx>MT_POOL.x-650){C3.mtFalls=1;mtGoboRun();}}
 /* at the falls: a little band of gobos scurries along the ledge and vanishes behind the water, showing the party the secret way (placeholder lines) */
-const MTG={on:0,t:0,g:[]};const MTG_PATH=[[3020,900],[3160,810],[3270,730],[3380,688],[3450,672]];
-function mtGoboRun(){MTG.on=1;MTG.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idle';lum.face=1;
-  MTG.g=['garcher','grock','garcher'].map((look,i)=>({look,i:0,x:MTX+MTG_PATH[0][0],y:MTY+MTG_PATH[0][1],a:0,ph:i*.3,delay:i*.7,face:1}));}
-function updateMTGobos(dt){if(!MTG.on)return;MTG.t+=dt;let left=0;
-  for(const g of MTG.g){g.ph+=dt;if(MTG.t<g.delay)continue;if(g.i<MTG_PATH.length){left++;g.a=Math.min(1,g.a+dt*3);const [tx,ty]=MTG_PATH[g.i],dx=MTX+tx-g.x,dy=MTY+ty-g.y,L=Math.hypot(dx,dy);g.face=dx<0?-1:1;if(L<8)g.i++;else{g.x+=dx/L*230*dt;g.y+=dy/L*230*dt;}}
-    else if(g.a>0){left++;g.a=Math.max(0,g.a-dt*2.5);}}   /* behind the falls they fade from sight */
-  if(!left&&MTG.on===1){MTG.on=2;WEVENT.on=false;talk([['Sariel',"Whoa! Little green fellows!"],['Amroth',"Gobos… and they went straight behind the waterfall."],['Lum',"There must be a secret passage back there!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobos behind the waterfall'));}}
-function drawMTGobos(){if(MTG.on!==1)return;for(const g of MTG.g){if(g.a<=0)continue;const [sh,ch,fh]=GOBO_SH[g.look];ctx.save();ctx.globalAlpha=g.a;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,22,6,0,0,TAU);ctx.fill();c1Frame(ctx,sh,'run',Math.floor(g.ph*11)%6,g.x,g.y,80*GOBO_MAPH/88*ch/fh,g.face<0,g.a,0);ctx.restore();}}
+/* a lone gobo (a rock thrower) stands on the big rock just left of the falls until the falls come into view; then the view pauses on
+   him: he turns, drops off the rock, walks along the ledge and vanishes behind the water (MTG; once, C3.mtFalls; placeholder lines) */
+const MTG={on:0,t:0,g:null,cam:null};const MTG_ROCK=[3145,652],MTG_LAND=[3235,748],MTG_PATH=[[3270,730],[3380,688],[3450,672]];
+function mtGoboRun(){MTG.on=1;MTG.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idle';lum.face=1;MTG.cam={x:MTX+3260,y:MTY+690};
+  MTG.g={x:MTX+MTG_ROCK[0],y:MTY+MTG_ROCK[1],a:1,ph:0,face:-1,mode:'stand',i:0};}
+function updateMTGobos(dt){if(MTG.on!==1)return;MTG.t+=dt;const g=MTG.g,t=MTG.t;g.ph+=dt;
+  if(t<1.3){g.mode='stand';g.face=-1;}
+  else if(t<1.7){g.mode='stand';g.face=1;}   /* he turns toward the falls */
+  else if(t<2.25){const u=(t-1.7)/.55;g.mode='jump';g.x=MTX+MTG_ROCK[0]+(MTG_LAND[0]-MTG_ROCK[0])*u;g.y=MTY+MTG_ROCK[1]+(MTG_LAND[1]-MTG_ROCK[1])*u;g.hop=Math.sin(u*Math.PI)*34;}
+  else{g.hop=0;g.mode='walk';if(g.i<MTG_PATH.length){const [tx,ty]=MTG_PATH[g.i],dx=MTX+tx-g.x,dy=MTY+ty-g.y,L=Math.hypot(dx,dy);if(L<6)g.i++;else{g.x+=dx/L*95*dt;g.y+=dy/L*95*dt;}}
+    if(g.x>MTX+3400)g.a=Math.max(0,g.a-dt*1.6);   /* behind the falls he fades from sight */
+    if(g.i>=MTG_PATH.length&&g.a<=0){if(!g.goneT)g.goneT=t;if(t-g.goneT>.5){MTG.on=2;MTG.cam=null;WEVENT.on=false;
+      talk([['Sariel',"Whoa! A little green fellow!"],['Amroth',"A gobo… and it went straight behind the waterfall."],['Lum',"There must be a secret passage back there!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobo behind the waterfall'));}}}}
+/* the gobo is depth-sorted with the scenery: in front of his rock while he is on it, behind the falls once he walks under them */
+function mtList(L){if(!inMT()||SCENE!=='thorn')return;if(!C3.mtFalls&&!MTG.g)MTG.g={x:MTX+MTG_ROCK[0],y:MTY+MTG_ROCK[1],a:1,ph:0,face:-1,mode:'stand',i:0};
+  if(!(MTG.on===1||(!C3.mtFalls&&MTG.on===0))||!MTG.g)return;const g=MTG.g;if(MTG.on===0)g.ph+=1/60;L.push([g.mode==='walk'?g.y:MTY+808,{t:'mt',k:'gobo1',x:g.x,y:g.y,w:60,solid:1}]);}
+function drawMTGobo1(){const g=MTG.g;if(!g||g.a<=0)return;const [sh,ch,fh]=GOBO_SH.grock,h=80*GOBO_MAPH/88*ch/fh,y=g.y-(g.hop||0);ctx.save();ctx.globalAlpha=g.a;
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(g.x,g.y,20*(1-(g.hop||0)/80),5,0,0,TAU);ctx.fill();
+  const anim=g.mode==='walk'?'side':'side',fr=g.mode==='walk'?Math.floor(g.ph*8)%4:g.mode==='jump'?1:0;c1Frame(ctx,sh,anim,fr,g.x,y+(g.mode==='stand'?Math.sin(g.ph*2.4)*1.2:0),h,g.face<0,g.a,0);ctx.restore();}
+function drawMTGobos(){}   /* the old three-gobo run was replaced by the lone gobo on the rock (drawn through mtList) */
 function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-30;lum.y=MTY+MT_DOOR.y+18;lum.dir='down';lum.face=-1;}else{lum.x=MTX+MT_IN.x+80;lum.y=MTY+MT_IN.y;lum.dir='side';lum.face=1;}lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MTT.t=fromFalls?99:0;MTS.t=0;}
 function enterHomeFromMT(){SCENE='thorn';lum.x=HOMEX+C3EAST[0]-80;lum.y=HOMEY+C3EAST[1];lum.face=-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;}
 function leaveFortressYard(){enterMT(true);}
