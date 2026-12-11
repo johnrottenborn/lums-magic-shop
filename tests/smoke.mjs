@@ -1767,6 +1767,16 @@ const CASES = {
     for (const t of [2500, 3000, 3500]) { await wait(t); await g_(() => { window.__g.DLG.active = false; }); await p.screenshot({ path: path.join(SHOTS, `yard-dragon-${t}-${vp}.png`) }); }
     check(await g_(() => !window.__g.gfWideShot()), 'the yard dragon scene should not pull the camera back');
   },
+  async 'hall-cut-camera'(p) {
+    // the hall fight: full screen (no pull-back), the camera follows the dragon
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.C3.party = 1; g.C3.gfYard = 1; g.C3.gfHallCut = 0; g.enterDun(43, 160, 600, 1); }); await wait(800);
+    for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
+    await end(); await wait(3500);
+    for (const k of [0, 1, 2]) { await p.screenshot({ path: path.join(SHOTS, `hall-cam-${k}-${vp}.png`) }); check(await g_(() => window.__g.RZOOM.k > .97 && !window.__g.gfWideShot()), 'the hall fight should stay full screen'); await wait(2500); }
+  },
   async 'area-music'(p) {
     // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
     const g_ = (f, a) => p.evaluate(f, a);
@@ -1912,7 +1922,7 @@ const CASES = {
     check(await g_(() => window.__g.DUNX.room === 42 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the light at the end of the tunnel should lead to the fortress yard');
     // the yard: the gobos lose to the Rock Dragon, which chases the last one into the cave
     await wait(1300); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fight-${vp}.png`) });
-    if (vp === 'phone') check(await g_(() => window.__g.RZOOM.k < .8), 'on a phone the camera should pull back for the yard fight');
+    check(await g_(() => window.__g.RZOOM.k > .97), 'the camera should stay close and follow the dragon in the yard fight, not pull back');
     await wait(1800); await p.screenshot({ path: path.join(SHOTS, `fortress-yard-fight2-${vp}.png`) });
     for (let i = 0; i < 100 && !await g_(() => window.__g.DLG.active && window.__g.C3.gfYard); i++) await wait(200);
     check(await g_(() => /rock dragon/i.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the party should watch the dragon beat the gobos');
@@ -1934,6 +1944,7 @@ const CASES = {
     check(await g_(() => { const g = window.__g; return g.GF.hs >= 2 && g.lum.y > 720; }), 'the party should hide at the bottom of the hall');
     for (let i = 0; i < 30 && await g_(() => window.__g.GF.gobos.filter(g => g.st === 'atk').length < 4); i++) await wait(200);
     await p.screenshot({ path: path.join(SHOTS, `fortress-hall-${vp}.png`) });
+    check(await g_(() => window.__g.RZOOM.k > .97), 'the hall fight should follow the dragon without pulling back');
     for (let i = 0; i < 40 && await g_(() => !window.__g.GF.gobos.some(g => g.st === 'fly' || g.st === 'down')); i++) await wait(150);
     await p.screenshot({ path: path.join(SHOTS, `fortress-hall-fling-${vp}.png`) });
     for (let i = 0; i < 120 && !await g_(() => window.__g.GF.hs === 3); i++) await wait(250);
