@@ -37,18 +37,18 @@ function drawRDBank(d,w,h){const b=d.bank||0;if(b<=.01)return;const a=b*(d.a??1)
 function drawRDDust(d,front){for(const p of d.dust||[]){if((p.y>=d.y)!==front)continue;const u=p.t/p.life,al=(u<.15?u/.15:1-(u-.15)/.85)*.78*(d.a??1);if(al<=.01)continue;
   const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,`rgba(200,170,128,${al})`);gr.addColorStop(.55,`rgba(172,140,100,${al*.65})`);gr.addColorStop(1,'rgba(160,128,92,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,TAU);ctx.fill();}}
-function drawRockDragonMap(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*3.8))*2.5*k:Math.sin(T*1.6)*1.5*k;
+function drawRockDragonMap(d){const dir=rdWalkDir(d),walking=(d.stl||0)<.3,k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,im=IMG.rockdragon_hd;if(!ready(im))return;const h=w*im.naturalHeight/im.naturalWidth,bob=d.mv?Math.abs(Math.sin(d.ph*3.8))*2.5*k:Math.sin(T*1.6)*1.5*k;
   rdDust(d,w,k);drawRDDust(d,false);
   if(d.mv){ctx.save();ctx.globalAlpha=.45*(d.a??1);ctx.translate(d.x,d.y);ctx.scale(1,.18);const hz=ctx.createRadialGradient(0,0,0,0,0,w*.46);hz.addColorStop(0,'rgba(186,154,112,.8)');hz.addColorStop(.6,'rgba(170,138,100,.4)');hz.addColorStop(1,'rgba(160,128,92,0)');ctx.fillStyle=hz;ctx.beginPath();ctx.arc(0,0,w*.46,0,TAU);ctx.fill();ctx.restore();}   /* a low haze of dust along the ground under it */
   ctx.save();ctx.globalAlpha=d.a??1;ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,.17);const sg=ctx.createRadialGradient(0,0,0,0,0,w*.4);sg.addColorStop(0,'rgba(20,16,10,.4)');sg.addColorStop(.7,'rgba(20,16,10,.22)');sg.addColorStop(1,'rgba(20,16,10,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,w*.4,0,TAU);ctx.fill();ctx.restore();
   if(d.stomp>0&&ready(IMG.rockdragon)){const sh=w*1.08,sw=sh*700/660;ctx.translate(d.x,d.y);if(d.face<0)ctx.scale(-1,1);ctx.drawImage(IMG.rockdragon,1400,0,700,660,-sw/2,-sh*.985,sw,sh);}   /* the stomp frame faces right */
-  else if(d.mv&&ready(IMG.rockdragon_walk)){const dir=rdWalkDir(d),n=dir==='side'?8:4,fi=Math.floor(d.ph*(dir==='side'?8:6))%n;
+  else if(walking&&ready(IMG.rockdragon_walk)){const n=dir==='side'?8:4,fi=Math.floor((d.wd||0)/(w*(dir==='side'?.075:.05)))%n;   /* the steps follow the distance walked, so the feet never skate or race */
     c1Frame(ctx,'rockdragon_walk',dir,fi,d.x,d.y,h*(dir==='side'?1.08:1.12),dir==='side'&&d.face<0,1,0);}   /* walking: the designer's walk sheets, side-on (faces right, flipped to go left), from behind going up and from the front coming down */
   else{ctx.translate(d.x,d.y-bob);if(d.face>0)ctx.scale(-1,1);ctx.drawImage(im,-w*.52,-h*.99,w,h);}
-  ctx.restore();if(!d.mv)drawRDBank(d,w,h);drawRDDust(d,true);}   /* its legs walk now, so the rolling dust bank only lingers while it stands */
-C1ATL.rockdragon_walk={"cw":335,"ch":319,"rows":{"up":[0,4],"down":[1,4],"side":[2,8]}};
-function rdWalkDir(d){const dx=d.x-(d._px??d.x),dy=d.y-(d._py??d.y);d._px=d.x;d._py=d.y;const L=Math.hypot(dx,dy);
-  if(L>.3){const want=Math.abs(dy)>Math.abs(dx)*1.15?(dy<0?'up':'down'):'side';if(want===d.wdir)d.wk=0;else if((d.wk=(d.wk||0)+1)>4||!d.wdir){d.wdir=want;d.wk=0;}}   /* a few frames' grace so it doesn't flicker between views on a diagonal */
+  ctx.restore();if(!walking)drawRDBank(d,w,h);drawRDDust(d,true);}   /* its legs walk now, so the rolling dust bank only lingers while it stands */
+C1ATL.rockdragon_walk={"cw":336,"ch":319,"rows":{"up":[0,4],"down":[1,4],"side":[2,8]}};
+function rdWalkDir(d){const dx=d.x-(d._px??d.x),dy=d.y-(d._py??d.y);d._px=d.x;d._py=d.y;const L=Math.hypot(dx,dy);if(L<60)d.wd=(d.wd||0)+L;d.stl=L>.2?0:(d.stl||0)+1/60;   /* it keeps its walking pose through the brief stops between waypoints, so it never flicks to the standing painting mid-stride */
+  if(L>.3){const want=Math.abs(dy)>Math.abs(dx)*1.15?(dy<0?'up':'down'):'side';if(want===d.wdir)d.wk=0;else if((d.wk=(d.wk||0)+1)>14||!d.wdir){d.wdir=want;d.wk=0;}}   /* a few frames' grace so it doesn't flicker between views on a diagonal */
   return d.wdir||'side';}
 function drawBoulder(r){const im=mtImg('crockegg');if(!im)return;const k=goboK(r.x,r.y),s=(r.s||46)*k;ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(r.x,r.y,s*.55,s*.14,0,0,TAU);ctx.fill();
   ctx.translate(r.x,r.y-s*.45-(r.z||0));ctx.rotate(r.rot||0);ctx.globalAlpha=r.a??1;ctx.drawImage(im,-s*.55,-s*.5,s*1.1,s);ctx.restore();}
