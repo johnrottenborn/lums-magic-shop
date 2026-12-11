@@ -1103,6 +1103,9 @@ const CASES = {
     check(await g_(() => { const g = window.__g, d = g.DUN.room; g.DUN.room = 32; const a = g.dunH(570, 330), b = g.dunH(690, 400); g.DUN.room = d; return Math.abs(a - b) < 1; }), 'people should not shrink climbing the steps in ruins room 1');
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
     check(await g_(() => window.__g.SCENE === 'thorn' && window.__g.inBW()), 'the steps in ruins room 1 did not lead back up to the Breezeway');
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.enterDun(24, 806, 700, 1); }); await wait(900);
+    const ov = await g_(() => { const g = window.__g, d = g.DUNINTS().find(o => o.x === 838 && o.y === 440); g.DLG.active = false; d.onInteract(); return g.DLG.lines.map(x => x[0] + ': ' + x[1]).join(' | '); });
+    check(/Jak: .*archway/.test(ov), 'with Jak along, he should point the way through the stone archway at the overlook: ' + ov);
     await g_(() => clearInterval(window.__noFoes));
   },
   async 'hidden-grove'(p) {
