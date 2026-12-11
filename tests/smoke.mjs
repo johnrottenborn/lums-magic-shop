@@ -1828,7 +1828,8 @@ const CASES = {
     for (let i = 0; i < 40 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
     check(await g_(() => window.__g.MTG.on === 2 && /behind the waterfall/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'after the gobo vanishes the party should talk about the waterfall');
     await end(); await g_(() => { const g = window.__g; g.WEVENT.on = false; g.cam.x = g.MTX + 2900; g.cam.y = g.MTY + 1300; g.lum.x = g.MTX + 2700; g.lum.y = g.MTY + 1000; let k = 0; while (!g.mtFree(g.lum.x, g.lum.y) && k++ < 60) g.lum.y -= 10; }); await wait(400);
-    await p.screenshot({ path: path.join(SHOTS, `mt-lake-${vp}.png`) });   // the three boulders where the river meets the lake
+    await p.screenshot({ path: path.join(SHOTS, `mt-lake-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = g.MTX + 3380; g.lum.y = g.MTY + 690; g.cam.x = g.lum.x; g.cam.y = g.lum.y + 150; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `mt-lake-east-${vp}.png`) });   // the lake ends against the mountain wall on its east side   // the three boulders where the river meets the lake
   },
   async 'snoozecaps'(p) {
     // Chapter 3: the Snoozecaps for the kitchen stew are picked by the pool under the falls on the Mountainside Trail

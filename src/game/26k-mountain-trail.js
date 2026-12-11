@@ -9,7 +9,7 @@ const MTX=ISX+3600,MTY=500,MTW=4000,MTH=1700,MTT={t:99},MTS={said:0};
 const inMT=()=>lum.x>MTX-300&&lum.x<MTX+4200;   /* (the Verdant Forest lies further east) */
 const MTH_=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
 /* the lake south of the river below the falls (the designer asked for water there): joined to the pool and the river's mouth, running off the bottom of the map */
-const MT_LAKE=[[2700,1230],[2860,1150],[3050,1060],[3250,985],[3420,935],[3600,930],[3760,1010],[3860,1200],[3900,1500],[3900,1900],[2560,1900],[2560,1560],[2600,1340]];
+const MT_LAKE=[[2700,1230],[2860,1150],[3050,1060],[3250,985],[3420,935],[3560,915],[3640,760],[3760,690],[4400,690],[4400,1900],[2560,1900],[2560,1560],[2600,1340]];
 const MT_LAKEROCKS=[['crockheap',2660,1330,230,0],['crockpile',2600,1445,215,1],['crockheap',2745,1455,210,1],['crockpile',2760,1245,140,0],['crockheap',2650,1520,330,0],['crockpile',2880,1510,340,1]];
 function mtInLake(lx,ly,m=0){const P=MT_LAKE;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>ly)!==(yj>ly)&&lx<(xj-xi)*(ly-yi)/(yj-yi)+xi)c=!c;}
   if(c||!m)return c;for(const [dx,dy] of [[m,0],[-m,0],[0,m],[0,-m]])if(mtInLake(lx+dx,ly+dy))return true;return false;}
@@ -63,6 +63,7 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
     else{const [img,w]=MT_TREES[Math.floor(MTH_(i,67)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,68)*.3),flip:MTH_(i,69)<.5,base:.95});}}
   for(let x=-400;x<MTW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(x>2700?MT_DOOR.y-10:420),w:1180,flip:(x/760|0)%2===1,solid:1,mtOnly:x+590>MTW});   /* the mountain face along the top; it closes in round the falls */
   P.push({t:'mt',img:'worldbind_cliff',x:X(MT_POOL.x+620),y:Y(MT_POOL.y+260),w:1100,flip:true,solid:1,mtOnly:1});   /* and past them */
+  for(const [dx,dy,w,f] of [[560,700,1150,0],[640,1150,1200,1]])P.push({t:'mt',img:'worldbind_cliff',x:X(MT_POOL.x+dx),y:Y(MT_POOL.y+dy),w,flip:!!f,solid:1,mtOnly:1});   /* the mountain wall carries on down the lake's east side, so the lake ends against rock */
   /* rocks and pebbles where the river's banks meet the pool's rim, so the corners read as a natural shore */
   {const Q=MT_POOL,inPool=(x,y,m)=>((x-MTX-Q.x)/(Q.rx+m))**2+((y-MTY-Q.y)/(Q.ry+m))**2<1;
     for(const side of [-1]){let cx=0,cy=0;   /* only the north corner: the south side is lake */for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
