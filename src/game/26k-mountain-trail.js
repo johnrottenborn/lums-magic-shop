@@ -8,6 +8,12 @@
 const MTX=ISX+3600,MTY=500,MTW=4000,MTH=1700,MTT={t:99},MTS={said:0};
 const inMT=()=>lum.x>MTX-300&&lum.x<MTX+4200;   /* (the Verdant Forest lies further east) */
 const MTH_=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
+/* the lake south of the river below the falls (the designer asked for water there): joined to the pool and the river's mouth, running off the bottom of the map */
+const MT_LAKE=[[1700,1380],[2000,1340],[2300,1320],[2560,1260],[2760,1215],[2900,1150],[3050,1060],[3250,985],[3420,935],[3600,930],[3760,1010],[3860,1200],[3900,1500],[3900,1900],[1500,1900],[1520,1600],[1580,1440]];
+function mtInLake(lx,ly,m=0){const P=MT_LAKE;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>ly)!==(yj>ly)&&lx<(xj-xi)*(ly-yi)/(yj-yi)+xi)c=!c;}
+  if(c||!m)return c;for(const [dx,dy] of [[m,0],[-m,0],[0,m],[0,-m]])if(mtInLake(lx+dx,ly+dy))return true;return false;}
+function mtLakePath(o=0){const P=MT_LAKE.map(([x,y])=>[x+MTX,y+MTY]),cx=MTX+3250,cy=MTY+1400,Q=P.map(([x,y])=>{const d=Math.hypot(x-cx,y-cy)||1;return [x+(x-cx)/d*o,y+(y-cy)/d*o];});
+  ctx.beginPath();for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!i){const z=Q[Q.length-1];ctx.moveTo((z[0]+a[0])/2,(z[1]+a[1])/2);}ctx.quadraticCurveTo(a[0],a[1],m[0],m[1]);}ctx.closePath();}
 const MT_POOL={x:3450,y:830,rx:230,ry:130},MT_FALL={x:3450,top:250,w:170},MT_RW=72;   /* the pool under the falls; the falls; half the river's width */
 const MRIV_L=[[-300,1360],[300,1390],[800,1310],[1300,1360],[1800,1270],[2300,1230],[2750,1130],[3100,1000],[3330,900],[3450,840]];
 const MRIV=MRIV_L.map(([x,y])=>[x+MTX,y+MTY]),MRIV_PTS=splinePts(MRIV,18);
@@ -46,14 +52,14 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
     if(MTH_(i,53)<.6){const w=200+MTH_(i,55)*220;P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,54)*4)],x,y,w,flip:MTH_(i,56)<.5,tint:1,solid:1});MT_NSOLID.push([lx,ly-w*.06,w*.36,w*.11]);}
     else{const [img,w]=MT_TREES[Math.floor(MTH_(i,57)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,58)*.3),flip:MTH_(i,59)<.5,base:.95});MT_NSOLID.push([lx,ly-4,22,10]);}}
   /* the far bank: firs and rocks */
-  for(let i=0;i<90;i++){const lx=-100+MTH_(i,61)*(MT_POOL.x+200),ly=900+MTH_(i,62)*900,x=X(lx),y=Y(ly),s=mrivSide(x,y);if(s<MT_RW+50||s>520||Math.hypot(lx-MT_POOL.x,ly-MT_POOL.y)<480)continue;   /* the pool and falls stay in view */
+  for(let i=0;i<90;i++){const lx=-100+MTH_(i,61)*(MT_POOL.x+200),ly=900+MTH_(i,62)*900,x=X(lx),y=Y(ly),s=mrivSide(x,y);if(s<MT_RW+50||s>520||Math.hypot(lx-MT_POOL.x,ly-MT_POOL.y)<480||mtInLake(lx,ly,140))continue;   /* the pool and falls stay in view */
     if(MTH_(i,63)<.35)P.push({t:'mt',img:MT_ROCKS[Math.floor(MTH_(i,64)*4)],x,y,w:150+MTH_(i,65)*150,flip:MTH_(i,66)<.5,tint:1,solid:1});
     else{const [img,w]=MT_TREES[Math.floor(MTH_(i,67)*4)];P.push({t:'tree',img,x,y,w:w*(.85+MTH_(i,68)*.3),flip:MTH_(i,69)<.5,base:.95});}}
   for(let x=-400;x<MTW+600;x+=760)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(x>2700?MT_DOOR.y-10:420),w:1180,flip:(x/760|0)%2===1,solid:1,mtOnly:x+590>MTW});   /* the mountain face along the top; it closes in round the falls */
   P.push({t:'mt',img:'worldbind_cliff',x:X(MT_POOL.x+620),y:Y(MT_POOL.y+260),w:1100,flip:true,solid:1,mtOnly:1});   /* and past them */
   /* rocks and pebbles where the river's banks meet the pool's rim, so the corners read as a natural shore */
   {const Q=MT_POOL,inPool=(x,y,m)=>((x-MTX-Q.x)/(Q.rx+m))**2+((y-MTY-Q.y)/(Q.ry+m))**2<1;
-    for(const side of [-1,1]){let cx=0,cy=0;for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
+    for(const side of [-1]){let cx=0,cy=0;   /* only the north corner: the south side is lake */for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
       if(!cx)continue;const R=[['crockpile',92,0,0],['crockegg',54,-30*side,10],['crockegg',40,34,-8*side],['crockegg',26,-8,22],['crockegg',22,22,18],['crockegg',18,-40,-4]];
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
   P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});
@@ -80,13 +86,20 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
     ctx.beginPath();ctx.rect(gx,y0,Math.min(x1,fx)-gx,y1-y0);ctx.clip();ctx.globalAlpha=.85;drawPath(MPATHP,x0,x1);ctx.restore();
     if(x1>fx){ctx.save();ctx.beginPath();ctx.rect(fx,y0,fe-fx,y1-y0);ctx.clip();for(let i=0;i<8;i++){ctx.save();ctx.beginPath();ctx.rect(fx+i*(fe-fx)/8,y0,(fe-fx)/8+1,y1-y0);ctx.clip();ctx.globalAlpha=.85*(1-(i+.5)/8);drawPath(MPATHP,x0,x1);ctx.restore();}ctx.restore();}}
   const P=MT_POOL,px=MTX+P.x,py=MTY+P.y;const pool=o=>{ctx.beginPath();ctx.ellipse(px,py,P.rx+o,P.ry+o,0,0,TAU);};
+  mtLakePath(24);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();mtLakePath(10);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* the lake's muddy banks */
   pool(24);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();pool(10);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* the pool's banks go under the river, so its water runs straight in */
   ctx.save();mtRibbon(MT_RW+22);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();mtRibbon(MT_RW+9);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* muddy, stony banks */
   mtRibbon(MT_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
   ctx.save();mtRibbon(MT_RW);ctx.clip();ctx.strokeStyle='rgba(230,244,248,.3)';ctx.lineWidth=1.5;for(let i=0;i<40;i++){const j=Math.floor(MTH_(i,91)*(MRIV_PTS.length-2)),[px,py]=MRIV_PTS[j],q=(T*.5+MTH_(i,92))%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.moveTo(px-20-q*30,py+(MTH_(i,93)-.5)*90);ctx.lineTo(px+10-q*30,py+(MTH_(i,93)-.5)*90);ctx.stroke();}ctx.restore();   /* ripples running downstream (west) */
+  mtLakePath(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
+  ctx.save();mtLakePath(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.28)';ctx.lineWidth=1.4;for(let i=0;i<26;i++){const bx=MTX+2700+MTH_(i,301)*1100,by=MTY+1060+MTH_(i,302)*700,q=(T*.25+MTH_(i,303))%1;ctx.globalAlpha=Math.sin(q*Math.PI)*.8;ctx.beginPath();ctx.moveTo(bx-30-q*24,by);ctx.quadraticCurveTo(bx-q*24,by-5,bx+30-q*24,by);ctx.stroke();}ctx.restore();   /* slow ripples on the lake */
+  ctx.save();const RV=new Path2D();{const L=[],R=[];for(let i=0;i<MRIV_PTS.length;i++){const a=MRIV_PTS[Math.max(0,i-1)],b=MRIV_PTS[Math.min(MRIV_PTS.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,[x,y]=MRIV_PTS[i];L.push([x+nx*(MT_RW+2),y+ny*(MT_RW+2)]);R.push([x-nx*(MT_RW+2),y-ny*(MT_RW+2)]);}RV.moveTo(...L[0]);for(const p of L)RV.lineTo(...p);for(const p of R.reverse())RV.lineTo(...p);RV.closePath();}
+    const OUT=new Path2D();OUT.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);OUT.addPath(RV);ctx.clip(OUT,'evenodd');OUT2:{const e=new Path2D();e.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);e.ellipse(MTX+MT_POOL.x,MTY+MT_POOL.y,MT_POOL.rx+2,MT_POOL.ry+2,0,0,TAU);ctx.clip(e,'evenodd');}
+    mtLakePath(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();   /* the lake's rim line, but not across the river or the pool it joins */
   pool(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
   ctx.save();pool(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.4)';ctx.lineWidth=1.6;for(let i=0;i<10;i++){const q=(T*.6+i/10)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(px,py-P.ry+30,40+q*200,14+q*70,0,0,TAU);ctx.stroke();}ctx.restore();   /* rings spreading from the falls */
-  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
+  ctx.save();{const e=new Path2D();e.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);mtLakePath(0);ctx.save();ctx.restore();const LP=new Path2D();const P=MT_LAKE.map(([x,y])=>[x+MTX,y+MTY]);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!i){const z=P[P.length-1];LP.moveTo((z[0]+a[0])/2,(z[1]+a[1])/2);}LP.quadraticCurveTo(a[0],a[1],m[0],m[1]);}LP.closePath();e.addPath(LP);ctx.clip(e,'evenodd');}
+  pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();   /* no rim line where the pool opens into the lake */
   ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
   ctx.restore();drawMTSnooze();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
 /* a patch of Snoozecaps by the pool under the falls (Chapter 3): the designer's sleepy mushroom, picked once for the kitchen stew in the gobo fortress (26n) */
