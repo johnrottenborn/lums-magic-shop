@@ -1777,6 +1777,17 @@ const CASES = {
     await end(); await wait(3500);
     for (const k of [0, 1, 2]) { await p.screenshot({ path: path.join(SHOTS, `hall-cam-${k}-${vp}.png`) }); check(await g_(() => window.__g.RZOOM.k > .97 && !window.__g.gfWideShot()), 'the hall fight should stay full screen'); await wait(2500); }
   },
+  async 'rd-walk'(p) {
+    // the Rock Dragon walks on the designer's walk sheets: side-on, from behind going up, from the front coming down
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gfYard = 0; g.enterDun(42, 600, 745, 1); }); await wait(1800);
+    await p.screenshot({ path: path.join(SHOTS, `rd-walk-side-${vp}.png`) });
+    check(await g_(() => window.__g.GF.dr && window.__g.GF.dr.wdir === 'side'), 'charging across the yard the dragon should use its side walk');
+    for (let i = 0; i < 60 && await g_(() => !(window.__g.GF.dr && window.__g.GF.dr.wdir === 'up')); i++) await wait(150);
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `rd-walk-up-${vp}.png`) });
+    check(await g_(() => window.__g.GF.dr && window.__g.GF.dr.wdir === 'up'), 'walking off into the entrance the dragon should be seen from behind');
+  },
   async 'area-music'(p) {
     // the Verdant Forest's music also plays on the Mountainside Trail and in the tunnel behind the falls; fights in the Gobo Fortress get their own gobo battle music
     const g_ = (f, a) => p.evaluate(f, a);
