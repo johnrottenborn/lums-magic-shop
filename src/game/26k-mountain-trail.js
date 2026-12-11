@@ -10,8 +10,12 @@ const inMT=()=>lum.x>MTX-300&&lum.x<MTX+4200;   /* (the Verdant Forest lies furt
 const MTH_=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
 /* the lake south of the river below the falls (the designer asked for water there): joined to the pool and the river's mouth, running off the bottom of the map */
 const MT_LAKE=[[2700,1230],[2860,1150],[3050,1060],[3250,985],[3420,935],[3600,930],[3760,1010],[3860,1200],[3900,1500],[3900,1900],[2560,1900],[2560,1560],[2600,1340]];
+const MT_LAKEROCKS=[['crockheap',2660,1330,230,0],['crockpile',2600,1445,215,1],['crockheap',2745,1455,210,1]];
 function mtInLake(lx,ly,m=0){const P=MT_LAKE;let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>ly)!==(yj>ly)&&lx<(xj-xi)*(ly-yi)/(yj-yi)+xi)c=!c;}
   if(c||!m)return c;for(const [dx,dy] of [[m,0],[-m,0],[0,m],[0,-m]])if(mtInLake(lx+dx,ly+dy))return true;return false;}
+/* the pool and lake water drift slowly away from the falls, with a fainter second layer moving across it so the surface shimmers */
+function mtFlowPat(k,dx,dy){const p=waterPattern(ctx,'water_tile',k);if(!p)return null;const im=IMG.water_tile,tw=(im.naturalWidth||im.width)*k,th=(im.naturalHeight||im.height)*k;try{p.setTransform(new DOMMatrix().translateSelf(((T*dx)%tw+tw)%tw,((T*dy)%th+th)%th).scaleSelf(k,k));}catch(e){}return p;}
+function mtFlowFill(path){path();ctx.fillStyle=mtFlowPat(.6,-9,13)||'#3c6a78';ctx.fill();const p2=mtFlowPat(.78,11,7);if(p2){ctx.save();ctx.globalAlpha=.32;path();ctx.fillStyle=p2;ctx.fill();ctx.restore();}}
 function mtLakePath(o=0){const P=MT_LAKE.map(([x,y])=>[x+MTX,y+MTY]),cx=MTX+3250,cy=MTY+1400,Q=P.map(([x,y])=>{const d=Math.hypot(x-cx,y-cy)||1;return [x+(x-cx)/d*o,y+(y-cy)/d*o];});
   ctx.beginPath();for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!i){const z=Q[Q.length-1];ctx.moveTo((z[0]+a[0])/2,(z[1]+a[1])/2);}ctx.quadraticCurveTo(a[0],a[1],m[0],m[1]);}ctx.closePath();}
 const MT_POOL={x:3450,y:830,rx:230,ry:130},MT_FALL={x:3450,top:250,w:170},MT_RW=72;   /* the pool under the falls; the falls; half the river's width */
@@ -62,6 +66,7 @@ function mtProps(P){const X=x=>x+MTX,Y=y=>y+MTY;MT_NSOLID.length=0;
     for(const side of [-1]){let cx=0,cy=0;   /* only the north corner: the south side is lake */for(let k=MRIV_PTS.length-2;k>0;k--){const [ax,ay]=MRIV_PTS[k],[bx,by]=MRIV_PTS[k+1],d=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/d,ny=(bx-ax)/d,ex=ax+nx*side*(MT_RW+8),ey=ay+ny*side*(MT_RW+8);if(!inPool(ex,ey,10)){cx=ex;cy=ey;break;}}
       if(!cx)continue;const R=[['crockpile',92,0,0],['crockegg',54,-30*side,10],['crockegg',40,34,-8*side],['crockegg',26,-8,22],['crockegg',22,22,18],['crockegg',18,-40,-4]];
       R.forEach(([img,w,ox,oy],j)=>P.push({t:'mt',img,x:cx+ox,y:cy+oy+(side<0?4:10),w,flip:(j+(side>0?1:0))%2===1,tint:1}));}}
+  for(const [img,lx,ly,w,f] of MT_LAKEROCKS)P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:f,tint:1,solid:1});   /* three big boulders where the river opens into the lake */
   P.push({t:'mtfall',x:X(MT_FALL.x),y:Y(MT_POOL.y-MT_POOL.ry+20),w:MT_FALL.w,solid:1});
   mtSnoozeSpots().forEach((p,n)=>P.push({t:'mt',k:'snooze',n,p,x:X(p.x),y:Y(p.y+16)}));}   /* the Snoozecap patches sort by depth, so they stand in front of the rocks behind them */   /* the falls, in front of anyone on the ledge behind them */
 function drawMTProp(o,alpha){if(o.t==='mtfall'){drawMTFall(o);return;}if(o.k==='gobo1'){drawMTGobo1();return;}if(o.k==='snooze'){drawMTSnooze1(o.p,o.n);return;}if(o.mtOnly&&!inMT())return;   /* these reach past the trail's east edge into the Verdant Forest's west side: drawn only on the trail */const im=o.tint?mtImg(o.img):IMG[o.img];if(!ready(im))return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=o.w,h=w*ih/iw;
@@ -91,16 +96,16 @@ function drawMTGround(x0,y0,x1,y1){if(x1<MTX-300)return;if(!MPATHP)MPATHP=buildP
   ctx.save();mtRibbon(MT_RW+22);ctx.fillStyle='rgba(84,74,58,.5)';ctx.fill();mtRibbon(MT_RW+9);ctx.fillStyle='rgba(140,124,96,.55)';ctx.fill();   /* muddy, stony banks */
   mtRibbon(MT_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();
   ctx.save();mtRibbon(MT_RW);ctx.clip();ctx.strokeStyle='rgba(230,244,248,.3)';ctx.lineWidth=1.5;for(let i=0;i<40;i++){const j=Math.floor(MTH_(i,91)*(MRIV_PTS.length-2)),[px,py]=MRIV_PTS[j],q=(T*.5+MTH_(i,92))%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.moveTo(px-20-q*30,py+(MTH_(i,93)-.5)*90);ctx.lineTo(px+10-q*30,py+(MTH_(i,93)-.5)*90);ctx.stroke();}ctx.restore();   /* ripples running downstream (west) */
-  mtLakePath(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
+  mtFlowFill(()=>mtLakePath(0));
   ctx.save();mtLakePath(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.28)';ctx.lineWidth=1.4;for(let i=0;i<26;i++){const bx=MTX+2700+MTH_(i,301)*1100,by=MTY+1060+MTH_(i,302)*700,q=(T*.25+MTH_(i,303))%1;ctx.globalAlpha=Math.sin(q*Math.PI)*.8;ctx.beginPath();ctx.moveTo(bx-30-q*24,by);ctx.quadraticCurveTo(bx-q*24,by-5,bx+30-q*24,by);ctx.stroke();}ctx.restore();   /* slow ripples on the lake */
   ctx.save();const RV=new Path2D();{const L=[],R=[];for(let i=0;i<MRIV_PTS.length;i++){const a=MRIV_PTS[Math.max(0,i-1)],b=MRIV_PTS[Math.min(MRIV_PTS.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,[x,y]=MRIV_PTS[i];L.push([x+nx*(MT_RW+2),y+ny*(MT_RW+2)]);R.push([x-nx*(MT_RW+2),y-ny*(MT_RW+2)]);}RV.moveTo(...L[0]);for(const p of L)RV.lineTo(...p);for(const p of R.reverse())RV.lineTo(...p);RV.closePath();}
     const OUT=new Path2D();OUT.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);OUT.addPath(RV);ctx.clip(OUT,'evenodd');OUT2:{const e=new Path2D();e.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);e.ellipse(MTX+MT_POOL.x,MTY+MT_POOL.y,MT_POOL.rx+2,MT_POOL.ry+2,0,0,TAU);ctx.clip(e,'evenodd');}
     mtLakePath(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();   /* the lake's rim line, but not across the river or the pool it joins */
-  pool(0);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.fill();
+  mtFlowFill(()=>pool(0));
   ctx.save();pool(0);ctx.clip();ctx.strokeStyle='rgba(235,246,250,.4)';ctx.lineWidth=1.6;for(let i=0;i<10;i++){const q=(T*.6+i/10)%1;ctx.globalAlpha=1-q;ctx.beginPath();ctx.ellipse(px,py-P.ry+30,40+q*200,14+q*70,0,0,TAU);ctx.stroke();}ctx.restore();   /* rings spreading from the falls */
   ctx.save();{const e=new Path2D();e.rect(MTX-500,MTY-500,MTW+1500,MTH+1500);mtLakePath(0);ctx.save();ctx.restore();const LP=new Path2D();const P=MT_LAKE.map(([x,y])=>[x+MTX,y+MTY]);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!i){const z=P[P.length-1];LP.moveTo((z[0]+a[0])/2,(z[1]+a[1])/2);}LP.quadraticCurveTo(a[0],a[1],m[0],m[1]);}LP.closePath();e.addPath(LP);ctx.clip(e,'evenodd');}
   pool(0);ctx.strokeStyle='rgba(40,32,22,.5)';ctx.lineWidth=2;ctx.stroke();ctx.restore();   /* no rim line where the pool opens into the lake */
-  ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=waterPattern(ctx,'water_tile',.6)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
+  ctx.save();mtRibbon(MT_RW-1);ctx.clip();pool(0);ctx.strokeStyle=mtFlowPat(.6,-9,13)||'#3c6a78';ctx.lineWidth=8;ctx.stroke();ctx.restore();   /* no rim line across the river's mouth */
   ctx.restore();drawMTSnooze();drawMTGobos();}   /* the gobos run under the falls, which are drawn over them */
 /* a patch of Snoozecaps by the pool under the falls (Chapter 3): the designer's sleepy mushroom, picked once for the kitchen stew in the gobo fortress (26n) */
 /* patches of Snoozecaps scattered along the foot of the mountain on the north side of the trail; picking any one takes the Snoozecaps,
@@ -165,3 +170,11 @@ function drawMTFoe(g){if(g.kind==='viper'){const h=120;ctx.fillStyle='rgba(0,0,0
   if(g.kind==='dryad'){const h=150*196/178;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(g.x,g.y,30,7,0,0,TAU);ctx.fill();ctx.save();ctx.translate(g.x,g.y);ctx.scale(1,DRYAD_TALL);ctx.translate(-g.x,-g.y);   /* twice as tall, no wider (the designer's call) */
     if(g.moving)c1Frame(ctx,'dryad','walk',Math.floor(g.ph*8)%9,g.x,g.y,h,g.face<0,1,0);else c1Frame(ctx,'dryad','idle',Math.floor(g.ph*6)%9,g.x,g.y,h,false,1,0);ctx.restore();return true;}
   return false;}
+
+/* the roar of the Mountainside Trail's waterfall: filtered noise on the ambient bus, louder the nearer Lum is to the falls (called each frame from 29) */
+const MTFS={src:null,g:null,f:null,r:null,rg:null};
+function mtFallNear(){if(SCENE!=='thorn'||typeof inMT!=='function'||!inMT())return 0;const d=Math.hypot(lum.x-MTX-MT_FALL.x,(lum.y-MTY-MT_POOL.y)*1.3);return Math.max(0,Math.min(1,1-(d-150)/1250))**1.6;}
+function mtFallVol(){if(!SND.ready)return;const v=BATTLE.on?0:mtFallNear()*.34;if(!MTFS.src){if(v<=0)return;const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.white;s.loop=true;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;f.Q.value=.4;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(SND.amb);
+    const r=c.createBiquadFilter();r.type='lowpass';r.frequency.value=180;r.Q.value=.9;const rg=c.createGain();rg.gain.value=0;s.connect(r);r.connect(rg);rg.connect(SND.amb);s.start();Object.assign(MTFS,{src:s,g,f,r,rg});}   /* a hiss of spray and a low rumble */
+  const c=SND.ctx,w=1+.06*Math.sin(T*2.3)+.04*Math.sin(T*5.1);MTFS.g.gain.setTargetAtTime(v*w,c.currentTime,.3);MTFS.rg.gain.setTargetAtTime(v*1.6,c.currentTime,.3);}

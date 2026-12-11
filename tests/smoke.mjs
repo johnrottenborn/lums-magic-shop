@@ -1819,6 +1819,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = 1; g.C3.mtFalls = 0; g.enterMT(false); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(5500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.lum.x = g.MTX + 2700; g.lum.y = g.MTY + 760; let k = 0; while (!g.mtFree(g.lum.x, g.lum.y) && k++ < 60) g.lum.y -= 10; g.cam.x = g.MTX + 3150; g.cam.y = g.MTY + 700; g.WEVENT.on = true; }); await wait(700);
     await p.screenshot({ path: path.join(SHOTS, `mt-gobo-rock-${vp}.png`) });
+    check(await g_(() => window.__g.mtFallNear() > 0.1), 'the waterfall should be heard near the falls');
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     await end(); await g_(() => { const g = window.__g; g.WEVENT.on = false; g.lum.x = g.MTX + 2830; }); await wait(300);
     check(await g_(() => window.__g.MTG.on === 1 && window.__g.WEVENT.on), 'the view should pause on the gobo when the falls come into view');
@@ -1826,6 +1827,8 @@ const CASES = {
     await wait(900); await p.screenshot({ path: path.join(SHOTS, `mt-gobo-walk-${vp}.png`) });
     for (let i = 0; i < 40 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
     check(await g_(() => window.__g.MTG.on === 2 && /behind the waterfall/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'after the gobo vanishes the party should talk about the waterfall');
+    await end(); await g_(() => { const g = window.__g; g.WEVENT.on = false; g.cam.x = g.MTX + 2900; g.cam.y = g.MTY + 1300; g.lum.x = g.MTX + 2700; g.lum.y = g.MTY + 1000; let k = 0; while (!g.mtFree(g.lum.x, g.lum.y) && k++ < 60) g.lum.y -= 10; }); await wait(400);
+    await p.screenshot({ path: path.join(SHOTS, `mt-lake-${vp}.png`) });   // the three boulders where the river meets the lake
   },
   async 'snoozecaps'(p) {
     // Chapter 3: the Snoozecaps for the kitchen stew are picked by the pool under the falls on the Mountainside Trail
