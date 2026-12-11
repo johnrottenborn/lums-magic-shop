@@ -1700,6 +1700,10 @@ const CASES = {
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'turtle', scene: 'thorn', x: 0, y: 0, s: 1, pack: 1, calm: 0, over: { hp: 999 } }, 'normal'); });
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
     const res = {};
+    const cant = await g_(() => { const g = window.__g, B = g.BATTLE, h = B.heroes.find(x => x.id === 'lum'), f = B.foes[0], r = Math.random, out = {};
+      B.powder = 'frost'; g.POWDERS.frost = 5; Math.random = () => .1; g.lumPowderHit(h, f, { nice: false }); out.kept = g.POWDERS.frost;
+      Math.random = () => .9; g.lumPowderHit(h, f, { nice: false }); out.used = g.POWDERS.frost; Math.random = r; f.frozen = 0; f.skip = 0; B.powder = null; return out; });
+    check(cant.kept === 5 && cant.used === 4, 'Cantrip should keep a powder half the time: ' + JSON.stringify(cant));
     for (const [id, key] of [['lum', 'combo'], ['amroth', 'comboA'], ['spar', 'comboS']]) {
       res[id] = await g_(async ([id, key]) => { const g = window.__g, B = g.BATTLE; B.cur = B.heroes.findIndex(h => h.id === id); g.C1[key] = 3; B.foes[0].hp = 999; B.phase = 'bonkWind'; B.windD = .85; B.t = 2; B.cmd = { nice: false, done: true }; await new Promise(r => setTimeout(r, 300)); return g.C1[key]; }, [id, key]);
     }
@@ -2281,7 +2285,10 @@ const CASES = {
     await g_(() => { const g = window.__g; g.lum.x = g.ISX + g.IS_MAI.x; g.lum.y = g.ISY + g.IS_MAI.y + 90; }); await wait(600);
     await p.screenshot({ path: path.join(SHOTS, `island-mai-${vp}.png`) });
     await g_(() => window.__g.maiTalk()); await wait(200); await end(); await wait(3800);
-    check(await g_(() => window.__g.C2.maiJoined && /feel her presence/.test(window.__g.DLG.lines[0][1])), 'Mai should join with Lum');
+    check(await g_(() => window.__g.C2.maiJoined && /Cantrip/.test(window.__g.LEARN.text || '') && window.__g.hasCantrip()), 'Mai merging into Lum should announce her new power, Cantrip');
+    await p.screenshot({ path: path.join(SHOTS, `mai-cantrip-${vp}.png`) });
+    await wait(4600);
+    check(await g_(() => window.__g.DLG.active && /feel her presence/.test(window.__g.DLG.lines[0][1])), 'Mai should join with Lum');
     await end();
     check(await g_(() => /Sage Luma/.test(window.__g.GOAL.text)), 'the task should send Lum back to Sage Luma');
   },

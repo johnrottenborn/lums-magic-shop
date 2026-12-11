@@ -1,5 +1,7 @@
 /* ---------- Lum's battle kit: powders ---------- */
 const POWDERS={frost:3,thorn:3,moon:3,venom:0};
+/* Cantrip, Lum's passive power from Mai merging into her (end of Chapter 2, and every chapter after) */
+function hasCantrip(){return CH>=2&&typeof C2!=='undefined'&&!!C2.maiJoined;}
 const POWDER_LIST=[['spark','Sparkdust','Damage · unlimited',null],['frost','Frostbloom Powder','Freezes · enemy may lose a turn','frost'],['thorn','Thornbane Powder','Weakens enemy attacks','thorn'],['moon','Moonmint Powder','Calms · strong vs undead','moon']];
 const POWICON={spark:'icon13_pouch_stars',frost:'icon13_pile_frost',thorn:'icon13_mortar_herb',moon:'icon13_bowl_moon',venom:'icon13_bowl_green'};   /* the designer's powder sheet (icon13); the rest of it is saved for later */
 function drawPowderIcon(c,id,x,y,z){const im=IMG[POWICON[id]];if(ready(im)){c.drawImage(im,x-z/2,y-z/2,z,z);return true;}return false;}
@@ -13,7 +15,7 @@ function lumPowderHit(h,f,c){const B=BATTLE,S=bS(),st=heroStats(h.id),p=B.powder
   else if(p==='thorn'){dmg=1;f.weak=3;f.vineT=0;pop(f.x+f.ox,tp-80*S,'Weakened!','nice');}
   else if(p==='moon'){if(UNDEAD(f.type)){dmg=Math.round(dmg*1.8);if(f.charged){f.charged=0;pop(f.x+f.ox,tp-80*S,'Interrupted!','nice');}else pop(f.x+f.ox,tp-80*S,'Soothed!','info');}else if(c.nice){f.skip=1;f.drowsy=1;pop(f.x+f.ox,tp-80*S,'Drowsy…','nice');}}
   if(weak&&p!=='venom'){if(!(p==='moon'&&UNDEAD(f.type)))dmg=Math.max(dmg+2,Math.ceil(dmg*1.6));(C1.weak=C1.weak||{})[f.type]=1;pop(f.x+f.ox+50*S,tp-45*S,'Weak!','weak');B.hitstop=Math.max(B.hitstop,.08);}
-  if(p!=='spark')POWDERS[p]=Math.max(0,POWDERS[p]-1);
+  if(p!=='spark'){if(hasCantrip()&&Math.random()<.5)pop(h.x,h.y-170*S,'Cantrip!','nice');else POWDERS[p]=Math.max(0,POWDERS[p]-1);}   /* Cantrip: half the time Lum's powder isn't used up */
   if(c.nice){C1.combo=Math.min(COMBO_MAX,(C1.combo||0)+1);if(C1.combo===COMBO_MAX)setTimeout(()=>{if(BATTLE.on)pop(h.x,h.y-210*S,'Starfall ready!','nice');},500);}
   spawnPowderFx(p,f);hurtFoe(f,dmg,c.nice);}
 

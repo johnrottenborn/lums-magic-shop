@@ -129,6 +129,7 @@ function moveList(MH){const L=[],D=MOVEDESC[MH]||{},im=k=>(c,x,y,z)=>{const i=IM
   if(MH==='alma'){L.push({icon:im('icon9_bottle_heart'),title:'Heal',desc:"Mends one friend, more the more hurt they are. Tap as the ring meets the star to heal half again and Shelter them (their next hit is halved)."});
     L.push({icon:im('icon21_staff_vine_glow'),title:'Bless',desc:"Renew (2 HP each round), Ward (less damage) or Vigor (+2 damage) for 3 rounds; Cleanse (cures poison, +3 HP); or Revive a fallen friend. Every heal and blessing earns a combo star, and those on Amroth earn him one too."});
     L.push({icon:im('icon16_wisp_lantern'),title:"Alma's Grace",desc:"Once a battle, while Alma stands, a friend who would fall is left on 1 HP."});}
+  if(MH==='lum'&&hasCantrip())L.push({icon:im('icon21_wand_swirl'),title:'Cantrip',tag:'passive',desc:"Mai's gift. Half the time, a powder Lum throws isn't used up."});
   if(MH==='jak')L.push({icon:im('icon17_trap_beast'),title:'Beast Trap',desc:"Set a trap at a friend's feet. The next foe to attack them springs it, taking damage and losing its attack. One trap at a time."});
   if(HCOMBO[MH]&&CH>0)L.push({icon:(c,x,y,z)=>{c.fillStyle='#e8b84a';c.strokeStyle='#8a5a1a';c.lineWidth=2;drawStar5(c,x,y,z*.42,true);},title:HCOMBO[MH],stars:comboOf(MH),desc:D.combo+' Fill all five stars with well-timed hits to use it.'});
   L.push({icon:im('stat_def'),title:'Guard',desc:'Tap just before a foe hits to take less damage.'+(D.guard?' '+D.guard:'')});
