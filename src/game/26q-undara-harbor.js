@@ -126,10 +126,8 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
   ctx.save();uhPlatPath();ctx.clip();drawGround(gx,y0,x1,y1);const C=uhCobbles();if(C)ctx.drawImage(C.c,UHX+C.x0,UHY+C.y0,C.c.width/C.K,C.c.height/C.K);ctx.restore();
   drawUHCliff();
   /* the steps down to the ticket office: stone treads */
-  {const [a,b]=UH_STEPS,ax=UHX+a[0],ay=UHY+a[1],bx=UHX+b[0],by=UHY+b[1],L=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax);ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
-    ctx.fillStyle='#8d8676';ctx.fillRect(-30,-60,L+60,120);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-30,52,L+60,10);
-    for(let s=-20;s<L+40;s+=26){ctx.fillStyle='#a49d8c';ctx.fillRect(s,-58,18,116);ctx.fillStyle='rgba(50,44,36,.45)';ctx.fillRect(s+18,-58,3,116);}
-    ctx.strokeStyle='rgba(60,52,42,.6)';ctx.lineWidth=4;ctx.strokeRect(-30,-60,L+60,120);ctx.restore();}
+  {const [a,b]=UH_STEPS,ax=UHX+a[0],ay=UHY+a[1],bx=UHX+b[0],by=UHY+b[1],im=IMG.harbor_steps;if(ready(im)){const A=[233,130],B=[803,520],k=Math.hypot(bx-ax,by-ay)/Math.hypot(B[0]-A[0],B[1]-A[1]),rot=Math.atan2(by-ay,bx-ax)-Math.atan2(B[1]-A[1],B[0]-A[0]);   /* the designer's stone steps down the bank, laid so their top step meets the street and their foot the rock below */
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}
   /* the dock: the designer's plank dock, laid end to end */
   {const im=IMG.harbor_dock;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */

@@ -2226,6 +2226,7 @@ const CASES = {
     const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.UHX + lx; g.lum.y = g.UHY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
     check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, f = (x, y) => g.uhFree(X + x, Y + y), [bx, by] = g.uhBoat(.4, .48); return f(1400, 1300) && f(900, 540) && !f(880, 300) && f(2360, 1130) && f(bx, by) && f(g.UH_STONE.x, g.UH_STONE.y) && f(g.UH_DOCK.x, 1500) && !f(2700, 900) && !f(3370, 1300); }), 'streets, steps, the rock, the stepping stone and the dock walkable; buildings and the sea not');
     await at(1400, 540); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-top-${vp}.png`) });
+    await at(2330, 1120); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-steps-${vp}.png`) });
     await at(1800, 1250); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-cliffcobble-${vp}.png`) });
     await at(1400, 1900); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-avenue-${vp}.png`) });
     check(await g_(() => { const g = window.__g, w = g.uhWalker(); g.lum.x = g.UHX + w.x - 40; g.lum.y = g.UHY + w.y; const t = g.THINTS().find(t => !t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 90); if (!t) return false; t.onInteract(); return /Welcome to Undara Harbor/.test((g.DLG.lines || []).map(l => l[1]).join(' ')); }), 'the townsperson on the avenue welcomes the party');
