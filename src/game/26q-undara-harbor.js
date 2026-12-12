@@ -90,6 +90,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
     P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,b.cx)*KINDS.length)],i:Math.floor(UHH_(i,b.cx+1)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,b.cx+2)*.3,flip:i%2===0,ph:i});}}
   for(let i=0;i<70;i++){const lx=430+UHH_(i,41)*820,ly=1440+UHH_(i,42)*1000;if(UH_TRUNKS.some(([tx,ty])=>Math.hypot(tx-lx,ty-ly)<90))continue;P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,43)*KINDS.length)],i:Math.floor(UHH_(i,44)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,45)*.3,flip:UHH_(i,46)<.5,ph:i});}
   P.push({t:'uh',k:'boat',x:X(UH_BOAT.x),y:Y(UH_BOAT.y-UH_BOAT.w*667/766*.38),w:UH_BOAT.w,solid:1});   /* sorted at the line of its rock, so the party stand on its jetty in front */
+  for(const [lx,ly,w,img,f] of [[2386,1296,120,'crockheap',0],[2352,1270,64,'crockpile',1],[2418,1312,46,'crockegg',0],[2506,1236,104,'crockpile',1],[2532,1258,58,'crockegg',0],[2480,1214,44,'crockegg',1]])P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:!!f,tint:1});   /* rocks either side of the foot of the steps, hiding where they meet the rock and jetty below */
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
@@ -127,7 +128,8 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
   drawUHCliff();
   /* the steps down to the ticket office: stone treads */
   {const [a,b]=UH_STEPS,ax=UHX+a[0],ay=UHY+a[1],bx=UHX+b[0],by=UHY+b[1],im=IMG.harbor_steps;if(ready(im)){const A=[233,130],B=[803,520],k=Math.hypot(bx-ax,by-ay)/Math.hypot(B[0]-A[0],B[1]-A[1]),rot=Math.atan2(by-ay,bx-ax)-Math.atan2(B[1]-A[1],B[0]-A[0]);   /* the designer's stone steps down the bank, laid so their top step meets the street and their foot the rock below */
-    ctx.save();ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}
+    ctx.save();ctx.beginPath();ctx.rect(UHX-500,UHY-500,UHW+1000,UHH+1000);UH_PLAT.slice().reverse().forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();ctx.clip('evenodd');   /* only below the cliff's top edge: the steps start where the grass ends */
+    ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}
   /* the dock: the designer's plank dock, laid end to end */
   {const im=IMG.harbor_dock;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */
