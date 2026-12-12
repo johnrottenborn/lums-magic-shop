@@ -34,7 +34,8 @@ const UH_BOATDOOR=uhBoat(.6,.33);
 const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.sin(lx*.047);
 const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
-  if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
+  if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP)&&!inPoly(lx,ly,UH_COBN))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
+  if(inPoly(lx,ly,UH_LROCKS))return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
     for(const b of UH_B){const h=uhBH(b);if(b.doorY&&Math.abs(lx-uhDoorX(b))<32&&ly>uhDoorY(b)-6)continue;if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
     for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
@@ -52,9 +53,15 @@ function uhCobEdge(){if(UHCE)return UHCE;const pts=splinePts(UH_PLAT.slice(1,-1)
   for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;if(nx>0){nx=-nx;ny=-ny;}out.push([pts[i][0]+nx*UH_CLIFFGAP,pts[i][1]+ny*UH_CLIFFGAP]);}   /* stepped in toward the land */
   return UHCE=out.filter(p=>p[1]>440).sort((p,q)=>p[1]-q[1]);}
 function uhCobEdgeX(ly){const E=uhCobEdge();for(let i=0;i<E.length-1;i++)if(ly>=E[i][1]&&ly<=E[i+1][1]){const t=(ly-E[i][1])/((E[i+1][1]-E[i][1])||1);return E[i][0]+(E[i+1][0]-E[i][0])*t;}return ly<E[0][1]?E[0][0]:E[E.length-1][0];}
-const UH_COBTOP=290,UH_COBNX=2150;   /* the cobbles run on north of the top street, east of the historian's hall, up past the lighthouse's rock */
+const UH_COBTOP=290,UH_COBNX=2150;
+/* north of the top street the cobbles run all the way across behind the houses, curving down at the west end into the west street's edge (the designer's line) */
+const UH_COBN=[[220,520],[230,450],[256,390],[300,342],[360,308],[430,292],[700,288],[1100,296],[1500,290],[1900,296],[2200,290],[2200,620],[220,620]];
+/* a cobbled lane across the grass from the cobbles to the top of the stone steps, running the way the steps run */
+const UH_LANE=(()=>{const dx=.55,dy=.83,px=.83,py=-.55,X0=2331,Y0=1088,w=65,f=40,b=250;return [[X0+w*px+f*dx,Y0+w*py+f*dy],[X0+w*px-b*dx,Y0+w*py-b*dy],[X0-w*px-b*dx,Y0-w*py-b*dy],[X0-w*px+f*dx,Y0-w*py+f*dy]];})();
+const uhCobPolys=()=>[uhCobPoly(),UH_COBN,UH_LANE];
+const UH_LROCKS=[[2731,90],[2681,140],[2689,234],[2707,307],[2655,359],[2571,422],[2563,459],[2603,522],[2650,574],[2671,611],[2718,605],[2775,527],[2790,203]];   /* the designer's outline: rocks fill it between the lighthouse's rock and the cliff */   /* the cobbles run on north of the top street, east of the historian's hall, up past the lighthouse's rock */
 function uhCobPoly(){const top=UH_COBTOP,L=[[UH_COBNX,top],[uhCobEdgeX(top),top]];for(const p of uhCobEdge())if(p[1]>top)L.push(p);L.push([uhCobEdgeX(2950),2950],[1500,2950],[1500,1060],[2330,1060],[2330,620],[UH_COBNX,620]);return L;}   /* from north of the top street down past the steps, out to the even band of grass along the cliff */
-function uhLandClip(g){const E=uhCobEdge().slice().sort((a,b)=>a[1]-b[1]);g.beginPath();g.moveTo(-400,-400);g.lineTo(E[0][0]+6,-400);for(const [x,y] of E)g.lineTo(x+6,y);g.lineTo(-400,E[E.length-1][1]);g.closePath();g.clip();}   /* nothing cobbled past the even band of grass along the cliff (the kerb straddles the line, hence +6) */
+function uhLandClip(g){const E=uhCobEdge().slice().sort((a,b)=>a[1]-b[1]);g.beginPath();g.moveTo(-400,-400);g.lineTo(E[0][0]+6,-400);for(const [x,y] of E)g.lineTo(x+6,y);g.lineTo(-400,E[E.length-1][1]);g.closePath();let L=UH_LANE,a=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];a+=p[0]*q[1]-q[0]*p[1];}if(a<0)L=L.slice().reverse();L.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();}   /* ...except the lane out to the steps */   /* nothing cobbled past the even band of grass along the cliff (the kerb straddles the line, hence +6) */
 function uhPlatX(ly){let x=-1e9;for(let i=0;i<UH_PLAT.length-1;i++){const a=UH_PLAT[i],b=UH_PLAT[i+1];if((a[1]-ly)*(b[1]-ly)<=0&&a[1]!==b[1]){const t=(ly-a[1])/(b[1]-a[1]);x=Math.max(x,a[0]+(b[0]-a[0])*t);}}return x;}   /* the plateau's east edge at a height */
 /* a townsperson strolling up and down the avenue; stops to talk */
 const UHW_={t:0,last:0,talk:0,face:1};
@@ -92,8 +99,9 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
     P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,b.cx)*KINDS.length)],i:Math.floor(UHH_(i,b.cx+1)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,b.cx+2)*.3,flip:i%2===0,ph:i});}}
   for(let i=0;i<70;i++){const lx=430+UHH_(i,41)*820,ly=1440+UHH_(i,42)*1000;if(UH_TRUNKS.some(([tx,ty])=>Math.hypot(tx-lx,ty-ly)<90))continue;P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,43)*KINDS.length)],i:Math.floor(UHH_(i,44)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,45)*.3,flip:UHH_(i,46)<.5,ph:i});}
   P.push({t:'uh',k:'boat',x:X(UH_BOAT.x),y:Y(UH_BOAT.y-UH_BOAT.w*667/766*.38),w:UH_BOAT.w,solid:1});   /* sorted at the line of its rock, so the party stand on its jetty in front */
-  {const C=uhCobPoly();for(let i=P.length-1;i>=0;i--){const o=P[i];if((o.t==='plant'||o.t==='shrub'||o.k==='tuft'||o.t==='tree')&&inPoly(o.x-UHX,o.y-UHY,C))P.splice(i,1);}}   /* nothing grows on the cobbles */
-  for(const [lx,ly,w,img,f] of [[2716,456,120,'crockheap',0],[2740,404,86,'crockpile',1],[2690,478,54,'crockegg',0],[2750,352,70,'crockpile',0],[2762,440,48,'crockegg',1],[2728,330,46,'crockegg',1]])P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:!!f,tint:1});   /* rocks where the lighthouse's rock meets the cliff */
+  {const CS=uhCobPolys();for(let i=P.length-1;i>=0;i--){const o=P[i];if((o.t==='plant'||o.t==='shrub'||o.k==='tuft'||o.t==='tree')&&CS.some(C=>inPoly(o.x-UHX,o.y-UHY,C)))P.splice(i,1);}}   /* nothing grows on the cobbles */
+  {let k=6000;for(let gy=110;gy<640;gy+=42)for(let gx=2540;gx<2800;gx+=50){k++;const lx=gx+(UHH_(k,1)-.5)*40+(Math.floor(gy/42)%2)*25,ly=gy+(UHH_(k,2)-.5)*30;if(!inPoly(lx,ly,UH_LROCKS))continue;   /* a tumble of rocks filling the corner where the lighthouse's rock meets the cliff */
+    const r=UHH_(k,3),img=r<.45?'crockheap':r<.8?'crockpile':'crockegg',w=(img==='crockegg'?44:img==='crockpile'?78:104)*(.75+UHH_(k,4)*.5)*(ly>440?1.15:1);P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:UHH_(k,5)<.5,tint:1});}}
   for(const [lx,ly,w,img,f] of [[2386,1296,120,'crockheap',0],[2352,1270,64,'crockpile',1],[2418,1312,46,'crockegg',0],[2506,1236,104,'crockpile',1],[2532,1258,58,'crockegg',0],[2480,1214,44,'crockegg',1]])P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:!!f,tint:1});   /* rocks either side of the foot of the steps, hiding where they meet the rock and jetty below */
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
@@ -112,11 +120,10 @@ function uhCobbles(){if(UHCOB)return UHCOB;const im=IMG.cobble_strip;if(!ready(i
   for(const [a,b,cx,d] of UH_STREETS){g.save();g.beginPath();g.rect(a,b,cx-a,d-b);g.clip();g.fillStyle='#8f8b78';g.fillRect(a,b,cx-a,d-b);
     const vert=d-b>cx-a;if(vert)for(let x=a-20,r=0;x<cx+40;x+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[x,b-80-(r%2)*37],[x,d+80]]),false);
     else for(let y=b-20,r=0;y<d+40;y+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[a-80-(r%2)*37,y],[cx+80,y]]),false);g.restore();}
-  {const C=uhCobPoly();g.save();g.beginPath();C.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.fillStyle='#8f8b78';g.fillRect(1400,UH_COBTOP-20,1500,2700);
-   for(let y=UH_COBTOP-30,r=0;y<2990;y+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[1400-(r%2)*37,y],[2600,y]]),false);g.restore();
-   }
+  for(const C of uhCobPolys()){const xs=C.map(p=>p[0]),ys=C.map(p=>p[1]),ax=Math.min(...xs),bx=Math.max(...xs),ay=Math.min(...ys),by=Math.max(...ys);g.save();g.beginPath();C.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.fillStyle='#8f8b78';g.fillRect(ax-20,ay-20,bx-ax+40,by-ay+40);
+   for(let y=ay-30,r=0;y<by+40;y+=COB_W*.8,r++)drawStrip(g,im,smoothPath([[ax-100-(r%2)*37,y],[bx+100,y]]),false);g.restore();}
   {const k=document.createElement('canvas');k.width=c.width;k.height=c.height;const q=k.getContext('2d');q.setTransform(K,0,0,K,-x0*K,-y0*K);   /* a kerb only where the cobbles meet grass: every cobbled shape outlined, then everything cobbled cut away again, so no line runs where two cobbled areas join */
-   const C=uhCobPoly(),each=f=>{for(const [a,b,cx,d] of UH_STREETS){q.beginPath();q.rect(a,b,cx-a,d-b);f();}q.beginPath();C.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();f();};
+   const each=f=>{for(const [a,b,cx,d] of UH_STREETS){q.beginPath();q.rect(a,b,cx-a,d-b);f();}for(const C of uhCobPolys()){q.beginPath();C.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();f();}};
    q.strokeStyle='rgba(70,62,50,.55)';q.lineWidth=12;q.lineJoin='round';each(()=>q.stroke());q.globalCompositeOperation='destination-out';q.fillStyle='#000';each(()=>q.fill());
    g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(k,0,0);g.restore();}
   g.restore();return UHCOB={c,x0,y0,K};}
