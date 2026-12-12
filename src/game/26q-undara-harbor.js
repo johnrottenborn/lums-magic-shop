@@ -16,12 +16,13 @@ const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[
 /* the buildings: the designer's harbor watercolours (tinted where two would otherwise match); door = where its door is across the art */
 const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.66,name:'the inn'},
   {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.66,name:"the historian's hall"},
-  {id:'light',img:'harbor_lighthouse',cx:2480,by:440,w:380,door:.56,name:'the lighthouse'},
+  {id:'light',img:'harbor_lighthouse',cx:2560,by:446,w:760,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
   {id:'home1',img:'harbor_cottage_teal',cx:1740,by:882,w:460,door:.52,name:'the cottage'},
   {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2205,by:882,w:440,door:.52,name:'the cottage'},
   {id:'shop',img:'harbor_cottage_navy',cx:860,by:1202,w:560,door:.45,name:'the shop'}];
 const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
 const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
+const uhDoorX=b=>b.cx+(b.flip?.5-b.door:b.door-.5)*b.w,uhDoorY=b=>b.doorY?b.by-uhBH(b)*(1-b.doorY):b.by;   /* where its door is (a door up on a rock has a way up to it) */
 /* down by the water: the steps, the ticket office on its rock, its jetty, the stepping rock, the dock and the ship */
 const UH_STEPS=[[2280,1010],[2440,1250]],UH_BOAT={x:2600,y:1565,w:560};   /* x,y = the bottom middle of the boathouse art */
 const UH_STONE={x:2850,y:1470,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
@@ -35,7 +36,7 @@ const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.s
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
   if(lx<2700&&ly<uhNorthY(lx))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
-    for(const b of UH_B){const h=uhBH(b);if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
+    for(const b of UH_B){const h=uhBH(b);if(b.doorY&&Math.abs(lx-uhDoorX(b))<32&&ly>uhDoorY(b)-6)continue;if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
     for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
     return true;}
   if(segDist(lx,ly,UH_STEPS[0],UH_STEPS[1])<52)return true;   /* the steps down */
@@ -47,13 +48,13 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
 const UH_TRUNKS=[];
 /* scenery */
 function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
-  for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.by),w:b.w,solid:1});
+  for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.doorY?uhDoorY(b)-12:b.by),w:b.w,solid:1});   /* a door up on a rock sorts at the door, so whoever climbs to it stands in front */
   /* tidy rows of trees: along the plateau's west side, and a small park in the south-west */
   const tree=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];UH_TRUNKS.push([lx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
   /* the woods: scattered, never in rows, thick across the north and down the west side; deeper trees stand further back */
   {const wild=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
    let k=3000;for(let gy=-320;gy<UHH+120;gy+=78)for(let gx=-300;gx<2760;gx+=92){k++;const lx=gx+(UHH_(k,3)-.5)*88,ly=gy+(UHH_(k,4)-.5)*70;
-     const dN=uhNorthY(lx)-ly,dW=uhWestX(ly)-lx,d=Math.max(lx<2700?dN:-1e9,ly<2440?dW:-1e9);if(d<18)continue;   /* only inside the woods, the front row a little back from the edge */
+     const dN=uhNorthY(lx)-ly,dW=uhWestX(ly)-lx,d=Math.max(lx<2700?dN:-1e9,ly<2440?dW:-1e9);if(d<18||UH_B.some(b=>b.doorY&&Math.abs(lx-b.cx)<b.w*.5&&ly>b.by-uhBH(b)*.55))continue;   /* none in front of the lighthouse; only inside the woods, the front row a little back from the edge */
      if(UHH_(k,5)<(d<120?.38:.2))continue;   /* gaps, more of them along the edge */
      wild(lx,ly,k,(d<110?.72:.9)+UHH_(k,6)*.4);}
    /* bushes and grass along the edge of the woods */
@@ -72,7 +73,8 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
-    ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-b.w/2,o.y-h,b.w,h);return;}
+    const by=UHY+b.by;ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,by-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();
+    if(b.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,by-h,b.w,h);ctx.restore();}else ctx.drawImage(im,o.x-b.w/2,by-h,b.w,h);return;}
   if(o.k==='boat'){const im=IMG.harbor_boathouse;if(!ready(im))return;const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);return;}
   if(o.k==='stone'){const im=mtImg('crockheap');if(!im)return;const w=o.w,h=w*im.height/im.width;ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#1d3640';ctx.beginPath();ctx.ellipse(o.x,o.y+30,w*.55,w*.16,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-w/2,o.y+40-h,w,h);}}
 /* the cobbled streets, baked once */
@@ -123,4 +125,4 @@ function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face
 const uhInside=b=>say(`(Inside ${b.name} is still to come.)`);
 THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
   {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>say('(Inside the ticket office is still to come.)')});
-for(const b of UH_B)THINT.push({get x(){return UHX+b.cx+(b.door-.5)*b.w;},get y(){return UHY+b.by+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});
+for(const b of UH_B)THINT.push({get x(){return UHX+uhDoorX(b);},get y(){return UHY+uhDoorY(b)+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});
