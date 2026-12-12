@@ -1824,7 +1824,7 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `smash-line-${vp}.png`) });
     check(await g_(() => { const g = window.__g; return g.lum.x < 360 && g.AMR.x < 440 && g.ALMF.x < 520; }), 'the party should line up at the front-left, away from the dragon: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.x, g.GF.ct, g.GF.s1, !!g.GF.ln, g.DUN.room]); }));
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_kitchen = 1; g.GF.gobos = []; g.enterDun(45, 650, 505, 1); }); await wait(1200);
-    await g_(() => { const g = window.__g; g.GF.gobos = []; g.DLG.active = false; g.lum.x = 662; g.lum.y = 500; }); await wait(2500); await p.screenshot({ path: path.join(SHOTS, `kitchen-cauldron-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.GF.gobos = []; g.DLG.active = false; g.lum.x = 662; g.lum.y = 500; }); await wait(2500); { const bad = await g_(() => { const g = window.__g; return [[760,540],[700,560],[860,580],[780,520]].filter(([x,y]) => g.dunFree(x,y)); }); if (bad.length) throw new Error('can walk under the cauldron at ' + JSON.stringify(bad)); }; await p.screenshot({ path: path.join(SHOTS, `kitchen-cauldron-${vp}.png`) });
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_forge = 1; g.enterDun(48, 860, 700, 1); }); await wait(1200);
     await p.screenshot({ path: path.join(SHOTS, `forge-fg-${vp}.png`) });
   },
