@@ -2226,6 +2226,9 @@ const CASES = {
     const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.UHX + lx; g.lum.y = g.UHY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
     check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, f = (x, y) => g.uhFree(X + x, Y + y), [bx, by] = g.uhBoat(.4, .48); return f(1400, 1300) && f(900, 540) && !f(880, 300) && f(2360, 1130) && f(bx, by) && f(g.UH_STONE.x, g.UH_STONE.y) && f(g.UH_DOCK.x, 1500) && !f(2700, 900) && !f(3370, 1300); }), 'streets, steps, the rock, the stepping stone and the dock walkable; buildings and the sea not');
     await at(1400, 540); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-top-${vp}.png`) });
+    await at(330, 520); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-nw-${vp}.png`) });
+    await at(320, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-west-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y); return !f(1000, 150) && !f(60, 1500) && f(300, 520) && f(300, 1300); }), 'woods close the town in on the north and west');
     await at(1900, 980); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-homes-${vp}.png`) });
     await at(2500, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-boat-${vp}.png`) });
     await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });

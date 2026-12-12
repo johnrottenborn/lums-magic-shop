@@ -29,7 +29,11 @@ const UH_SHIP={x:3370,y:1350,len:1250};
 const UH_IN={x:1400,y:2440};
 const uhBoat=(fx,fy)=>{const h=UH_BOAT.w*667/766;return [UH_BOAT.x-UH_BOAT.w/2+fx*UH_BOAT.w,UH_BOAT.y-h+fy*h];};   /* a point on the boathouse art */
 const UH_BOATDOOR=uhBoat(.6,.33);
+/* the woods closing the town in: a ragged edge across the north and down the west side (nobody walks into them) */
+const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.sin(lx*.047);
+const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
+  if(lx<2700&&ly<uhNorthY(lx))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
     for(const b of UH_B){const h=uhBH(b);if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
     for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
@@ -46,7 +50,17 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.by),w:b.w,solid:1});
   /* tidy rows of trees: along the plateau's west side, and a small park in the south-west */
   const tree=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];UH_TRUNKS.push([lx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
-  for(let ly=700,k=0;ly<2500;ly+=190,k++)tree(110,ly,k,.95);
+  /* the woods: scattered, never in rows, thick across the north and down the west side; deeper trees stand further back */
+  {const wild=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
+   let k=3000;for(let gy=-320;gy<UHH+120;gy+=78)for(let gx=-300;gx<2760;gx+=92){k++;const lx=gx+(UHH_(k,3)-.5)*88,ly=gy+(UHH_(k,4)-.5)*70;
+     const dN=uhNorthY(lx)-ly,dW=uhWestX(ly)-lx,d=Math.max(lx<2700?dN:-1e9,ly<2440?dW:-1e9);if(d<18)continue;   /* only inside the woods, the front row a little back from the edge */
+     if(UHH_(k,5)<(d<120?.38:.2))continue;   /* gaps, more of them along the edge */
+     wild(lx,ly,k,(d<110?.72:.9)+UHH_(k,6)*.4);}
+   /* bushes and grass along the edge of the woods */
+   for(let i=0;i<90;i++){const t=UHH_(i,7),north=i<58;const lx=north?-100+t*2780:uhWestX(400+t*2000)+8+UHH_(i,8)*40,ly=north?uhNorthY(lx)+6+UHH_(i,8)*34:400+t*2000;
+     if(north&&lx>2680)continue;if(UH_B.some(b=>Math.abs(lx-b.cx)<b.w*.5&&ly<b.by+10&&ly>b.by-uhBH(b)))continue;
+     if(UHH_(i,9)<.45){const sk=Math.floor(UHH_(i,10)*SHR.length);P.push({t:'shrub',k:sk,x:X(lx),y:Y(ly),s:SHR[sk].s*(.55+UHH_(i,11)*.3),flip:UHH_(i,12)<.5,ph:lx*.01});}
+     for(let j=0;j<2+Math.floor(UHH_(i,13)*3);j++)P.push({t:'ms',k:'tuft',x:X(lx+(UHH_(i*5+j,14)-.5)*70),y:Y(ly+(UHH_(i*5+j,15)-.2)*24),w:30,n:4+Math.floor(UHH_(i*5+j,16)*4),h:24+UHH_(i*5+j,17)*26,hue:UHH_(i*5+j,18),lean:(UHH_(i*5+j,19)-.5)*.3});}}
   for(let r=0;r<2;r++)for(let c=0;c<3;c++)tree(470+c*300+(r%2)*150,1700+r*420,30+r*4+c,.8);
   for(let ly=1560,k=60;ly<2350;ly+=260,k++){tree(1230,ly,k,.65);tree(1570,ly,k+20,.65);}   /* along the avenue */
   /* flowerbeds and bushes in front of the houses, kept off the streets */
