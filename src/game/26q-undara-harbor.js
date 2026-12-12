@@ -46,6 +46,14 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
   if(Math.abs(lx-UH_DOCK.x)<UH_DOCK.deck&&ly>UH_DOCK.y0+40)return true;   /* the dock */
   return false;}
 const UH_TRUNKS=[];
+function uhPlatX(ly){let x=-1e9;for(let i=0;i<UH_PLAT.length-1;i++){const a=UH_PLAT[i],b=UH_PLAT[i+1];if((a[1]-ly)*(b[1]-ly)<=0&&a[1]!==b[1]){const t=(ly-a[1])/(b[1]-a[1]);x=Math.max(x,a[0]+(b[0]-a[0])*t);}}return x;}   /* the plateau's east edge at a height */
+/* a townsperson strolling up and down the avenue; stops to talk */
+const UHW_={t:0,last:0,talk:0,face:1};
+function uhWalker(){const now=T;if(!(UHW_.talk&&DLG.active))UHW_.t+=Math.min(.1,Math.max(0,now-UHW_.last));else UHW_.talk=1;if(!DLG.active)UHW_.talk=0;UHW_.last=now;
+  const L=760,sp=38,u=(UHW_.t*sp)%(2*L+6*sp),pause=3*sp;let y,dir;   /* walk down, stand a while, walk back up, stand */
+  if(u<L){y=1540+u;dir='down';}else if(u<L+pause){y=1540+L;dir='idle';}else if(u<2*L+pause){y=1540+L-(u-L-pause);dir='up';}else{y=1540;dir='idle';}
+  return {x:1452,y,dir};}
+function uhFolkTalk(){UHW_.talk=1;talk([['Townswoman',"Welcome to Undara Harbor."]]);}
 /* scenery */
 function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.doorY?uhDoorY(b)-12:b.by),w:b.w,solid:1});   /* a door up on a rock sorts at the door, so whoever climbs to it stands in front */
@@ -63,7 +71,12 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
      if(UHH_(i,9)<.45){const sk=Math.floor(UHH_(i,10)*SHR.length);P.push({t:'shrub',k:sk,x:X(lx),y:Y(ly),s:SHR[sk].s*(.55+UHH_(i,11)*.3),flip:UHH_(i,12)<.5,ph:lx*.01});}
      for(let j=0;j<2+Math.floor(UHH_(i,13)*3);j++)P.push({t:'ms',k:'tuft',x:X(lx+(UHH_(i*5+j,14)-.5)*70),y:Y(ly+(UHH_(i*5+j,15)-.2)*24),w:30,n:4+Math.floor(UHH_(i*5+j,16)*4),h:24+UHH_(i*5+j,17)*26,hue:UHH_(i*5+j,18),lean:(UHH_(i*5+j,19)-.5)*.3});}}
   for(let r=0;r<2;r++)for(let c=0;c<3;c++)tree(470+c*300+(r%2)*150,1700+r*420,30+r*4+c,.8);
-  for(let ly=1560,k=60;ly<2350;ly+=260,k++){tree(1230,ly,k,.65);tree(1570,ly,k+20,.65);}   /* along the avenue */
+  /* left of the avenue a thick, natural stand of big trees; right of it, between the avenue and the cliff, flowers */
+  {let k=4000;for(let gy=1420;gy<2520;gy+=64)for(let gx=860;gx<1250;gx+=82){k++;const lx=gx+(UHH_(k,3)-.5)*70,ly=gy+(UHH_(k,4)-.5)*56;if(lx>1238||UHH_(k,5)<.3+(1238-lx)/1100)continue;tree(lx,ly,k,.95+UHH_(k,6)*.45);}}
+  {const KF=['lavender','rose','delph','magic','mint'];for(let i=0;i<120;i++){const ly=1420+UHH_(i,51)*1060,x1=Math.min(1620,uhPlatX(ly)-36),lx=1522+UHH_(i,52)*Math.max(0,x1-1522);if(lx>x1)continue;
+    P.push({t:'plant',w:70,kind:KF[Math.floor(UHH_(i,53)*KF.length)],i:Math.floor(UHH_(i,54)*4),x:X(lx),y:Y(ly),s:.75+UHH_(i,55)*.35,flip:UHH_(i,56)<.5,ph:i*.7});}
+   for(let i=0;i<26;i++){const ly=1430+UHH_(i,57)*1040,lx=1524+UHH_(i,58)*70;P.push({t:'ms',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(UHH_(i,59)*3),h:20+UHH_(i,60)*18,hue:UHH_(i,61),lean:0});}}
+  P.push({t:'uh',k:'folk',get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y;},w:60});   /* the townsperson strolling the avenue */
   /* flowerbeds and bushes in front of the houses, kept off the streets */
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(const b of UH_B){if(b.id==='light')continue;for(let i=0;i<6;i++){const s=i<3?-1:1,lx=b.cx+s*(b.w*.5+20+(i%3)*28),ly=b.by-10-(i%3)*18;if(lx<30)continue;
@@ -75,6 +88,9 @@ function drawUHProp(o,alpha){
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
     const by=UHY+b.by;ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,by-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();
     if(b.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,by-h,b.w,h);ctx.restore();}else ctx.drawImage(im,o.x-b.w/2,by-h,b.w,h);return;}
+  if(o.k==='folk'){const w=uhWalker(),talking=UHW_.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):w.dir==='idle'?'idle':w.dir,fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%(an==='down'?6:an==='up'?5:4);
+    ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_girl','teal'),an,fi,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();return;}
   if(o.k==='boat'){const im=IMG.harbor_boathouse;if(!ready(im))return;const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);return;}
   if(o.k==='stone'){const im=mtImg('crockheap');if(!im)return;const w=o.w,h=w*im.height/im.width;ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#1d3640';ctx.beginPath();ctx.ellipse(o.x,o.y+30,w*.55,w*.16,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-w/2,o.y+40-h,w,h);}}
 /* the cobbled streets, baked once */
@@ -125,4 +141,5 @@ function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face
 const uhInside=b=>say(`(Inside ${b.name} is still to come.)`);
 THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
   {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>say('(Inside the ticket office is still to come.)')});
+THINT.push({get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y+10;},get reach(){return inUH()?85:-1;},onInteract:uhFolkTalk});   /* the townsperson on the avenue */
 for(const b of UH_B)THINT.push({get x(){return UHX+uhDoorX(b);},get y(){return UHY+uhDoorY(b)+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});
