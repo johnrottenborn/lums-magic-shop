@@ -11,28 +11,28 @@
    50 treasure room: tip the sack of gold; the coins roll down the tunnel and the gobos chase them. The key ring opens the vault (a pouch).
    51 dungeon: throw a pebble into the open cell, and when the jailer goes to look, slam the door on him. He drops the cell key.
    52 throne room: blow the chief's war horn (once Winkl is free); the Rock Dragon eats the fleeing guards, Winkl's tonic shrinks it, the party fight it, and its stone corpse is the way up to the ladder.
-   Tools: pebbles (the pebble button, or Q / F) make a noise where they land and gobos go to look; standing in a shadow (`hides`) hides
+   Tools: pebbles (the pebble button, or Q / F) make a noise where they land and gobos go to look; (the shadow pools, `hides`, were removed at the designer's request; every room's list is empty) standing in a shadow hides
    the party. A gobo that sees Lum starts a battle (beaten gobos stay gone, `C3.gfb<id>`); losing or fleeing restarts the room.
    Rocks shaken loose by the dragon fall now and then everywhere. Puzzle flags are `C3.gf_<name>`. Placeholder lines. */
 const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
 const GFR={
-  44:{key:'mess',entry:[640,735],hides:[[160,508,62,26],[300,575,48,20],[1255,650,50,22]],
+  44:{key:'mess',entry:[640,735],hides:[],
     gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
-  45:{key:'kitchen',entry:[430,735],hides:[[470,705,50,22],[1060,650,42,22]],asleep:1,
+  45:{key:'kitchen',entry:[430,735],hides:[],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40,pose:7},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45,pose:9}]},
-  46:{key:'bridge',entry:[70,490],hides:[[528,600,42,18],[1270,610,38,22],[815,500,42,16]],
+  46:{key:'bridge',entry:[70,490],hides:[],
     gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
-  47:{key:'smash',entry:[640,735],hides:[[175,575,58,26],[930,470,45,18]],
+  47:{key:'smash',entry:[640,735],hides:[],
     gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1110,y:455,st:'sleep',wake:150,face:-1,bed:1,pose:13},{id:472,look:'goblin',x:1165,y:505,st:'sleep',wake:150,face:1,bed:1,pose:4}]},
-  48:{key:'forge',entry:[300,700],hides:[[290,640,42,20],[650,745,42,18]],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
+  48:{key:'forge',entry:[300,700],hides:[],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
     gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
-  49:{key:'armory',entry:[1080,735],hides:[[1240,700,50,22],[900,705,40,18]],trapped:1,
+  49:{key:'armory',entry:[1080,735],hides:[],trapped:1,
     gobos:[{id:490,look:'goblin',beat:[575,705],y:546,sp:30},{id:491,look:'goblin',beat:[665,792],y:552,sp:34}]},   /* pacing under the hanging net */
-  50:{key:'treasure',entry:[640,740],hides:[[420,560,45,20],[900,700,40,18]],
+  50:{key:'treasure',entry:[640,740],hides:[],
     gobos:[{id:500,look:'grock',beat:[450,800],y:640,sp:40},{id:501,look:'garcher',x:880,y:600,post:1,turn:4,face:-1}]},
-  51:{key:'dungeon',entry:[330,735],hides:[[300,705,45,20],[1055,565,40,18],[870,520,40,16]],caged:1,
+  51:{key:'dungeon',entry:[330,735],hides:[],caged:1,
     gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
-  52:{key:'horn',entry:[1000,735],hides:[[350,628,34,18],[1220,700,45,20]],
+  52:{key:'horn',entry:[1000,735],hides:[],
     gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
 function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
 const GF_CELL={x0:383,x1:550,y0:430,y1:504},GF_CAGED={x:420,y:478};   /* the open cell in the dungeon; where the jailer stands once it is shut on him */   /* the open cell in the dungeon */

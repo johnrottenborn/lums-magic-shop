@@ -2035,14 +2035,14 @@ const CASES = {
       check(await g_(() => !window.__g.BATTLE.pending && !window.__g.BATTLE.on), `room ${r}: no gobo should see the party as it comes in`);
       await p.screenshot({ path: path.join(SHOTS, `gf-room${r}-${vp}.png`) });
     }
-    // mess hall: a pebble turns a gobo's head; the shadows hide the party
+    // mess hall: a pebble turns a gobo's head; there are no hiding spots
     await go(44);
     check(await g_(() => window.__g.GF.gobos.length === 2 && !!window.__g.GF.nib), 'the mess hall should have two gobos and Nib in the cell');
     await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 700; g.lum.aimx = 1; g.lum.aimy = -.4; g.gfThrow(); }); await wait(900);
     check(await g_(() => window.__g.GF.gobos.some(g => g.st === 'inv')), 'a pebble should make a gobo go and look');
     await p.screenshot({ path: path.join(SHOTS, `gf-pebble-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 508; }); await wait(400);
-    check(await g_(() => window.__g.gfHidden()), 'standing in a shadow should hide the party');
+    check(await g_(() => !window.__g.gfHidden() && Object.values(window.__g.GFR).every(r => !r.hides.length)), 'the fortress should have no hiding spots');
     await p.screenshot({ path: path.join(SHOTS, `gf-hidden-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 640; g.lum.y = 735; }); await wait(300);
     await use(520, 476); check(await g_(() => /afraid|dark/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'a guard should say he is afraid of the dark after the first torch goes out');
