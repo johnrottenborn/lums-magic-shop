@@ -1873,6 +1873,8 @@ const CASES = {
     await at(2880, 780, 'turn');
     await g_(() => { const g = window.__g; g.lum.x = g.ERX + 1500; g.lum.y = g.ERY + g.erLedgeY(1500, 2); g.cam.x = g.lum.x; g.cam.y = g.lum.y + 150; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `er-falls2-${vp}.png`) });
     await at(400, 1480, 'leftturn');
+    await at(560, 1310, 'leftturn-top'); await at(800, 1230, 'leftturn-ledge');
+    check(await g_(() => { const g = window.__g; return [[800, 1230], [560, 1310], [400, 1480], [380, 1600]].every(([x, y]) => g.erFree(g.ERX + x, g.ERY + y)); }), 'the path round the left turn should be walkable');
     await at(1520, 1800, 'pond');
     await at(2300, 2500, 'forest');
     await at(2900, 3260, 'exit', 500);

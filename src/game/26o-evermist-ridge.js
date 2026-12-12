@@ -23,6 +23,10 @@ const ER_RIV=splinePts(ER_RIVL.map(([x,y])=>[x+ERX,y+ERY]),18);
 const erInterp=(L,lx)=>{if(lx<=L[0][0])return L[0][1];for(let i=0;i<L.length-1;i++){const [ax,ay]=L[i],[bx,by]=L[i+1];if(lx<=bx)return ay+(by-ay)*(lx-ax)/(bx-ax);}return L[L.length-1][1];};
 const erP3Y=lx=>erInterp(ER_CTRL.slice(ER_P3I),lx),erRivY=lx=>erInterp(ER_RIVL,lx);
 const erLedgeY=(lx,which)=>erInterp(which===1?ER_CTRL.slice(0,5):ER_CTRL.slice(8,14).slice().reverse(),lx);   /* the middle of ledge 1 or ledge 2 at x */
+/* the right edge of the path where it turns at the left and runs down, between two heights (map coords): rock faces in front of it stop here */
+function erTurnRight(y0,y1){let m=-1e9;for(const [px,py] of ER_PTS){const x=px-ERX,y=py-ERY;if(x<1100&&y>1150&&y>=y0-40&&y<=y1+40)m=Math.max(m,x+ER_PR+24);}return m;}
+/* the highest back edge of the path below a height, between two x's (map coords): a rock face behind it must stand above this */
+function erLowerTop(x0,x1,ymin){let m=1e9;for(const [px,py] of ER_PTS){const x=px-ERX,y=py-ERY;if(x>=x0&&x<=x1&&y>ymin+20)m=Math.min(m,y-ER_PR-8);}return m;}
 function erPathD(x,y){let b=1e9;for(let i=0;i<ER_PTS.length-1;i++){const a=ER_PTS[i],c=ER_PTS[i+1];if(Math.abs(a[1]-y)>b+30&&Math.abs(c[1]-y)>b+30)continue;b=Math.min(b,segDist(x,y,a,c));}return b;}
 /* past the path's outer edge round the right-hand turn there is nothing but sky and the sea far below (the designer's line): the region, in local coords */
 let ERSEA=null,ERSEAP=null;
@@ -90,12 +94,12 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   /* the mountain above ledge 1 */
   for(let x=-300;x+590<=ER_EDGE-30;x+=640)P.push({t:'mt',img:'worldbind_cliff',x:X(x),y:Y(erLedgeY(Math.max(40,x),1)-ER_PR-14),noSh:1,w:1180,erClip:1,flip:(Math.round((x+300)/640))%2===1,solid:1});   /* drawn over the grass band so its own ragged foot edges the grass; no foot shadow on the grass */
   /* the rock face between the ledges, sized so it never reaches up over ledge 1; it stops either side of the falls */
-  const face=(x,top,base,k)=>{let b=base,r=0;while(b-top>80&&r<4){const h=Math.min(300,b-top),w=h*940/400;P.push({t:'mt',img:'worldbind_cliff',x:X(x+(ERH_(x,k+r)-.5)*60),y:Y(b),w,flip:ERH_(x,k+r+9)<.5,solid:1,erClip:1});b-=h*.78;r++;}};   /* stacked rows of rock face fill the drop from one level to the next */
-  for(let x=80;x<2700;x+=230){if(erNearFall(x))continue;face(x,erLedgeY(x,1)+ER_PR+16,erLedgeY(x,2)-ER_PR-8,1);}
+  const face=(x,top,base,k,avoid,cap)=>{let b=base,r=0;if(cap)b=Math.min(b,erLowerTop(x-260,x+260,top));while(b-top>80&&r<4){const h=Math.min(300,b-top),w=h*940/400;let cx=x+(ERH_(x,k+r)-.5)*60;if(cap&&b>erLowerTop(cx-w/2,cx+w/2,top)){b-=20;continue;}if(avoid){const m=erTurnRight(b-h,b);if(cx-w/2<m)cx=m+w/2;}P.push({t:'mt',img:'worldbind_cliff',x:X(cx),y:Y(b),w,flip:ERH_(x,k+r+9)<.5,solid:1,erClip:1});b-=h*.78;r++;}};   /* stacked rows of rock face fill the drop from one level to the next */
+  for(let x=80;x<2700;x+=230){if(erNearFall(x))continue;face(x,erLedgeY(x,1)+ER_PR+16,erLedgeY(x,2)-ER_PR-8,1,0,1);}   /* never deeper than the path below it, where it turns down on the left */
   /* twisted pines along the back of ledge 2 on the right, as in the sketch */
   for(let x=1800;x<2650;x+=150){if(erNearFall(x))continue;const [img,w]=ER_PINES[Math.floor(ERH_(x,3)*4)];P.push({t:'tree',img,x:X(x+(ERH_(x,4)-.5)*50),y:Y(erLedgeY(x,2)-ER_PR-12),w:w*.7,flip:ERH_(x,5)<.5,base:.95});}
   /* the drop below ledge 2: a rock face from the path's front edge down to the forest (not under the falls) */
-  for(let x=640;x<2700;x+=240){if(erNearFall(x))continue;face(x,erLedgeY(x,2)+ER_PR+14,x<1300?Math.min(1560,erP3Y(x)-ER_PR-30):1470,20);}
+  for(let x=640;x<2700;x+=240){if(erNearFall(x))continue;face(x,erLedgeY(x,2)+ER_PR+14,x<1300?Math.min(1560,erP3Y(x)-ER_PR-30):1470,20,1);}   /* kept clear of the path where it turns down on the left, so nobody walks behind the rock */
   /* big old trees and brush along the foot of the cliff under the path's tip (and up its left side), so its straight edges never show */
   {erSeaPoly();const xl=ERSEAOUT[ERSEAOUT.length-1][0],xr=ERCLIFF[ERCLIFF.length-1][0];
    for(let x=xl-40,k=0;x<xr+40;x+=95+ERH_(k,151)*50,k++){const [img,w]=HTREES[Math.floor(ERH_(k,152)*HTREES.length)];P.push({t:'tree',img,x:X(x),y:Y(ER_SEAB+18+ERH_(k,153)*40),w:w*(1.25+ERH_(k,154)*.35),flip:ERH_(k,155)<.5,base:.95,keepER:1});
@@ -153,6 +157,10 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   for(let i=0;i<460;i++){const lx=190+ERH_(i,61)*(ER_GRASS_END-140),c=erLedgeY(Math.max(40,lx),1),ly=c-ER_PR+8+ERH_(i,62)*(2*ER_PR+4);if(lx>ER_GRASS_END-120&&ERH_(i,67)<(lx-(ER_GRASS_END-120))/160)continue;
     P.push({t:'er',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(ERH_(i,63)*4),h:26+ERH_(i,64)*26,hue:ERH_(i,65),lean:(ERH_(i,66)-.5)*.3});}
   /* nothing stands out over the sea: drop any rock, tree, bush or flower past the edge (the mountain and the rock faces are clipped instead) */
+  /* around the left turn, nothing standing below the path may reach up over it (a tree's crown or a crag would hide whoever walks there) */
+  for(let i=P.length-1;i>=P0;i--){const o=P[i];if(!(o.t==='tree'||o.t==='mt'||o.t==='shrub')||o.img==='worldbind_cliff'||o.keepER||o.dy)continue;const lx=o.x-ERX,ly=o.y-ERY;if(lx>1400||ly<1150||erPathD(o.x,o.y)<ER_PR)continue;
+    const h=o.t==='tree'?(o.w||200)*1.4:o.t==='shrub'?60:(o.w||100)*.6,hw=o.t==='tree'?(o.w||200)*.3:o.t==='shrub'?30:(o.w||100)*.4;
+    if([.3,.55,.8,1].some(f=>[-hw,0,hw].some(dx=>erPathD(o.x+dx,o.y-h*f)<ER_PR+8)))P.splice(i,1);}
   for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.img==='worldbind_cliff'||o.k==='searock'||o.k==='fall'||o.keepER)continue;const lx=o.x-ERX,ly=o.y-ERY,r=o.t==='tree'?(o.w||200)*.3:o.w?o.w*.35:20;if(erInSea(lx,ly)||erInSea(lx+r,ly)||erInSea(lx-r,ly)||erUnder(lx,ly))P.splice(i,1);}}   /* the falls: in front of anyone on the ledges behind them */
 /* the grass laid over the foot of the mountain, baked once into a canvas: a feathered top edge into the rock, following the ledge,
    and a soft fade on the right where the dirt path takes over; drawn in 40-wide slices (gband props) so each slice sorts with the
