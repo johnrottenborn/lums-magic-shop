@@ -15,7 +15,13 @@ const msShoreX=ly=>msInterp(MS_SHORE,ly,1,0);
 const MS_RIVL=[[-200,1420],[300,1550],[800,1740],[1300,1930],[1790,2110],[2150,2165],[2700,2210]],MS_RW=95;
 const MS_RIV=splinePts(MS_RIVL.map(([x,y])=>[x+MSX,y+MSY]),18);
 const msRivY=lx=>msInterp(MS_RIVL,lx);
-const MS_BR={x:1790,w:230,deck:62};   /* the log bridge over the river */
+const MS_BR={x:1400,w:230,deck:62};   /* the log bridge over the river, in the woods west of the beach */
+/* dirt trails from it: north over the grass and into the trees at the top, to the town, and south through the woods to the way in */
+const MS_TRAILN=[[1400,1880],[1445,1700],[1560,1420],[1690,1100],[1790,780],[1840,480],[1835,200],[1822,-40],[1815,-220]];
+const MS_TRAILS=[[1400,2040],[1392,2250],[1412,2450],[1398,2650],[1400,2900]];
+const MS_TN=splinePts(MS_TRAILN,14),MS_TS=splinePts(MS_TRAILS,14);let MSPATHS=null;
+function msTrailD(lx,ly){let b=1e9;for(const L of [MS_TN,MS_TS])for(let i=0;i<L.length-1;i++)b=Math.min(b,segDist(lx,ly,L[i],L[i+1]));return b;}
+function msOnTrail(lx,ly){for(const L of [MS_TN,MS_TS])for(let i=0;i<L.length-1;i++)if(segDist(lx,ly,L[i],L[i+1])<62)return true;return false;}
 /* the sand path from the bridge up to the door to Undara Harbor */
 const MS_PATHL=[[1790,1980],[1815,1800],[1880,1450],[1990,950],[2080,450],[2120,60],[2125,-200]],MS_PW=82;
 const msPathX=ly=>msInterp(MS_PATHL.slice().reverse(),ly,1,0);
@@ -23,15 +29,16 @@ const msPathX=ly=>msInterp(MS_PATHL.slice().reverse(),ly,1,0);
 const MS_TOPL=[[-200,560],[350,590],[750,660],[1150,690],[1450,600],[1650,380],[1790,120],[1860,-200]];
 const msTopY=lx=>lx>1860?-1e9:msInterp(MS_TOPL,lx);
 const msSouthX=ly=>1690+18*Math.sin(ly*.013)+10*Math.sin(ly*.041+1);
-const MS_IN={x:1790,y:2690},MS_WEST={x:46,y:960},MS_TOP={x:2122,y:46};   /* the doors: back to the Breezeway, to Evermist Ridge, to Undara Harbor */
-const MS_MAN={x:1822,y:2100,face:-1,talking:0};   /* the townsman on the bridge */
-const msOnBridge=(lx,ly)=>Math.abs(lx-MS_BR.x)<MS_BR.deck&&ly>1955&&ly<2265;
+const MS_IN={x:1400,y:2690},MS_WEST={x:46,y:960},MS_TOP={x:1826,y:46};   /* the doors: back to the Breezeway, to Evermist Ridge, to Undara Harbor */
+const MS_MAN={x:1432,y:msRivY(1432)-10,face:-1,talking:0};   /* the townsman on the bridge */
+const msOnBridge=(lx,ly)=>Math.abs(lx-MS_BR.x)<MS_BR.deck&&Math.abs(ly-msRivY(MS_BR.x))<155;
 const msInRiver=(lx,ly)=>Math.abs(ly-msRivY(lx))<MS_RW+10;
 const MS_TRUNKS=[];
 function msFree(x,y){const lx=x-MSX,ly=y-MSY;if(lx<20||lx>MSW-10||ly<24||ly>MSH-20)return false;
   if(lx>msShoreX(ly)+30)return false;   /* the sea */
   if(msInRiver(lx,ly))return msOnBridge(lx,ly);
   if(((lx-MS_MAN.x)/22)**2+((ly-MS_MAN.y)/12)**2<1)return false;
+  if(msOnTrail(lx,ly))return true;   /* the trails to and from the bridge */
   if(ly<msTopY(lx)+40)return false;   /* the trees across the top-left */
   const ry=msRivY(lx);
   if(lx<1650&&ly<ry&&ly>ry-MS_RW-70)return false;   /* the tree line along the river's north bank */
@@ -42,25 +49,27 @@ function msFree(x,y){const lx=x-MSX,ly=y-MSY;if(lx<20||lx>MSW-10||ly<24||ly>MSH-
 const MS_DECALS=(()=>{const out=[];let k=0;
   for(let i=0;i<150;i++){const ly=60+MSH_(i,1)*(MSH-100);let x0,x1;if(ly<msRivY(2000)-MS_RW-30){x0=msPathX(ly)+MS_PW+20;x1=msShoreX(ly)+40;}else if(ly>msRivY(2000)+MS_RW+30){x0=msSouthX(ly)+60;x1=msShoreX(ly)+40;}else continue;if(x1-x0<40)continue;
     const near=MSH_(i,2)**.6,lx=x1-(x1-x0)*near*(1-MSH_(i,3)*.5),star=MSH_(i,4)<.4;   /* more of them near the water */
-    if(Math.abs(lx-1790)<90&&ly>2450)continue;   /* not on the way in */
+    if(msOnTrail(lx,ly))continue;   /* not on the trails */
     out.push({x:lx,y:ly,img:star?'beach_star'+(1+Math.floor(MSH_(i,5)*18)):'beach_shell'+(1+Math.floor(MSH_(i,5)*16)),w:star?34+MSH_(i,6)*14:22+MSH_(i,6)*10,r:(MSH_(i,7)-.5)*2.4});k++;}
   return out;})();
 /* scenery */
 function msProps(P){const X=x=>x+MSX,Y=y=>y+MSY,P0=P.length;
   const tree=(lx,ly,k,s=1)=>{const [img,w]=HTREES[Math.floor(MSH_(k,11)*HTREES.length)];P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*1.35*s*(.82+MSH_(k,12)*.32),flip:MSH_(k,13)<.5,base:.95});};
   /* the woods across the top-left: rows from off the top down to their front edge */
-  {let k=0;for(let ly=-260;ly<760;ly+=95)for(let lx=-160+((ly/95|0)%2)*65;lx<1900;lx+=130){k++;const x=lx+(MSH_(k,1)-.5)*60,y=ly+(MSH_(k,2)-.5)*40;if(y>msTopY(x)+20)continue;tree(x,y,k);}}
+  {let k=0;for(let ly=-260;ly<760;ly+=95)for(let lx=-160+((ly/95|0)%2)*65;lx<1900;lx+=130){k++;const x=lx+(MSH_(k,1)-.5)*60,y=ly+(MSH_(k,2)-.5)*40;if(y>msTopY(x)+20||msTrailD(x,y)<120)continue;tree(x,y,k);}}
   /* trees along the river's north bank, ending a little short of the bridge */
-  {let k=500;for(let lx=-140;lx<1600;lx+=130+MSH_(k,3)*60){k++;const x=lx+(MSH_(k,1)-.5)*30,y=msRivY(x)-MS_RW-30+(MSH_(k,2)-.5)*16;tree(x,y,k,.7);}}
+  {let k=500;for(let lx=-140;lx<1600;lx+=130+MSH_(k,3)*60){k++;const x=lx+(MSH_(k,1)-.5)*30,y=msRivY(x)-MS_RW-30+(MSH_(k,2)-.5)*16;if(Math.abs(x-MS_BR.x)<170)continue;tree(x,y,k,.7);}}   /* a gap where the bridge comes ashore */
   /* the woods south of the river */
-  {let k=1000;for(let ly=1600;ly<MSH+260;ly+=100)for(let lx=-160+((ly/100|0)%2)*60;lx<1800;lx+=125){k++;const x=lx+(MSH_(k,1)-.5)*55,y=ly+(MSH_(k,2)-.5)*40;if(y<msRivY(x)+MS_RW+70||x>msSouthX(y)-(y>msRivY(1700)+300?170:110))continue;tree(x,y,k);}}
+  {let k=1000;for(let ly=1600;ly<MSH+260;ly+=100)for(let lx=-160+((ly/100|0)%2)*60;lx<1800;lx+=125){k++;const x=lx+(MSH_(k,1)-.5)*55,y=ly+(MSH_(k,2)-.5)*40;if(y<msRivY(x)+MS_RW+70||x>msSouthX(y)-(y>msRivY(1700)+300?170:110)||Math.abs(x-MS_BR.x)<MS_PW+75)continue;tree(x,y,k);}}   /* clear of the trail through them */
+  /* a band of trees between the trail south of the bridge and the beach */
+  {let k=1600;for(let ly=msRivY(1600)+MS_RW+110;ly<MSH+240;ly+=130){k++;const x=1615+(k%2?-18:22)+(MSH_(k,1)-.5)*16,y=ly+(MSH_(k,2)-.5)*30;tree(x,y,k,.58);}}
   /* a few trees, bushes and flowers out in the open grass */
   {const T_=[[520,900],[980,980],[1320,940],[760,1180],[300,1150],[1180,1250]];T_.forEach(([lx,ly],i)=>{if(msFree(X(lx),Y(ly))){MS_TRUNKS.push([lx,ly]);tree(lx,ly,2000+i,.9);}});}
   for(let i=0;i<14;i++){const lx=150+MSH_(i,21)*1500,ly=msTopY(lx)+70+MSH_(i,22)*560;if(!msFree(X(lx),Y(ly))||ly>msRivY(lx)-MS_RW-250)continue;const k=Math.floor(MSH_(i,23)*SHR.length);P.push({t:'shrub',k,x:X(lx),y:Y(ly),s:SHR[k].s*(.6+MSH_(i,24)*.25),flip:MSH_(i,25)<.5,ph:lx*.01});}
   const KINDS=['lavender','rose','delph','magic','mint'];
-  for(let i=0;i<170;i++){const lx=120+MSH_(i,31)*1700,ly=msTopY(Math.min(lx,1850))+60+MSH_(i,32)*800,x=X(lx),y=Y(ly);if(!msFree(x,y)||lx>msPathX(ly)-MS_PW-40)continue;const n=1+Math.floor(MSH_(i,33)*3);
+  for(let i=0;i<170;i++){const lx=120+MSH_(i,31)*1700,ly=msTopY(Math.min(lx,1850))+60+MSH_(i,32)*800,x=X(lx),y=Y(ly);if(!msFree(x,y)||msOnTrail(lx,ly)||lx>msPathX(ly)-MS_PW-40)continue;const n=1+Math.floor(MSH_(i,33)*3);
     for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(MSH_(i,34)*KINDS.length)],i:Math.floor(MSH_(i+j,35)*4),x:x+j*22-20,y:y+(j%2)*10,s:.8+MSH_(i+j,36)*.4,flip:MSH_(i+j,37)<.5,ph:MSH_(i+j,38)*TAU});}
-  for(let i=0;i<300;i++){const lx=60+MSH_(i,41)*1800,ly=msTopY(Math.min(lx,1850))+40+MSH_(i,42)*860;if(!msFree(X(lx),Y(ly))||lx>msPathX(ly)-MS_PW-10)continue;P.push({t:'ms',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(MSH_(i,43)*4),h:22+MSH_(i,44)*22,hue:MSH_(i,45),lean:(MSH_(i,46)-.5)*.3});}
+  for(let i=0;i<300;i++){const lx=60+MSH_(i,41)*1800,ly=msTopY(Math.min(lx,1850))+40+MSH_(i,42)*860;if(!msFree(X(lx),Y(ly))||msOnTrail(lx,ly)||lx>msPathX(ly)-MS_PW-10)continue;P.push({t:'ms',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(MSH_(i,43)*4),h:22+MSH_(i,44)*22,hue:MSH_(i,45),lean:(MSH_(i,46)-.5)*.3});}
   /* beach grass where the grass meets the sand path, and in dunes on the beach and along the woods' edge */
   for(let ly=40,i=0;ly<1950;ly+=70+MSH_(i,51)*50,i++){if(MSH_(i,52)<.25)continue;P.push({t:'ms',k:'img',img:'beach_grass'+(1+Math.floor(MSH_(i,53)*8)),x:X(msPathX(ly)-MS_PW-14+(MSH_(i,54)-.5)*24),y:Y(ly),w:62+MSH_(i,55)*30,flip:MSH_(i,56)<.5,ph:ly*.01});}
   for(let i=0;i<44;i++){const ly=80+MSH_(i,61)*1900,x0=msPathX(ly)+MS_PW+40,x1=msShoreX(ly)-190;if(x1<x0)continue;const lx=x0+MSH_(i,62)*(x1-x0);if(Math.abs(ly-msRivY(lx))<MS_RW+60)continue;P.push({t:'ms',k:'img',img:'beach_grass'+(1+Math.floor(MSH_(i,63)*8)),x:X(lx),y:Y(ly),w:58+MSH_(i,64)*34,flip:MSH_(i,65)<.5,ph:ly*.01});}
@@ -83,11 +92,10 @@ function drawMSProp(o,alpha){
    the designer's sand tile is laid over the screen and cut to it */
 const MSS={mask:null,tmp:null,strip:null};
 function msSandPoly(){const L=[];for(let ly=1980;ly>=-300;ly-=30)L.push([msPathX(ly)-MS_PW,ly]);
-  L.push([MSW+600,-300],[MSW+600,MSH+300]);for(let ly=MSH+300;ly>=msRivY(1700)+20;ly-=30)L.push([msSouthX(ly),ly]);L.push([1700,msRivY(1700)],[MS_BR.x-MS_PW,msRivY(MS_BR.x)]);return L;}
+  L.push([MSW+600,-300],[MSW+600,MSH+300]);for(let ly=MSH+300;ly>=msRivY(1700)+20;ly-=30)L.push([msSouthX(ly),ly]);L.push([1700,msRivY(1700)],[1708,msRivY(1790)]);return L;}
 function msMask(){if(MSS.mask)return MSS.mask;const k=.5,W_=(MSW+600)*k,H_=(MSH+600)*k,a=document.createElement('canvas');a.width=W_;a.height=H_;const q=a.getContext('2d');
   q.setTransform(k,0,0,k,300*k,300*k);q.fillStyle='#fff';q.beginPath();msSandPoly().forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill();
-  q.beginPath();for(let ly=1980;ly<=MSH+300;ly+=20)q.lineTo(MS_BR.x,ly);q.lineWidth=MS_PW*2;q.strokeStyle='#fff';q.stroke();   /* the way in, south of the bridge */
-  let src=a;for(const r of [3,6]){const b=document.createElement('canvas');b.width=W_;b.height=H_;const p=b.getContext('2d');const n=12;for(let i=0;i<n;i++){p.globalAlpha=1/(i+1);p.drawImage(src,Math.cos(i/n*TAU)*r,Math.sin(i/n*TAU)*r);}src=b;}   /* a blur that works everywhere (no canvas filters on phones) */
+    let src=a;for(const r of [3,6]){const b=document.createElement('canvas');b.width=W_;b.height=H_;const p=b.getContext('2d');const n=12;for(let i=0;i<n;i++){p.globalAlpha=1/(i+1);p.drawImage(src,Math.cos(i/n*TAU)*r,Math.sin(i/n*TAU)*r);}src=b;}   /* a blur that works everywhere (no canvas filters on phones) */
   return MSS.mask=src;}
 function drawMSSand(){const m=msMask(),cv=ctx.canvas;if(!MSS.tmp)MSS.tmp=document.createElement('canvas');const t=MSS.tmp;if(t.width!==cv.width||t.height!==cv.height){t.width=cv.width;t.height=cv.height;}
   const q=t.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,t.width,t.height);q.setTransform(ctx.getTransform());q.globalCompositeOperation='source-over';
@@ -105,6 +113,7 @@ function drawMSShore(y0,y1){const s=msStrip();if(!s)return;const k=.55,WL=310;le
 function drawMSGround(x0,y0,x1,y1){if(x1<MSX-300)return;const gx=Math.max(x0,MSX-300);
   drawGround(gx,y0,x1,y1);   /* grass everywhere */
   drawMSSand();
+  if(!MSPATHS)MSPATHS=[buildPath(MS_TRAILN.map(([x,y])=>[x+MSX,y+MSY]),150,3.1),buildPath(MS_TRAILS.map(([x,y])=>[x+MSX,y+MSY]),150,5.3)];for(const P_ of MSPATHS)drawPath(P_,x0,x1);   /* the dirt trails to and from the bridge, feathered into the grass and the trees */
   /* the river (the designer's stony-stream water), its banks, and the bridge */
   if(y1>MSY+700&&x0<MSX+2700){ctx.save();erRibbon(MS_RIV,MS_RW+18);ctx.fillStyle='rgba(84,74,58,.4)';ctx.fill();erRibbon(MS_RIV,MS_RW+7);ctx.fillStyle='rgba(150,132,100,.55)';ctx.fill();
     erRibbon(MS_RIV,MS_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.strokeStyle='rgba(40,32,22,.45)';ctx.lineWidth=2;ctx.stroke();
