@@ -25,6 +25,9 @@ const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.natu
 const uhDoorX=b=>b.cx+(b.flip?.5-b.door:b.door-.5)*b.w,uhDoorY=b=>b.doorY?b.by-uhBH(b)*(1-b.doorY):b.by;   /* where its door is (a door up on a rock has a way up to it) */
 /* down by the water: the steps, the ticket office on its rock, its jetty, the stepping rock, the dock and the ship */
 const UH_STEPS=[[2280,1010],[2440,1250]],UH_BOAT={x:2600,y:1565,w:560};   /* x,y = the bottom middle of the boathouse art */
+/* a dirt landing on the ticket office's right, reaching across to the dock (the designer's shape): two broad dirt paths, feathered into the water */
+const UH_LAND_A=[[2871,1227],[2927,1304],[2954,1387],[2938,1498],[2949,1636]],UH_LAND_B=[[2717,1487],[2827,1503],[2927,1514],[3010,1525]];let UHLAND=null;
+const uhOnLand=(lx,ly)=>{for(const [P,r] of [[UH_LAND_A,52],[UH_LAND_B,42]])for(let i=0;i<P.length-1;i++)if(segDist(lx,ly,P[i],P[i+1])<r)return true;return false;};
 const UH_STONE={x:2850,y:1470,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
 const UH_SHIP={x:3370,y:1350,len:1250};
 const UH_IN={x:1400,y:2440};
@@ -44,6 +47,7 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
   {const h=UH_BOAT.w*667/766,fx=(lx-UH_BOAT.x+UH_BOAT.w/2)/UH_BOAT.w,fy=(ly-UH_BOAT.y+h)/h;if(fx>.47&&fx<.88&&fy<.45||fx>.6&&fx<.9&&fy<.5)return false;}   /* the ticket office itself and its pots: nobody walks onto the house */
   {const [ax,ay]=uhBoat(.17,.5),[bx,by]=uhBoat(.56,.44);if(segDist(lx,ly,[ax,ay],[bx,by])<44)return true;}   /* the rock in front of the ticket office */
   {const [ax,ay]=uhBoat(.36,.52),[bx,by]=uhBoat(.86,.72);if(segDist(lx,ly,[ax,ay],[bx,by])<40)return true;}   /* its jetty */
+  if(uhOnLand(lx,ly))return true;   /* the dirt landing */
   if(((lx-UH_STONE.x)/UH_STONE.rx)**2+((ly-UH_STONE.y)/UH_STONE.ry)**2<1)return true;   /* the stepping rock */
   if(Math.abs(lx-UH_DOCK.x)<UH_DOCK.deck&&ly>UH_DOCK.y0+40)return true;   /* the dock */
   return false;}
@@ -148,8 +152,9 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
       ctx.beginPath();ctx.moveTo(X0+ny*900-nx*60,Y0-nx*900-ny*60);ctx.lineTo(X0-ny*900-nx*60,Y0+nx*900-ny*60);ctx.lineTo(X0-ny*900+nx*sd,Y0+nx*900+ny*sd);ctx.lineTo(X0+ny*900+nx*sd,Y0-nx*900+ny*sd);ctx.closePath();ctx.clip();
       ctx.globalAlpha=.26;ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}}}
   {const im=IMG.harbor_boathouse;if(ready(im)){const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);}}   /* the ticket office is part of the ground: everyone walks on top of its rock and jetty */
+  if(!UHLAND)UHLAND=[buildPath(UH_LAND_A.map(([x,y])=>[x+UHX,y+UHY]),125,2.3),buildPath(UH_LAND_B.map(([x,y])=>[x+UHX,y+UHY]),105,4.7)];for(const P_ of UHLAND)drawPath(P_,x0,x1);
   /* the dock: the designer's plank dock, laid end to end */
-  {const im=IMG.harbor_dock;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
+  {const im=IMG.harbor_dock_straight;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */
   {const im=IMG.harbor_ship_top;if(ready(im)){const L=UH_SHIP.len,wd=L*im.naturalHeight/im.naturalWidth,bob=Math.sin(T*.8)*3;ctx.save();ctx.translate(UHX+UH_SHIP.x,UHY+UH_SHIP.y+bob);ctx.rotate(-Math.PI/2);ctx.rotate(Math.sin(T*.6)*.004);ctx.drawImage(im,-L/2,-wd/2,L,wd);ctx.restore();
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;for(let k=0;k<2;k++){const q=(T*.25+k/2)%1;ctx.globalAlpha=(1-q)*.5;ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x,UHY+UH_SHIP.y,wd*.5+8+q*30,L*.5+8+q*30,0,0,TAU);ctx.stroke();}ctx.restore();}}}   /* ripples round the hull */
