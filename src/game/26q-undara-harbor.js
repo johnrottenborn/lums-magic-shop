@@ -41,6 +41,7 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
     for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
     return true;}
   if(segDist(lx,ly,UH_STEPS[0],UH_STEPS[1])<52)return true;   /* the steps down */
+  {const h=UH_BOAT.w*667/766,fx=(lx-UH_BOAT.x+UH_BOAT.w/2)/UH_BOAT.w,fy=(ly-UH_BOAT.y+h)/h;if(fx>.47&&fx<.88&&fy<.45||fx>.6&&fx<.9&&fy<.5)return false;}   /* the ticket office itself and its pots: nobody walks onto the house */
   {const [ax,ay]=uhBoat(.17,.5),[bx,by]=uhBoat(.56,.44);if(segDist(lx,ly,[ax,ay],[bx,by])<44)return true;}   /* the rock in front of the ticket office */
   {const [ax,ay]=uhBoat(.36,.52),[bx,by]=uhBoat(.86,.72);if(segDist(lx,ly,[ax,ay],[bx,by])<40)return true;}   /* its jetty */
   if(((lx-UH_STONE.x)/UH_STONE.rx)**2+((ly-UH_STONE.y)/UH_STONE.ry)**2<1)return true;   /* the stepping rock */
