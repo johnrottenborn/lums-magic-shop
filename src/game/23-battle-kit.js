@@ -344,3 +344,24 @@ function drawBattleGoblinRock(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f
   if(lp&&u>=.12&&f.tgt&&ready(IMG.goblinrock_stone)){const im=IMG.goblinrock_stone,v=(u-.12)/.88,k=hs/380,sx=x-150*k,sy=y-250*k,tx=f.tgt.x+f.tgt.ox+10*S,ty=f.tgt.y-60*S,rx=sx+(tx-sx)*v,ry=sy+(ty-sy)*v-Math.sin(Math.PI*v)*60*S,w=64*S,h=w*im.naturalHeight/im.naturalWidth;   /* the rock (cut from the painting, with its trail of dust) arcing to its target */
     ctx.save();ctx.translate(rx,ry);ctx.rotate(Math.sin(v*9)*.18);ctx.drawImage(im,-w*.35,-h*.4,w,h);ctx.restore();}
   if(f.showHp>0&&!f.dead){const bw=56*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
+/* ---- the Kappa (Chapter 3; found behind the falls on Evermist Ridge, 26o): a river creature a little tougher than the Rock Dragon (placeholder stats).
+   Each turn a water attack: a Torrent (one heavy hit, ATK+4) or a Twin Splash (two lighter hits, ATK-2 each); when hurt it now and then drinks
+   from the dish on its head and heals (KAPPA_HEAL, phase foeRegrow), and a hero who strikes it is sometimes splashed back (KAPPA_COUNTER, never
+   below 1 HP). Drawn from the designer's art: the painting kappa_hd at rest (faces left), the sheet kappa (side and run rows, flipped to face left)
+   for winding up and casting, a ball of water flying to its target. Beaten, it gives the Kappa Shell ---- */
+FOE_TYPES.kappa={name:'Kappa',hp:96,atk:8,def:3,drop:null};
+const KAPPA_HEAL=14,KAPPA_COUNTER=.25;
+function kappaTurn(f){const B=BATTLE;f.turn=(f.turn||0)+1;
+  if(f.hp<f.max*.6&&f.turn-(f.healT??-9)>=3&&Math.random()<.55){f.healT=f.turn;B.phase='foeRegrow';B.t=0;B.regrew=0;pop(f.x,foeCenter(f).top-40*bS(),'Drinks from the dish on its head…','info');return true;}
+  f.mode=Math.random()<.5?'torrent':'splash';pop(f.x,foeCenter(f).top-40*bS(),f.mode==='torrent'?'Torrent!':'Twin Splash!','info');return false;}
+function kappaCounter(f,h){const B=BATTLE;if(!B.on||f.dead||f.hp<=0||h.ko)return;const S=bS(),H_=HEROES[h.id],d=Math.max(1,f.atk-1-heroStats(h.id).def);H_.hp=Math.max(1,H_.hp-d);h.hurt=.5;
+  pop(f.x+f.ox,foeCenter(f).top-40*S,'Counter!','info');pop(h.x,h.y-120*S,String(d),'hurt');B.fx.push({k:'flash',x:h.x+h.ox,y:h.y-80*S,r:140*S,col:'120,190,255',t:0,max:.45,soft:1});try{sfxSlimeHit(.8);}catch(e){}shake=6;}
+function drawBattleKappa(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,ph=B.phase,Hb=Math.min(200*S,H*.3)*(f.s||1),fl=f.hit>0?Math.min(1,f.hit*3):0;
+  let al=1;if(f.dead){al=Math.max(0,1-f.dead/.9);if(al<=0)return;}bshadow(x,y,Hb*.26,Hb*.06,.3*al);const CH_=Hb*262/228;
+  if(!f.dead&&me&&ph==='foeWind')c1Frame(ctx,'kappa','side',Math.floor(T*7)%5,x,y,CH_,true,al,fl);   /* steps forward, gathering water */
+  else if(!f.dead&&me&&ph==='foeLeap'){c1Frame(ctx,'kappa','run',3,x,y,CH_,true,al,fl);const tg=f.tgt,u=clamp(B.t/(B.leapD||.42),0,1);if(tg){const sx=x-Hb*.25,sy=y-Hb*.75,ex=tg.x+tg.ox,ey=tg.y-80*S,px=sx+(ex-sx)*u,py=sy+(ey-sy)*u-Math.sin(Math.PI*u)*60*S,r=(f.mode==='torrent'?24:15)*S;
+      ctx.save();const g=ctx.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,'rgba(230,248,255,.95)');g.addColorStop(.6,'rgba(120,190,255,.8)');g.addColorStop(1,'rgba(80,140,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.fill();ctx.restore();}}   /* a ball of water flies at its target */
+  else if(!f.dead&&me&&ph==='foeRegrow')c1Frame(ctx,'kappa','down',Math.floor(T*6)%6,x,y,CH_,false,al,fl);   /* faces the party and drinks from its dish */
+  else if(!f.dead&&me&&ph==='foeBack')c1Frame(ctx,'kappa','side',Math.floor(T*9)%5,x,y,CH_,true,al,fl);
+  else{const im=IMG.kappa_hd;if(ready(im)){const h=Hb*1.08,w=h*im.naturalWidth/im.naturalHeight,br=1+Math.sin(T*1.7+(f.ph||0))*.012;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(1,br);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,-w*.5,-h,w,h);ctx.filter='none';ctx.restore();}}   /* at rest: the painting, facing left, breathing */
+  if(f.showHp>0&&!f.dead){const bw=90*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}

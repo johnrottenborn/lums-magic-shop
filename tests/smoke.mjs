@@ -1842,6 +1842,31 @@ const CASES = {
     check(r.mt && r.tunnel, 'the Verdant music should play on the trail and in the tunnel: ' + JSON.stringify(r));
     check(r.gobo && r.steps > 0 && !r.err, 'fortress fights should use the gobo battle music: ' + JSON.stringify(r));
   },
+  async 'kappa'(p) {
+    // the Kappa (26o + 23): stand still behind the falls on Evermist Ridge and it appears; the boss fight; beaten, it leaves the Kappa Shell
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
+    await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; const lx = g.ER_FALL.x; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + g.erLedgeY(lx, 1); g.lum.vx = g.lum.vy = 0; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); });
+    check(await g_(() => window.__g.kappaBehindFalls()), 'Lum stands on the trail behind the falls');
+    await wait(4200);
+    check(await g_(() => window.__g.KAP.st >= 1), 'standing still behind the falls brings out the Kappa');
+    await p.screenshot({ path: path.join(SHOTS, `kappa-appears-${vp}.png`) });
+    await end(); await wait(2500);
+    check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the Kappa fight starts');
+    await p.screenshot({ path: path.join(SHOTS, `kappa-battle-${vp}.png`) });
+    for (let r = 0; r < 4; r++) {   // let the Kappa take turns: water attacks, and healing once it is hurt
+      await g_(r => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; if (r >= 2) f.hp = 30; g.hurtFoe(f, 1, false); B.foeI = -1; g.nextFoe(); }, r); await wait(2600);
+      if (r === 1) await p.screenshot({ path: path.join(SHOTS, `kappa-attack-${vp}.png`) });
+    }
+    check(await g_(() => { const f = window.__g.BATTLE.foes[0]; return f.turn >= 3; }), 'the Kappa takes its turns');
+    await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
+    for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
+    await end(); await wait(800); await end();
+    check(await g_(() => window.__g.C3.kappaBeat === 1 && window.__g.BAG.includes('kappashell')), 'beaten, the Kappa leaves its shell');
+  },
   async 'evermist-ridge'(p) {
     // Chapter 3: out of the gobo fortress by the rope ladder onto Evermist Ridge; Nib says goodbye and runs off; the ledges, the falls (twice), the pond, the way down
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);

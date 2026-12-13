@@ -189,6 +189,7 @@ function drawERProp(o,alpha){if(o.k==='fall'){drawERFall(o);return;}
   if(o.k==='cave'){const im=IMG.er_cave;if(!ready(im))return;const w=o.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,o.x-w/2,o.y-h*.93,w,h);return;}
   if(o.k==='fish'){const f=o.f,sheet=folkSheet('folk_fisher',f.look),c=(T+f.off)%14,i=c<10?Math.floor(T*2.2)%4:c<12?4:5;
     ctx.save();ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(o.x,o.y,26,7,0,0,TAU);ctx.fill();ctx.restore();c1Frame(ctx,sheet,'fish',i,o.x,o.y,143,f.face<0,alpha??1,0);return;}
+  if(o.k==='kappa'){drawERKappa(o);return;}
   if(o.k==='nib'){const a=ERS.nibA??1;if(a<=0)return;if(ERS.nib===2)c1Frame(ctx,'nib','run',Math.floor(T*12)%6,o.x,o.y,ER_NIBH*232/223,false,a,0);else drawNib(o.x,o.y,ER_NIBH,'stand',a);}}
 /* the waterfall, from off the top of the map down into the pond: the designer's water art scrolling down, white streaks, foam,
    spray where it pours over each ledge; see-through while Lum is behind it */
@@ -271,14 +272,14 @@ function enterER(fromFortress){SCENE='thorn';if(typeof C3!=='undefined')C3.erSee
   cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;ERT.t=fromFortress?0:99;if(typeof resetAmrFollow==='function')resetAmrFollow();
   if(fromFortress&&CH>=3&&!C3.erIn){ERS.nib=1;ERS.t=0;ERS.nibA=1;ERS.nx=lum.x+120;ERS.ny=lum.y+4;WEVENT.on=true;}}
 function leaveERToFortress(){dunGo(52,1010,530,-1);}
-function updateER(dt){if(!inER()||SCENE!=='thorn')return;
+function updateER(dt){if(!inER()||SCENE!=='thorn')return;kappaWatch(dt);
   if(ERS.nib===1){ERS.t+=dt;if(ERS.t>1.4&&!DLG.active&&!FADE.dir){ERS.nib=1.5;lum.face=1;
       talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Anywhere that dragon isn't! Good luck, friends!"]],false,()=>{ERS.nib=2;ERS.i=0;let b=1e9;ER_PTS.forEach((q,i)=>{const d=Math.hypot(q[0]-ERS.nx,q[1]-ERS.ny);if(d<b){b=d;ERS.i=i;}});ERS.run=0;});}return;}
   if(ERS.nib===2){const q=ER_PTS[Math.min(ER_PTS.length-1,ERS.i+1)],dx=q[0]-ERS.nx,dy=q[1]-ERS.ny,L=Math.hypot(dx,dy),st=300*dt;if(L<st)ERS.i++;else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}ERS.run+=st;
     if(ERS.run>420)ERS.nibA=Math.max(0,1-(ERS.run-420)/260);   /* he vanishes into the mist along the ledge */
     if(ERS.nibA<=0){ERS.nib=3;C3.erIn=1;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});}}}
 /* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
-function erList(L){if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
+function erList(L){if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:120}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
@@ -288,3 +289,20 @@ const ER_FOES=[[900,1690,'ffox',1],[1560,1860,'turtle',1],[2100,1820,'viper',1],
 function addERFoes(){if(CH<3||typeof ERX==='undefined'||THFOES.some(g=>g.er))return;let id=5800;const dead=new Set(C1.thDead||[]);
   for(const [lx,ly,kind,pack] of ER_FOES){const myid=id++;let x=ERX+lx,y=ERY+ly;for(let k=0;k<30&&!erFree(x,y);k++){x=ERX+lx+Math.cos(k)*k*10;y=ERY+ly+Math.sin(k)*k*10;}if(dead.has(myid)||!erFree(x,y))continue;
     THFOES.push({kind,er:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}
+
+/* ---- the Kappa: stand still on the trail behind the falls (either pass, ledge 1 or ledge 2) for a few seconds and it rises out of the spray
+   (KAP; once the party has formed in Chapter 3, until it is beaten, C3.kappaBeat). Battle kit in 23; beaten, it leaves the Kappa Shell.
+   Placeholder lines. A lost fight wakes the party at the top door and the Kappa can be found again ---- */
+const KAP={st:0,t:0,x:0,y:0,a:0,face:-1},KAPPA_WAIT=3;
+function kappaBehindFalls(){const lx=lum.x-ERX,ly=lum.y-ERY;if(Math.abs(lx-ER_FALL.x)>ER_FALL.w/2+10)return false;return Math.abs(ly-erLedgeY(lx,1))<ER_PR+20||Math.abs(ly-erLedgeY(lx,2))<ER_PR+20;}
+function kappaWatch(dt){if(CH<3||!C3.party||C3.kappaBeat)return;
+  if(KAP.st===1){KAP.a=Math.min(1,KAP.a+dt*.8);return;}if(KAP.st!==0)return;
+  const still=Math.abs(lum.vx)<1&&Math.abs(lum.vy)<1;if(!kappaBehindFalls()||!still||DLG.active||WEVENT.on||BATTLE.on||FADE.dir){KAP.t=0;return;}
+  KAP.t+=dt;if(KAP.t<KAPPA_WAIT)return;
+  KAP.st=1;KAP.a=0;const side=lum.face>=0?1:-1;KAP.x=lum.x+side*140;KAP.y=lum.y+4;KAP.face=-side;WEVENT.on=true;try{sfxDrip&&sfxDrip();}catch(e){}
+  talk([['Lum',"Something's moving in the spray…"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]],false,()=>{WEVENT.on=false;KAP.st=2;
+    startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
+      onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');}),700);},
+      onLose:()=>{KAP.st=0;KAP.t=0;ch2Respawn();}},'normal');});}
+function drawERKappa(o){if(KAP.a<=0)return;ctx.save();ctx.globalAlpha=KAP.a*.25;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(o.x,o.y,24,7,0,0,TAU);ctx.fill();ctx.restore();
+  c1Frame(ctx,'kappa',KAP.st===2?'side':'down',0,o.x,o.y,118,KAP.st===2&&KAP.face<0,KAP.a,0);}
