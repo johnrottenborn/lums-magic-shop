@@ -151,7 +151,7 @@ Object.defineProperty(HSUB,'spar',{get(){return CH>=3?"A boy who grows too fast 
 Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},set(){},enumerable:true});
 Object.defineProperty(HCOMBO,'spar',{get(){return CH>=3?"Cub's Fury":'Blazing Edge';},enumerable:true});
 {const D=MOVEDESC.spar;MOVEDESC.spar={get atk(){return CH>=3?"A swing of his wooden sword, as strong as Amroth's.":D.atk;},get combo(){return CH>=3?"Five rapid strikes Amroth taught him (tap as each ring meets the star), then Amroth steps in with one heavy blow.":D.combo;}};}
-MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder and may hold the foe in place for a turn.",combo:"A wave of healing water washes over the whole party and cures poison."};
+MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder.",combo:"A wave of healing water washes over the whole party and cures poison."};
 const MENU_OPTS_AL=[['heal','Heal'],['bless','Bless'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
 /* ---------- Alma's battle kit ----------
    Heal: pick a friend, then a ring closes over them; tap as it meets the star. Heals more the more hurt they are; a perfect tap heals half again
@@ -205,11 +205,10 @@ function almaGrace(h){const B=BATTLE;if(B.graceUsed)return false;const a=B.heroe
 /* Amroth's perfect guard mends Alma a little */
 function almaLinkGuard(tg){if(tg.id!=='amroth')return;const a=almaUp();if(!a)return;const H_=HEROES.alma,n=Math.min(2,H_.maxHp-H_.hp);if(n){H_.hp+=n;pop(a.x,a.y-150*bS(),'+'+n,'heal');B_glow(a);}}
 function B_glow(h){BATTLE.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:.8});}
-/* her Attack: roots and thorny vines burst up under the foe; a perfect tap hits harder and may hold it for a turn (not the great beasts) */
+/* her Attack: roots and thorny vines burst up under the foe; a perfect tap hits harder */
 function almaRoots(h,f,c){const st=heroStats('alma'),S=bS(),c_=foeCenter(f),dmg=Math.max(1,st.mag+(c.nice?2:0)+almaVigor()-(f.def||0));
   for(let i=0;i<16;i++)BATTLE.fx.push({k:'leaf',x:c_.x+rnd(-40,40)*S,y:c_.bot-rnd(0,20)*S,vx:rnd(-80,80)*S,vy:-rnd(140,260)*S,rot:rnd(0,TAU),vr:rnd(-6,6),s:rnd(5,9)*S,t:0,max:rnd(.6,1)});
-  BATTLE.fx.push({k:'flash',x:c_.x,y:c_.bot-30*S,r:140*S,col:'120,200,110',t:0,max:.5,soft:1});hurtFoe(f,dmg,c.nice,'ENTANGLED!');
-  if(!f.dead&&f.hp>0&&!['rockdragon','glord','fokalur','slugking','brute','gsnake','seasnake','bigspider'].includes(f.type)&&Math.random()<(c.nice?.5:.15)){f.skip=Math.max(f.skip||0,1);f.rooted=1;pop(c_.x,c_.top-50*S,'Held by roots!','info');}}
+  BATTLE.fx.push({k:'flash',x:c_.x,y:c_.bot-30*S,r:140*S,col:'120,200,110',t:0,max:.5,soft:1});hurtFoe(f,dmg,c.nice);}   /* no entangling: the designer took the hold (and its label) out */
 
 function almaTide(){const B=BATTLE,st=heroStats('alma');C1.comboAl=0;for(const h of B.heroes){if(h.ko)continue;const H_=HEROES[h.id],n=Math.min(H_.maxHp-H_.hp,5+st.mag);H_.hp+=n;h.poison=0;pop(h.x,h.y-150*bS(),'+'+n,'heal');B.fx.push({k:'healglow',x:h.x,y:h.y,t:0,max:1.2});}
   try{sfxNice();}catch(e){}B.phase='pause';B.t=0;B.after='nextHero';}
