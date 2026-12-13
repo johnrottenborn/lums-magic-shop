@@ -82,8 +82,25 @@ function msProps(P){const X=x=>x+MSX,Y=y=>y+MSY,P0=P.length;
   for(const [dx,dy,img,w] of [[-150,-120,'beach_cattail8',74],[150,-118,'beach_cattail2',66],[-150,128,'beach_cattail1',70],[150,124,'beach_grass6',70]])P.push({t:'ms',k:'img',img,x:X(MS_BR.x+dx),y:Y(msRivY(MS_BR.x+dx)+dy*.8),w,flip:dx>0,ph:dx});
   P.push({t:'ms',k:'man',x:X(MS_MAN.x),y:Y(MS_MAN.y),w:80,solid:1});
   /* nothing stands in the water */
-  for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.k==='man')continue;const lx=o.x-MSX,ly=o.y-MSY;if(lx>msShoreX(ly)-20||(o.t!=='ms'&&msInRiver(lx,ly)))P.splice(i,1);}}
+  for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.k==='man')continue;const lx=o.x-MSX,ly=o.y-MSY;if(lx>msShoreX(ly)-20||(o.t!=='ms'&&msInRiver(lx,ly)))P.splice(i,1);}
+  msMouthProps(P,X,Y);}
+/* where the river meets the sea: the two sand corners are rounded off (water fills the corner outside a quarter circle), and small beach
+   grass and little grey rocks line both banks across the beach and sit on the rounded corners, hiding the seams (the designer's ask) */
+const MS_MOUTH_R=78;
+function msMouth(){const sx=msShoreX(msRivY(2340)),ry=msRivY(sx);return {sx,n:ry-MS_RW,s:ry+MS_RW};}
+function msMouthFillets(){const M=msMouth(),R=MS_MOUTH_R,X0=MSX+M.sx+30;ctx.save();ctx.beginPath();
+  for(const [by,d] of [[M.n,-1],[M.s,1]]){const cx=MSX+M.sx+30-R,cy=MSY+by+d*R;ctx.moveTo(X0-R-2,MSY+by);ctx.lineTo(X0+2,MSY+by);ctx.lineTo(X0+2,MSY+by+d*(R+2));ctx.lineTo(X0,cy);
+    ctx.arc(cx,cy,R,0,d<0?Math.PI/2:-Math.PI/2,d>0);ctx.closePath();}
+  ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.restore();
+  ctx.save();ctx.strokeStyle='rgba(176,160,124,.55)';ctx.lineWidth=7;ctx.beginPath();for(const [by,d] of [[M.n,-1],[M.s,1]]){const cx=MSX+M.sx+30-R,cy=MSY+by+d*R;ctx.moveTo(cx,MSY+by);ctx.arc(cx,cy,R,d<0?Math.PI/2:-Math.PI/2,0,d<0);}ctx.stroke();ctx.restore();}   /* a soft wet-sand rim round each curve */
+function msMouthProps(P,X,Y){const M=msMouth(),R=MS_MOUTH_R;let i=0;
+  for(let lx=1880;lx<M.sx-R+10;lx+=34+MSH_(i,301)*30,i++)for(const sd of [-1,1]){const by=msRivY(lx)+sd*(MS_RW+4+MSH_(i*2+sd,302)*10),r=MSH_(i*2+sd,303);if(r<.3)continue;
+    P.push(r<.62?{t:'ms',k:'img',img:'beach_grass'+(1+Math.floor(MSH_(i*2+sd,304)*8)),x:X(lx),y:Y(by),w:30+MSH_(i*2+sd,305)*16,flip:MSH_(i,306)<.5,ph:lx*.01}
+                :{t:'ms',k:'rock',img:['crockegg','crockpile','crockheap'][Math.floor(MSH_(i*2+sd,307)*3)],x:X(lx),y:Y(by+sd*4),w:22+MSH_(i*2+sd,308)*20,flip:MSH_(i,309)<.5});}
+  for(const [by,d] of [[M.n,-1],[M.s,1]])for(let k=0;k<7;k++){const a=(k+.5)/7*Math.PI/2,cx=M.sx+30-R,cy=by+d*R,x=cx+Math.cos(a)*(R+6),y=cy-d*Math.sin(a)*(R+6);   /* along each rounded corner */
+    P.push(k%2?{t:'ms',k:'rock',img:k%3?'crockegg':'crockpile',x:X(x),y:Y(y),w:20+MSH_(k+d*9,311)*18,flip:k%4<2}:{t:'ms',k:'img',img:'beach_grass'+(1+Math.floor(MSH_(k+d*9,312)*8)),x:X(x-4),y:Y(y),w:28+MSH_(k+d*9,313)*14,flip:k%4<2,ph:k});}}
 function drawMSProp(o,alpha){
+  if(o.k==='rock'){const im=mtImg(o.img)||IMG[o.img];if(!ready(im))return;const w=o.w,h=w*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);ctx.save();ctx.globalAlpha*=alpha??1;ctx.translate(o.x,o.y);if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.9,w,h);ctx.restore();return;}
   if(o.k==='tuft'){drawTuft(o);return;}
   if(o.k==='img'){const im=IMG[o.img];if(!ready(im))return;const w=o.w,h=w*im.naturalHeight/im.naturalWidth,sw=Math.sin(T*1.3+o.ph)*.05;ctx.save();ctx.translate(o.x,o.y);ctx.transform(1,0,sw,1,0,0);if(o.flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha??1;ctx.drawImage(im,-w/2,-h*.96,w,h);ctx.restore();return;}
   if(o.k==='man'){const M=MS_MAN,talking=DLG.active&&M.talking,an=talking&&Math.abs(lum.x-o.x)>30?'side':'down';
@@ -130,6 +147,7 @@ function drawMSGround(x0,y0,x1,y1){if(x1<MSX-300)return;const gx=Math.max(x0,MSX
     drawMSShore(y0,y1);
     {ctx.save();ctx.beginPath();for(let ly=1900;ly<2500;ly+=20)ctx.lineTo(MSX+msShoreX(ly)+30,MSY+ly);ctx.lineTo(MSX+1950,MSY+2500);ctx.lineTo(MSX+1950,MSY+1900);ctx.closePath();ctx.clip();   /* the river runs on over the beach into the sea */
      erRibbon(MS_RIV,MS_RW+7);ctx.fillStyle='rgba(176,160,124,.5)';ctx.fill();erRibbon(MS_RIV,MS_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.restore();
+     msMouthFillets();
      const mx=MSX+msShoreX(msRivY(2350)),my=MSY+msRivY(2350);ctx.save();ctx.fillStyle='#f6fbfc';for(let i=0;i<14;i++){const q=(T*.5+MSH_(i,221))%1;ctx.globalAlpha=(1-q)*.6;ctx.beginPath();ctx.ellipse(mx-10+q*70,my+(MSH_(i,222)-.5)*MS_RW*1.8,6+q*10,3+q*4,0,0,TAU);ctx.fill();}ctx.restore();}   /* foam where it meets the waves */
     ctx.save();ctx.lineCap='round';for(let w=0;w<3;w++){const q=(T*.22+w/3)%1,off=70-q*95,a=Math.sin(q*Math.PI)*.55;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=3-q*1.5;ctx.beginPath();
       for(let ly=Math.max(-300,y0-MSY-40);ly<Math.min(MSH+300,y1-MSY+40);ly+=24){const x=MSX+msShoreX(ly)+off+6*Math.sin(ly*.02+w*2),y=MSY+ly;ly===Math.max(-300,y0-MSY-40)?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}ctx.restore();}   /* waves washing in and drawing back */

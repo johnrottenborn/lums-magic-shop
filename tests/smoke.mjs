@@ -2270,6 +2270,7 @@ const CASES = {
     const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.MSX + lx; g.lum.y = g.MSY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
     check(await g_(() => { const g = window.__g, X = g.MSX, Y = g.MSY, ry = g.msRivY(1400); return g.msFree(X + 1380, Y + ry) && !g.msFree(X + 1790, Y + g.msRivY(1790)) && !g.msFree(X + 1600, Y + 2400) && g.msFree(X + 1400, Y + 2400) && g.msFree(X + 1462, Y + 1660) && g.msFree(X + 1826, Y + 120) && !g.msFree(X + 1250, Y + 2300) && !g.msFree(X + 2700, Y + 800) && g.msFree(X + 600, Y + 1000) && !g.msFree(X + 600, Y + 300) && g.msFree(X + 2100, Y + 200) && g.msFree(X + 2200, Y + 1300) && g.msFree(X + 1400, Y + 2500); }), 'bridge walkable, river and sea not, grass and beach walkable, woods not, trails through the woods to the bridge walkable');
     await at(1380, 2020); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-bridge-${vp}.png`) });
+    await at(2200, 2330); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-mouth-${vp}.png`) });
     await at(1400, 2350); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-trail-${vp}.png`) });
     await at(1462, 1660); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-link-${vp}.png`) });
     await at(1790, 760); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-trail-north-${vp}.png`) });
