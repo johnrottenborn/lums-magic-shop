@@ -27,8 +27,11 @@ const uhDoorX=b=>b.cx+(b.flip?.5-b.door:b.door-.5)*b.w,uhDoorY=b=>b.doorY?b.by-u
 const UH_STEPS=[[2280,1010],[2440,1250]],UH_BOAT={x:2600,y:1565,w:560};   /* x,y = the bottom middle of the boathouse art */
 /* a dirt landing on the ticket office's right, reaching across to the dock (the designer's shape): two broad dirt paths, feathered into the water */
 const UH_LAND_A=[[2871,1227],[2927,1304],[2954,1387],[2938,1498],[2949,1636]],UH_LAND_B=[[2717,1487],[2827,1503],[2927,1514],[3010,1525]];let UHLAND=null;
-const uhOnLand=(lx,ly)=>{for(const [P,r] of [[UH_LAND_A,52],[UH_LAND_B,42]])for(let i=0;i<P.length-1;i++)if(segDist(lx,ly,P[i],P[i+1])<r)return true;return false;};
-const UH_STONE={x:2850,y:1470,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
+function uhRockTone(c){try{const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),D=d.data;let sL=0,n=0;for(let i=0;i<D.length;i+=4)if(D[i+3]>40){sL+=D[i]*.3+D[i+1]*.59+D[i+2]*.11;n++;}const mL=sL/Math.max(1,n);
+  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const k=Math.max(.7,Math.min(1.25,(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/mL));D[i]=Math.min(255,190*k);D[i+1]=Math.min(255,181*k);D[i+2]=Math.min(255,166*k);}g.putImageData(d,0,0);}catch(e){}}   /* the landing takes the ticket office rock's pale warm grey, keeping the dirt art's texture */
+const UH_LAND_LINK=[[2730,1360],[2802,1428],[2930,1455]];   /* from the ticket office's rock and the jetty's end straight onto the landing */
+const uhOnLand=(lx,ly)=>{for(const [P,r] of [[UH_LAND_A,52],[UH_LAND_B,42],[UH_LAND_LINK,48]])for(let i=0;i<P.length-1;i++)if(segDist(lx,ly,P[i],P[i+1])<r)return true;return false;};
+const UH_STONE={x:2640,y:1680,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
 const UH_SHIP={x:3370,y:1350,len:1250};
 const UH_IN={x:1400,y:2440};
 const uhBoat=(fx,fy)=>{const h=UH_BOAT.w*667/766;return [UH_BOAT.x-UH_BOAT.w/2+fx*UH_BOAT.w,UH_BOAT.y-h+fy*h];};   /* a point on the boathouse art */
@@ -48,7 +51,6 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
   {const [ax,ay]=uhBoat(.17,.5),[bx,by]=uhBoat(.56,.44);if(segDist(lx,ly,[ax,ay],[bx,by])<44)return true;}   /* the rock in front of the ticket office */
   {const [ax,ay]=uhBoat(.36,.52),[bx,by]=uhBoat(.86,.72);if(segDist(lx,ly,[ax,ay],[bx,by])<40)return true;}   /* its jetty */
   if(uhOnLand(lx,ly))return true;   /* the dirt landing */
-  if(((lx-UH_STONE.x)/UH_STONE.rx)**2+((ly-UH_STONE.y)/UH_STONE.ry)**2<1)return true;   /* the stepping rock */
   if(Math.abs(lx-UH_DOCK.x)<UH_DOCK.deck&&ly>UH_DOCK.y0+40)return true;   /* the dock */
   return false;}
 const UH_TRUNKS=[];
@@ -152,7 +154,7 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
       ctx.beginPath();ctx.moveTo(X0+ny*900-nx*60,Y0-nx*900-ny*60);ctx.lineTo(X0-ny*900-nx*60,Y0+nx*900-ny*60);ctx.lineTo(X0-ny*900+nx*sd,Y0+nx*900+ny*sd);ctx.lineTo(X0+ny*900+nx*sd,Y0-nx*900+ny*sd);ctx.closePath();ctx.clip();
       ctx.globalAlpha=.26;ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}}}
   {const im=IMG.harbor_boathouse;if(ready(im)){const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);}}   /* the ticket office is part of the ground: everyone walks on top of its rock and jetty */
-  if(!UHLAND)UHLAND=[buildPath(UH_LAND_A.map(([x,y])=>[x+UHX,y+UHY]),125,2.3),buildPath(UH_LAND_B.map(([x,y])=>[x+UHX,y+UHY]),105,4.7)];for(const P_ of UHLAND)drawPath(P_,x0,x1);
+  if(!UHLAND)UHLAND=[buildPath(UH_LAND_A.map(([x,y])=>[x+UHX,y+UHY]),125,2.3),buildPath(UH_LAND_B.map(([x,y])=>[x+UHX,y+UHY]),105,4.7),buildPath(UH_LAND_LINK.slice(1).map(([x,y])=>[x+UHX,y+UHY]),110,6.1)];for(const P_ of UHLAND){if(P_.bake&&!P_.rock){uhRockTone(P_.bake.c);P_.rock=1;}drawPath(P_,x0,x1);}
   /* the dock: the designer's plank dock, laid end to end */
   {const im=IMG.harbor_dock_straight;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */
