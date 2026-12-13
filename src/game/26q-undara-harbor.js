@@ -113,6 +113,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   {const KF=['lavender','rose','delph','magic','mint'];for(let i=0;i<120;i++){const ly=1420+UHH_(i,51)*1060,x1=Math.min(1620,uhPlatX(ly)-36),x0=Math.max(1522,uhCobEdgeX(ly)+22),lx=x0+UHH_(i,52)*Math.max(0,x1-x0);if(lx>x1)continue;
     P.push({t:'plant',w:70,kind:KF[Math.floor(UHH_(i,53)*KF.length)],i:Math.floor(UHH_(i,54)*4),x:X(lx),y:Y(ly),s:.75+UHH_(i,55)*.35,flip:UHH_(i,56)<.5,ph:i*.7});}
    for(let i=0;i<26;i++){const ly=1430+UHH_(i,57)*1040,lx=Math.max(1524,uhCobEdgeX(ly)+20)+UHH_(i,58)*50;if(lx>uhPlatX(ly)-30)continue;P.push({t:'ms',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(UHH_(i,59)*3),h:20+UHH_(i,60)*18,hue:UHH_(i,61),lean:0});}}
+  if(typeof uhNpcProps==='function')uhNpcProps(P);   /* the captain, Jak and the townsfolk (26r) */
   P.push({t:'uh',k:'folk',get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y;},w:60});   /* the townsperson strolling the avenue */
   /* flowerbeds and bushes in front of the houses, kept off the streets */
   const KINDS=['lavender','rose','delph','magic','mint'];
@@ -130,6 +131,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const [lx,ly,w,img,f] of [[2386,1296,120,'crockheap',0],[2352,1270,64,'crockpile',1],[2418,1312,46,'crockegg',0],[2506,1236,104,'crockpile',1],[2532,1258,58,'crockegg',0],[2480,1214,44,'crockegg',1]])P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:!!f,tint:1});   /* rocks either side of the foot of the steps, hiding where they meet the rock and jetty below */
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
+  if(o.k==='npc'){drawUHNpc(o);return;}
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
     const by=UHY+b.by;ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,by-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();
     if(b.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,by-h,b.w,h);ctx.restore();}else ctx.drawImage(im,o.x-b.w/2,by-h,b.w,h);return;}
@@ -194,9 +196,9 @@ function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
 function uhCam(vw,vh){cam.x=vw>=UHW?UHX+UHW/2:clamp(cam.x,UHX+vw/2,UHX+UHW-vw/2);cam.y=vh>=UHH+100?UHY+UHH/2-50:clamp(cam.y,UHY-100+vh/2,UHY+UHH-vh/2);}
 /* in from Misty Shores, at the middle of the plateau's south side */
-function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;UHT.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();}
-const uhInside=b=>say(`(Inside ${b.name} is still to come.)`);
+function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;UHT.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();if(typeof uhArrive==='function')uhArrive();}
+const uhInside=b=>uhInsideGo(b.id);   /* the interiors are in 26r */
 THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
-  {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>say('(Inside the ticket office is still to come.)')});
+  {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInsideGo('boat')});
 THINT.push({get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y+10;},get reach(){return inUH()?85:-1;},onInteract:uhFolkTalk});   /* the townsperson on the avenue */
 for(const b of UH_B)THINT.push({get x(){return UHX+uhDoorX(b);},get y(){return UHY+uhDoorY(b)+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});

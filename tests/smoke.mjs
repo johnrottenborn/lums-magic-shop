@@ -2255,6 +2255,30 @@ const CASES = {
     await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });
     await at(700, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
   },
+  async 'undara-rooms'(p) {
+    // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterUH(); }); await wait(1500);
+    for (const [id, nm] of [['inn', 'inn'], ['shop', 'shop'], ['home1', 'cottage'], ['home2', 'cottage2'], ['boat', 'tickets'], ['museum', 'hall']]) {
+      await p.evaluate(id => { const g = window.__g; g.DLG.active = false; g.uhInsideGo(id); }, id); await wait(2600);
+      check(await g_(() => window.__g.SCENE === 'dun'), `the ${nm} door leads inside`);
+      await p.screenshot({ path: path.join(SHOTS, `undara-room-${nm}-${vp}.png`) });
+    }
+    await g_(() => { const g = window.__g; g.lum.x = 380; g.lum.y = 596; g.uhMapLook(); }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `undara-map-${vp}.png`) });
+    check(await g_(() => window.__g.UHMAP.on === 1), "the historian's map shows");
+    for (let i = 0; i < 20; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(450); }
+    check(await g_(() => window.__g.C3.uhHist === 1), 'the historian talk is done');
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.uhLeave(58); }); await wait(1600);
+    check(await g_(() => window.__g.SCENE === 'thorn'), 'leaving the hall comes back out into the town');
+    await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'cap'); g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; const t = g.THINTS().find(t => !t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 90); t && t.onInteract(); }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `undara-captain-${vp}.png`) });
+    check(await g_(() => (window.__g.DLG.lines || []).some(l => l[0] === 'Captain')), 'the captain talks on the dock');
+    await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'jak'); g.DLG.active = false; g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900);
+    await p.screenshot({ path: path.join(SHOTS, `undara-jak-${vp}.png`) });
+  },
   async 'tunnel-party'(p) {
     // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
