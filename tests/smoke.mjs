@@ -1577,7 +1577,8 @@ const CASES = {
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; g.lum.x = g.ERX + 3060; g.lum.y = g.ERY + 2110; g.lum.dir = 'side'; g.lum.face = -1; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); }); await wait(1500);
-    await p.screenshot({ path: path.join(SHOTS, `kappa-statue-${vp}.png`) });
+    await wait(1500);   // the canvas itself, read at the end of a frame (the page screenshot can lag behind a teleport here)
+    { const d = await g_(() => new Promise(r => requestAnimationFrame(() => setTimeout(() => r(document.getElementById('c').toDataURL('image/png')), 0)))); fs.writeFileSync(path.join(SHOTS, `kappa-statue-${vp}.png`), Buffer.from(d.split(',')[1], 'base64')); }
     check(await g_(() => window.__g.KST.st === 0 && !window.__g.erFree(window.__g.ERX + 2935, window.__g.ERY + 2018)), 'a solid stone Kappa stands on the river bank');
     await g_(() => window.__g.kstatInspect()); await wait(300); await end();
     check(await g_(() => window.__g.CHOICE.on && /Stonebane/.test(window.__g.CHOICE.q)), 'Amroth asks to use the Stonebane Elixir');
