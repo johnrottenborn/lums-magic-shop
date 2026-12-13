@@ -63,6 +63,9 @@ function erOpen(lx,ly){if(ly<1600||lx<560||lx>ERW-50||ly>ERH-50)return false;
   return true;}
 const ER_TRUNKS=[],ER_TREES=[],ER_SHRUBS=[],ER_SOLID=[];   /* ER_SOLID: [lx, ly, rx, ry] for rocks and the fishermen */
 /* fishermen by the pond (the designer's townsman sheet, recoloured); the fish row faces right */
+/* the Kappa (Chapter 3, not placed yet): the designer's sheet, cut from the paper: down 6, up 5, side walk 5 and run 6 facing right (the up, side and run rows
+   were drawn smaller on the sheet and are scaled to the front row); cells bottom-aligned at the feet. Also the painting kappa_hd and the portrait face_kappa */
+C1ATL.kappa={"cw":200,"ch":262,"rows":{"down":[0,6],"up":[1,5],"side":[2,5],"run":[3,6]}};
 const ER_FISH=[{x:1180,y:1612,look:'rose',face:1,off:0,lines:[["The fish have been biting like mad since all that rain."],["Undara Harbor? Just keep to the path. You'll smell the salt long before you see the sea."]]},
   {x:1830,y:1712,look:'teal',face:-1,off:5,lines:[["Mind your step up on the ridge. The mist never lifts up there."],["That's why we call it Evermist. The falls keep it wet all year round."],["And mind the Kappa. Folk say it shows itself on the trails behind the waterfalls, if you stand still long enough."]]},
   {x:2400,y:1862,look:'moss',face:-1,off:9,lines:[["A little green fellow came tearing down the path a while ago."],["Never seen anything run so fast in my life!"],["The Kappa? Oh, it's real. Stand still on the trail behind the falls and you might just see it."]]}];
