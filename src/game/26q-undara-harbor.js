@@ -17,8 +17,8 @@ const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[
 const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.66,name:'the inn'},
   {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.66,name:"the historian's hall"},
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
-  {id:'home1',img:'harbor_cottage_teal',cx:1740,by:882,w:460,door:.52,name:'the cottage'},
-  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2205,by:882,w:440,door:.52,name:'the cottage'},
+  {id:'home1',img:'harbor_cottage_teal',cx:1690,by:882,w:540,door:.52,name:'the cottage'},
+  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2210,by:882,w:520,door:.52,name:'the cottage'},
   {id:'shop',img:'harbor_cottage_navy',cx:860,by:1202,w:560,door:.45,name:'the shop'}];
 const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
 const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
@@ -78,7 +78,9 @@ function uhCobAveL(){const L=[[1300,1370]];for(let ly=1370;ly<=1960;ly+=15)L.pus
 /* the south-west corner of the streets is rounded like the north-west one: the cobbles cut back to an arc, grass beyond it */
 const UH_SWR=320,UH_SWC=[220+UH_SWR,1380-UH_SWR];
 const uhSWArc=()=>{const A=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI/2;A.push([UH_SWC[0]-UH_SWR*Math.cos(t),UH_SWC[1]+UH_SWR*Math.sin(t)]);}return A;};
-const uhCobPolys=()=>[uhCobPoly(),UH_COBN,UH_LANE,UH_COBW,uhCobAveL()];
+/* the block under the two cottages between the top and middle streets, cobbled over out to the cliff-side line (the designer's ask) */
+function uhCobHomes(){const L=[[1296,616]];for(let ly=616;ly<=904;ly+=24)L.push([uhCobEdgeX(ly),ly]);L.push([uhCobEdgeX(904),904],[1296,904]);return L;}
+const uhCobPolys=()=>[uhCobPoly(),UH_COBN,UH_LANE,UH_COBW,uhCobAveL(),uhCobHomes()];
 const UH_LROCKS=[[2731,90],[2681,140],[2689,234],[2707,307],[2655,359],[2571,422],[2563,459],[2603,522],[2650,574],[2671,611],[2718,605],[2775,527],[2790,203]];   /* the designer's outline: rocks fill it between the lighthouse's rock and the cliff */   /* the cobbles run on north of the top street, east of the historian's hall, up past the lighthouse's rock */
 function uhCobPoly(){const top=UH_COBTOP,L=[[UH_COBNX,top],[uhCobEdgeX(top),top]];for(const p of uhCobEdge())if(p[1]>top)L.push(p);L.push([uhCobEdgeX(2950),2950],[1500,2950],[1500,1060],[2330,1060],[2330,620],[UH_COBNX,620]);return L;}   /* from north of the top street down past the steps, out to the even band of grass along the cliff */
 function uhLandClip(g){const E=uhCobEdge().slice().sort((a,b)=>a[1]-b[1]);g.beginPath();g.moveTo(-400,-400);g.lineTo(E[0][0]+6,-400);for(const [x,y] of E)g.lineTo(x+6,y);g.lineTo(-400,E[E.length-1][1]);g.closePath();let L=UH_LANE,a=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];a+=p[0]*q[1]-q[0]*p[1];}if(a<0)L=L.slice().reverse();L.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();}   /* ...except the lane out to the steps */   /* nothing cobbled past the even band of grass along the cliff (the kerb straddles the line, hence +6) */
