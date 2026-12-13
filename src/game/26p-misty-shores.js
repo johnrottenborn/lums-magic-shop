@@ -15,7 +15,7 @@ const msShoreX=ly=>msInterp(MS_SHORE,ly,1,0);
 const MS_RIVL=[[-200,1420],[300,1550],[800,1740],[1300,1930],[1790,2110],[2150,2165],[2700,2210]],MS_RW=95;
 const MS_RIV=splinePts(MS_RIVL.map(([x,y])=>[x+MSX,y+MSY]),18);
 const msRivY=lx=>msInterp(MS_RIVL,lx);
-const MS_BR={x:1400,w:230,deck:62};   /* the log bridge over the river, in the woods west of the beach */
+const MS_BR={x:1400,w:290,deck:78};   /* drawn large enough that its ends cover the river's banks */   /* the log bridge over the river, in the woods west of the beach */
 /* dirt trails from it: north over the grass and into the trees at the top, to the town, and south through the woods to the way in */
 const MS_TRAILN=[[1400,1880],[1445,1700],[1560,1420],[1690,1100],[1790,780],[1840,480],[1835,200],[1822,-40],[1815,-220]];
 const MS_TRAILS=[[1400,2040],[1392,2250],[1412,2450],[1398,2650],[1400,2900]];
@@ -31,7 +31,7 @@ const msTopY=lx=>lx>1860?-1e9:msInterp(MS_TOPL,lx);
 const msSouthX=ly=>1690+18*Math.sin(ly*.013)+10*Math.sin(ly*.041+1);
 const MS_IN={x:1400,y:2690},MS_WEST={x:46,y:960},MS_TOP={x:1826,y:46};   /* the doors: back to the Breezeway, to Evermist Ridge, to Undara Harbor */
 const MS_MAN={x:1432,y:msRivY(1432)-10,face:-1,talking:0};   /* the townsman on the bridge */
-const msOnBridge=(lx,ly)=>Math.abs(lx-MS_BR.x)<MS_BR.deck&&Math.abs(ly-msRivY(MS_BR.x))<155;
+const msOnBridge=(lx,ly)=>Math.abs(lx-MS_BR.x)<MS_BR.deck&&Math.abs(ly-msRivY(MS_BR.x))<195;
 const msInRiver=(lx,ly)=>Math.abs(ly-msRivY(lx))<MS_RW+10;
 const MS_TRUNKS=[];
 function msFree(x,y){const lx=x-MSX,ly=y-MSY;if(lx<20||lx>MSW-10||ly<24||ly>MSH-20)return false;
@@ -61,6 +61,7 @@ function msProps(P){const X=x=>x+MSX,Y=y=>y+MSY,P0=P.length;
   {let k=500;for(let lx=-140;lx<1600;lx+=130+MSH_(k,3)*60){k++;const x=lx+(MSH_(k,1)-.5)*30,y=msRivY(x)-MS_RW-30+(MSH_(k,2)-.5)*16;if(Math.abs(x-MS_BR.x)<170)continue;tree(x,y,k,.7);}}   /* a gap where the bridge comes ashore */
   /* the woods south of the river */
   {let k=1000;for(let ly=1600;ly<MSH+260;ly+=100)for(let lx=-160+((ly/100|0)%2)*60;lx<1800;lx+=125){k++;const x=lx+(MSH_(k,1)-.5)*55,y=ly+(MSH_(k,2)-.5)*40;if(y<msRivY(x)+MS_RW+70||x>msSouthX(y)-(y>msRivY(1700)+300?170:110)||Math.abs(x-MS_BR.x)<MS_PW+75)continue;tree(x,y,k);}}   /* clear of the trail through them */
+  tree(1595,2345,1901,.95);tree(1565,2700,1902,1);   /* two more on the trail's right, south of the bridge (the designer's sketch) */
   /* a band of trees between the trail south of the bridge and the beach */
   {let k=1600;for(let ly=msRivY(1600)+MS_RW+110;ly<MSH+240;ly+=130){k++;const x=1615+(k%2?-18:22)+(MSH_(k,1)-.5)*16,y=ly+(MSH_(k,2)-.5)*30;tree(x,y,k,.58);}}
   /* a few trees, bushes and flowers out in the open grass */
