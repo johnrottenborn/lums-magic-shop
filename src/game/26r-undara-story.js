@@ -88,7 +88,14 @@ function uhJakTalk(){if(C3.uhJak){talk([['Jak',"Four tickets, eh? I'd give you m
   ['Lum',"Then we'll need four tickets!"]],false,uhStep);}
 /* the historian and his map of Undinia (map_undinia, shown over the room while he talks) */
 const UHMAP={on:0,a:0};
-function uhHistTalk(){if(C3.uhHist){talk([['Historian',"Leave it with me. I'll see what can be arranged about that room on the ship."]]);return;}
+function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
+  ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
+  ['Lum',"This is Sariel. He grew again overnight."],
+  ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
+  ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
+  ['Historian',"There have been sightings on Evermist Ridge, of late. The fishermen there swear by them."]],false,()=>hsGoal('Find a way aboard the ship to Noma'));return;}   /* the morning after: the grown Sariel amazes him (placeholder lines; what comes of the room on the ship is still to come) */
+  if(C3.uhHist2){talk([['Historian',"Sariel, a true wonder. Like the Kappa of Evermist Ridge!"]]);return;}
+  if(C3.uhHist){talk([['Historian',"Leave it with me. I'll see what can be arranged about that room on the ship."]]);return;}
   talk([['Historian',"Welcome to the Historian's Hall! Have a look at the old map there, on the floor."]]);}
 function uhMapLook(){UHMAP.on=1;if(C3.uhHist){talk([['Historian',"Undinia, the southern continent. And beyond those western mountains… your forest, if you say so!"]],false,()=>{UHMAP.on=0;});return;}C3.uhHist=1;talk([
   ['Historian',"Ah, you've found it. This is the southern continent of Undinia."],
@@ -114,7 +121,12 @@ function uhInnTalk(){if(!C3.uhRestHint||C3.uhMorning){talk([['Innkeeper',C3.uhMo
 function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;lum.x=740;lum.y=640;lum.state='idle';lum.face=-1;lum.vx=lum.vy=0;WEVENT.on=false;if(typeof resetAmrFollow==='function')resetAmrFollow();
   C3.uhMorning=1;C3.sarielGrown=1;setTimeout(()=>talk([
   ['Alma',"Good morning, everyone… Sariel?"],
-  ['Amroth',"By the gods… he's grown again!"],
+  ['Amroth',"By the gods… he's grown again! Overnight!"],
+  ['Lum',"He's growing at an alarming rate…"],
   ['Sariel',"Why is everyone staring at me?"],
-  ['Lum',"He doesn't look like a child anymore."],
-  ['Amroth',"Well. No one could call him a small child now."]],false,()=>hsGoal('Find a way aboard the ship to Noma')),700);}
+  ['Alma',"Oh, Sariel, look at you. You've outgrown your clothes again!"],
+  ['Amroth',"Ha! Those sleeves barely reach your elbows, lad."],
+  ['Lum',"Hee hee… they really don't fit at all."],
+  ['Alma',"But you don't look like a child anymore. Maybe now you can board the ship!"],
+  ['Sariel',"I'm ready for anything! I want to fight!"],
+  ['Amroth',"Easy now. Let's see if the historian will help us, now that Sariel no longer looks like a child."]],false,()=>hsGoal("Ask the historian for help")),700);}

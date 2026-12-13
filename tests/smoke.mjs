@@ -2284,6 +2284,10 @@ const CASES = {
     await g_(() => { const g = window.__g; g.uhMorning(); g.C3.boy.x = g.lum.x - 70; g.C3.boy.y = g.lum.y + 4; g.C3.boy.mode = 'idle'; }); await wait(1200);
     check(await g_(() => window.__g.C3.sarielGrown === 1), 'Sariel has grown in the morning');
     await p.screenshot({ path: path.join(SHOTS, `undara-morning-${vp}.png`) });
+    for (let i = 0; i < 20; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
+    check(await g_(() => window.__g.GOAL.text === 'Ask the historian for help'), 'after the morning the party go to the historian');
+    await g_(() => window.__g.uhHistTalk()); await wait(400);
+    check(await g_(() => (window.__g.DLG.lines || []).some(l => /Kappa/.test(l[1]))), 'the historian tells of the Kappa');
   },
   async 'tunnel-party'(p) {
     // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo

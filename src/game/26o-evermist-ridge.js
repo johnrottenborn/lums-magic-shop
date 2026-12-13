@@ -64,8 +64,8 @@ function erOpen(lx,ly){if(ly<1600||lx<560||lx>ERW-50||ly>ERH-50)return false;
 const ER_TRUNKS=[],ER_TREES=[],ER_SHRUBS=[],ER_SOLID=[];   /* ER_SOLID: [lx, ly, rx, ry] for rocks and the fishermen */
 /* fishermen by the pond (the designer's townsman sheet, recoloured); the fish row faces right */
 const ER_FISH=[{x:1180,y:1612,look:'rose',face:1,off:0,lines:[["The fish have been biting like mad since all that rain."],["Undara Harbor? Just keep to the path. You'll smell the salt long before you see the sea."]]},
-  {x:1830,y:1712,look:'teal',face:-1,off:5,lines:[["Mind your step up on the ridge. The mist never lifts up there."],["That's why we call it Evermist. The falls keep it wet all year round."]]},
-  {x:2400,y:1862,look:'moss',face:-1,off:9,lines:[["A little green fellow came tearing down the path a while ago."],["Never seen anything run so fast in my life!"]]}];
+  {x:1830,y:1712,look:'teal',face:-1,off:5,lines:[["Mind your step up on the ridge. The mist never lifts up there."],["That's why we call it Evermist. The falls keep it wet all year round."],["And mind the Kappa. Folk say it shows itself on the trails behind the waterfalls, if you stand still long enough."]]},
+  {x:2400,y:1862,look:'moss',face:-1,off:9,lines:[["A little green fellow came tearing down the path a while ago."],["Never seen anything run so fast in my life!"],["The Kappa? Oh, it's real. Stand still on the trail behind the falls and you might just see it."]]}];
 for(const f of ER_FISH)ER_SOLID.push([f.x,f.y-4,30,14]);
 /* old evergreens in clumps on the open ground, the path, the water and the fishermen kept clear */
 {const field=(x,y)=>Math.sin(x*.0047+.4)*Math.cos(y*.0041-1.2)+.6*Math.sin((x+y)*.0057+1.1)+.4*Math.cos((x-y)*.0052);let k=0;
