@@ -2230,6 +2230,7 @@ const CASES = {
     await at(2330, 1120); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-steps-${vp}.png`) });
     await at(2560, 1350); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-jetty-${vp}.png`) });
     await at(2900, 1420); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-landing-${vp}.png`) });
+    await at(2760, 1420); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-landfill-${vp}.png`) });
     check(await g_(() => { const g = window.__g, f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y); return !f(2320 + .6 * 560, 1077 + .36 * 488) && !f(2320 + .72 * 560, 1077 + .3 * 488) && f(2320 + .4 * 560, 1077 + .48 * 488); }), 'nobody walks onto the ticket office');
     await at(1800, 1250); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-cliffcobble-${vp}.png`) });
     await at(1400, 1900); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-avenue-${vp}.png`) });
