@@ -16,7 +16,8 @@ const ER_CTRL=[[40,470],[700,480],[1400,500],[2100,525],[2550,560],[2800,625],[2
 const ER_P3I=15;   /* where the last stretch (down through the forest) begins in ER_CTRL */
 const ER_PTS=splinePts(ER_CTRL.map(([x,y])=>[x+ERX,y+ERY]),18);let ERPATH=null;
 const ER_GRASS_END=1220;let ER_GRASSP=null;   /* the grass runs to here along ledge 1; the dirt path starts beyond it */
-const ER_IN={x:250,y:452},ER_OUT={x:2970,y:3300};   /* the door back into the fortress; the way on (still to come) */
+const ER_IN={x:250,y:452},ER_OUT={x:2790,y:3150};   /* the door back into the fortress; the way on to Misty Shores: the lower end of the path through the forest (the designer's circled area), reached anywhere within ER_OUTR of it */
+const ER_OUTR=190;
 const ER_FALL={x:1500,w:170},ER_LAKE={x:1520,y:1560,rx:300,ry:150},ER_RW=46;   /* the falls, the pond under them, half the river's width */
 const ER_RIVL=[[1760,1585],[2100,1680],[2450,1790],[2800,1880],[3150,1960],[3500,2020]];
 const ER_RIV=splinePts(ER_RIVL.map(([x,y])=>[x+ERX,y+ERY]),18);
@@ -283,7 +284,7 @@ function updateER(dt){if(!inER()||SCENE!=='thorn')return;kappaWatch(dt);kstatUpd
 /* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
 function erList(L){if(inER()&&CH>=3&&KST.st<6)L.push([ERY+KST.y,{t:'er',k:'kstat',x:ERX+KST.x,y:ERY+KST.y,w:180}]);if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:240}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
-  {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
+  {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?ER_OUTR:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 for(const f of ER_FISH)THINT.push({x:ERX+f.x,y:ERY+f.y,get reach(){return inER()?84:-1},onInteract:()=>talk(f.lines.map(l=>['Fisherman',l[0]]))});
 /* roaming foes, only on the open ground lower down (ids 5800+, kept dead in C1.thDead): Jade Vipers, Forest Foxes, Forest Dryads, and Tidegold Turtles by the water */
