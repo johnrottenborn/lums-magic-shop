@@ -44,7 +44,7 @@ function uhSetupRoom(r){if(r<54||r>59)return;const d=UH_ROOMDOOR[r];DUNINT.push(
 /* ---- the townsfolk outdoors: the sea captain on the dock, Jak, a townsman and a fisherman ---- */
 const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name:'Jak',x:2060,y:990},
   {id:'man',name:'Townsman',x:1250,y:560,look:'moss',lines:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"]]},
-  {id:'fish',name:'Fisherman',x:2870,y:1598,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]}];
+  {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]}];
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;const n=UH_NPC.find(n=>n.name===who);return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
 function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,x:UHX+n.x,y:UHY+n.y,w:60});}
 function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),side=Math.abs(lum.x-o.x)>30;

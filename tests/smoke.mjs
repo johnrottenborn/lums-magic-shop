@@ -2345,6 +2345,7 @@ const CASES = {
     check(await g_(() => window.__g.SCENE === 'thorn'), 'leaving the hall comes back out into the town');
     await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'cap'); g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; const t = g.THINTS().find(t => !t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 90); t && t.onInteract(); }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `undara-captain-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.lum.x = g.UHX + 2980; g.lum.y = g.UHY + 2060; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-fisher-${vp}.png`) });
     check(await g_(() => (window.__g.DLG.lines || []).some(l => l[0] === 'Captain')), 'the captain talks on the dock');
     await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'jak'); g.DLG.active = false; g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `undara-jak-${vp}.png`) });
