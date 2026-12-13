@@ -46,7 +46,7 @@ const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name
   {id:'man',name:'Townsman',x:1250,y:560,look:'moss',lines:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"]]},
   {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]}];
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;const n=UH_NPC.find(n=>n.name===who);return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
-function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,x:UHX+n.x,y:UHY+n.y,w:60});}
+function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,x:UHX+n.x,y:UHY+n.y,w:60});P.push({t:'uh',k:'ukp',get x(){return UHX+UKP.x;},get y(){return UHY+UKP.y;},w:80});}
 function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),side=Math.abs(lum.x-o.x)>30;
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
   if(n.id==='cap'){if(talking)drawCaptain(o.x,o.y,n.h,side?'side':lum.y<o.y?'up':'down',lum.x<o.x?-1:1,0);else drawCaptain(o.x,o.y,n.h,'spy',1,1);return;}   /* at rest he watches the sea through his spyglass */
@@ -134,3 +134,40 @@ function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;
   ['Alma',"But you don't look like a child anymore. Maybe now you can board the ship!"],
   ['Sariel',"I'm ready for anything! I want to fight!"],
   ['Amroth',"Easy now. Let's see if the historian will help us, now that Sariel no longer looks like a child."]],false,()=>hsGoal("Ask the historian for help")),700);}
+
+/* ---- the green Kappa in the harbor (Chapter 3, once the party has formed): very faint, barely visible in the water just above the top of the
+   boat dock (UKP_HOME). Standing still on the dock or the landing near it for 4 seconds (UKP_WAIT), it rises out of the water with a splash,
+   leaps onto the dock beside the party and attacks: the same fight as Evermist Ridge's Kappas (BATTLE.kappaGreen picks the green art,
+   kappa_green / kappa_green_hd, the designer's Kappa recoloured in tools/art-pipeline/make_kappa_variants.py). Beaten (C3.kappa3Beat) it
+   dies and leaves the Kappa Soles (boots); a lost fight sends it back under the water to be found again.
+   st: 0 hidden in the water, 1 rising, 2 leaping, 3 landed (lines), 4 fighting, 6 gone. Placeholder lines ---- */
+const UKP_HOME={x:3150,y:230},UKP_WAIT=4,UKP_NEAR=560;
+const UKP={st:0,t:0,x:UKP_HOME.x,y:UKP_HOME.y,dy:0,a:0,sx:0,sy:0,tx:0,ty:0,sp:0,lx:0,ly:0};
+function ukpOn(){return CH>=3&&typeof C3!=='undefined'&&C3.party&&!C3.kappa3Beat;}
+function ukpUpdate(dt){if(!inUH()||SCENE!=='thorn')return;if(!ukpOn()){UKP.st=C3&&C3.kappa3Beat?6:0;return;}
+  if(UKP.sp>0)UKP.sp=Math.max(0,UKP.sp-dt);
+  if(UKP.st===1){UKP.t+=dt;UKP.dy=-Math.min(1,UKP.t/.9)*60;if(UKP.t>1.1){UKP.st=2;UKP.t=0;UKP.sx=UKP.x;UKP.sy=UKP.y+UKP.dy;}return;}
+  if(UKP.st===2){UKP.t+=dt;const u=Math.min(1,UKP.t/.85);UKP.x=UKP.sx+(UKP.tx-UKP.sx)*u;UKP.y=UKP.sy+(UKP.ty-UKP.sy)*u;UKP.dy=-Math.sin(Math.PI*u)*230;
+    if(u>=1){UKP.st=3;UKP.dy=0;UKP.sp=1;shake=Math.max(shake,14);try{sfxSplash();sfxRumble(.5,.5);}catch(e){}ukpLand();}return;}
+  if(UKP.st!==0)return;
+  const lx=lum.x-UHX,ly=lum.y-UHY,moved=Math.hypot(lx-UKP.lx,ly-UKP.ly)>1.5;UKP.lx=lx;UKP.ly=ly;
+  if(moved||Math.hypot(lx-UKP_HOME.x,ly-UKP_HOME.y)>UKP_NEAR||DLG.active||WEVENT.on||BATTLE.on||FADE.dir||MENU.open){UKP.t=0;return;}
+  UKP.t+=dt;if(UKP.t<UKP_WAIT)return;
+  /* it rises, then leaps onto the dock a little up from Lum (or below her if she stands at the very top) */
+  UKP.st=1;UKP.t=0;UKP.sp=1;UKP.x=UKP_HOME.x;UKP.y=UKP_HOME.y;WEVENT.on=true;try{sfxSplash();}catch(e){}
+  UKP.tx=UH_DOCK.x+(lx>UH_DOCK.x?-34:34);UKP.ty=ly-170<UH_DOCK.y0+70?ly+170:ly-170;lum.face=UKP.tx>lx?1:-1;lum.dir=UKP.ty<ly?'up':'down';}
+function ukpLand(){talk([['Lum',"Look out!"],['Alma',"Another Kappa?! This one's green!"],['Sariel',"It was hiding in the harbor the whole time!"],['Amroth',"Steady now. Remember the dish on its head!"]],false,()=>{WEVENT.on=false;UKP.st=4;
+  BATTLE.kappaBlue=0;BATTLE.kappaGreen=1;startEncounter({kind:'kappa',scene:'thorn',x:UHX+UKP.x,y:UHY+UKP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
+    onWin:()=>{C3.kappa3Beat=1;UKP.st=6;BATTLE.kappaGreen=0;setTimeout(()=>talk([['Lum',"It's gone… it left something behind on the planks."],['Alma',"Its soles! Webbed, like a frog's."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappasoles');}),700);},
+    onLose:()=>{UKP.st=0;UKP.t=0;UKP.x=UKP_HOME.x;UKP.y=UKP_HOME.y;UKP.dy=0;BATTLE.kappaGreen=0;ch2Respawn();}},'normal');});}
+function drawUKP(o){if(!ukpOn()||UKP.st===4||UKP.st===6)return;const x=o.x,y=o.y,h=KAPPA_MAPH;
+  if(UKP.st===0||UKP.st===1){   /* in the water: only its head and shoulders, a faint shape under the surface, bobbing; rising, it comes clear */
+    const k=UKP.st===1?Math.min(1,UKP.t/.8):0,bob=Math.sin(T*1.3)*5,wl=y-h*.42+bob+UKP.dy;
+    ctx.save();ctx.beginPath();ctx.rect(x-h,wl-h*1.2,h*2,h*1.2);ctx.clip();c1Frame(ctx,'kappa_green','down',0,x,y+bob+UKP.dy,h,false,.2+.8*k,0);ctx.restore();   /* above the water line: faint */
+    ctx.save();ctx.beginPath();ctx.rect(x-h,wl,h*2,h);ctx.clip();c1Frame(ctx,'kappa_green','down',0,x,y+bob+UKP.dy,h,false,.08+.5*k,0);ctx.restore();   /* under it: fainter still */
+    ctx.save();ctx.strokeStyle=`rgba(220,240,255,${.14+.4*k})`;ctx.lineWidth=2;for(let r=0;r<2;r++){const p=(T*.5+r*.5)%1;ctx.beginPath();ctx.ellipse(x,wl,(40+p*40),(9+p*8),0,0,TAU);ctx.stroke();}ctx.restore();}
+  else{const g=UKP.st===2?1-Math.sin(Math.PI*Math.min(1,UKP.t/.85))*.5:1;
+    ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(x,y,46*g,13*g,0,0,TAU);ctx.fill();ctx.restore();
+    c1Frame(ctx,'kappa_green',UKP.st===2?'run':'down',UKP.st===2?3:Math.floor(T*5)%6,x,y+UKP.dy,h,UKP.st===2&&UKP.tx<UKP.sx,1,0);}
+  if(UKP.sp>0){const k=1-UKP.sp,sy=UKP.st===1?y-60:y;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${UKP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x,sy,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
+    ctx.fillStyle=`rgba(235,245,255,${UKP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(x+Math.cos(a)*d*(n%2?1:-1),sy-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}}   /* the splash */

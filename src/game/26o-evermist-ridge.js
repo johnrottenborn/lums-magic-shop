@@ -313,7 +313,7 @@ function zoomK(){return typeof zoom==='number'&&zoom>0?zoom:1;}
 function kappaLand(){const knew=C3.uhHist2;
   talk(knew?[['Lum',"Look out!"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]]
            :[['Lum',"Look out!"],['Alma',"What in the world is that?!"],['Sariel',"It came down with the water!"],['Amroth',"Whatever it is, it doesn't look friendly. Ready yourselves!"]],false,()=>{WEVENT.on=false;KAP.st=2;
-    BATTLE.kappaBlue=0;startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
+    BATTLE.kappaBlue=0;BATTLE.kappaGreen=0;startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
       onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');}),700);},
       onLose:()=>{KAP.st=0;KAP.t=0;ch2Respawn();}},'normal');});}
 function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.max(0,1+KAP.dy/500):1;
@@ -328,7 +328,7 @@ function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.
    Kappa recoloured) and it attacks: the same fight as the waterfall's Kappa (BATTLE.kappaBlue picks the blue art). Beaten (C3.kappa2Beat) it
    drops the Kappa Saucer. A lost fight leaves it standing awake by the river to be fought again. st: 0 stone, 1 Amroth walking, 2 the elixir,
    3 awake (lines, then the fight), 5 awake after a loss, 6 gone. Placeholder lines ---- */
-C1ATL.kappa_stone={"cw":200,"ch":262,"rows":{"down":[0,1]}};C1ATL.kappa_blue=C1ATL.kappa;
+C1ATL.kappa_stone={"cw":200,"ch":262,"rows":{"down":[0,1]}};C1ATL.kappa_blue=C1ATL.kappa;C1ATL.kappa_green=C1ATL.kappa;
 const KST={x:2935,y:2018,st:0,t:0};
 function kstatInit(){KST.st=C3.kappa2Beat?6:KST.st===5?5:0;KST.t=0;}
 function kstatUpdate(dt){if(CH<3)return;if(C3.kappa2Beat){KST.st=6;return;}
@@ -342,7 +342,7 @@ function kstatInspect(){if(!C3.party)return talk([['Lum',"A statue of some stran
   C3.kstatSeen=1;talk([['Lum',"What a strange statue… it looks so lifelike!"],['Alma',"Every strand of hair, every scale… as if it turned to stone mid-step."],['Sariel',"It's looking right at us!"],
     ['Amroth',"I wonder… Stonebane freed you from the stone once, Lum. Should I use one on this?"]],false,ask);}
 function kstatWake(){talk([['Lum',"It's moving!"],['Amroth',"It's alive! Everyone, get back!"]],false,()=>{WEVENT.on=false;kstatFight();});}
-function kstatFight(){KST.st=5;BATTLE.kappaBlue=1;startEncounter({kind:'kappa',scene:'thorn',x:ERX+KST.x,y:ERY+KST.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
+function kstatFight(){KST.st=5;BATTLE.kappaBlue=1;BATTLE.kappaGreen=0;startEncounter({kind:'kappa',scene:'thorn',x:ERX+KST.x,y:ERY+KST.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
   onWin:()=>{C3.kappa2Beat=1;KST.st=6;BATTLE.kappaBlue=0;setTimeout(()=>talk([['Lum',"It's gone… and it left its saucer behind!"]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappasaucer');}),700);},
   onLose:()=>{KST.st=5;BATTLE.kappaBlue=0;ch2Respawn();}},'normal');}
 function drawKStat(o){const x=o.x,y=o.y,h=KAPPA_MAPH,k=KST.st===2?clamp((KST.t-.6)/1.6,0,1):KST.st>=3?1:0;

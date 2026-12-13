@@ -1597,6 +1597,28 @@ const CASES = {
     check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.C3.uhSaucer === 1 && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
   },
+  async 'kappa-dock'(p) {
+    // the green Kappa in Undara Harbor (26r): faint in the water above the dock; standing still near it for 4 s it leaps onto the dock and attacks; beaten it leaves the Kappa Soles
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.C3.uhIn = 1; g.enterUH(); }); await wait(800); await end();
+    await g_(() => { const g = window.__g; g.WEVENT.on = false; g.lum.x = g.UHX + 2990; g.lum.y = g.UHY + 620; g.lum.dir = 'up'; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.UKP.t = 0; g.resetAmrFollow && g.resetAmrFollow(); }); for (let i = 0; i < 24; i++) { await g_(() => { window.__g.UKP.t = 0; }); await wait(500); }
+    { const d = await g_(() => new Promise(r => requestAnimationFrame(() => setTimeout(() => r(document.getElementById('c').toDataURL('image/png')), 0)))); fs.writeFileSync(path.join(SHOTS, `kappa-dock-faint-${vp}.png`), Buffer.from(d.split(',')[1], 'base64')); }
+    check(await g_(() => window.__g.UKP.st === 0), 'the green Kappa waits under the water');
+    for (let i = 0; i < 30 && !await g_(() => window.__g.UKP.st >= 2); i++) await wait(200);
+    check(await g_(() => window.__g.UKP.st >= 1), 'standing still makes the Kappa rise');
+    await wait(500); await p.screenshot({ path: path.join(SHOTS, `kappa-dock-leap-${vp}.png`) });
+    for (let i = 0; i < 20 && !await g_(() => window.__g.UKP.st >= 3); i++) await wait(200);
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-dock-land-${vp}.png`) }); await end(); await wait(2500);
+    check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.kappaGreen === 1 && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the green Kappa attacks');
+    await wait(500); await p.screenshot({ path: path.join(SHOTS, `kappa-dock-battle-${vp}.png`) });
+    await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
+    for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
+    await end(); await wait(800); await end();
+    check(await g_(() => window.__g.C3.kappa3Beat === 1 && window.__g.BAG.includes('kappasoles') && window.__g.UKP.st === 6), 'beaten, it leaves the Kappa Soles');
+  },
   async 'verdant-forest'(p) {
     // Chapter 3: the east door of Amroth's home opens on the Verdant Forest (south-west corner); shallow rivers wind through it and meet in the top-right corner, where a door leads to the riverside trail
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);

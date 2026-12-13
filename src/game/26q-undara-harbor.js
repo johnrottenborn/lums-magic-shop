@@ -134,6 +134,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
   if(o.k==='npc'){drawUHNpc(o);return;}
+  if(o.k==='ukp'){drawUKP(o);return;}
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
     const by=UHY+b.by;ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,by-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();
     if(b.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,by-h,b.w,h);ctx.restore();}else ctx.drawImage(im,o.x-b.w/2,by-h,b.w,h);return;}

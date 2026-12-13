@@ -21,3 +21,15 @@ im[...,:3]=np.clip(st,0,255).astype(np.uint8)
 
 Image.fromarray(im).save(A+'kappa_stone.webp','WEBP',quality=92,method=6)
 print(im.shape)
+
+# green Kappa (the dock's): orange (~12) -> leaf green (~52)
+def green(src,dst):
+    im=np.array(Image.open(src).convert('RGBA'));rgb=im[...,:3].copy()
+    hsv=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV).astype(np.int32)
+    s=hsv[...,1];m=s>45
+    hsv[...,0]=np.where(m,(hsv[...,0]+42)%180,hsv[...,0])
+    hsv[...,1]=np.where(m,np.minimum(255,(s*0.6)).astype(np.int32),s)
+    hsv[...,2]=np.where(m,(hsv[...,2]*0.84).astype(np.int32),hsv[...,2])
+    out=cv2.cvtColor(hsv.astype(np.uint8),cv2.COLOR_HSV2RGB)
+    im[...,:3]=out;Image.fromarray(im).save(dst,'WEBP',quality=92,method=6)
+green(A+'kappa.webp',A+'kappa_green.webp');green(A+'kappa_hd.webp',A+'kappa_green_hd.webp')
