@@ -94,6 +94,10 @@ function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
   ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
   ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
   ['Historian',"There have been sightings on Evermist Ridge, of late. The fishermen there swear by them."]],false,()=>hsGoal('Find a way aboard the ship to Noma'));return;}   /* the morning after: the grown Sariel amazes him (placeholder lines; what comes of the room on the ship is still to come) */
+  if(C3.uhHist2&&BAG.includes('kappasaucer')&&!C3.uhSaucer){C3.uhSaucer=1;talk([['Lum',"We met your Kappa on Evermist Ridge. It left this behind."],
+    ['Historian',"The Kappa's saucer?! Truly? Oh, this is a treasure beyond words!"],
+    ['Historian',"Keep it safe for me. This will go a long way toward that room aboard the ship."]]);return;}   /* the Kappa Saucer: part of what the historian asks for the room on the ship (placeholder; the rest of what he asks is still to come) */
+  if(C3.uhSaucer){talk([['Historian',"The Kappa's saucer, here in my hall! Leave the matter of the ship with me."]]);return;}
   if(C3.uhHist2){talk([['Historian',"Sariel, a true wonder. Like the Kappa of Evermist Ridge!"]]);return;}
   if(C3.uhHist){talk([['Historian',"Leave it with me. I'll see what can be arranged about that room on the ship."]]);return;}
   talk([['Historian',"Welcome to the Historian's Hall! Have a look at the old map there, on the floor."]]);}

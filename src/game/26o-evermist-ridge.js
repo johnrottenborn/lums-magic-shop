@@ -279,7 +279,7 @@ function updateER(dt){if(!inER()||SCENE!=='thorn')return;kappaWatch(dt);
     if(ERS.run>420)ERS.nibA=Math.max(0,1-(ERS.run-420)/260);   /* he vanishes into the mist along the ledge */
     if(ERS.nibA<=0){ERS.nib=3;C3.erIn=1;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});}}}
 /* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
-function erList(L){if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:120}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
+function erList(L){if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:120}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
@@ -290,19 +290,30 @@ function addERFoes(){if(CH<3||typeof ERX==='undefined'||THFOES.some(g=>g.er))ret
   for(const [lx,ly,kind,pack] of ER_FOES){const myid=id++;let x=ERX+lx,y=ERY+ly;for(let k=0;k<30&&!erFree(x,y);k++){x=ERX+lx+Math.cos(k)*k*10;y=ERY+ly+Math.sin(k)*k*10;}if(dead.has(myid)||!erFree(x,y))continue;
     THFOES.push({kind,er:1,scene:'thorn',x,y,hx:x,hy:y,tx:x,ty:y,cx:x-TCW/2,cy:y-TCH/2,s:1,pack,calm:1,dead:0,t:rnd(0,4),ph:rnd(0,TAU),face:-1,id:myid,bl:0});}}
 
-/* ---- the Kappa: stand still on the trail behind the falls (either pass, ledge 1 or ledge 2) for a few seconds and it rises out of the spray
-   (KAP; once the party has formed in Chapter 3, until it is beaten, C3.kappaBeat). Battle kit in 23; beaten, it leaves the Kappa Shell.
-   Placeholder lines. A lost fight wakes the party at the top door and the Kappa can be found again ---- */
-const KAP={st:0,t:0,x:0,y:0,a:0,face:-1},KAPPA_WAIT=3;
+/* ---- the Kappa: spend 7 seconds on the trail behind the falls (either pass, ledge 1 or ledge 2; moving or standing, KAPPA_WAIT) and it drops out
+   of the falling water from above, off screen, lands beside the party with a splash and the fight starts (KAP: st 1 falling, 1.5 landed, 2 fight,
+   3 beaten). Once the party has formed in Chapter 3, whether or not the historian has told them of it yet (its lines differ, C3.uhHist2), until it
+   is beaten (C3.kappaBeat). Battle kit in 23; beaten, it leaves the Kappa Shell. Placeholder lines. A lost fight wakes the party at the top door
+   and the Kappa can be found again ---- */
+const KAP={st:0,t:0,x:0,y:0,a:0,face:-1,dy:0,vy:0,sp:0},KAPPA_WAIT=7;
 function kappaBehindFalls(){const lx=lum.x-ERX,ly=lum.y-ERY;if(Math.abs(lx-ER_FALL.x)>ER_FALL.w/2+10)return false;return Math.abs(ly-erLedgeY(lx,1))<ER_PR+20||Math.abs(ly-erLedgeY(lx,2))<ER_PR+20;}
 function kappaWatch(dt){if(CH<3||!C3.party||C3.kappaBeat)return;
-  if(KAP.st===1){KAP.a=Math.min(1,KAP.a+dt*.8);return;}if(KAP.st!==0)return;
-  const still=Math.abs(lum.vx)<1&&Math.abs(lum.vy)<1;if(!kappaBehindFalls()||!still||DLG.active||WEVENT.on||BATTLE.on||FADE.dir){KAP.t=0;return;}
+  if(KAP.sp>0)KAP.sp=Math.max(0,KAP.sp-dt);
+  if(KAP.st===1){KAP.vy+=1900*dt;KAP.dy=Math.min(0,KAP.dy+KAP.vy*dt);if(KAP.dy>=0){KAP.st=1.5;KAP.sp=1;shake=Math.max(shake,14);try{sfxSplash();sfxRumble(.5,.5);}catch(e){}kappaLand();}return;}
+  if(KAP.st!==0)return;
+  if(!kappaBehindFalls()||DLG.active||WEVENT.on||BATTLE.on||FADE.dir){KAP.t=0;return;}
   KAP.t+=dt;if(KAP.t<KAPPA_WAIT)return;
-  KAP.st=1;KAP.a=0;const side=lum.face>=0?1:-1;KAP.x=lum.x+side*140;KAP.y=lum.y+4;KAP.face=-side;WEVENT.on=true;try{sfxDrip&&sfxDrip();}catch(e){}
-  talk([['Lum',"Something's moving in the spray…"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]],false,()=>{WEVENT.on=false;KAP.st=2;
+  const lx=ER_FALL.x+ERX,side=lum.x<lx?1:-1;KAP.st=1;KAP.a=1;KAP.x=clamp(lum.x+side*120,lx-ER_FALL.w/2-20,lx+ER_FALL.w/2+20);KAP.y=lum.y+6;KAP.face=lum.x<KAP.x?-1:1;
+  KAP.dy=-(H/zoomK()+300);KAP.vy=0;WEVENT.on=true;lum.face=KAP.x>lum.x?1:-1;}   /* it starts above the top of the screen, inside the water */
+function zoomK(){return typeof zoom==='number'&&zoom>0?zoom:1;}
+function kappaLand(){const knew=C3.uhHist2;
+  talk(knew?[['Lum',"Look out!"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]]
+           :[['Lum',"Look out!"],['Alma',"What in the world is that?!"],['Sariel',"It came down with the water!"],['Amroth',"Whatever it is, it doesn't look friendly. Ready yourselves!"]],false,()=>{WEVENT.on=false;KAP.st=2;
     startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
-      onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');}),700);},
+      onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');giveItem('kappasaucer');}),700);},
       onLose:()=>{KAP.st=0;KAP.t=0;ch2Respawn();}},'normal');});}
-function drawERKappa(o){if(KAP.a<=0)return;ctx.save();ctx.globalAlpha=KAP.a*.25;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(o.x,o.y,24,7,0,0,TAU);ctx.fill();ctx.restore();
-  c1Frame(ctx,'kappa',KAP.st===2?'side':'down',0,o.x,o.y,118,KAP.st===2&&KAP.face<0,KAP.a,0);}
+function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.max(0,1+KAP.dy/500):1;
+  ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(o.x,o.y,24*(.4+.6*g),7*(.4+.6*g),0,0,TAU);ctx.fill();ctx.restore();   /* its shadow grows as it falls */
+  if(KAP.sp>0){const k=1-KAP.sp;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${KAP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(o.x,o.y,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
+    ctx.fillStyle=`rgba(235,245,255,${KAP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(o.x+Math.cos(a)*d*(n%2?1:-1),o.y-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}   /* the splash */
+  c1Frame(ctx,'kappa',KAP.st===1?'run':KAP.st===2?'side':'down',KAP.st===1?3:0,o.x,y,118,(KAP.st<=2&&KAP.st!==1.5)?KAP.face<0:false,KAP.a,0);}

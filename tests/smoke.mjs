@@ -1851,9 +1851,12 @@ const CASES = {
     await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; const lx = g.ER_FALL.x; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + g.erLedgeY(lx, 1); g.lum.vx = g.lum.vy = 0; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); });
     check(await g_(() => window.__g.kappaBehindFalls()), 'Lum stands on the trail behind the falls');
-    for (let i = 0; i < 30 && !await g_(() => window.__g.KAP.st >= 1); i++) await wait(250);
-    check(await g_(() => window.__g.KAP.st >= 1), 'standing still behind the falls brings out the Kappa');
-    await p.screenshot({ path: path.join(SHOTS, `kappa-appears-${vp}.png`) });
+    for (let i = 0; i < 50 && !await g_(() => window.__g.KAP.st >= 1); i++) await wait(250);
+    check(await g_(() => window.__g.KAP.st >= 1), 'seven seconds behind the falls brings the Kappa down');
+    await wait(250); await p.screenshot({ path: path.join(SHOTS, `kappa-drop-${vp}.png`) });
+    for (let i = 0; i < 20 && !await g_(() => window.__g.KAP.st >= 1.5); i++) await wait(100);
+    check(await g_(() => window.__g.KAP.st === 1.5 && window.__g.DLG.active), 'it lands beside the party and they react');
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-appears-${vp}.png`) });
     await end(); await wait(2500);
     check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the Kappa fight starts');
     await p.screenshot({ path: path.join(SHOTS, `kappa-battle-${vp}.png`) });
@@ -1876,6 +1879,9 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappaBeat === 1 && window.__g.BAG.includes('kappashell')), 'beaten, the Kappa leaves its shell');
+    check(await g_(() => window.__g.BAG.includes('kappasaucer')), 'and its saucer');
+    check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.C3.uhSaucer === 1 && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
   },
   async 'evermist-ridge'(p) {
     // Chapter 3: out of the gobo fortress by the rope ladder onto Evermist Ridge; Nib says goodbye and runs off; the ledges, the falls (twice), the pond, the way down
