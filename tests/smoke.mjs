@@ -2228,6 +2228,7 @@ const CASES = {
     await at(1400, 540); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-top-${vp}.png`) });
     await at(2450, 700); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-cliffnorth-${vp}.png`) });
     await at(2330, 1120); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-steps-${vp}.png`) });
+    await at(2560, 1350); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-jetty-${vp}.png`) });
     await at(1800, 1250); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-cliffcobble-${vp}.png`) });
     await at(1400, 1900); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-avenue-${vp}.png`) });
     check(await g_(() => { const g = window.__g, w = g.uhWalker(); g.lum.x = g.UHX + w.x - 40; g.lum.y = g.UHY + w.y; const t = g.THINTS().find(t => !t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 90); if (!t) return false; t.onInteract(); return /Welcome to Undara Harbor/.test((g.DLG.lines || []).map(l => l[1]).join(' ')); }), 'the townsperson on the avenue welcomes the party');

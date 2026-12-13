@@ -98,7 +98,6 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const b of UH_B){if(b.id==='light')continue;for(let i=0;i<6;i++){const s=i<3?-1:1,lx=b.cx+s*(b.w*.5+20+(i%3)*28),ly=b.by-10-(i%3)*18;if(lx<30)continue;
     P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,b.cx)*KINDS.length)],i:Math.floor(UHH_(i,b.cx+1)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,b.cx+2)*.3,flip:i%2===0,ph:i});}}
   for(let i=0;i<70;i++){const lx=430+UHH_(i,41)*820,ly=1440+UHH_(i,42)*1000;if(UH_TRUNKS.some(([tx,ty])=>Math.hypot(tx-lx,ty-ly)<90))continue;P.push({t:'plant',w:70,kind:KINDS[Math.floor(UHH_(i,43)*KINDS.length)],i:Math.floor(UHH_(i,44)*4),x:X(lx),y:Y(ly),s:.8+UHH_(i,45)*.3,flip:UHH_(i,46)<.5,ph:i});}
-  P.push({t:'uh',k:'boat',x:X(UH_BOAT.x),y:Y(UH_BOAT.y-UH_BOAT.w*667/766*.38),w:UH_BOAT.w,solid:1});   /* sorted at the line of its rock, so the party stand on its jetty in front */
   {const CS=uhCobPolys();for(let i=P.length-1;i>=0;i--){const o=P[i];if((o.t==='plant'||o.t==='shrub'||o.k==='tuft'||o.t==='tree')&&CS.some(C=>inPoly(o.x-UHX,o.y-UHY,C)))P.splice(i,1);}}   /* nothing grows on the cobbles */
   {let k=6000;for(let gy=110;gy<640;gy+=42)for(let gx=2540;gx<2800;gx+=50){k++;const lx=gx+(UHH_(k,1)-.5)*40+(Math.floor(gy/42)%2)*25,ly=gy+(UHH_(k,2)-.5)*30;if(!inPoly(lx,ly,UH_LROCKS))continue;   /* a tumble of rocks filling the corner where the lighthouse's rock meets the cliff */
     const r=UHH_(k,3),img=r<.45?'crockheap':r<.8?'crockpile':'crockegg',w=(img==='crockegg'?44:img==='crockpile'?78:104)*(.75+UHH_(k,4)*.5)*(ly>440?1.15:1);P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:UHH_(k,5)<.5,tint:1});}}
@@ -139,11 +138,15 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
   {ctx.save();ctx.fillStyle='rgba(16,34,44,.16)';ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x+24,UHY+UH_SHIP.y+24,UH_SHIP.len*.17,UH_SHIP.len*.44,0,0,TAU);ctx.fill();ctx.restore();}
   /* the plateau: grass, then the streets */
   ctx.save();uhPlatPath();ctx.clip();drawGround(gx,y0,x1,y1);const C=uhCobbles();if(C)ctx.drawImage(C.c,UHX+C.x0,UHY+C.y0,C.c.width/C.K,C.c.height/C.K);ctx.restore();
-  drawUHCliff();
+  ctx.save();ctx.beginPath();ctx.rect(UHX-500,UHY-500,UHW+1000,UHH+1000);UH_LANE.forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();ctx.clip('evenodd');drawUHCliff();ctx.restore();   /* no cliff lip across the lane to the steps */
   /* the steps down to the ticket office: stone treads */
   {const [a,b]=UH_STEPS,ax=UHX+a[0],ay=UHY+a[1],bx=UHX+b[0],by=UHY+b[1],im=IMG.harbor_steps;if(ready(im)){const A=[233,130],B=[803,520],k=Math.hypot(bx-ax,by-ay)/Math.hypot(B[0]-A[0],B[1]-A[1]),rot=Math.atan2(by-ay,bx-ax)-Math.atan2(B[1]-A[1],B[0]-A[0]);   /* the designer's stone steps down the bank, laid so their top step meets the street and their foot the rock below */
     ctx.save();ctx.beginPath();ctx.rect(UHX-500,UHY-500,UHW+1000,UHH+1000);UH_PLAT.slice().reverse().forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();ctx.clip('evenodd');   /* only below the cliff's top edge: the steps start where the grass ends */
-    ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}
+    ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();
+    {const nx=-.86,ny=-.51,X0=UHX+2331,Y0=UHY+1088;for(const sd of [14,28,42,56]){ctx.save();ctx.beginPath();UH_LANE.forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();ctx.clip();   /* the top steps fade softly up into the cobbled lane, no hard seam at the cliff's edge */
+      ctx.beginPath();ctx.moveTo(X0+ny*900-nx*60,Y0-nx*900-ny*60);ctx.lineTo(X0-ny*900-nx*60,Y0+nx*900-ny*60);ctx.lineTo(X0-ny*900+nx*sd,Y0+nx*900+ny*sd);ctx.lineTo(X0+ny*900+nx*sd,Y0-nx*900+ny*sd);ctx.closePath();ctx.clip();
+      ctx.globalAlpha=.26;ctx.translate(ax,ay);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(im,-A[0],-A[1]);ctx.restore();}}}}
+  {const im=IMG.harbor_boathouse;if(ready(im)){const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);}}   /* the ticket office is part of the ground: everyone walks on top of its rock and jetty */
   /* the dock: the designer's plank dock, laid end to end */
   {const im=IMG.harbor_dock;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */
