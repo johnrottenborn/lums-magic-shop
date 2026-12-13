@@ -1593,6 +1593,8 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappa2Beat === 1 && window.__g.BAG.includes('kappasaucer') && window.__g.KST.st === 6), 'beaten, it drops the Kappa Saucer');
+    check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.C3.uhSaucer === 1 && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
+    await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
   },
   async 'verdant-forest'(p) {
     // Chapter 3: the east door of Amroth's home opens on the Verdant Forest (south-west corner); shallow rivers wind through it and meet in the top-right corner, where a door leads to the riverside trail
@@ -1904,9 +1906,7 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappaBeat === 1 && window.__g.BAG.includes('kappashell')), 'beaten, the Kappa leaves its shell');
-    check(await g_(() => window.__g.BAG.includes('kappasaucer')), 'and its saucer');
-    check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.C3.uhSaucer === 1 && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
-    await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
+    check(await g_(() => !window.__g.BAG.includes('kappasaucer')), 'but not a saucer (that is the stone Kappa\'s)');
   },
   async 'evermist-ridge'(p) {
     // Chapter 3: out of the gobo fortress by the rope ladder onto Evermist Ridge; Nib says goodbye and runs off; the ledges, the falls (twice), the pond, the way down

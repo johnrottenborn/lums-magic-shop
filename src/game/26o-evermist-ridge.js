@@ -312,7 +312,7 @@ function kappaLand(){const knew=C3.uhHist2;
   talk(knew?[['Lum',"Look out!"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]]
            :[['Lum',"Look out!"],['Alma',"What in the world is that?!"],['Sariel',"It came down with the water!"],['Amroth',"Whatever it is, it doesn't look friendly. Ready yourselves!"]],false,()=>{WEVENT.on=false;KAP.st=2;
     BATTLE.kappaBlue=0;startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
-      onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');giveItem('kappasaucer');}),700);},
+      onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');}),700);},
       onLose:()=>{KAP.st=0;KAP.t=0;ch2Respawn();}},'normal');});}
 function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.max(0,1+KAP.dy/500):1;
   ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(o.x,o.y,24*(.4+.6*g),7*(.4+.6*g),0,0,TAU);ctx.fill();ctx.restore();   /* its shadow grows as it falls */
