@@ -6,6 +6,11 @@
    front and back, and two back frames holding the sword */
 C1ATL.boy={"cw":175,"ch":183,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":[3,6],"swing":[4,6],"swingf":[5,6],"swingb":[6,4],"holdb":[7,2]}};
 const BOY_H=80;   /* a little boy beside Lum's 104 */
+/* Sariel after the night at Undara's inn (C3.sarielGrown): the designer's sheet of him grown, almost as tall as Lum, his clothes now too small
+   (atlas boy2, cut from art/hq/boy2_sheet_original.jpg: down 6, up 5, side walk 4 and run 6 facing right; bottom-aligned at the feet) */
+C1ATL.boy2={"cw":160,"ch":224,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":[3,6]}};
+const BOY2_H=118;   /* just under Lum's height */
+const sarGrown=()=>CH>=3&&typeof C3!=='undefined'&&!!C3.sarielGrown;
 const C3={st:0,t:0,title:0,amrIn:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
 const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
@@ -122,12 +127,13 @@ function drawFelled(o){const im=IMG.hfir;if(!ready(im))return;const w=o.w*.82,h=
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,22,7,0,0,TAU);ctx.fill();ctx.fillStyle='#6a4a30';ctx.fillRect(o.x-12,o.y-18,24,20);
   ctx.fillStyle='#c8a070';ctx.beginPath();ctx.ellipse(o.x,o.y-18,12,4.5,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(120,80,40,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(o.x,o.y-18,7,2.6,0,0,TAU);ctx.stroke();ctx.restore();}
 function drawBoyOW(){const b=C3.boy;let an='down',i=0;const fps=9;
-  if(b.mode==='follow'){an=b.moving?(b.dir==='side'?'run':b.dir==='up'?'up':'down'):(b.dir==='up'?'up':b.dir==='side'?'side':'down');i=b.moving?Math.floor(b.ph/(an==='run'?14:16))%C1ATL.boy.rows[an][1]:0;}
+  if(b.mode==='follow'){an=b.moving?(b.dir==='side'?'run':b.dir==='up'?'up':'down'):(b.dir==='up'?'up':b.dir==='side'?'side':'down');i=b.moving?Math.floor(b.ph/(an==='run'?14:16))%C1ATL[sarGrown()?'boy2':'boy'].rows[an][1]:0;}
   else if(b.mode==='run'){an='run';i=Math.floor(b.ph/14)%6;}
   else if(b.mode==='show'){an='swingf';i=Math.floor(b.t*fps)%6;}   /* showing off with the sword, facing Lum */
   else if(b.mode==='practice'){const c=b.t%1.3;an='swing';i=c<6/fps?Math.floor(c*fps):0;}   /* a swing at the tree, a breath, another */
   else{an='down';i=0;}
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(b.x,b.y,18,6,0,0,TAU);ctx.fill();ctx.restore();
+  if(sarGrown()){const a2=C1ATL.boy2.rows[an]?an:'down';c1Frame(ctx,'boy2',a2,a2===an?i:0,b.x,b.y,BOY2_H,(a2==='run'||a2==='side')&&b.face<0,1,0);return;}   /* grown: no sword-swing art yet, so he stands */
   c1Frame(ctx,'boy',an,i,b.x,b.y,BOY_H,(an==='swing'||an==='run'||an==='side')&&b.face<0,1,0);}
 THINT.push({get x(){return C3.boy.x;},get y(){return C3.boy.y+8;},get reach(){return CH>=3&&inHome()&&C3.boy.mode==='practice'&&!C3.felled&&!DLG.active?80:0;},onInteract:c3BoyTalk});
 /* the chapter's title band as it opens (no subtitle) */
@@ -139,7 +145,7 @@ function drawC3UI(){if(CH<3||!C3.title)return;C3.title+=1/60;const t=C3.title;if
 HEROES.alma={id:'alma',name:'Alma',hp:16,maxHp:16,base:{atk:1,def:1,mag:3,spd:2}};
 PARTY.alma={main:null,off:null,head:null,chest:null,boots:null,charm:null};
 HCOL.alma='#3f8a86';HSUB.alma="Amroth's wife  ·  healer";HCOMBO.alma='Mending Tide';FACEIMG.alma='face_alma';
-Object.defineProperty(FACEIMG,'spar',{get(){return CH>=3?'face_boy':'face_spar';},enumerable:true});   /* from Chapter 3 Spar is the boy */
+Object.defineProperty(FACEIMG,'spar',{get(){return CH>=3?(sarGrown()?'face_boy2':'face_boy'):'face_spar';},enumerable:true});   /* from Chapter 3 Spar is the boy */
 Object.defineProperty(HSUB,'spar',{get(){return CH>=3?"A boy who grows too fast  ·  wooden sword":"Young swordsman  ·  fire blade";},enumerable:true});
 /* from Chapter 3 the boy is Sariel (Alma's name for him; his true identity comes out later): no fire, a wooden sword, Amroth's strength and a multi-hit combo Amroth taught him */
 Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},set(){},enumerable:true});
@@ -218,7 +224,9 @@ function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroe
   else if(me&&ph==='bonkWind'){an='swing';fi=t<B.windD*.5?2:3;}
   else if(me&&ph==='bonkHit'){an='swing';fi=t<.12?4:5;}
   else if(me&&ph==='aflurry'){const a=B.af||{};an='swing';fi=a.swing>.18?4:a.swing>.08?5:a.swing>0?3:0;}   /* Cub's Fury: a fresh slash each beat */
-  bshadow(x,y+2,30*S,9*S,.35);ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);c1Frame(ctx,'boy',an,fi,0,0,128*S,flip,1,h.hurt>.3?1:0);ctx.restore();
+  bshadow(x,y+2,30*S,9*S,.35);ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);
+  if(sarGrown()){const a2=an==='run'?'run':(an==='swing'&&fi>=4)?'run':'side',f2=an==='run'?fi:a2==='run'?3:(an==='swing'&&fi>=2?1:0);c1Frame(ctx,'boy2',a2,f2,0,0,127*S,flip,1,h.hurt>.3?1:0);}   /* grown: walking and running poses stand in until he has an attack sheet */
+  else c1Frame(ctx,'boy',an,fi,0,0,128*S,flip,1,h.hurt>.3?1:0);ctx.restore();
 }
 
 /* Chapter 3: the woods east of the cottage have been cleared (stumps left), and a new way east opens there for the party of four */

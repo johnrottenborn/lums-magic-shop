@@ -1719,6 +1719,7 @@ const CASES = {
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     await g_(() => window.__g.startChapter3()); await wait(1500); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    if (process.env.SAR_GROWN) await g_(() => { window.__g.C3.sarielGrown = 1; });
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'); });
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
     const ai = await g_(() => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; B.menu = 0; return i; }); await wait(300);
@@ -2278,6 +2279,11 @@ const CASES = {
     check(await g_(() => (window.__g.DLG.lines || []).some(l => l[0] === 'Captain')), 'the captain talks on the dock');
     await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'jak'); g.DLG.active = false; g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `undara-jak-${vp}.png`) });
+    // the morning at the inn: Sariel has grown (boy2), beside Lum in the room and on the spellbook page
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.uhInsideGo('inn'); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.uhMorning(); g.C3.boy.x = g.lum.x - 70; g.C3.boy.y = g.lum.y + 4; g.C3.boy.mode = 'idle'; }); await wait(1200);
+    check(await g_(() => window.__g.C3.sarielGrown === 1), 'Sariel has grown in the morning');
+    await p.screenshot({ path: path.join(SHOTS, `undara-morning-${vp}.png`) });
   },
   async 'tunnel-party'(p) {
     // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo

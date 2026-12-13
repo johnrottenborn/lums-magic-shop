@@ -60,7 +60,7 @@ function drawDoll(c,MH,fx,fy,k){c.save();c.translate(fx,fy);c.scale(k,k);
   /* sizes are all set against Alma (her art stands ~184 tall here): Lum exactly her height, Jak and Amroth taller, Sariel a child */
   if(MH==='lum'&&ready(atlas)){const sp=.83,dw=FW*sp,dh=FH*sp;c.drawImage(atlas,37*FW,0,FW,FH,-dw/2,-dh*(274/280),dw,dh);}
   else if(MH==='jak'){c1Frame(c,'jak2','down',0,0,0,240,false,1,0);}
-  else if(MH==='spar'){if(CH>=3)c1Frame(c,'boy','down',0,0,0,162,false,1,0);else c1Frame(c,'spar','bidle',0,0,0,200,false,1,0);}
+  else if(MH==='spar'){if(CH>=3&&sarGrown())c1Frame(c,'boy2','down',0,0,0,185,false,1,0);else if(CH>=3)c1Frame(c,'boy','down',0,0,0,162,false,1,0);else c1Frame(c,'spar','bidle',0,0,0,200,false,1,0);}
   else if(MH==='alma'){c1Frame(c,'alma','idle',0,0,0,196,false,1,0);}
   else if(MH==='amroth'){c1Frame(c,'amroth','down',0,0,0,246,false,1,0);}
   else if(ready(catlas)){const sp=.74,dw=CFW*sp,dh=CFH*sp,fr=bladeFr(16);c.translate(-dw/2,-dh*(264/270));c.drawImage(cosSheet(),fr*CFW,0,CFW,CFH,0,0,dw,dh);c.scale(sp,sp);if(PARTY[MH].head==='bucket')drawBucketHat(c,fr);}
