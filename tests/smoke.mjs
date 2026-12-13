@@ -2243,7 +2243,7 @@ const CASES = {
     await at(1900, 380); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-northcob-${vp}.png`) });
     await at(700, 900); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-innblock-${vp}.png`) });
     await at(1000, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
-    await at(1350, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-avecurve-${vp}.png`) });
+    await at(1320, 1560); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-avecurve-${vp}.png`) });
     await at(420, 1250); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-swcorner-${vp}.png`) });
     check(await g_(() => { const g = window.__g, f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y); return f(1400, 320) && f(300, 420); }), 'the cobbles behind the top row of houses are walkable');
     await at(2250, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-lane-${vp}.png`) });
