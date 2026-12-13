@@ -36,6 +36,7 @@ function uhBakeLand(){const im=IMG.dirt_patches;if(!ready(im))return null;const 
   c.save();c.filter='blur(10px)';path();c.fillStyle='rgba(70,52,30,.35)';c.fill();c.restore();c.save();c.filter='blur(4px)';path();c.fillStyle='#8a6a48';c.fill();c.restore();
   c.save();c.globalCompositeOperation='source-atop';const ps=im.naturalHeight,n=Math.max(1,Math.min(5,im.naturalWidth/ps|0));let k=0;for(let y=y0;y<y1;y+=58)for(let x=x0+((y/58|0)%2)*29;x<x1;x+=58){k++;const j=Math.floor(UHH_(k,61)*n),sz=96+UHH_(k,62)*40;c.save();c.translate(x+(UHH_(k,63)-.5)*20,y+(UHH_(k,64)-.5)*16);c.rotate((UHH_(k,65)-.5)*.9);if(UHH_(k,66)<.5)c.scale(-1,1);c.drawImage(im,j*ps,0,ps,ps,-sz/2,-sz/2,sz,sz);c.restore();}c.restore();
   uhRockTone(cv);return {c:cv,x:x0,y:y0};}
+const UH_WALK=Object.assign([[2668,1434],[2905,1478]],{w:120});
 const UH_LAND_LINK=[[2730,1360],[2802,1428],[2930,1455]];   /* from the ticket office's rock and the jetty's end straight onto the landing */
 const uhOnLand=(lx,ly)=>{if(inPoly(lx,ly,UH_LANDPOLY))return true;for(const [P,r] of [[UH_LAND_A,52],[UH_LAND_B,42],[UH_LAND_LINK,48]])for(let i=0;i<P.length-1;i++)if(segDist(lx,ly,P[i],P[i+1])<r)return true;return false;};
 const UH_STONE={x:2640,y:1680,rx:62,ry:34},UH_DOCK={x:2990,w:230,y0:300,y1:2900,deck:66};
@@ -166,6 +167,7 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
   {const im=IMG.harbor_boathouse;if(ready(im)){const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);}}   /* the ticket office is part of the ground: everyone walks on top of its rock and jetty */
   if(!UHLAND)UHLAND=[buildPath(UH_LAND_A.map(([x,y])=>[x+UHX,y+UHY]),125,2.3),buildPath(UH_LAND_B.map(([x,y])=>[x+UHX,y+UHY]),105,4.7),buildPath(UH_LAND_LINK.slice(1).map(([x,y])=>[x+UHX,y+UHY]),110,6.1)];for(const P_ of UHLAND){if(P_.bake&&!P_.rock){uhRockTone(P_.bake.c);P_.rock=1;}drawPath(P_,x0,x1);}
   if(!UHLANDP)UHLANDP=uhBakeLand();if(UHLANDP)ctx.drawImage(UHLANDP.c,UHX+UHLANDP.x,UHY+UHLANDP.y);   /* the filled-in rocky ground between the ticket office and the dock */
+  {const im=IMG.harbor_dock_straight;if(ready(im)){const [ax,ay]=UH_WALK[0],[bx,by]=UH_WALK[1],L=Math.hypot(bx-ax,by-ay),w=UH_WALK.w,th=im.naturalHeight*w/im.naturalWidth;ctx.save();ctx.translate(UHX+ax,UHY+ay);ctx.rotate(Math.atan2(by-ay,bx-ax)-Math.PI/2);ctx.beginPath();ctx.rect(-w/2,0,w,L);ctx.clip();for(let y=0;y<L;y+=th-2)ctx.drawImage(im,-w/2,y,w,th);ctx.restore();}}   /* a plank walkway from the ticket office jetty across to the boat dock, cut from the dock art */
   /* the dock: the designer's plank dock, laid end to end */
   {const im=IMG.harbor_dock_straight;if(ready(im)){const w=UH_DOCK.w,h=w*im.naturalHeight/im.naturalWidth;for(let y=UH_DOCK.y0;y<UH_DOCK.y1;y+=h-2){if(UHY+y>y1||UHY+y+h<y0)continue;ctx.drawImage(im,UHX+UH_DOCK.x-w/2,UHY+y,w,h);}}}
   /* the ship, moored alongside the dock, bow to the north */
