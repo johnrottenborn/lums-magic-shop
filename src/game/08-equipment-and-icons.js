@@ -24,7 +24,7 @@ const ITEMS={
   serpentcharm:{name:'Serpent Charm',slot:'charm',stats:{atk:1,spd:1},desc:"A little stone serpent, coiled and moss-flecked, found glinting in the stream of the Hidden Grove. +1 ATK +1 SPD, and attacks have a 50% chance to poison."},
   muddyobj:{name:'Muddy Object',kind:'key',act:'Clean',onAct:()=>{const i=BAG.indexOf('muddyobj');if(i<0)return;BAG.splice(i,1);sfxLearn&&sfxLearn();giveItem('oldkey');},desc:"Something hard and heavy, caked in pool mud, dropped by the Ghost Serpent. Maybe it would clean off…"},
   oldkey:{name:'Copperhead Key',kind:'key',desc:"A copper key with a coiled serpent for its bow, found under the mud of the Ghost Serpent's pool. What does it open?"},
-  kappasaucer:{name:'Kappa Saucer',kind:'key',desc:"The dish from the Kappa's head, still wet. The historian of Undara Harbor would surely want to see it."},
+  kappasaucer:{name:'Kappa Saucer',slot:'head',stats:{def:2},desc:"The dish from a Kappa's head, worn like a little cap and still wet. The historian of Undara Harbor would surely want to see it. (Placeholder: +2 DEF.)"},
   gfcellkey:{name:'Cell Key',kind:'key',desc:"The jailer's key on its cord, dropped when he was locked in. It opens the mess-hall cell, where someone wants out."},
   gfkeys:{name:"Chief's Key",kind:'key',desc:"The gobo chief's fancy key, left on the smith's map table. It opens the locks the chief cares about most: the armory cage and the treasure vault."},
   gfjar:{name:'Snoozecaps',kind:'key',desc:"Sleepy little mushrooms picked by the falls on the Mountainside Trail. One whiff and you're out like a snuffed candle. Best keep them away from anything you plan to eat…"},

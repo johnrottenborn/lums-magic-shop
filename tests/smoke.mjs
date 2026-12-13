@@ -1569,6 +1569,31 @@ const CASES = {
     check(cf.n === 5 && cf.dmg >= 4 && cf.mid > 20 && cf.end === 0 && cf.low, "Cub's Fury: five beats, then Amroth dashes in for one heavy blow; Sariel has the lowest HP: " + JSON.stringify(cf));
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `ch3-heal-${vp}.png`) });
   },
+  async 'kappa-statue'(p) {
+    // the stone Kappa by the river on Evermist Ridge (26o): inspect it, pour the Stonebane Elixir, it wakes as a blue Kappa and fights; beaten, it drops the Kappa Saucer
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
+    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
+    await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
+    await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; g.lum.x = g.ERX + 3060; g.lum.y = g.ERY + 2110; g.lum.dir = 'side'; g.lum.face = -1; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); }); await wait(1500);
+    await p.screenshot({ path: path.join(SHOTS, `kappa-statue-${vp}.png`) });
+    check(await g_(() => window.__g.KST.st === 0 && !window.__g.erFree(window.__g.ERX + 2935, window.__g.ERY + 2018)), 'a solid stone Kappa stands on the river bank');
+    await g_(() => window.__g.kstatInspect()); await wait(300); await end();
+    check(await g_(() => window.__g.CHOICE.on && /Stonebane/.test(window.__g.CHOICE.q)), 'Amroth asks to use the Stonebane Elixir');
+    await g_(() => { const g = window.__g; g.CHOICE.on = false; g.CHOICE.opts[0][1](); });
+    for (let i = 0; i < 40 && !await g_(() => window.__g.KST.st >= 2); i++) await wait(200);
+    check(await g_(() => window.__g.KST.st >= 2), 'Amroth walks up to the statue');
+    await wait(1400); await p.screenshot({ path: path.join(SHOTS, `kappa-statue-elixir-${vp}.png`) });
+    for (let i = 0; i < 20 && !await g_(() => window.__g.KST.st >= 3); i++) await wait(200);
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `kappa-statue-awake-${vp}.png`) }); await end(); await wait(2500);
+    check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.kappaBlue === 1 && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the blue Kappa attacks');
+    await wait(500); await p.screenshot({ path: path.join(SHOTS, `kappa-statue-battle-${vp}.png`) });
+    await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
+    for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
+    await end(); await wait(800); await end();
+    check(await g_(() => window.__g.C3.kappa2Beat === 1 && window.__g.BAG.includes('kappasaucer') && window.__g.KST.st === 6), 'beaten, it drops the Kappa Saucer');
+  },
   async 'verdant-forest'(p) {
     // Chapter 3: the east door of Amroth's home opens on the Verdant Forest (south-west corner); shallow rivers wind through it and meet in the top-right corner, where a door leads to the riverside trail
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
