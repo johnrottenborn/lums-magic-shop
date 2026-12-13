@@ -2241,6 +2241,8 @@ const CASES = {
     check(await g_(() => { const g = window.__g, f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y); return f(2175, 420); }), 'the cobbles north of the top street are walkable');
     check(await g_(() => { const g = window.__g, b = g.UH_B.find(b => b.id === 'light'), f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y), dx = g.uhDoorX(b), dy = g.uhDoorY(b); return f(dx, dy + 30) && f(dx, 430) && !f(dx + 120, dy + 30) && g.THINTS().some(t => t.door && t.reach > 0 && Math.hypot(t.x - g.UHX - dx, t.y - g.UHY - dy - 8) < 5); }), 'a way up the rock to the lighthouse door');
     await at(1900, 380); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-northcob-${vp}.png`) });
+    await at(700, 900); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-innblock-${vp}.png`) });
+    await at(1000, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
     check(await g_(() => { const g = window.__g, f = (x, y) => g.uhFree(g.UHX + x, g.UHY + y); return f(1400, 320) && f(300, 420); }), 'the cobbles behind the top row of houses are walkable');
     await at(2250, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-lane-${vp}.png`) });
     await at(330, 520); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-nw-${vp}.png`) });

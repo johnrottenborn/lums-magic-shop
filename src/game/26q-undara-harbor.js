@@ -72,7 +72,8 @@ const UH_COBTOP=290,UH_COBNX=2150;
 const UH_COBN=[[220,520],[230,450],[256,390],[300,342],[360,308],[430,292],[700,288],[1100,296],[1500,290],[1900,296],[2200,290],[2200,620],[220,620]];
 /* a cobbled lane across the grass from the cobbles to the top of the stone steps, running the way the steps run */
 const UH_LANE=(()=>{const dx=.55,dy=.83,px=.83,py=-.55,X0=2331,Y0=1088,w=65,f=40,b=250;return [[X0+w*px+f*dx,Y0+w*py+f*dy],[X0+w*px-b*dx,Y0+w*py-b*dy],[X0-w*px-b*dx,Y0-w*py-b*dy],[X0-w*px+f*dx,Y0-w*py+f*dy]];})();
-const uhCobPolys=()=>[uhCobPoly(),UH_COBN,UH_LANE];
+const UH_COBW=[[396,616],[1304,616],[1304,1224],[396,1224]];   /* the block between the inn and the shop, cobbled over */
+const uhCobPolys=()=>[uhCobPoly(),UH_COBN,UH_LANE,UH_COBW];
 const UH_LROCKS=[[2731,90],[2681,140],[2689,234],[2707,307],[2655,359],[2571,422],[2563,459],[2603,522],[2650,574],[2671,611],[2718,605],[2775,527],[2790,203]];   /* the designer's outline: rocks fill it between the lighthouse's rock and the cliff */   /* the cobbles run on north of the top street, east of the historian's hall, up past the lighthouse's rock */
 function uhCobPoly(){const top=UH_COBTOP,L=[[UH_COBNX,top],[uhCobEdgeX(top),top]];for(const p of uhCobEdge())if(p[1]>top)L.push(p);L.push([uhCobEdgeX(2950),2950],[1500,2950],[1500,1060],[2330,1060],[2330,620],[UH_COBNX,620]);return L;}   /* from north of the top street down past the steps, out to the even band of grass along the cliff */
 function uhLandClip(g){const E=uhCobEdge().slice().sort((a,b)=>a[1]-b[1]);g.beginPath();g.moveTo(-400,-400);g.lineTo(E[0][0]+6,-400);for(const [x,y] of E)g.lineTo(x+6,y);g.lineTo(-400,E[E.length-1][1]);g.closePath();let L=UH_LANE,a=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];a+=p[0]*q[1]-q[0]*p[1];}if(a<0)L=L.slice().reverse();L.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();}   /* ...except the lane out to the steps */   /* nothing cobbled past the even band of grass along the cliff (the kerb straddles the line, hence +6) */
@@ -88,7 +89,8 @@ function uhFolkTalk(){UHW_.talk=1;talk([['Townswoman',"Welcome to Undara Harbor.
 function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.doorY?uhDoorY(b)-12:b.by),w:b.w,solid:1});   /* a door up on a rock sorts at the door, so whoever climbs to it stands in front */
   /* tidy rows of trees: along the plateau's west side, and a small park in the south-west */
-  const tree=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];UH_TRUNKS.push([lx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
+  const tree=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];{const im=IMG[img],tw=w*s,th=tw*(ready(im)?im.naturalHeight/im.naturalWidth:1.5),sh=UH_B.find(b=>b.id==='shop');if(ly>sh.by&&ly-th<sh.by+20&&Math.abs(lx-sh.cx)<sh.w*.5+tw*.4)return;}   /* none standing in front of the shop */
+  UH_TRUNKS.push([lx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
   /* the woods: scattered, never in rows, thick across the north and down the west side; deeper trees stand further back */
   {const wild=(lx,ly,k,s)=>{const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*s,flip:UHH_(k,2)<.5,base:.95});};
    let k=3000;for(let gy=-320;gy<UHH+120;gy+=78)for(let gx=-300;gx<2760;gx+=92){k++;const lx=gx+(UHH_(k,3)-.5)*88,ly=gy+(UHH_(k,4)-.5)*70;
