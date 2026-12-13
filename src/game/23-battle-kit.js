@@ -121,7 +121,7 @@ function drawPowderMenu(){const B=BATTLE;if(B.phase!=='powders')return;B.itemHit
     if(!drawPowderIcon(ctx,id,x+34,yy+21,36)){drawGlow(ctx,x+34,yy+21,16,PCOL[id],.7);ctx.fillStyle=`rgb(${PCOL[id]})`;ctx.beginPath();ctx.arc(x+34,yy+21,7,0,TAU);ctx.fill();}
     ctx.fillStyle='#4a3420';ctx.textAlign='left';ctx.font='700 14px "Alegreya SC", Georgia, serif';ctx.fillText(name,x+54,yy+18);ctx.font='italic 12px Alegreya, Georgia, serif';ctx.fillStyle='#7a6040';ctx.fillText(short,x+54,yy+34);
     ctx.textAlign='right';ctx.font='700 13px "Alegreya SC", Georgia, serif';ctx.fillStyle='#6a4a28';ctx.fillText(key?'×'+n:'∞',x+w-24,yy+26);if(aliveFoes().some(f=>weakKnown(f.type,id))){ctx.fillStyle='#c8442e';ctx.font='700 11px "Alegreya SC", Georgia, serif';ctx.fillText('WEAK!',x+w-24,yy+12);}ctx.globalAlpha=1;
-    if(!dis)B.itemHits.push({x:x+12,y:yy,w:w-24,h:42,act:()=>{B.powder=id;sfxPage(.5);if(aliveFoes().length>1){B.phase='target';B.target=B.foes.indexOf(aliveFoes()[0]);}else{B.target=B.foes.indexOf(aliveFoes()[0]);startBonk();}}});});
+    if(!dis)B.itemHits.push({x:x+12,y:yy,w:w-24,h:42,act:()=>{B.powder=id;sfxPage(.5);B.part='body';if(aliveFoes().length>1||aliveFoes().some(f=>f.type==='kappa')){B.phase='target';B.target=B.foes.indexOf(aliveFoes()[0]);}else{B.target=B.foes.indexOf(aliveFoes()[0]);startBonk();}}});});
   ctx.font='italic 12px Alegreya, Georgia, serif';ctx.fillStyle='#8a7050';ctx.textAlign='center';ctx.fillText(tw('tap outside to go back','click outside or press Esc to go back'),W/2,y+h_-10);ctx.restore();}
 /* ---------- drawing Lum and the new foes in battle ---------- */
 function drawBattleLum(h){const S=bS(),sp=.6*S,x=h.x+h.ox,y=h.y+h.oy,B=BATTLE,me=B.heroes[B.cur]===h,ph=B.phase;if(!ready(atlas))return;
@@ -350,9 +350,29 @@ function drawBattleGoblinRock(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f
    below 1 HP). Drawn from the designer's art: the painting kappa_hd at rest (faces left), the sheet kappa (side and run rows, flipped to face left)
    for winding up and casting, a ball of water flying to its target. Beaten, it gives the Kappa Shell ---- */
 FOE_TYPES.kappa={name:'Kappa',hp:96,atk:8,def:3,drop:null};
-const KAPPA_HEAL=14,KAPPA_COUNTER=.25;
+const KAPPA_HEAL=14,KAPPA_REFILL=6,KAPPA_COUNTER=.25,KAPPA_BODY=.3;
+/* its head or its body can be targeted (body by default; while its dish is full, blows to the body do little (KAPPA_BODY, and the first time Amroth says it's strong and they must find a weak point); B.part, set in the target phase: tap the head or body, or W/S, arrow up/down). A blow to the
+   head spills the dish on it (f.spilled): the Kappa is weakened (ATK -3, DEF -2, it can't drink to heal) until it refills the dish (kappaTurn:
+   a small heal, KAPPA_REFILL, and the weakness gone). The first head strike, Amroth says where its strength lives (drawBattleSay) */
+function kappaZones(f){const S=bS(),x=f.x+f.ox,y=f.y+f.oy,h=Math.min(200*S,H*.3)*(f.s||1)*1.08,hy=y-h*.8;   /* from the painting's drawn size: the head and its dish are the top fifth */
+  return {c:{x,l:x-h*.3,r:x+h*.3,top:y-h,bot:y},hy,head:{x:x-h*.05,y:y-h*.9},body:{x:x-h*.05,y:y-h*.5}};}
+function kappaAimArrow(x,y){const b=Math.abs(Math.sin(T*4))*6;ctx.save();ctx.translate(x-b,y);ctx.fillStyle='#e8aa3c';ctx.strokeStyle='#6b4318';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-13,-10);ctx.lineTo(-13,-4);ctx.lineTo(-26,-4);ctx.lineTo(-26,4);ctx.lineTo(-13,4);ctx.lineTo(-13,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+function kappaPartTap(x,y){const B=BATTLE;for(let i=0;i<B.foes.length;i++){const f=B.foes[i];if(f.type!=='kappa'||f.dead)continue;const {c,hy}=kappaZones(f),pad=20*bS();if(x<c.l-pad||x>c.r+pad||y<c.top-pad||y>c.bot+pad)continue;B.target=i;B.part=y<hy?'head':'body';startBonk();return true;}return false;}
+function kappaHeadHit(f,dmg){const B=BATTLE;if(/^foe/.test(B.phase)||f.dead)return dmg;
+  if(B.part!=='head'){if(f.spilled)return dmg;dmg=Math.max(1,Math.round(dmg*KAPPA_BODY));   /* its body shrugs off blows while its dish is full */
+    if(!B.kappaBody&&B.heroes.some(h=>h.id==='amroth'&&!h.ko)){B.kappaBody=1;B.say={who:'Amroth',text:"He's strong! We must find a weak point!",t:0};}return dmg;}dmg=Math.max(1,Math.round(dmg*.75));   /* the dish is a small mark: a little less damage, but the water spills */
+  if(!f.spilled){f.spilled=1;f.atk-=3;f.def=Math.max(0,f.def-2);pop(f.x+f.ox,foeCenter(f).top-60*bS(),'Weakened!','nice');B.fx.push({k:'flash',x:f.x+f.ox,y:foeCenter(f).top+20*bS(),r:120*bS(),col:'120,190,255',t:0,max:.5,soft:1});
+    if(!B.kappaTold&&B.heroes.some(h=>h.id==='amroth'&&!h.ko)){B.kappaTold=1;B.say={who:'Amroth',text:"That dish on its head is where its strength lives. The moment it spills, the Kappa is weakened.",t:0};}}
+  return dmg;}
+function kappaRefill(f){if(f.spilled){f.spilled=0;f.atk+=3;f.def+=2;}}
+/* a speech bubble over a hero in battle (B.say: who, text), for a line or two said mid-fight */
+function drawBattleSay(){const B=BATTLE,s=B.say;if(!s)return;s.t+=1/60;if(s.t>5.5){B.say=null;return;}const h=B.heroes.find(h=>h.id===s.who.toLowerCase());if(!h)return;const S=bS(),a=Math.min(1,s.t*4,(5.5-s.t)*2);
+  ctx.save();ctx.globalAlpha=a;ctx.font=`600 ${Math.round(Math.max(12,13*Math.min(1.2,S*1.1)))}px Georgia,serif`;const mw=Math.min(W*.62,300),L=wrapText(ctx,s.text,mw-24),lh=18,bw=Math.min(mw,Math.max(...L.map(l=>ctx.measureText(l).width))+24),bh=L.length*lh+30;
+  let bx=clamp(h.x+h.ox-bw*.3,8,W-bw-8),by=Math.max(70,h.y-200*S-bh);ctx.fillStyle='rgba(252,247,236,.96)';rr(bx,by,bw,bh,10);ctx.fill();ctx.strokeStyle='rgba(80,60,40,.5)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#4d5d8f';ctx.font=`700 ${11}px Georgia,serif`;ctx.textAlign='left';ctx.fillText(s.who.toUpperCase(),bx+12,by+16);ctx.fillStyle='#2a2320';ctx.font=`600 ${Math.round(Math.max(12,13*Math.min(1.2,S*1.1)))}px Georgia,serif`;L.forEach((l,i)=>ctx.fillText(l,bx+12,by+32+i*lh));ctx.restore();}
 function kappaTurn(f){const B=BATTLE;f.turn=(f.turn||0)+1;
-  if(f.hp<f.max*.6&&f.turn-(f.healT??-9)>=3&&Math.random()<.55){f.healT=f.turn;B.phase='foeRegrow';B.t=0;B.regrew=0;pop(f.x,foeCenter(f).top-40*bS(),'Drinks from the dish on its head…','info');return true;}
+  if(f.spilled&&Math.random()<.5){f.refill=1;B.phase='foeRegrow';B.t=0;B.regrew=0;pop(f.x,foeCenter(f).top-40*bS(),'Refills the dish on its head!','info');return true;}   /* the water back in its dish: a small heal, and no longer weakened */
+  if(!f.spilled&&f.hp<f.max*.6&&f.turn-(f.healT??-9)>=3&&Math.random()<.55){f.healT=f.turn;B.phase='foeRegrow';B.t=0;B.regrew=0;pop(f.x,foeCenter(f).top-40*bS(),'Drinks from the dish on its head…','info');return true;}
   f.mode=Math.random()<.5?'torrent':'splash';pop(f.x,foeCenter(f).top-40*bS(),f.mode==='torrent'?'Torrent!':'Twin Splash!','info');return false;}
 function kappaCounter(f,h){const B=BATTLE;if(!B.on||f.dead||f.hp<=0||h.ko)return;const S=bS(),H_=HEROES[h.id],d=Math.max(1,f.atk-1-heroStats(h.id).def);H_.hp=Math.max(1,H_.hp-d);h.hurt=.5;
   pop(f.x+f.ox,foeCenter(f).top-40*S,'Counter!','info');pop(h.x,h.y-120*S,String(d),'hurt');B.fx.push({k:'flash',x:h.x+h.ox,y:h.y-80*S,r:140*S,col:'120,190,255',t:0,max:.45,soft:1});try{sfxSlimeHit(.8);}catch(e){}shake=6;}
@@ -364,4 +384,7 @@ function drawBattleKappa(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
   else if(!f.dead&&me&&ph==='foeRegrow')c1Frame(ctx,'kappa','down',Math.floor(T*6)%6,x,y,CH_,false,al,fl);   /* faces the party and drinks from its dish */
   else if(!f.dead&&me&&ph==='foeBack')c1Frame(ctx,'kappa','side',Math.floor(T*9)%5,x,y,CH_,true,al,fl);
   else{const im=IMG.kappa_hd;if(ready(im)){const h=Hb*1.08,w=h*im.naturalWidth/im.naturalHeight,br=1+Math.sin(T*1.7+(f.ph||0))*.012;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(1,br);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,-w*.5,-h,w,h);ctx.filter='none';ctx.restore();}}   /* at rest: the painting, facing left, breathing */
-  if(f.showHp>0&&!f.dead){const bw=90*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
+  if(f.showHp>0&&!f.dead){const bw=90*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}
+  if(f.spilled&&!f.dead){ctx.save();ctx.font=`700 ${Math.round(12*Math.min(1.2,S*1.1))}px Georgia,serif`;ctx.textAlign='center';ctx.fillStyle='#9fd0ff';ctx.strokeStyle='rgba(10,20,40,.7)';ctx.lineWidth=3;const ty=y+34*S;ctx.strokeText('Weakened',x,ty);ctx.fillText('Weakened',x,ty);ctx.restore();}   /* its dish has spilled */
+  if(B.phase==='target'&&B.foes[B.target]===f&&!f.dead){const z=kappaZones(f),P=B.part==='head'?z.head:z.body;kappaAimArrow(P.x-30*S,P.y);ctx.save();ctx.font=`700 ${Math.round(13*Math.min(1.2,S*1.1))}px Georgia,serif`;ctx.textAlign='left';
+    for(const [k,p,l] of [['head',z.head,'Head'],['body',z.body,'Body']]){const on=B.part===k;ctx.globalAlpha=on?1:.6;ctx.fillStyle=on?'#ffe08a':'#f2eadb';ctx.strokeStyle='rgba(20,14,8,.75)';ctx.lineWidth=3;ctx.strokeText(l,p.x+40*S,p.y+5);ctx.fillText(l,p.x+40*S,p.y+5);}ctx.restore();}}   /* aim at its head or its body */

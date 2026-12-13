@@ -1851,17 +1851,27 @@ const CASES = {
     await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; const lx = g.ER_FALL.x; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + g.erLedgeY(lx, 1); g.lum.vx = g.lum.vy = 0; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); });
     check(await g_(() => window.__g.kappaBehindFalls()), 'Lum stands on the trail behind the falls');
-    await wait(4200);
+    for (let i = 0; i < 30 && !await g_(() => window.__g.KAP.st >= 1); i++) await wait(250);
     check(await g_(() => window.__g.KAP.st >= 1), 'standing still behind the falls brings out the Kappa');
     await p.screenshot({ path: path.join(SHOTS, `kappa-appears-${vp}.png`) });
     await end(); await wait(2500);
     check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the Kappa fight starts');
     await p.screenshot({ path: path.join(SHOTS, `kappa-battle-${vp}.png`) });
+    await g_(() => { const g = window.__g, B = g.BATTLE; B.phase = 'target'; B.target = 0; B.part = 'head'; }); await wait(500);
+    await p.screenshot({ path: path.join(SHOTS, `kappa-target-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.phase = 'heroMenu'; B.part = 'body'; const h0 = f.hp; g.hurtFoe(f, 10, false); return h0 - f.hp === 3 && B.say && /weak point/.test(B.say.text); }), 'blows to its body do little, and Amroth says to find a weak point');
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `kappa-body-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.say = null; B.part = 'head'; const a0 = f.atk; g.hurtFoe(f, 8, false); return f.spilled === 1 && f.atk === a0 - 3 && /strength lives/.test(B.say.text); }), 'a blow to its head spills the dish and weakens it');
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `kappa-spilled-${vp}.png`) });
+    await g_(() => { window.__g.BATTLE.part = 'body'; });
     for (let r = 0; r < 4; r++) {   // let the Kappa take turns: water attacks, and healing once it is hurt
       await g_(r => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; if (r >= 2) f.hp = 30; g.hurtFoe(f, 1, false); B.foeI = -1; g.nextFoe(); }, r); await wait(2600);
       if (r === 1) await p.screenshot({ path: path.join(SHOTS, `kappa-attack-${vp}.png`) });
     }
     check(await g_(() => { const f = window.__g.BATTLE.foes[0]; return f.turn >= 3; }), 'the Kappa takes its turns');
+    for (let r = 0; r < 12 && await g_(() => window.__g.BATTLE.foes[0].spilled); r++) { await g_(() => { const g = window.__g, B = g.BATTLE; B.foeI = -1; g.nextFoe(); }); await wait(2600); }
+    check(await g_(() => !window.__g.BATTLE.foes[0].spilled), 'the Kappa refills its dish and is no longer weakened');
+
     await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
