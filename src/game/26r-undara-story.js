@@ -22,7 +22,7 @@ const UH_ROOMS={inn:[54,1120,652,-1],shop:[55,330,592,1],home1:[56,1150,640,-1],
 const UH_ROOMDOOR={54:[1182,668],55:[298,590],56:[1192,650],59:[1192,650],57:[462,582],58:[487,514]};
 function uhInsideGo(id){const r=UH_ROOMS[id];if(!r){say(id==='light'?"The lighthouse door is locked tight.":"Nobody answers.");return;}dunGo(r[0],r[1],r[2],r[3]);}
 function uhLeave(room){const id=Object.keys(UH_ROOMS).find(k=>UH_ROOMS[k][0]===room);goScene(()=>{SCENE='thorn';let x,y;
-  if(id==='boat'){x=UHX+UH_BOATDOOR[0];y=UHY+UH_BOATDOOR[1]+46;}else{const b=UH_B.find(b=>b.id===id);x=UHX+uhDoorX(b);y=UHY+uhDoorY(b)+52;}
+  if(id==='boat'){const [ex,ey]=uhBoat(.56,.5);x=UHX+ex;y=UHY+ey;}   /* on the open rock just in front of the door: the house's own block reaches down to .45 of its height */else{const b=UH_B.find(b=>b.id===id);x=UHX+uhDoorX(b);y=UHY+uhDoorY(b)+52;}
   lum.x=x;lum.y=y;lum.face=1;lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;if(typeof resetAmrFollow==='function')resetAmrFollow();});}
 /* the townsfolk inside (drawn and spoken to like Breezevale's, BVNPC; talk:fn takes over the conversation) */
 BVNPC.push({room:54,atlas:'breeze_girl',x:1015,y:630,name:'Innkeeper',talk:()=>uhInnTalk(),lines:[]},

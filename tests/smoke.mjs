@@ -2364,6 +2364,9 @@ const CASES = {
     for (let i = 0; i < 20; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(450); }
     check(await g_(() => window.__g.C3.uhHist === 1), 'the historian talk is done');
     await g_(() => { const g = window.__g; g.DLG.active = false; g.uhLeave(58); }); await wait(1600);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.uhLeave(57); }); await wait(1600);
+    check(await g_(() => { const g = window.__g; const ok = [[0,30],[0,-30],[30,0],[-30,0]].filter(([dx,dy]) => g.uhFree(g.lum.x+dx, g.lum.y+dy)).length; return g.uhFree(g.lum.x, g.lum.y) && ok >= 2; }), 'leaving the ticket office, Lum stands on open ground and can walk');
+    await p.screenshot({ path: path.join(SHOTS, `undara-boatexit-${vp}.png`) });
     check(await g_(() => window.__g.SCENE === 'thorn'), 'leaving the hall comes back out into the town');
     await g_(() => { const g = window.__g, n = g.UH_NPC.find(n => n.id === 'cap'); g.lum.x = g.UHX + n.x - 50; g.lum.y = g.UHY + n.y; g.cam.x = g.lum.x; g.cam.y = g.lum.y; const t = g.THINTS().find(t => !t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 90); t && t.onInteract(); }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `undara-captain-${vp}.png`) });
