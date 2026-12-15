@@ -81,6 +81,7 @@ function gfNoise(x,y){if(DUN.room===51){const g=GF.gobos.find(g=>g.id===510&&g.s
   for(const g of GF.gobos){if(g.st!=='patrol'&&g.st!=='back'&&g.st!=='inv')continue;const k=goboK(g.x,g.y);if(Math.hypot(x-g.x,y-g.y)>520*k&&!g.bridge)continue;
     g.st='inv';g.q=1.2;g.lookT=2.6;g.tx=x;g.ty=y;if(!g.bridge){let tx=x,ty=y;for(let i=0;i<10&&!dunFree(tx,ty);i++){tx+=(g.x-tx)*.2;ty+=(g.y-ty)*.2;}g.tx=tx;g.ty=ty;}}}
 function gfGoboStep(g,dt){g.ph+=dt;if(g.calm>0){g.calm-=dt;g.a=Math.min(1,g.a+dt*1.2);}g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0,g.q-dt);if(g.st==='cut')return;
+  if(g.st==='daze'){g.mv=0;g.daze-=dt;if(g.daze<=0)gfDazeEnd(g);return;}   /* beaten in battle: sitting dazed, sees no one */
   if(g.st==='leave'){g.run=1;if(gfWalkTo(g,g.ex,g.ey,150,dt)){g.a=Math.max(0,g.a-dt*3);if(g.a<=0)g.st='gone';}return;}
   if(g.st==='sleep'||g.st==='trapped'||g.st==='caged'||g.st==='gone'){g.mv=0;return;}
   g.run=0;
@@ -89,16 +90,19 @@ function gfGoboStep(g,dt){g.ph+=dt;if(g.calm>0){g.calm-=dt;g.a=Math.min(1,g.a+dt
     if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}
     g.y=gfBridgeY(g.x);const lx=g.x+g.face*40;g.lx+=(lx-g.lx)*Math.min(1,dt*2.5);g.ly+=(565-g.ly)*Math.min(1,dt*2.5);return;}
   if(g.st==='inv'){if(gfWalkTo(g,g.tx,g.ty,g.sp*1.4,dt)){g.lookT-=dt;if(Math.floor(g.lookT/.8)%2)g.face=-g.face,g.lookT-=.0001;if(g.lookT<=0)g.st='back';}return;}
-  if(g.st==='back'){if(gfWalkTo(g,g.hx,g.hy,g.sp,dt)){g.st='patrol';if(g.post)g.face=g.face0||g.face;}return;}
+  if(g.st==='back'){if(gfWalkTo(g,g.hx,g.hy,g.sp,dt)){g.st=g.homeSt||'patrol';g.homeSt=0;if(g.st==='sleep'){const d=GFR[DUN.room].gobos.find(d=>d.id===g.id);if(d)g.face=d.face||g.face;}if(g.post)g.face=g.face0||g.face;}return;}
   if(g.beat){if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}g.hx=g.x;g.hy=g.y;return;}
   if(g.posts){const P=g.posts[g.pi];if(g.wait>0){g.wait-=dt;g.mv=0;g.face=P[2];if(g.wait<=0)g.pi=(g.pi+1)%g.posts.length;}else{if(gfWalkTo(g,P[0],P[1],g.sp,dt)){g.wait=P[3];g.face=P[2];}}g.hx=g.x;g.hy=g.y;return;}
   if(g.post){g.face0=g.face0||g.face;g.wait-=dt;if(g.wait<=0){g.wait=g.turn;g.face=-g.face;}}}
 function gfFight(g){g.alert=.6;g.fought=1;C3.gfSpotted=(C3.gfSpotted||0)+1;   /* counted on Chapter 3's results card */GF.fightT=GF.t;lum.vx=lum.vy=0;try{sfxEncounter&&sfxEncounter();}catch(e){}
   if(g.st==='sleep'){g.st='patrol';g.hx=g.x;g.hy=g.y;}
   const gg={kind:g.look,kinds:[g.look,'goblin'],scene:'dun',x:g.x,y:g.y,s:1,pack:2,calm:0,gobo:g};setTimeout(()=>startEncounter(gg,'normal'),450);}
-function gfReturn(g){const d=GFR[DUN.room].gobos.find(d=>d.id===g.id);C3['gfb'+g.id]=1;g.gone=0;g.fought=0;g.alert=0;g.q=0;g.mv=0;g.wait=0;g.pi=0;g.st=d.st||'patrol';g.face=d.face||1;g.face0=0;
-  if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}else if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}else{g.x=d.x;g.y=d.y;}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
-  g.hx=g.x;g.hy=g.y;g.a=0;g.calm=4;}   /* fades back in at its post; for a few seconds it is still dazed and sees no one */
+function gfReturn(g){const d=GFR[DUN.room].gobos.find(d=>d.id===g.id);C3['gfb'+g.id]=1;g.gone=0;g.fought=0;g.alert=0;g.q=0;g.mv=0;g.run=0;g.wait=0;g.pi=0;g.face0=0;
+  g.st='daze';g.daze=GF_DAZE;g.calm=GF_DAZE+1.2;g.a=1;g.homeSt=d.st==='sleep'?'sleep':'patrol';   /* it sits where it was beaten, knocked silly, then goes back */
+  if(d.beat){g.hx=d.x??d.beat[0];g.hy=d.y;}else if(d.posts){[g.hx,g.hy]=d.posts[0];}else{g.hx=d.x;g.hy=d.y;}if(d.bridge){g.hx=g.x;g.hy=g.y;}}
+const GF_DAZE=5;
+function gfDazeEnd(g){const d=GFR[DUN.room].gobos.find(d=>d.id===g.id)||{};g.daze=0;g.calm=1.2;
+  if(d.bridge){g.st='patrol';return;}if(d.posts){g.wait=d.posts[0][3];g.face=d.posts[0][2];}g.st='back';}   /* gets up and walks back to its post (or its bunk) */
 function gfLeave(gs,ex,ey){for(const g of gs){if(g.st==='gone')continue;g.st='leave';g.ex=ex;g.ey=ey;g.wait=0;}}
 
 /* ---- the dragon's rampage: rocks shaken loose everywhere, the dragon itself in the forge ---- */
@@ -331,10 +335,16 @@ function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,
   if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
   if(g.st==='sleep'&&g.look==='goblin')drawGoboPose(g.pose||(g.bed?13:8),g.x,g.y,Hh,g.face<0,g.a);   /* the designer's sleeping gobos */
   else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
+  else if(g.st==='daze'){if(g.look==='goblin')c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*1.7*250/225,g.face<0,g.a,0);   /* the Patchwork Gobo's dazed sitting frame */
+    else{ctx.translate(g.x,g.y);ctx.rotate(g.face*(.32+.06*Math.sin(T*3+g.id)));ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+4*k,Hh*ch/fh*.92,g.face<0,g.a,0);}}   /* archers and rock throwers have no sitting art: slumped over, swaying */
   else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.look==='goblin'&&an===aS?(g.mv?[2,3][Math.floor(g.ph*5)%2]:3):g.mv?Math.floor(g.ph*(g.run?11:7))%n:0,   /* the patchwork gobo's walk row starts face-on: it walks on its two side frames only */wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
   ctx.restore();const bub=(t,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='#3a2a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(32*k+(br?8:0))}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText(t,g.x,g.y-Hh-10*k);ctx.fillText(t,g.x,g.y-Hh-10*k);ctx.restore();};
   if(g.alert>0)bub('!','#ffd23a');else if(g.st==='inv'&&g.q>0)bub('?','#e8f0ff');
+  if(g.st==='daze')drawDazeStars(g.x,g.y-Hh*(g.look==='goblin'?1.3:1.12),k);
   if(g.st==='sleep'){ctx.save();ctx.fillStyle='rgba(235,240,255,.9)';ctx.font=`700 ${Math.round(20*k)}px Georgia,serif`;for(let i=0;i<3;i++){const u=(T*.5+i/3)%1;ctx.globalAlpha=Math.sin(u*Math.PI);ctx.fillText('z',g.x+10*k+u*26*k,g.y-Hh*.7-u*40*k);}ctx.restore();}}
+function drawDazeStars(x,y,k){ctx.save();for(let i=0;i<3;i++){const a=T*3.2+i*TAU/3,sx=x+Math.cos(a)*22*k,sy=y+Math.sin(a)*7*k,r=(7+Math.sin(a)*1.5)*k;   /* little stars circling the head of a knocked-out gobo */
+    ctx.globalAlpha=.75+.25*Math.sin(a);ctx.fillStyle='#ffe066';ctx.strokeStyle='#7a5a10';ctx.lineWidth=1.4;ctx.beginPath();
+    for(let j=0;j<10;j++){const q=j*Math.PI/5-Math.PI/2,rr=j%2?r*.45:r;ctx.lineTo(sx+Math.cos(q)*rr,sy+Math.sin(q)*rr);}ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();}
 function drawGoboSight(g){if(g.alert>0||g.a<1||(g.st!=='patrol'&&g.st!=='inv'&&g.st!=='back'))return;
   if(g.bridge){ctx.save();const a=.18+.06*Math.sin(T*3);ctx.translate(g.lx,g.ly);ctx.scale(1,34/95);const gr=ctx.createRadialGradient(0,0,10,0,0,95);gr.addColorStop(0,`rgba(255,226,140,${a+.08})`);gr.addColorStop(1,'rgba(255,226,140,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,95,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.globalAlpha=.08;ctx.fillStyle='#ffe28a';ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.lx-70,g.ly);ctx.lineTo(g.lx+70,g.ly);ctx.closePath();ctx.fill();ctx.restore();return;}

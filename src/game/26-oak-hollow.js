@@ -304,7 +304,7 @@ function drawDun(){const R=DROOMS[DUN.room],isB=dunVarB(),im=IMG['dun'+DUN.room+
     if(DUN.room===18&&WB8.boss){const g=WB8.boss;L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,2,g)]);}
     if(DUN.room>=15&&DUN.room<=19)for(const g of [WB5.chaser,WB5.brown])if(g){L.push([g.y,()=>drawDemonOW(g.x,g.y,g.face,g.a,g.mv,g.big,g)]);if(g.trio)for(const [tx,ty] of trioPos(g))L.push([ty,()=>drawDemonOW(tx,ty,g.face,g.a,g.mv,0)]);}
     if(!(DUN.room===46&&typeof GF!=='undefined'&&GF.cut===1&&GF.ph>=1))for(const F of ((isB&&R.fgB)||R.fg||[]))L.push([F.y,()=>{ctx.save();ctx.beginPath();F.poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(im,0,0,1375,768);ctx.restore();}]);   /* furniture that stands in front of whoever is behind it */
-    if(DUN.room>=42&&DUN.room<=53)gfProps(L);   /* the gobo fortress: the dragon, gobos and rocks (26m) */
+    if(DUN.room>=42&&DUN.room<=53||DUN.room===60)gfProps(L);   /* the gobo fortress: the dragon, gobos and rocks (26m) */
     if(DUN.room===37&&RL6.t>=0)L.push([RL6.y,drawRL6]);
     if(RUINS_ROOMS.includes(DUN.room))L.push([9994,drawRuinsAir]);   /* drips from the ceiling and haunted fog in every underground ruins room */
     if(DUN.room===40&&GSN.t>=0)L.push([9996,drawGSRise]);

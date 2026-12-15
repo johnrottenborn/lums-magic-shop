@@ -2212,6 +2212,12 @@ const CASES = {
     await wait(1500); await use(1000, 714); await end(); await wait(1900);
     check(await g_(() => ['gfkeys', 'gfmap', 'gfhammer'].every(id => window.__g.BAG.includes(id))), "the chief's key and the map should be on the map table");
     // armory: the net, then the cage
+    await go(49);
+    // a gobo beaten in battle sits dazed where it fell, stars circling its head, for 5 seconds, then walks back to its post
+    await p.evaluate(() => { const g = window.__g, b = g.GF.gobos[0]; g.lum.x = 420; g.lum.y = 700; b.x = 600; b.y = 640; b.gone = 1; }); await wait(400);
+    check(await g_(() => { const b = window.__g.GF.gobos[0]; return b.st === 'daze' && Math.abs(b.x - 600) < 2 && b.a === 1; }), 'a beaten gobo should sit dazed where it was beaten');
+    await p.screenshot({ path: path.join(SHOTS, `gf-dazed-${vp}.png`) });
+    await wait(5300); check(await g_(() => { const b = window.__g.GF.gobos[0]; return b.st !== 'daze'; }), 'the dazed gobo should get up after 5 seconds');
     await go(49); await use(945, 632); await end();
     check(await until(() => window.__g.C3.gf_armory), 'the net should trap the armory gobos');
     check(await g_(() => window.__g.GF.gobos.filter(g => g.st === 'trapped').length === 2), 'both armory gobos should be under the net: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.a, g.hide, g.look]))));
@@ -2228,6 +2234,7 @@ const CASES = {
     await p.evaluate(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 585; }); await wait(700);   // stand by the shelf so the hand emote is drawn (it once crashed the game)
     await use(1032, 566); await wait(400); check(await g_(() => window.__g.BAG.includes('gfdagger') && window.__g.dunVarB()), 'the jeweled dagger should be taken from the shelf');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-dagger-${vp}.png`) });
+    await p.evaluate(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `gf-vault-torch-${vp}.png`) });   // the wall torch by the left bookshelf is lit
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
     await go(52); await use(700, 500);
     let shotEat = 0, shotShrink = 0;
