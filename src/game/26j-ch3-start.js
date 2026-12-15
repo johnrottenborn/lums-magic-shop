@@ -13,7 +13,7 @@ const BOY2_H=118;   /* just under Lum's height */
 const sarGrown=()=>CH>=3&&typeof C3!=='undefined'&&!!C3.sarielGrown;
 const C3={st:0,t:0,title:0,amrIn:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
-const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
+const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096],cLum:[1590,1112],cAlma:[1662,1214],cAmr:[1738,1192]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
 const c3Pt=p=>[HOMEX+p[0],HOMEY+p[1]];
 function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
   /* a finished Chapter 2: the rain is over, the ruins are open, Mai is with Lum, Jak has gone home, Amroth stayed with Alma */
@@ -57,11 +57,15 @@ function updateC3(dt){if(CH<3)return;C3.t+=dt;const b=C3.boy;b.t+=dt;
     else{const [x,y]=c3Pt(C3YARD.amr);AMR.x=x;AMR.y=y;AMR.moving=0;AMR.dir='side';AMR.face=lum.x<x?-1:1;}}
   if(SCENE==='thorn'&&inHome()&&C3.st===5&&!C3.out&&!FADE.dir)c3OutsideStart();
   if(C3.lumGo&&SCENE==='thorn')c3LumGoStep(dt);
+  if(C3.circ&&SCENE==='thorn')c3CircleStep(dt);
   updateC3Follow(dt);if(b.mode==='idle'&&C3.st>=5)b.face=lum.x<b.x?-1:1;
   if(SCENE==='thorn'&&inHome()&&C3.st===2&&!DLG.active&&!FADE.dir&&!WEVENT.on){const [ax,ay]=c3AmrPos();if(Math.hypot(lum.x-ax,lum.y-ay)<240)c3AmrTalk();}}
 function c3AmrTalk(){if(C3.st!==2){if(C3.st===3)talk([['Amroth',"Inside, Lum. I'll be right behind you."]]);return;}
   C3.st=3;WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<AMR.x?1:-1;C3.boy.mode='show';C3.boy.t=0;
   const [bx,by]=c3Pt(C3YARD.boy);C3.lumGo={x:bx-78,y:by+4};}   /* a little cutscene: Lum walks up to the left of Sariel, turns to face Amroth, then they talk (c3LumGoStep) */
+function lumWalkTo(x,y,sp,dt){const dx=x-lum.x,dy=y-lum.y,L=Math.hypot(dx,dy);lum.vx=lum.vy=0;
+  if(L>3){const m=Math.min(L,sp*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return false;}
+  lum.x=x;lum.y=y;lum.state='idle';return true;}
 function c3LumGoStep(dt){const G=C3.lumGo;if(!G)return;const dx=G.x-lum.x,dy=G.y-lum.y,L=Math.hypot(dx,dy);lum.vx=lum.vy=0;
   if(L>3){const m=Math.min(L,150*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
   lum.x=G.x;lum.y=G.y;lum.state='idle';lum.dir='side';lum.face=1;C3.lumGo=null;c3AmrLines();}
@@ -101,10 +105,16 @@ function c3OutsideStart(){if(C3.st!==5||C3.out)return;C3.out=1;C3.amrIn=0;HST.am
   const dx=lum.x,dy=lum.y;AMR.x=dx-70;AMR.y=dy+20;AMR.dir='side';AMR.face=1;AMR.moving=0;Object.assign(ALMF,{x:dx-40,y:dy+55,dir:'side',moving:0,face:1,on:1});lum.face=1;
   const b=C3.boy;b.mode='idle';[b.x,b.y]=c3Pt([C3YARD.swing[0]+20,C3YARD.swing[1]+40]);
   WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;
+  /* a little cutscene: Lum, Alma and Amroth walk from the door to the fallen trees and stand round Sariel and the trees, then talk (c3CircleStep) */
+  C3.circ={t:0,lum:c3Pt(C3YARD.cLum),alma:c3Pt(C3YARD.cAlma),amr:c3Pt(C3YARD.cAmr)};}
+function c3CircleStep(dt){const C=C3.circ;if(!C)return;C.t+=dt;const b=C3.boy;
+  const l=lumWalkTo(C.lum[0],C.lum[1],150,dt),m=amrWalk(C.amr[0],C.amr[1],140,dt);stepTo(ALMF,C.alma[0],C.alma[1],145,dt);const a=Math.hypot(ALMF.x-C.alma[0],ALMF.y-C.alma[1])<3;
+  if(!(l&&m&&a)&&C.t<8)return;
+  C3.circ=null;for(const F of [AMR,ALMF]){F.moving=0;F.dir='side';F.face=F.x<b.x?1:-1;}lum.dir='side';lum.face=lum.x<b.x?1:-1;b.face=-1;
   setTimeout(()=>talk([['Lum',"Oh my…"],['Amroth',"He felled them. With a wooden sword."],['Alma',"Sariel! Are you hurt, little one?"],['Sariel',"Fifty swings! …I think the trees got tired."],
     ['Amroth',"This is not natural for any child… but by the gods, I'm impressed."],
     ['Amroth',"That settles it. We leave together, all of us. I'll not leave him here alone, and I'll not let you go alone either, Lum."],
-    ['Alma',"To the river, then."]],false,c3PartyJoins),900);}
+    ['Alma',"To the river, then."]],false,c3PartyJoins),400);}
 function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
   PARTY_ORDER.length=0;PARTY_ORDER.push('lum','amroth','alma','spar');for(const id of PARTY_ORDER){syncMaxHp(id);HEROES[id].hp=HEROES[id].maxHp;}
   PARTY.spar.main='woodsword';   /* his wooden sword: +1 ATK, as strong as Amroth with his */
@@ -124,7 +134,7 @@ function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, S
 /* the practice tree and the boy, sorted into the Stranglethorn draw list (22) */
 const C3TREES=[[1745,1090,240,0],[1680,1050,215,1],[1790,1150,225,0]];   /* the practice tree and two neighbours; the boy fells all three */
 function c3Props(L){if(CH<3)return;
-  if(inHome())for(const [x,y,w,f] of C3TREES){const [tx,ty]=c3Pt([x,y]);if(C3.felled)L.push([ty,{t:'c3fell',x:tx,y:ty,w,f}]);else L.push([ty,{t:'tree',img:'hfir',x:tx,y:ty,w,base:.95,flip:!!f,solid:1,keep:1}]);}
+  if(inHome())for(const [x,y,w,f] of C3TREES){const [tx,ty]=c3Pt([x,y]);if(C3.felled)L.push([ty-420,{t:'c3fell',x:tx,y:ty,w,f}]);else L.push([ty,{t:'tree',img:'hfir',x:tx,y:ty,w,base:.95,flip:!!f,solid:1,keep:1}]);}
   if(inHome()||C3.party)L.push([C3.boy.y-2,{t:'c3boy'}]);
   if(ALMF.on||C3.party)L.push([ALMF.y-1,{t:'c3alma'}]);}
 /* a felled fir: a stump, and the tree lying on the grass beside it */

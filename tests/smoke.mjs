@@ -1541,6 +1541,9 @@ const CASES = {
     check(await g_(() => { const g = window.__g; return g.C3.st === 5 && g.C3.felled && /outside/.test(g.GOAL.text); }), 'after the crash: see what happened outside');
     // outside: the felled trees, and all four set out together
     await g_(() => window.__g.leaveCottage()); await wait(1600);
+    for (let i = 0; i < 50 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    check(await g_(() => { const g = window.__g, b = g.C3.boy, d = o => Math.hypot(o.x - b.x, o.y - b.y); return d(g.lum) < 200 && d(g.AMR) < 200 && d(g.ALMF) < 200; }), 'Lum, Alma and Amroth should walk over and stand round Sariel');
+    console.log('circle', await g_(() => { const g = window.__g, r = o => [Math.round(o.x - g.HOMEX), Math.round(o.y - g.HOMEY)]; return JSON.stringify([r(g.lum), r(g.AMR), r(g.ALMF), r(g.C3.boy)]); }));
     check(await g_(() => /felled them/.test((window.__g.DLG.lines || []).map(x => x[1]).join(' '))), 'Amroth should see the felled trees');
     await p.screenshot({ path: path.join(SHOTS, `ch3-felled-${vp}.png`) });
     await end(); await wait(400);
