@@ -177,5 +177,5 @@ function enterBWNorth(){SCENE='thorn';lum.x=BWX+BNORTH.x;lum.y=BWY+BNORTH.y-BNOR
 function msManTalk(){MS_MAN.talking=1;lum.face=lum.x<MSX+MS_MAN.x?1:-1;talk([['Townsman',"All the rain flooded the path, but this bridge is still standing!"]]);}
 THINT.push({get x(){return MSX+MS_IN.x;},get y(){return MSY+MS_IN.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(enterBWNorth)},   /* back to the Coastal Breezeway */
   {get x(){return MSX+MS_WEST.x;},get y(){return MSY+MS_WEST.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(()=>enterER(false))},   /* to Evermist Ridge */
-  {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(enterUH)},   /* on to Undara Harbor (26q) */
+  {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?230:-1;},door:true,onInteract:()=>goScene(enterUH)},   /* on to Undara Harbor (26q); its emote shows well down the trail (the designer asked for a bigger area) */
   {get x(){return MSX+MS_MAN.x;},get y(){return MSY+MS_MAN.y+10;},get reach(){return inMS()?85:-1;},onInteract:msManTalk});

@@ -163,9 +163,17 @@ function uhCobbles(){if(UHCOB)return UHCOB;const im=IMG.cobble_strip;if(!ready(i
 function drawUHCliff(){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=230,k=BAND/im.naturalHeight,iw=im.naturalWidth,pts=splinePts(UH_PLAT.slice(1,-1).reverse().map(([x,y])=>[x+UHX,y+UHY]),14);let u=0;
   for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ox=-dy/L,oy=dx/L;let left=(L+10)/k,du=-5/k;
     ctx.save();ctx.translate(ax,ay);ctx.transform(dx/L,dy/L,ox,oy,0,0);while(left>0){const sw=Math.min(left,iw-u);ctx.drawImage(im,u,0,sw,im.naturalHeight,du*k,-26,sw*k,BAND);du+=sw;left-=sw;u=(u+sw)%iw;}u=(u-10/k+iw*4)%iw;ctx.restore();}}
+/* the sea against the cliff: the cliff's edge points, splashes where the surf breaks at its foot, swells rolling in, and the sound of the waves */
+let UH_EDGE=null,UH_SURF=null,UHWT=3;const UHSPL=[];
+function uhEdge(){if(UH_EDGE)return UH_EDGE;const pts=splinePts(UH_PLAT.slice(1,-1).reverse().map(([x,y])=>[x+UHX,y+UHY]),14),out=[];for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1;out.push({x:ax,y:ay,nx:-dy/L,ny:dx/L});}return UH_EDGE=out;}   /* (nx,ny) points out to sea, as in drawUHCliff */
+function uhSurfPts(){const out=[];for(const e of uhEdge())for(const f of [.68,.82]){const x=e.x+e.nx*230*f,y=e.y+e.ny*230*f;if(!uhFree(x,y))out.push([x,y]);}return out;}
+function uhSeaNear(){if(!inUH()||SCENE!=='thorn')return 0;let b=1e9;for(const e of uhEdge())b=Math.min(b,Math.hypot(lum.x-e.x,lum.y-e.y));return Math.max(0,Math.min(1,1-(b-120)/1100));}
+function drawUHSwells(){const E=uhEdge();ctx.save();ctx.lineCap='round';for(let k=0;k<6;k++){const q=((T*.045+k/6)%1),d=980-q*780,a=Math.sin(q*Math.PI)*.34;if(a<.02)continue;   /* long swells rolling in toward the cliff */
+    ctx.strokeStyle=`rgba(236,246,250,${a.toFixed(3)})`;ctx.lineWidth=2.4+q*2.2;for(let i=0;i<E.length-1;i++){const e=E[i],n=E[i+1],br=Math.sin(i*1.7+k*2.3+T*.4);if(br<-.15)continue;ctx.beginPath();ctx.moveTo(e.x+e.nx*d,e.y+e.ny*d+Math.sin(i+T)*4);ctx.lineTo(n.x+n.nx*d,n.y+n.ny*d+Math.sin(i+1+T)*4);ctx.stroke();}}ctx.restore();}
 function uhPlatPath(){ctx.beginPath();UH_PLAT.forEach(([x,y],i)=>i?ctx.lineTo(UHX+x,UHY+y):ctx.moveTo(UHX+x,UHY+y));ctx.closePath();}
 function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX-300);
   ctx.save();ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#4d8aa0';ctx.fillRect(gx,y0,x1-gx,y1-y0);ctx.restore();   /* the sea */
+  drawUHSwells();
   {ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;for(let i=0;i<40;i++){const x=UHX+2400+UHH_(i,91)*1500,y=UHY+UHH_(i,92)*UHH,q=(T*.3+UHH_(i,93))%1;ctx.globalAlpha=Math.sin(q*Math.PI)*.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y+1);ctx.stroke();}ctx.restore();}   /* glints on the water */
   /* the ship's shadow, and the dock's posts' shadows */
   {ctx.save();ctx.fillStyle='rgba(16,34,44,.16)';ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x+24,UHY+UH_SHIP.y+24,UH_SHIP.len*.17,UH_SHIP.len*.44,0,0,TAU);ctx.fill();ctx.restore();}
@@ -194,6 +202,12 @@ function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
   const dt=1/60;for(const g of UHGULLS){g.ph+=g.w*dt;g.flap+=dt*(Math.sin(g.ph*3)>0?7:1.5);const x=UHX+g.cx+Math.cos(g.ph)*g.rx,y=UHY+g.cy+Math.sin(g.ph)*g.ry,dir=-Math.sin(g.ph)*Math.sign(g.w)>0?1:-1,[idx,native]=g.spr,im=seabirdImg(idx);if(!im)continue;
     const w=im.width*g.s,h=im.height*g.s,beat=Math.sin(g.flap);ctx.save();ctx.globalAlpha=.92;ctx.translate(x,y+beat);ctx.rotate(Math.sin(g.ph)*.18*dir);if(dir!==native)ctx.scale(-1,1);ctx.scale(1,.85+.15*beat);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}
   UHGCRY-=dt;if(UHGCRY<=0){UHGCRY=6+Math.random()*10;try{sfxGull();}catch(e){}}
+  {const vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;if(!UH_SURF)UH_SURF=uhSurfPts();   /* splashes where the surf breaks against the foot of the cliff */
+    for(const [x,y] of UH_SURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.012)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=3+(Math.random()*5|0);UHSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.1});for(let j=0;j<n;j++)UHSPL.push({k:'drop',x:sx+rnd(-6,6),y:sy,z:0,vx:rnd(-55,55),vz:rnd(130,230),t:0,life:rnd(.7,1.05),r:rnd(3.2,5.6)});}
+    for(let i=UHSPL.length-1;i>=0;i--){const p=UHSPL[i];p.t+=dt;if(p.t>=p.life){UHSPL.splice(i,1);continue;}const q=p.t/p.life;
+      if(p.k==='ring'){drawGlow(ctx,p.x,p.y-10,40+30*q,'235,245,250',.45*(1-q));ctx.strokeStyle=`rgba(240,248,252,${(.7*(1-q)).toFixed(3)})`;ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(p.x,p.y,16+40*q,(16+40*q)*.38,0,0,TAU);ctx.stroke();}
+      else{p.x+=p.vx*dt;p.vz-=330*dt;p.z+=p.vz*dt;if(p.z<0)p.z=0;ctx.fillStyle=`rgba(245,250,255,${(.85*(1-q*q)).toFixed(3)})`;ctx.beginPath();ctx.arc(p.x,p.y-p.z,p.r,0,TAU);ctx.fill();}}
+    UHWT-=dt;if(UHWT<=0){UHWT=4.5+Math.random()*3.5;const v=uhSeaNear();if(v>0&&!BATTLE.on)try{sfxWave(v);}catch(e){}}}   /* a wave breaking every few seconds, louder nearer the cliff */
   ctx.restore();}
 function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
