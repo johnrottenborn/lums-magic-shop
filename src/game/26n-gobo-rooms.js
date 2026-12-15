@@ -432,7 +432,7 @@ function gfRDFight(){const d=GF.dr;WEVENT.on=false;GF.cut=11;startEncounter({kin
   onLose:()=>{ch2Respawn();}},'normal');}
 function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);}
   if(GF.wk&&GF.wk.a<1)GF.wk.a=Math.min(1,GF.wk.a+dt*1.5);
-  for(const p of GF.spk){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;}GF.spk=GF.spk.filter(p=>p.t<p.max);
+  if(GF.spl){GF.spl.t+=dt;if(GF.spl.t>1.2)GF.spl=null;}for(const p of GF.spk){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;}GF.spk=GF.spk.filter(p=>p.t<p.max);
   const c=GF.cut;
   if(c===1){if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,780);GF.cut=5;GF.ct=0;});}}
   else if(c===5){if(!GF.dr){GF.dr={x:1010,y:860,face:-1,ph:0,mv:1,stomp:0,s:.78,a:1};WEVENT.on=true;lum.vx=lum.vy=0;shake=10;try{sfxDragonRoar(1);sfxRumble(.5,.6);}catch(e){}}   /* up the forge tunnel, right into the fleeing guards */
@@ -444,10 +444,11 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===6){if(GF.ct>.5&&!GF.c2){GF.c2=1;GF.dr.stomp=.6;shake=12;try{sfxDragonRoar(1);}catch(e){}
     talk([['Lum',"It… it swallowed them whole!"],['Amroth',"Behind me, all of you! Stay together!"]],false,()=>{GF.cut=7;GF.ct=0;GF.wk={a:0};});}}
   else if(c===7){if(GF.ct>.7&&!GF.c3){GF.c3=1;talk([['Winkl',"Oi! Up here, ya great lump of gravel!"],['Winkl',"Winkl's shrinking tonic! Open wide!"]],false,()=>{GF.cut=8;GF.ct=0;GF.pot={t:0};});}}
-  else if(c===8){const P=GF.pot;P.t+=dt;if(P.t>=.9){GF.pot=null;C3.gf_rd=1;GF.cut=9;GF.ct=0;GF.s0=GF.dr.s;try{sfxSplash();}catch(e){}shake=6;   /* right down its throat */
-      const d=GF.dr,k=goboK(d.x,d.y)*d.s;for(let i=0;i<30;i++)GF.spk.push({x:d.x-120*k,y:d.y-300*k+rnd(-30,30),vx:rnd(-120,120),vy:rnd(-160,40),t:0,max:rnd(.6,1.4),col:'230,150,255'});}}
+  else if(c===8){const P=GF.pot;P.t+=dt;const q=gfPotPos();if(Math.random()<dt*40)GF.spk.push({x:q.x+rnd(-6,6),y:q.y+rnd(-6,6),vx:rnd(-20,20),vy:rnd(-10,30),t:0,max:rnd(.4,.8),col:'255,150,215',r:rnd(2,4)});   /* a pink sparkle trail behind the tumbling bottle */
+    if(P.t>=GF_POT_T){GF.pot=null;C3.gf_rd=1;GF.cut=9;GF.ct=0;GF.s0=GF.dr.s;try{sfxSplash();}catch(e){}shake=8;   /* right down its throat: a pink splash */
+      const m=rdMouth(GF.dr);GF.spl={x:m.x,y:m.y,t:0};for(let i=0;i<46;i++){const a=rnd(0,TAU),v=rnd(60,260);GF.spk.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:0,max:rnd(.6,1.3),col:i%3?'255,105,180':'255,190,225',r:rnd(3,8)});}}}
   else if(c===9){const u=clamp(GF.ct/1.6,0,1),d=GF.dr;d.s=GF.s0+(.5-GF.s0)*u*u*(3-2*u)+Math.sin(GF.ct*30)*.015*(1-u);   /* it shudders and shrinks */
-    if(Math.random()<dt*30)GF.spk.push({x:d.x+rnd(-140,140),y:d.y-rnd(20,220),vx:rnd(-30,30),vy:rnd(-60,-10),t:0,max:rnd(.5,1),col:'230,150,255'});
+    if(Math.random()<dt*30)GF.spk.push({x:d.x+rnd(-140,140),y:d.y-rnd(20,220),vx:rnd(-30,30),vy:rnd(-60,-10),t:0,max:rnd(.5,1),col:'255,140,205'});
     if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
   else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"],['Amroth',"Shrunk or not, that was a dragon. Well fought, all of you."]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
@@ -457,12 +458,17 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===31){GF.drop=Math.min(1,GF.drop+dt*1.1);if(GF.drop>=1&&GF.ct>1.3){GF.cut=32;GF.ct=0;}}   /* the rope ladder unrolls… and stops well short of the floor */
   else if(c===32){if(!GF.w2){GF.w2=1;talk([['Lum',"Winkl, we can't reach it! It's far too high."],['Lum',"We need to find something to stand on…"]],false,()=>{C3.gf_wkDrop=1;GF.cut=0;WEVENT.on=false;});}}
   else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
+const GF_POT_T=1.7;   /* how long the tonic takes to fly */
+function rdMouth(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,h=w*736/993;return {x:d.x+(d.face>0?1:-1)*w*.475,y:d.y-h*.725};}   /* the open mouth in rockdragon_hd (at 45,195 of 993x736), as drawn by drawRockDragonMap */
+function gfPotPos(){const u=clamp(GF.pot.t/GF_POT_T,0,1),m=rdMouth(GF.dr),x0=GF_WINKL.x-14,y0=GF_WINKL.y-60;return {x:x0+(m.x-x0)*u,y:y0+(m.y-y0)*u-Math.sin(u*Math.PI)*150};}
 function gfThroneDraw(L){
   if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
     if(ready(a)&&s.st<1)ctx.drawImage(a,S.x,S.top,S.w,h);if(ready(b)&&s.st>0){ctx.globalAlpha=s.st;ctx.drawImage(b,S.x,S.top,S.w,h);}ctx.restore();}]);}   /* the slain dragon, crossfading to its stone copy */
-  if(GF.pot&&GF.dr){const P=GF.pot,d=GF.dr,k=goboK(d.x,d.y)*d.s,u=P.t/.9,x0=GF_WINKL.x-10,y0=GF_WINKL.y-30,x1=d.x-140*k,y1=d.y-300*k,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*120;   /* the tonic, tumbling down into its mouth */
-    L.push([9e3,()=>{const im=IMG.icon9_bottle_violet;ctx.save();ctx.translate(x,y);ctx.rotate(P.t*12);ctx.globalAlpha=.5;ctx.fillStyle='rgba(220,150,255,.6)';ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.globalAlpha=1;if(ready(im))ctx.drawImage(im,-17,-17,34,34);ctx.restore();}]);}
-  if(GF.spk.length)L.push([9e3+1,()=>{ctx.save();for(const p of GF.spk){ctx.globalAlpha=Math.max(0,1-p.t/p.max);ctx.fillStyle=`rgb(${p.col})`;ctx.beginPath();ctx.arc(p.x,p.y,3,0,TAU);ctx.fill();}ctx.restore();}]);}
+  if(GF.pot&&GF.dr){const P=GF.pot,{x,y}=gfPotPos();   /* the tonic, tumbling in an arc from Winkl's hand down into its mouth */
+    L.push([9e3,()=>{const im=IMG.icon9_bottle_violet;ctx.save();ctx.translate(x,y);ctx.globalAlpha=.45;const g=ctx.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(255,150,215,.9)');g.addColorStop(1,'rgba(255,150,215,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,40,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.rotate(P.t*9);if(ready(im))ctx.drawImage(im,-26,-26,52,52);ctx.restore();}]);}
+  if(GF.spl){const S=GF.spl,u=S.t/1.2;L.push([9e3+2,()=>{ctx.save();ctx.globalAlpha=Math.max(0,1-u*1.6)*.8;const g=ctx.createRadialGradient(S.x,S.y,0,S.x,S.y,150);g.addColorStop(0,'rgba(255,170,215,1)');g.addColorStop(1,'rgba(255,120,190,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(S.x,S.y,150,0,TAU);ctx.fill();   /* the pink flash */
+    ctx.globalAlpha=Math.max(0,1-u);ctx.strokeStyle='rgba(255,110,185,.9)';ctx.lineWidth=10*(1-u)+2;ctx.beginPath();ctx.ellipse(S.x,S.y,30+u*170,16+u*90,0,0,TAU);ctx.stroke();ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(S.x,S.y,14+u*95,8+u*50,0,0,TAU);ctx.stroke();ctx.restore();}]);}   /* splash rings spreading out from its mouth */
+  if(GF.spk.length)L.push([9e3+1,()=>{ctx.save();for(const p of GF.spk){ctx.globalAlpha=Math.max(0,1-p.t/p.max);ctx.fillStyle=`rgb(${p.col})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r||3,0,TAU);ctx.fill();}ctx.restore();}]);}
 
 /* the gobo who is speaking: the nearest one in the room still standing (sentries, the cook, the jailer…); the text box sits over him */
 function gfSpeakerGobo(){if(SCENE!=='dun'||typeof GF==='undefined'||!GF.gobos)return null;let b=null,bd=1e9;for(const g of GF.gobos){if(g.gone||(g.a??1)<.2)continue;const d=Math.hypot(g.x-lum.x,g.y-lum.y);if(d<bd){bd=d;b=g;}}return b;}

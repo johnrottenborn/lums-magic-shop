@@ -2266,8 +2266,10 @@ const CASES = {
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-throne-${vp}.png`) });   // Winkl on his platform, his ladder hanging out of reach
     check(await g_(() => { const g = window.__g; return !g.dunFree(1040, 400) && !g.dunFree(800, 520) && g.dunFree(515, 560); }), "the ladder and the throne steps should be out of reach, the horn's spot open");
     await use(515, 545);
-    let shotEat = 0, shotShrink = 0;
+    let shotEat = 0, shotShrink = 0, shotPot = 0, shotSplash = 0;
     for (let i = 0; i < 160; i++) { const c = await g_(() => window.__g.GF.cut); if (c === 5 && !shotEat && await g_(() => window.__g.GF.dr && window.__g.GF.dr.y < 760)) { shotEat = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-eat-${vp}.png`) }); }
+      if (c === 8 && !shotPot) { await wait(800); shotPot = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-tonic-${vp}.png`) }); }
+      if (c === 9 && !shotSplash) { shotSplash = 1; await wait(120); await p.screenshot({ path: path.join(SHOTS, `gf-rd-splash-${vp}.png`) }); }
       if (c === 9 && !shotShrink) { await wait(900); shotShrink = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-shrink-${vp}.png`) }); }
       if (await g_(() => window.__g.BATTLE.on)) break; await end(); await wait(150); }
     check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes[0].type === 'rockdragon' && window.__g.GF.gobos.every(g => g.st === 'gone') && window.__g.C3.gf_rd), 'the dragon should eat both guards, shrink, and fight the party');
