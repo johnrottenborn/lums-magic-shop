@@ -36,7 +36,8 @@ function c3Ch2Pickups(){const own=id=>BAG.includes(id)||Object.values(PARTY).som
   C2.taipan=C2.gsnakeBeat=own('taipanhat')?1:0;
   if(own('serpentarmor')){WB10.opened=1;WB10.chest=null;}else{WB10.opened=0;WB10.glowOn=1;WB10.glow=1;WB10.chest={x:WB10_CHEST.x,y:WB10_CHEST.y,a:1};}}
 /* Sage Luma at the altar */
-function c3LumaOpening(){if(C3.st!==1)return;lum.state='idle';lum.vx=lum.vy=0;
+function c3LumaOpening(){if(C3.st!==1)return;const n=BVNPC.find(q=>q.name==='Sage Luma');if(n&&!c3LumaOpening.go){c3LumaOpening.go=1;lumaStep(n,()=>c3LumaOpening());return;}c3LumaOpening.go=0;   /* she steps aside and turns to Lum, and Lum to her, as when spoken to */
+  WEVENT.on=true;
   talk([['Sage Luma',"Good morning, Lum. The tide has turned, just as I said it would."],
     ['Sage Luma',"You cannot stay here in Undinia. The answers you need lie across the sea, on the continent of Noma."],
     ['Sage Luma',"Seek out King Bramt. If anyone knows how Fokalur can be stopped, it is him."],
