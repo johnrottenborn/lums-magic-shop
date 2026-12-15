@@ -476,7 +476,7 @@ function drawBattleMenu(){const B=BATTLE,S=bS();B.menuHits=[];B.itemHits=[];
 function drawMenuIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
   if(k==='powder'){drawIcon(ctx,'lumpouch',0,0,r*1.25);ctx.restore();return;}
   if(k==='burst'){const jb=curHeroId()==='jak';ctx.rotate(T*.8);ctx.fillStyle=jb?'#8fd0ff':'#ffd65a';ctx.strokeStyle=jb?'#2a5a8a':'#8a5a10';ctx.lineWidth=2;starPath(ctx,r*.62);ctx.fill();ctx.stroke();ctx.fillStyle='#fff8dc';starPath(ctx,r*.26);ctx.fill();ctx.restore();return;}
-  if(k==='bonk'){const mh=(PARTY[curHeroId()]||{}).main;if(mh&&ITEMS[mh])drawIcon(ctx,mh,0,0,r*1.3);else drawIcon(ctx,'staff',0,0,r*1.3);}
+  if(k==='bonk'){const mh=(PARTY[curHeroId()]||{}).main;if(mh&&ITEMS[mh])drawIcon(ctx,mh,0,0,r*1.3);}   /* no weapon equipped: the Attack button is left empty */
   else if(k==='items'&&ready(IMG.icon_potion)){drawIcon(ctx,'potion',0,0,r*1.25);}
   else if(k==='items'){ctx.fillStyle='rgba(190,120,220,.85)';ctx.beginPath();ctx.arc(0,r*.12,r*.42,0,TAU);ctx.fill();ctx.fillStyle='#e8e0f0';ctx.fillRect(-r*.13,-r*.55,r*.26,r*.3);ctx.fillStyle='#8a5a32';ctx.fillRect(-r*.16,-r*.66,r*.32,r*.14);ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(-r*.15,0,r*.1,0,TAU);ctx.fill();}
   else if(k==='heal'&&ready(IMG.icon9_bottle_heart)){drawGlow(ctx,0,0,r*.9,'150,240,210',.35);ctx.drawImage(IMG.icon9_bottle_heart,-r*.75,-r*.75,r*1.5,r*1.5);}   /* Alma's Heal: the designer's heart bottle */
