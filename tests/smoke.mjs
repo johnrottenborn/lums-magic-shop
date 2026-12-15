@@ -2211,7 +2211,7 @@ const CASES = {
     // treasure: tip the gold, open the vault
     await go(50); await use(930, 555); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
-    await use(225, 478); await end(); check(await g_(() => window.__g.BAG.includes('gfpouch')), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
+    await use(230, 566); await end(); check(await g_(() => window.__g.BAG.includes("gfpouch")), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
     await go(52); await use(700, 500);
     let shotEat = 0, shotShrink = 0;
