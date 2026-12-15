@@ -141,6 +141,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   for(const f of ER_FISH)P.push({t:'er',k:'fish',f,x:X(f.x),y:Y(f.y),w:200,solid:1});
   /* rocks where the river leaves the pond, so the corner reads as a shore */
   for(const [ox,oy,w,img] of [[1745,1520,90,'crockpile'],[1790,1515,46,'crockegg'],[1760,1660,70,'crockheap'],[1812,1668,36,'crockegg']])P.push({t:'mt',img,x:X(ox),y:Y(oy),w,flip:ox%2===1,tint:1});
+  for(let k=0;k<9;k++){const g=(-8+k*5.6)*Math.PI/180,j=ERH_(k,197),ox=ER_LAKE.x+Math.cos(g)*(ER_LAKE.rx+2),oy=ER_LAKE.y+Math.sin(g)*(ER_LAKE.ry+2);P.push({t:'mt',img:['crockpile','crockegg','crockheap'][k%3],x:X(ox+(j-.5)*8),y:Y(oy),w:k%3===1?34+j*14:52+j*22,flip:k%2===1,tint:1});}   /* a line of rocks along the curved seam where the pond meets the river */
   P.push({t:'er',k:'fall',x:X(ER_FALL.x),y:Y(ER_LAKE.y-ER_LAKE.ry+20),w:420,solid:1});
   /* the cracked opening in the mountain where the fortress comes out (the designer's mock-up, er_cave), drawn over the rock face behind the ledge */
   /* a band of grass laid over the foot of the mountain, so the rock's soft lower edge doesn't show as curved dark patches on the grass */

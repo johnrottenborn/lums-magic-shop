@@ -1960,6 +1960,8 @@ const CASES = {
     await end(); check(await g_(() => window.__g.C3.erIn && window.__g.ERS.nib === 4 && !window.__g.WEVENT.on), 'Winkl should stay by the crack in the mountain');
     await wait(5000); check(await g_(() => { const g = window.__g; return Math.hypot(g.ERS.nx - g.ERX - g.ER_NIBHOME.x, (g.ERS.ny - g.ERY - g.ER_NIBHOME.y) * 2) < g.ER_NIBHOME.r + 20 && g.erFree(g.ERS.nx, g.ERS.ny); }), 'Winkl should potter about near the crack');
     await p.screenshot({ path: path.join(SHOTS, `er-nib-run-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = g.ERX + 1720; g.lum.y = g.ERY + 1790; }); await wait(1200); await p.screenshot({ path: path.join(SHOTS, `er-pond-seam-${vp}.png`) });   // rocks along the pond/river seam
+    await g_(() => { const g = window.__g; g.lum.x = g.ERX + g.ER_IN.x + 70; g.lum.y = g.ERY + g.ER_IN.y + 8; }); await wait(600);
     // the whole path is walkable from the top door to the bottom-right door; the ledges are only the path
     const reach = await g_(() => { const g = window.__g, S = 24, sx = Math.round((g.ERX + g.ER_IN.x + 60) / S), sy = Math.round((g.ERY + g.ER_IN.y) / S), tx = g.ERX + g.ER_OUT.x, ty = g.ERY + g.ER_OUT.y, seen = new Set([sx + ',' + sy]), q = [[sx, sy]]; let best = 1e9, n = 0;
       while (q.length) { const [x, y] = q.shift(); n++; best = Math.min(best, Math.hypot(x * S - tx, y * S - ty)); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.erFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } } return [best, n]; });
