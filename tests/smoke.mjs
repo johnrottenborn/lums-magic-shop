@@ -1835,6 +1835,9 @@ const CASES = {
     for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
     await end(); await wait(3500);
     for (const k of [0, 1, 2]) { await p.screenshot({ path: path.join(SHOTS, `hall-cam-${k}-${vp}.png`) }); check(await g_(() => window.__g.RZOOM.k > .97 && !window.__g.gfWideShot()), 'the hall fight should stay full screen'); await wait(2500); }
+    for (let i = 0; i < 120 && !await g_(() => window.__g.C3.gfHallCut); i++) { await end(); await wait(300); }
+    await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 700; }); await wait(800); await p.screenshot({ path: path.join(SHOTS, `hall-bodies-${vp}.png`) });
+    check(await g_(() => { const B = window.__g.C3.gfBodies43 || []; return B.length >= 6; }), 'the gobos the dragon knocked down should lie about the hall');
   },
   async 'rd-walk'(p) {
     // the Rock Dragon walks on the designer's walk sheets: side-on, from behind going up, from the front coming down

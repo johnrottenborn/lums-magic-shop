@@ -75,7 +75,7 @@ const GF_DR_ROUTE=[[940,452],[940,436],[940,420]];   /* into the fortress's main
 const GF_YARD_BODIES=[[760,508,'grock',-1],[948,492,'garcher',1],[628,522,'garcher',1]];
 function drawGoboBody(b){const [x,y,look,face]=b;if((look||'goblin')==='goblin'&&IMG.gobo_sleep5){const k=goboK(x,y);ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,30*k,7*k,0,0,TAU);ctx.fill();ctx.restore();drawGoboPose(((x*7+y*3)|0)%2?5:6,x,y,GOBO_MAPH*k,(face||1)<0);return;}   /* a fallen Patchwork Gobo: the designer's sprawled poses */
   drawHallGobo({x,y,look:look||'goblin',face:face||1,st:'down',a:1,ph:0,z:0});}
-function drawGFBodies(L){const B=DUN.room===42?(C3.gfBodies42||(GF.room===42&&GF.cut===1?GF_YARD_BODIES:null)):DUN.room===43?C3.gfBodies43:null;if(B)for(const b of B)L.push([b[1],()=>drawGoboBody(b)]);}
+function drawGFBodies(L){const B=DUN.room===42?(C3.gfBodies42||(GF.room===42&&GF.cut===1?GF_YARD_BODIES:null)):DUN.room===43?(C3.gfBodies43||[]).map((b,i)=>[...GFH_SCATTER[i%GFH_SCATTER.length],b[2],b[3]]):null;if(B)for(const b of B)L.push([b[1],()=>drawGoboBody(b)]);}   /* the hall's bodies always lie at the scatter spots (older saves had them in a heap) */
 function gfYardStart(){GF.room=42;GF.cut=1;GF.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idleUp';lum.face=1;GF.s1=GF.s2=GF.s3=0;GF.wi=0;
   GF.dr={x:760,y:455,face:1,ph:0,mv:0,stomp:0,s:1,a:1};GF.fall=[];GF.fly=[];GF.rocks=[];
   GF.gobos=[[700,470,'garcher'],[830,462,'grock'],[905,458,'garcher'],[975,452,'grock'],[660,448,'grock'],[720,446,'garcher'],[690,560,'grock'],[676,630,'garcher']].map(([x,y,look],i)=>({look,x,y,face:i%2?-1:1,ph:i*.3,a:1,mv:0,alert:0}));}
@@ -150,6 +150,7 @@ function drawGFHall(L){const d=GF.dr;if(d)L.push([d.y,()=>drawRockDragonMap(d)])
 /* ---- the first hall, the first time in: the party hide at the bottom of the hall while ten gobos pour in from every door to fight the
    Rock Dragon. It shakes the hall (rocks fall from the ceiling), flattens every one of them, then lumbers off into the tunnel at the back,
    which becomes the way on (C3.gfHallCut, C3.gfDone). Placeholder lines. ---- */
+const GFH_SCATTER=[[700,582],[1000,660],[480,612],[860,700],[230,632],[1180,630],[600,700],[780,640],[420,668],[1100,692]];   /* where the gobos the dragon knocks down come to rest in the hall: all over the floor, clear of the crates and the spot where the party hide */
 const GFH_HIDE={x:330,y:745},GFH_TUNNEL=[[860,580],[890,470]];
 const GFH_IN=[[890,470,'goblin'],[1215,625,'goblin'],[1240,600,'garcher'],[560,510,'grock'],[890,470,'goblin'],[1215,625,'goblin'],[890,470,'garcher'],[1240,600,'goblin'],[560,510,'goblin'],[890,470,'grock']];   /* from the tunnel at the back, down the ladder from the lookout and out from the shelves on the left */
 function gfHallCutStart(){GF.room=43;GF.cut=3;GF.t=0;GF.hs=0;GF.acts=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.rocks=[];GF.falls=[];GF.fly=[];GF.sparks=[];GF.swat=0;GF.stun=0;
@@ -165,7 +166,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
   GF.t+=dt;const t=GF.t,k=goboK(d.x,d.y);
   if(GF.hs===2)shake=Math.max(shake,3);   /* the hall trembles the whole fight */
   const rockfall=n=>{for(let i=0;i<n;i++)GF.falls.push({x:rnd(380,1230),y:rnd(540,690),t:0,max:rnd(.8,1.2)});};
-  const fling=(g,dir)=>{g.st='fly';g.vz=rnd(330,420);g.z=0;g.vx=dir*rnd(170,260);g.vy=rnd(-30,50);g.rot=0;try{sfxCrumble();}catch(e){}};
+  const fling=(g,dir)=>{g.st='fly';g.vz=rnd(380,460);g.z=0;g.rot=0;const n=GF.gobos.filter(o=>o.st==='fly'||o.st==='down').length-1,[tx,ty]=GFH_SCATTER[Math.max(0,n)%GFH_SCATTER.length],ft=2*g.vz/900;g.vx=(tx-g.x)/ft;g.vy=(ty-g.y)/ft;if(Math.abs(g.vx)<60)g.vx=dir*60;try{sfxCrumble();}catch(e){}};   /* each one is flung to its own spot, so they end up scattered all over the hall */
   /* the gobos charge in from every door, then hack, shoot and throw at the dragon */
   for(const g of GF.gobos){
     if(g.st==='wait'){if(t>=g.in){g.st='run';g.a=1;const ranged=g.look!=='goblin',side=g.x<d.x?-1:1,row=(g.i%3)-1;g.tx=d.x+side*(ranged?300:150)*k+rnd(-20,20);g.ty=clamp(d.y+row*34*k+rnd(-10,10),560,725);}continue;}
