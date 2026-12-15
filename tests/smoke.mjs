@@ -2259,7 +2259,11 @@ const CASES = {
     await wait(350); await g_(() => window.__g.pressA && window.__g.pressA()); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-flamelick-${vp}.png`) });
     await g_(() => window.__g.endBattle('win')); await wait(1200);
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
-    await go(52); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-throne-${vp}.png`) });   // Winkl on his platform, his ladder hanging out of reach
+    await go(52); check(await g_(() => window.__g.GF.cut >= 30 && window.__g.GF.cut <= 32), 'the first time in, Winkl should call down from his platform');
+    for (let i = 0; i < 30 && !(await g_(() => window.__g.GF.cut === 31)); i++) { await end(); await wait(150); } await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-winkl-drop-${vp}.png`) });
+    for (let i = 0; i < 60 && !(await g_(() => window.__g.C3.gf_wkDrop)); i++) { await end(); await wait(200); }
+    check(await g_(() => window.__g.C3.gf_wkDrop && !window.__g.WEVENT.on), 'Winkl should drop his ladder, and Lum say they cannot reach it');
+    await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-throne-${vp}.png`) });   // Winkl on his platform, his ladder hanging out of reach
     check(await g_(() => { const g = window.__g; return !g.dunFree(1040, 400) && !g.dunFree(800, 520) && g.dunFree(515, 560); }), "the ladder and the throne steps should be out of reach, the horn's spot open");
     await use(515, 545);
     let shotEat = 0, shotShrink = 0;

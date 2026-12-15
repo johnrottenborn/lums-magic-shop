@@ -404,15 +404,15 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([C3.gf_rdBeat?GF_SLAIN.base+2:-5e3,drawLadder]);
+  if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?GF_SLAIN.base+2:-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H/2,'stand',1);}]);   /* Winkl, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H*.66,'stand',1);}]);   /* Winkl, on his platform just behind its front edge */   /* Winkl, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 /* the designer's painting of the dungeon with both cells shut (dun51b): the jailer is drawn inside, then the cell door over him, half see-through, with its bars (dun51b_bars, cut from it) solid on top */
 function drawCellShut(){const im=IMG.dun51b,bars=IMG.dun51b_bars;if(!ready(im))return;ctx.save();ctx.beginPath();ctx.rect(360,262,122,246);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(im,0,0,1375,768);ctx.restore();if(ready(bars))ctx.drawImage(bars,355,200);}
 function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}
-function drawLadder(){const u=Math.max(GF.lad,0),x0=GF_LADX-16,x1=GF_LADX+16,y0=GF_LADY,y1=GF_LADHANG+(GF_SLAIN.lad-GF_LADHANG)*(C3.gf_rdBeat?u:0);   /* Winkl's rope ladder hangs from his platform, well above the party's heads; once the stone dragon lies beneath, it drops onto its back */ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();
+function drawLadder(){const u=Math.max(GF.lad,0),x0=GF_LADX-16,x1=GF_LADX+16,y0=GF_LADY,y1=C3.gf_wkDrop||C3.gf_rdBeat?GF_LADHANG+(GF_SLAIN.lad-GF_LADHANG)*(C3.gf_rdBeat?u:0):y0+(GF_LADHANG-y0)*(GF.drop||0);   /* Winkl's rope ladder hangs from his platform, well above the party's heads; once the stone dragon lies beneath, it drops onto its back */ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();
   ctx.strokeStyle='#8a6640';ctx.lineWidth=4;for(let y=y0+18;y<y1;y+=22){ctx.beginPath();ctx.moveTo(x0-1,y);ctx.lineTo(x1+1,y);ctx.stroke();}ctx.restore();}
 
 /* ---- the throne room's boss (room 52): blowing the war horn sends the two guards running for the door, but the Rock Dragon comes up
@@ -420,8 +420,9 @@ function drawLadder(){const u=Math.max(GF.lad,0),x0=GF_LADX-16,x1=GF_LADX+16,y0=
    shrunken dragon; beaten, it slowly turns to stone where it fell, and Winkl drops the ladder onto its back so the party can climb up
    and out. A lost fight wakes the party back in the room with the dragon already shrunk, ready to fight again (C3.gf_rd). The stone
    corpse stays for good (C3.gf_rdBeat). Placeholder lines. ---- */
-const GF_SLAIN={x:780,top:313,w:520,base:600,lad:345,climb:[930,630]},GF_WINKL={x:1110,y:182},GF_LADX=1032,GF_LADY=196,GF_LADHANG=330;   /* the dragon falls under Winkl's platform; his ladder hangs from its front edge, out of reach until the stone dragon's back is under it */   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
-function gfThroneStart(){GF.wk=null;GF.pot=null;GF.spk=[];GF.slain=null;
+const GF_SLAIN={x:780,top:313,w:520,base:600,lad:345,climb:[930,630]},GF_WINKL={x:1062,y:136},GF_LADX=1032,GF_LADY=196,GF_LADHANG=330;   /* the dragon falls under Winkl's platform; his ladder hangs from its front edge, out of reach until the stone dragon's back is under it */   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
+function gfThroneStart(){GF.wk=null;GF.pot=null;GF.spk=[];GF.slain=null;GF.drop=0;
+  if(C3.gf_nib&&!C3.gf_wkDrop&&!C3.gf_rdBeat){GF.cut=30;GF.ct=0;WEVENT.on=true;lum.vx=lum.vy=0;return;}   /* the first time in after freeing him: Winkl drops his ladder (it falls short) */
   if(C3.gf_rdBeat){GF.slain={st:1};GF.wk={a:1};if(!C3.gf_ladder){GF.lad=0;GF.cut=14;GF.ct=0;}}   /* left before the ladder came down: Winkl drops it now */
   else if(C3.gf_ladder){}   /* an old save from before the boss was built: the ladder already hangs to the floor */
   else if(C3.gf_rd){GF.gobos=[];GF.wk={a:1};GF.dr={x:900,y:618,face:-1,ph:0,mv:0,stomp:0,s:.5,a:1};GF.cut=20;GF.ct=0;}   /* back after a lost fight: it is still small, and still angry */
@@ -452,6 +453,9 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
     if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach me ladder! Hang on, I'll let out the last of the rope!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
   else if(c===14){if(GF.ct>.3){if(!GF.lad)GF.lad=.001;GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;WEVENT.on=false;try{sfxCrumble(.3);}catch(e){}}}}
+  else if(c===30){if(GF.ct>.9&&!GF.w1){GF.w1=1;talk([['Winkl',"Oi! Up here!"],['Winkl',"You lot got me out of that cell. Now Winkl's returnin' the favor!"],['Winkl',"I'll help ya escape. Climb up the ladder! Hurry!"]],false,()=>{GF.cut=31;GF.ct=0;try{sfxCrumble(.3);}catch(e){}});}}
+  else if(c===31){GF.drop=Math.min(1,GF.drop+dt*1.1);if(GF.drop>=1&&GF.ct>1.3){GF.cut=32;GF.ct=0;}}   /* the rope ladder unrolls… and stops well short of the floor */
+  else if(c===32){if(!GF.w2){GF.w2=1;talk([['Lum',"Winkl, we can't reach it! It's far too high."],['Lum',"We need to find something to stand on…"]],false,()=>{C3.gf_wkDrop=1;GF.cut=0;WEVENT.on=false;});}}
   else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
 function gfThroneDraw(L){
   if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
