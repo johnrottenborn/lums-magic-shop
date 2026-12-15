@@ -265,7 +265,7 @@ function drawBattleWarlord(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+
   bshadow(x,y,Hb*.3,Hb*.06,.35*al);ctx.save();ctx.globalAlpha=al;
   if(f.enraged){ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x,y-Hb*.5,Hb*.6,'255,70,40',.18+.06*Math.sin(T*6));ctx.restore();}   /* a red glow once he is enraged */
   if(an)c1Frame(ctx,['slash1','slash2','spin','back'].includes(an)?'gwarlord_atk':'gwarlord',an,fi,x,y,Hb*1.05,an==='spin'?false:flip,al,fl);
-  else{const im=IMG.gwarlord_hd;if(ready(im)){const w=Hb*im.naturalWidth/im.naturalHeight,br=Math.sin(T*1.8+(f.ph||0))*.012;ctx.translate(x,y);ctx.scale(-1,1+br);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hb,w,Hb);ctx.filter='none';}}
+  else{const im=IMG.gwarlord_hd;if(ready(im)){const Hi=Hb*1.17,w=Hi*im.naturalWidth/im.naturalHeight,br=Math.sin(T*1.8+(f.ph||0))*.012;ctx.translate(x,y);ctx.scale(-1,1+br);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hi,w,Hi);ctx.filter='none';}}
   ctx.restore();
   if(f.showHp>0&&!f.dead){const bw=80*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
 function drawBattleGoblin(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*(f.s||1);const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
