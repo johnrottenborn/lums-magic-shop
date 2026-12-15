@@ -428,7 +428,7 @@ function gfThroneStart(){GF.wk=null;GF.pot=null;GF.spk=[];GF.slain=null;GF.drop=
   else if(C3.gf_rd){GF.gobos=[];GF.wk={a:1};GF.dr={x:900,y:618,face:-1,ph:0,mv:0,stomp:0,s:.5,a:1};GF.cut=20;GF.ct=0;}   /* back after a lost fight: it is still small, and still angry */
   else if(C3.gf_horn&&C3.gf_nib){GF.gobos=[];GF.cut=5;GF.ct=0;}}
 function gfRDFight(){const d=GF.dr;WEVENT.on=false;GF.cut=11;startEncounter({kind:'rockdragon',scene:'dun',x:d.x,y:d.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
-  onWin:()=>{C3.gf_rdBeat=1;GF.dr=null;GF.slain={st:0};GF.wk=GF.wk||{a:1};GF.cut=12;GF.ct=0;WEVENT.on=true;},
+  onWin:()=>{C3.gf_rdBeat=1;GF.wk=GF.wk||{a:1};GF.ct=0;WEVENT.on=true;lum.vx=lum.vy=0;if(GF.dr){const d=GF.dr;d.mv=0;d.stomp=0;d.rot=0;d.a=1;d.face=-1;GF.cut=15;GF.f1=0;GF.f2=0;}else{GF.slain={st:0};GF.cut=12;}},
   onLose:()=>{ch2Respawn();}},'normal');}
 function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);}
   if(GF.wk&&GF.wk.a<1)GF.wk.a=Math.min(1,GF.wk.a+dt*1.5);
@@ -450,6 +450,17 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===9){const u=clamp(GF.ct/1.6,0,1),d=GF.dr;d.s=GF.s0+(.5-GF.s0)*u*u*(3-2*u)+Math.sin(GF.ct*30)*.015*(1-u);   /* it shudders and shrinks */
     if(Math.random()<dt*30)GF.spk.push({x:d.x+rnd(-140,140),y:d.y-rnd(20,220),vx:rnd(-30,30),vy:rnd(-60,-10),t:0,max:rnd(.5,1),col:'255,140,205'});
     if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
+  else if(c===15){const d=GF.dr;   /* beaten: it shudders, then staggers over under Winkl's platform */
+    if(!GF.f1){GF.f1=1;shake=6;try{sfxDragonGrowl();}catch(e){}}
+    if(GF.ct<1){d.rot=Math.sin(GF.ct*26)*.03*(1-GF.ct);d.mv=0;}
+    else{d.rot=0;const done=gfWalkTo(d,GF_FALL.x,GF_FALL.y,42,dt);if(Math.random()<dt*1.4){d.stomp=.25;shake=4;try{sfxDragonStep();}catch(e){}}if(done||GF.ct>9){d.mv=0;d.face=-1;GF.cut=16;GF.ct=0;GF.s0=d.s;try{sfxDragonRoar(.6);}catch(e){}}}}
+  else if(c===16){const d=GF.dr,t=GF.ct;   /* the tonic wears off as it dies: it swells back to its full size, sways, and topples onto its side */
+    if(t<1.3){const u=clamp(t/1.1,0,1);d.s=GF.s0+(GF_FALL.s-GF.s0)*u*u*(3-2*u);d.rot=Math.sin(t*18)*.02;if(Math.random()<dt*24)GF.spk.push({x:d.x+rnd(-150,150),y:d.y-rnd(30,260),vx:rnd(-20,20),vy:rnd(-70,-20),t:0,max:rnd(.6,1.1),col:'255,140,205'});}
+    else if(t<1.9){d.rot=Math.sin((t-1.3)*9)*.06;}   /* it sways… */
+    else if(d){const u=clamp((t-1.9)/.9,0,1);d.rot=-.55*u*u;if(!GF.slain)GF.slain={st:0,a:0};GF.slain.a=clamp((u-.45)/.55,0,1);d.a=1-GF.slain.a;   /* …and goes over, head first */
+      if(u>=1&&!GF.f2){GF.f2=1;GF.dr=null;GF.slain.a=1;shake=16;try{sfxDragonStomp();sfxCrumble(.6);sfxRumble(.4,.8);}catch(e){}
+        for(let i=0;i<40;i++)GF.spk.push({x:GF_SLAIN.x+rnd(.05,.95)*GF_SLAIN.w,y:GF_SLAIN.base-rnd(0,30),vx:rnd(-90,90),vy:rnd(-120,-20),t:0,max:rnd(.7,1.5),col:'186,160,122',r:rnd(3,7)});}}   /* a great crash and a burst of dust */
+    if(GF.f2&&t>3.6){GF.cut=12;GF.ct=0;}}
   else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"],['Amroth',"Shrunk or not, that was a dragon. Well fought, all of you."]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
     if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach me ladder! Hang on, I'll let out the last of the rope!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
@@ -458,12 +469,12 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===31){GF.drop=Math.min(1,GF.drop+dt*1.1);if(GF.drop>=1&&GF.ct>1.3){GF.cut=32;GF.ct=0;}}   /* the rope ladder unrolls… and stops well short of the floor */
   else if(c===32){if(!GF.w2){GF.w2=1;talk([['Lum',"Winkl, we can't reach it! It's far too high."],['Lum',"We need to find something to stand on…"]],false,()=>{C3.gf_wkDrop=1;GF.cut=0;WEVENT.on=false;});}}
   else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
-const GF_POT_T=1.7;   /* how long the tonic takes to fly */
+const GF_POT_T=1.7,GF_FALL={x:1060,y:600,s:.78};   /* where the beaten dragon staggers to and topples, and the size it swells back to */   /* how long the tonic takes to fly */
 function rdMouth(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,h=w*736/993;return {x:d.x+(d.face>0?1:-1)*w*.475,y:d.y-h*.725};}   /* the open mouth in rockdragon_hd (at 45,195 of 993x736), as drawn by drawRockDragonMap */
 function gfPotPos(){const u=clamp(GF.pot.t/GF_POT_T,0,1),m=rdMouth(GF.dr),x0=GF_WINKL.x-14,y0=GF_WINKL.y-60;return {x:x0+(m.x-x0)*u,y:y0+(m.y-y0)*u-Math.sin(u*Math.PI)*150};}
 function gfThroneDraw(L){
-  if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
-    if(ready(a)&&s.st<1)ctx.drawImage(a,S.x,S.top,S.w,h);if(ready(b)&&s.st>0){ctx.globalAlpha=s.st;ctx.drawImage(b,S.x,S.top,S.w,h);}ctx.restore();}]);}   /* the slain dragon, crossfading to its stone copy */
+  if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.globalAlpha=s.a??1;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
+    ctx.globalAlpha=s.a??1;if(ready(a)&&s.st<1)ctx.drawImage(a,S.x,S.top,S.w,h);if(ready(b)&&s.st>0){ctx.globalAlpha=s.st*(s.a??1);ctx.drawImage(b,S.x,S.top,S.w,h);}ctx.restore();}]);}   /* the slain dragon, crossfading to its stone copy */
   if(GF.pot&&GF.dr){const P=GF.pot,{x,y}=gfPotPos();   /* the tonic, tumbling in an arc from Winkl's hand down into its mouth */
     L.push([9e3,()=>{const im=IMG.icon9_bottle_violet;ctx.save();ctx.translate(x,y);ctx.globalAlpha=.45;const g=ctx.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(255,150,215,.9)');g.addColorStop(1,'rgba(255,150,215,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,40,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.rotate(P.t*9);if(ready(im))ctx.drawImage(im,-26,-26,52,52);ctx.restore();}]);}
   if(GF.spl){const S=GF.spl,u=S.t/1.2;L.push([9e3+2,()=>{ctx.save();ctx.globalAlpha=Math.max(0,1-u*1.6)*.8;const g=ctx.createRadialGradient(S.x,S.y,0,S.x,S.y,150);g.addColorStop(0,'rgba(255,170,215,1)');g.addColorStop(1,'rgba(255,120,190,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(S.x,S.y,150,0,TAU);ctx.fill();   /* the pink flash */

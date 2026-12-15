@@ -2275,6 +2275,12 @@ const CASES = {
     check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes[0].type === 'rockdragon' && window.__g.GF.gobos.every(g => g.st === 'gone') && window.__g.C3.gf_rd), 'the dragon should eat both guards, shrink, and fight the party');
     await wait(1500); await p.screenshot({ path: path.join(SHOTS, `gf-rd-battle-${vp}.png`) });
     await g_(() => window.__g.endBattle('win'));
+    { let st = 0, seq = ''; for (let i = 0; i < 120; i++) { const c = await g_(() => window.__g.GF.cut); seq += c + ':' + (await g_(() => window.__g.GF.slain ? window.__g.GF.slain.st.toFixed(1) : '-')) + ' ';   // beaten: it staggers, swells back, topples, turns to stone
+        if (c === 15 && st === 0) { await wait(1800); st = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-stagger-${vp}.png`) }); }
+        if (c === 16 && st < 2 && await g_(() => window.__g.GF.ct > 2.3)) { st = 2; await p.screenshot({ path: path.join(SHOTS, `gf-rd-topple-${vp}.png`) }); }
+        if (c === 13 && st < 3 && await g_(() => window.__g.GF.slain && window.__g.GF.slain.st > .6)) { st = 3; await p.screenshot({ path: path.join(SHOTS, `gf-rd-stone-${vp}.png`) }); }
+        if (c === 14 || c === 0) break; await end(); await wait(150); }
+      check(st === 3, 'the beaten dragon should stagger, topple and turn to stone on camera (got ' + st + ') ' + seq.slice(-400)); }
     check(await until(() => window.__g.C3.gf_ladder && !window.__g.WEVENT.on, 150), 'beaten, the dragon should turn to stone and Winkl drop the ladder onto it');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
     check(await g_(() => { const g = window.__g; return !g.dunFree(1050, 590) && g.dunFree(930, 630); }), 'the stone dragon should block the floor, with room to climb on at its foot');
