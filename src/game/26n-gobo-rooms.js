@@ -167,7 +167,7 @@ function gfWarlordStep(dt){const w=GF.wl;if(!w)return;w.t+=dt;
   if(w.t>3.4&&!w.talked){w.talked=1;talk([['Lum',"The statue… it's moving!"],['Gobo Warlord',"WHO DARES DISTURB THE WARLORD'S REST?!"]],false,gfWarlordFight);}}
 function gfWarlordFight(){if(GF.wl)GF.wl.fight=1;WEVENT.on=false;C3.gf_wlAwake=1;
   startEncounter({kind:'gwarlord',scene:'dun',x:GF_WL.x,y:GF_WL.y+60,face:-1,s:1.6,pack:1,calm:0,boss:1,noFlee:1,
-    onWin:()=>{C3.gf_warlord=1;C3.gf_wlAwake=0;GF.wl=null;WEVENT.on=false;},
+    onWin:()=>{C3.gf_warlord=1;C3.gf_wlAwake=0;GF.wl=null;WEVENT.on=false;setTimeout(()=>giveItem('flamelick'),600);},   /* the dagger he was holding comes back as Flame Lick */
     onLose:()=>{GF.wl=null;ch2Respawn();}},'normal');}
 function drawWarlordDust(){const w=GF.wl;if(!w)return;ctx.save();for(const d of w.dust){const u=d.t/d.max,x=GF_WL.x+Math.cos(d.a)*d.r,y=d.y0+Math.sin(d.a)*d.r*.3,r=d.s*(.6+u*.8);
     ctx.globalAlpha=Math.sin(u*Math.PI)*.8;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,148,112,.9)');g.addColorStop(1,'rgba(150,128,96,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}

@@ -2250,6 +2250,14 @@ const CASES = {
     await p.evaluate(() => { const B = window.__g.BATTLE; B.leapD = .4; });
     await g_(() => window.__g.endBattle('win')); await wait(1200);
     check(await g_(() => window.__g.C3.gf_warlord && !window.__g.WEVENT.on), 'beating the warlord should be remembered');
+    check(await until(() => window.__g.BAG.includes('flamelick')), 'beating the warlord should give Flame Lick');
+    // Flame Lick: after Amroth's attack lands, a second timed strike bursts into fire
+    await p.evaluate(() => { const g = window.__g; g.BAG.splice(g.BAG.indexOf('flamelick'), 1); g.PARTY.amroth.main = 'flamelick'; g.startEncounter({ kind: 'goblin', scene: 'dun', x: 0, y: 0, s: 1, pack: 1, calm: 0, over: { hp: 80 } }, 'normal'); }); await wait(2500);
+    await g_(() => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'amroth'); B.cur = i; B.phase = 'heroMenu'; B.target = 0; g.startBonk(); });
+    let flick = false; for (let i = 0; i < 40 && !flick; i++) { flick = await g_(() => window.__g.BATTLE.flick === 1 && window.__g.BATTLE.phase === 'bonkWind'); if (!flick) await wait(80); }
+    check(flick, 'Flame Lick should give a second timed strike');
+    await wait(350); await g_(() => window.__g.pressA && window.__g.pressA()); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-flamelick-${vp}.png`) });
+    await g_(() => window.__g.endBattle('win')); await wait(1200);
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
     await go(52); await use(700, 500);
     let shotEat = 0, shotShrink = 0;
