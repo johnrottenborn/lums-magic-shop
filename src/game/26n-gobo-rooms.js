@@ -33,7 +33,7 @@ const GFR={
   51:{key:'dungeon',entry:[330,735],hides:[],caged:1,
     gobos:[{id:510,look:'grock',beat:[620,1040],y:592,sp:45}]},
   52:{key:'horn',entry:[1000,735],hides:[],
-    gobos:[{id:520,look:'garcher',beat:[330,690],y:500,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
+    gobos:[{id:520,look:'garcher',beat:[340,700],y:612,sp:38},{id:521,look:'goblin',x:1040,y:600,post:1,turn:3,face:-1}]}};
 function gfUseUp(id){const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}
 const GF_CELL={x0:383,x1:550,y0:430,y1:504},GF_CAGED={x:420,y:478};   /* the open cell in the dungeon; where the jailer stands once it is shut on him */   /* the open cell in the dungeon */
 const GOBO_MAP={garcher:['goblinarcher_map',240,206,'side','run',4,6],grock:['goblinrock_map',250,222,'side','run',4,6],goblin:['goblin',250,225,'walk','run',4,4]};
@@ -68,7 +68,7 @@ const GF_FIRST=()=>({
   49:[['Lum',"(The armory. Two of them, pacing right under that net…)"]],
   50:[['Sariel',"(Treasure! Look at all that gold!)"],['Amroth',"(Quietly, Sariel.)"]],
   51:[['Lum',"(The dungeon… One of those cells is still open.)"]],
-  52:[['Lum',"(The chief's hall. That ladder… daylight up there!)"]]});
+  52:[['Lum',"(The chief's hall. There's a platform way up on the right… and daylight above it!)"]]});
 
 /* ---- the gobos: patrols, posts, looking at noises, leaving, sleeping ---- */
 function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,sp*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}
@@ -265,11 +265,10 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
-    P(700,500,()=>C3.gf_horn?-1:60,()=>{if(!C3.gf_nib){say("(If I blow this, the whole fortress will come running… and there's still no way out of here.)");return;}   /* Winkl must be free first: his crawlway, his potion, his ladder */
+    P(515,545,()=>C3.gf_horn?-1:60,()=>{if(!C3.gf_nib){say("(If I blow this, the whole fortress will come running… and there's still no way out of here.)");return;}   /* Winkl must be free first: his crawlway, his potion, his ladder */
       C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=5;GF.ct=0;}});});
-    P(830,488,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
-    P(1022,484,()=>C3.gf_ladder||C3.gf_rd?-1:70,()=>talk(C3.gf_nib?[['Lum',"(The ladder's pulled up out of reach. Winkl said he'd lower it… once the guards are gone.)"]]:[['Lum',"(A rope ladder, pulled up far out of reach. If only someone up there could lower it…)"]]));
-    P(1022,484,()=>C3.gf_ladder&&!C3.gf_rdBeat?70:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);   /* an old save from before the boss: the ladder hangs to the floor */
+    P(640,585,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
+    P(1060,560,()=>C3.gf_rdBeat?-1:70,()=>talk(C3.gf_nib?[['Lum',"(Winkl's ladder… it doesn't reach anywhere near the floor. We'd need something to stand on.)"]]:[['Lum',"(A platform high up the wall. If only someone up there could help us…)"]]));
     P(GF_SLAIN.climb[0],GF_SLAIN.climb[1],()=>C3.gf_ladder&&C3.gf_rdBeat?75:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
 
 /* ---- Winkl, the gobo prisoner ---- */
@@ -287,8 +286,8 @@ function drawNib(x,y,h,mode,a,flip){const im=IMG.nib_hd;
 /* every sconce and fire in the fortress is lit: the paintings' torches are mostly unlit, so flames are drawn on (x, y = the cup's top, size);
    the big fires (the kitchen's hearth and cauldron fire, the braziers) get extra flames, a flickering glow and rising embers */
 const GF_TORCHES={43:[[77,345,14],[320,375,13]],45:[[385,315,13]],46:[[510,436,15],[1046,398,20],[1304,412,22]],48:[[394,331,13],[655,347,12],[1044,347,12],[1300,390,15]],
-  49:[[400,335,12],[660,355,12]],50:[[403,338,13],[653,348,12],[1047,343,12],[1300,398,15]],52:[[400,335,13]],60:[[405,338,13],[660,348,12],[1302,402,15]]};
-const GF_HEARTHS={45:[[895,420,30],[932,424,38],[968,420,30],[742,598,28],[774,602,34],[806,598,26]],47:[[418,528,30]],51:[[733,448,34]],52:[[620,412,34]]};
+  49:[[400,335,12],[660,355,12]],50:[[403,338,13],[653,348,12],[1047,343,12],[1300,398,15]],52:[[404,322,11]],60:[[405,338,13],[660,348,12],[1302,402,15]]};
+const GF_HEARTHS={45:[[895,420,30],[932,424,38],[968,420,30],[742,598,28],[774,602,34],[806,598,26]],47:[[418,528,30]],51:[[733,448,34]],52:[[622,404,26]]};
 function gfFlick(i){return .78+.12*Math.sin(T*9.3+i*2.1)+.07*Math.sin(T*15.7+i*.7)+.05*Math.sin(T*4.1+i);}
 function gfFireLayer(L){const r=DUN.room;
   for(const [i,[tx,ty,sz]] of (GF_TORCHES[r]||[]).entries())L.push([9e3+1,()=>{const f=gfFlick(i);drawFlames(ctx,tx,ty,sz*(.92+.1*f),.95);ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,tx,ty-8,sz*3.4*f,'255,150,70',.32*f);ctx.restore();}]);
@@ -342,7 +341,7 @@ const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Winkl's run: out of the c
 function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Winkl?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
   gfNibTips();}
 function gfFreeNib(){const i=BAG.indexOf('gfcellkey');if(i>=0)BAG.splice(i,1);C3.gf_nib=1;try{sfxPage&&sfxPage(.9);}catch(e){}
-    talk([['Winkl',"Free! You're alright, for big folk."],['Winkl',"Listen: I know a crawlway up to the chief's hall. There's a rope ladder there — leads right out the far side of the mountain."],['Winkl',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Winkl in the chief\'s throne room');});}
+    talk([['Winkl',"Free! You're alright, for big folk."],['Winkl',"Listen: I know a crawlway up to a lookout in the chief's hall. I'll let down a rope ladder from there — it leads right out the far side of the mountain."],['Winkl',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Winkl in the chief\'s throne room');});}
 function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Winkl',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
   if(!C3.gf_smash)tips.push(['Winkl',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
   tips.push(['Winkl',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Winkl',"Stick to the shadows and they'll walk right past ya."]);
@@ -405,15 +404,15 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
-  if(r===52&&GF.lad>0)L.push([C3.gf_rdBeat?GF_SLAIN.base+2:470,drawLadder]);
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([C3.gf_rdBeat?GF_SLAIN.base+2:-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(1060,200,NIB_H/2,'stand',1);}]);   /* Winkl, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H/2,'stand',1);}]);   /* Winkl, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 /* the designer's painting of the dungeon with both cells shut (dun51b): the jailer is drawn inside, then the cell door over him, half see-through, with its bars (dun51b_bars, cut from it) solid on top */
 function drawCellShut(){const im=IMG.dun51b,bars=IMG.dun51b_bars;if(!ready(im))return;ctx.save();ctx.beginPath();ctx.rect(360,262,122,246);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(im,0,0,1375,768);ctx.restore();if(ready(bars))ctx.drawImage(bars,355,200);}
 function drawCellBars(){ctx.save();ctx.strokeStyle='#3a2a1e';ctx.lineWidth=6;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x,500);ctx.stroke();}ctx.lineWidth=7;for(const y of [330,420,494]){ctx.beginPath();ctx.moveTo(376,y);ctx.lineTo(476,y);ctx.stroke();}
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2;for(let x=382;x<=470;x+=15){ctx.beginPath();ctx.moveTo(x-1.5,300);ctx.lineTo(x-1.5,500);ctx.stroke();}ctx.restore();}
-function drawLadder(){const u=GF.lad,x0=1008,x1=1040,y0=190,y1=190+((C3.gf_rdBeat?GF_SLAIN.lad:478)-190)*u;   /* it lands on the stone dragon's back */ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();
+function drawLadder(){const u=Math.max(GF.lad,0),x0=GF_LADX-16,x1=GF_LADX+16,y0=GF_LADY,y1=GF_LADHANG+(GF_SLAIN.lad-GF_LADHANG)*(C3.gf_rdBeat?u:0);   /* Winkl's rope ladder hangs from his platform, well above the party's heads; once the stone dragon lies beneath, it drops onto its back */ctx.save();ctx.strokeStyle='#6a4a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0-2,y1);ctx.moveTo(x1,y0);ctx.lineTo(x1+2,y1);ctx.stroke();
   ctx.strokeStyle='#8a6640';ctx.lineWidth=4;for(let y=y0+18;y<y1;y+=22){ctx.beginPath();ctx.moveTo(x0-1,y);ctx.lineTo(x1+1,y);ctx.stroke();}ctx.restore();}
 
 /* ---- the throne room's boss (room 52): blowing the war horn sends the two guards running for the door, but the Rock Dragon comes up
@@ -421,7 +420,7 @@ function drawLadder(){const u=GF.lad,x0=1008,x1=1040,y0=190,y1=190+((C3.gf_rdBea
    shrunken dragon; beaten, it slowly turns to stone where it fell, and Winkl drops the ladder onto its back so the party can climb up
    and out. A lost fight wakes the party back in the room with the dragon already shrunk, ready to fight again (C3.gf_rd). The stone
    corpse stays for good (C3.gf_rdBeat). Placeholder lines. ---- */
-const GF_SLAIN={x:695,top:342,w:600,base:600,lad:440,climb:[930,652]},GF_WINKL={x:1060,y:200};   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
+const GF_SLAIN={x:780,top:313,w:520,base:600,lad:345,climb:[930,630]},GF_WINKL={x:1110,y:182},GF_LADX=1032,GF_LADY=196,GF_LADHANG=330;   /* the dragon falls under Winkl's platform; his ladder hangs from its front edge, out of reach until the stone dragon's back is under it */   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
 function gfThroneStart(){GF.wk=null;GF.pot=null;GF.spk=[];GF.slain=null;
   if(C3.gf_rdBeat){GF.slain={st:1};GF.wk={a:1};if(!C3.gf_ladder){GF.lad=0;GF.cut=14;GF.ct=0;}}   /* left before the ladder came down: Winkl drops it now */
   else if(C3.gf_ladder){}   /* an old save from before the boss was built: the ladder already hangs to the floor */
@@ -451,7 +450,7 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
     if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
   else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"],['Amroth',"Shrunk or not, that was a dragon. Well fought, all of you."]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
-    if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach the ladder. Hang on, I'll drop it down to ya!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
+    if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach me ladder! Hang on, I'll let out the last of the rope!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
   else if(c===14){if(GF.ct>.3){if(!GF.lad)GF.lad=.001;GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;WEVENT.on=false;try{sfxCrumble(.3);}catch(e){}}}}
   else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
 function gfThroneDraw(L){

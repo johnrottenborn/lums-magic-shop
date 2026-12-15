@@ -2259,7 +2259,9 @@ const CASES = {
     await wait(350); await g_(() => window.__g.pressA && window.__g.pressA()); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-flamelick-${vp}.png`) });
     await g_(() => window.__g.endBattle('win')); await wait(1200);
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
-    await go(52); await use(700, 500);
+    await go(52); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-throne-${vp}.png`) });   // Winkl on his platform, his ladder hanging out of reach
+    check(await g_(() => { const g = window.__g; return !g.dunFree(1040, 400) && !g.dunFree(800, 520) && g.dunFree(515, 560); }), "the ladder and the throne steps should be out of reach, the horn's spot open");
+    await use(515, 545);
     let shotEat = 0, shotShrink = 0;
     for (let i = 0; i < 160; i++) { const c = await g_(() => window.__g.GF.cut); if (c === 5 && !shotEat && await g_(() => window.__g.GF.dr && window.__g.GF.dr.y < 760)) { shotEat = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-eat-${vp}.png`) }); }
       if (c === 9 && !shotShrink) { await wait(900); shotShrink = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-shrink-${vp}.png`) }); }
@@ -2269,12 +2271,12 @@ const CASES = {
     await g_(() => window.__g.endBattle('win'));
     check(await until(() => window.__g.C3.gf_ladder && !window.__g.WEVENT.on, 150), 'beaten, the dragon should turn to stone and Winkl drop the ladder onto it');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
-    check(await g_(() => { const g = window.__g; return !g.dunFree(990, 585) && g.dunFree(930, 652); }), 'the stone dragon should block the floor, with room to climb on at its foot');
+    check(await g_(() => { const g = window.__g; return !g.dunFree(1050, 590) && g.dunFree(930, 630); }), 'the stone dragon should block the floor, with room to climb on at its foot');
     check(await g_(() => { const g = window.__g, R = g.DROOMS[52]; return g.dunFree ? [[560, 640], [600, 600], [480, 660]].every(([x, y]) => g.dunFree(x, y)) : true; }), 'the middle of the throne room should be open now the table is gone');
-    await use(830, 488); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
+    await use(640, 585); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
-    await use(930, 652); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
+    await use(930, 630); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
     check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     await g_(() => { const g = window.__g; g.ERS.nib = 0; g.C3.erIn = 1; g.WEVENT.on = false; g.DLG.active = false; });   /* skip Nib's goodbye (the evermist-ridge case plays it) */
     check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');
