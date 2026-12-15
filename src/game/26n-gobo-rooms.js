@@ -23,7 +23,7 @@ const GFR={
   46:{key:'bridge',entry:[70,490],hides:[],
     gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
   47:{key:'smash',entry:[640,735],hides:[],
-    gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1110,y:455,st:'sleep',wake:150,face:-1,bed:1,pose:13},{id:472,look:'goblin',x:1165,y:505,st:'sleep',wake:150,face:1,bed:1,pose:4}]},
+    gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1110,y:455,st:'sleep',wake:150,face:-1,bed:1,pose:13},{id:472,look:'goblin',x:1165,y:505,st:'sleep',wake:150,face:1,bed:1,pose:4},{id:473,look:'goblin',x:712,y:438,st:'sleep',wake:110,face:-1,bed:1,pose:13}]},   /* 473 asleep on the bottom bunk of the bed against the back wall */
   48:{key:'forge',entry:[300,700],hides:[],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
     gobos:[{id:480,look:'goblin',posts:[[545,602,-1,4.5],[960,714,1,4.5]],sp:45}]},
   49:{key:'armory',entry:[1080,735],hides:[],trapped:1,
@@ -166,26 +166,34 @@ const GF_UPD={
   52:(dt)=>gfThroneUpdate(dt)};
 
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
-const GF_SMASH_LINE=[[330,700],[410,704],[490,700],[566,704]];   /* Lum, Amroth, Alma, Sariel */
+const GF_SMASH_LINE=[[548,748],[616,756],[684,748],[750,756]];   /* Lum, Amroth, Alma, Sariel: taking cover at the very front of the barracks, between the crates in the foreground */
+const GF_SMASH_BODIES=[[350,646],[612,628],[985,612],[468,700],[1075,626],[760,668]];   /* where the gobos the dragon kills come to rest */
 function gfSmashStart(){GF.ln=null;GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
 function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
   if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
   if(GF.s1&&!GF.ln){GF.ln=GF_SMASH_LINE.map(([x,y],i)=>{const F=[lum,AMR,ALMF,C3.boy][i];if(!F)return null;if(Math.hypot(F.x-lum.x,F.y-lum.y)>700){F.x=lum.x-30*i;F.y=lum.y+8;}return{F,r:dunRoute(F.x,F.y,x,y),i:0};}).filter(Boolean);}
   if(GF.ln)for(const o of GF.ln){const F=o.F;while(o.i<o.r.length-1&&Math.hypot(o.r[o.i][0]-F.x,o.r[o.i][1]-F.y)<8)o.i++;const [tx,ty]=o.r[o.i],dx=tx-F.x,dy=ty-F.y,L=Math.hypot(dx,dy);
     if(L>3){const m=Math.min(L,170*dt);F.x+=dx/L*m;F.y+=dy/L*m;if(Math.abs(dx)>1)F.face=dx<0?-1:1;if(F===lum)lum.state='walk';else{F.moving=1;F.dir=Math.abs(dx)>Math.abs(dy)?'side':dy<0?'up':'down';F.ph=(F.ph||0)+dt*60;}}
-    else{F.face=1;if(F===lum)lum.state='idle';else{F.moving=0;F.dir='side';}}}   /* the party back off to the front-left of the barracks and line up there, well away from the dragon, facing it */
+    else{F.face=1;if(F===lum)lum.state='idleUp';else{F.moving=0;F.dir='up';}}}   /* the party back off to the front of the barracks and take cover there, watching the back wall */
   for(const g of GF.gobos)if(g.st==='leave')gfGoboStep(g,dt);
   if(t>1.8&&!GF.s2){GF.s2=1;shake=10;try{sfxRumble(.5,.6);}catch(e){}}
   if(t>2.8&&!GF.s3){GF.s3=1;shake=12;try{sfxRumble(.6,.7);sfxDragonRoar(1);}catch(e){}}
   if(t>3.8&&!GF.s4){GF.s4=1;shake=24;try{sfxRumble(.9,1);sfxCrumble(1);}catch(e){}C3.gf_smash=1;GF.smA=1;
     for(let i=0;i<14;i++)GF.fly.push({x:760+rnd(-110,110),y:452,z:rnd(40,160),vx:rnd(-260,260),vy:rnd(40,200),vz:rnd(120,320),rot:0,rock:1,s:rnd(16,30)});
-    GF.dr={x:760,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='patrol';g.deep=0;g.alert=.8;}}
+    GF.dr={x:760,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='cut';g.deep=0;g.mv=0;g.face=g.x<760?1:-1;}}
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
   GF.smA=Math.max(0,GF.smA-dt*1.2);
-  if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{gfLeave(GF.gobos,640,768);});}
-  if(GF.s5&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,50*RD_SLOW,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
+  if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{GF.kill=1;GF.kt=0;GF.kn=0;});}
+  if(GF.kill===1&&d){GF.kt+=dt;   /* it rounds on them: one stomp or swat after another, each gobo flung across the room to lie where it lands */
+    if(GF.kt>.5&&GF.gobos.length){GF.kt=0;const g=GF.gobos.shift(),[tx,ty]=GF_SMASH_BODIES[GF.kn++%GF_SMASH_BODIES.length],vz=rnd(300,380),ft=2*vz/620;
+      d.stomp=.6;d.face=g.x<d.x?-1:1;shake=Math.max(shake,14);try{sfxDragonStomp&&sfxDragonStomp(1);sfxCrumble(.6);}catch(e){}
+      GF.fly.push({g,x:g.x,y:g.y,z:Math.max(0,60*(g.bed?1:0)),vz,vx:(tx-g.x)/ft,vy:(ty-g.y)/ft,rot:0,kill:1});}
+    if(!GF.gobos.length&&GF.fly.every(f=>!f.kill||f.done)){GF.kill=2;try{sfxDragonRoar(1);}catch(e){}}}
+  for(const f of GF.fly)if(f.kill&&f.done&&!f.laid){f.laid=1;(C3.gfBodies47=C3.gfBodies47||[]).push([Math.round(f.x),Math.round(f.y),f.g.look,f.g.face]);}
+  if(GF.fly.some(f=>f.kill&&f.laid))GF.fly=GF.fly.filter(f=>!(f.kill&&f.laid));
+  if(GF.s5&&GF.kill===2&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,50*RD_SLOW,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
   if(GF.s6&&t-GF.et>1.4&&d){d.face=-1;d.mv=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}
-  if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];
+  if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];GF.kill=0;
     talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
 
 /* ---- interactions (rooms 44–52), added by setupDun in 26 ---- */

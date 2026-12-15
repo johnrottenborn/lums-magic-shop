@@ -1884,7 +1884,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; g.GF.gobos = []; g.gfSmashStart(); });
     for (let i = 0; i < 30; i++) { await wait(150); await g_(() => { const g = window.__g; if (g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } }); }
     await p.screenshot({ path: path.join(SHOTS, `smash-line-${vp}.png`) });
-    check(await g_(() => { const g = window.__g; return g.lum.x < 360 && g.AMR.x < 440 && g.ALMF.x < 520; }), 'the party should line up at the front-left, away from the dragon: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.x, g.GF.ct, g.GF.s1, !!g.GF.ln, g.DUN.room]); }));
+    check(await g_(() => { const g = window.__g; return g.lum.y > 720 && g.AMR.y > 720 && g.ALMF.y > 720 && g.lum.x > 500 && g.lum.x < 800; }), 'the party should take cover at the front of the room: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.x, g.GF.ct, g.GF.s1, !!g.GF.ln, g.DUN.room]); }));
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_kitchen = 1; g.GF.gobos = []; g.enterDun(45, 650, 505, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.GF.gobos = []; g.DLG.active = false; g.lum.x = 662; g.lum.y = 500; }); await wait(2500); { const bad = await g_(() => { const g = window.__g; return [[760,540],[700,560],[860,580],[780,520]].filter(([x,y]) => g.dunFree(x,y)); }); if (bad.length) throw new Error('can walk under the cauldron at ' + JSON.stringify(bad)); }; await p.screenshot({ path: path.join(SHOTS, `kitchen-cauldron-${vp}.png`) });
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_forge = 1; g.enterDun(48, 860, 700, 1); }); await wait(1200);
@@ -2201,8 +2201,10 @@ const CASES = {
     // barracks: the roast lures the dragon through the wall
     await go(47); await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 650; }); await use(830, 600); check(await g_(() => window.__g.CHOICE.on && /Roast Boar/.test(window.__g.CHOICE.q)), 'the passage should ask to leave the roast'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-roast-${vp}.png`) });
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
+    check(await until(() => window.__g.GF.kill === 1, 80), 'the dragon should round on the gobos'); await wait(1300); await p.screenshot({ path: path.join(SHOTS, `gf-smash-kill-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
+    check(await g_(() => (window.__g.C3.gfBodies47 || []).length >= 3), 'the dragon should kill the barracks gobos');
     await use(1100, 560); check(await g_(() => window.__g.BAG.includes('gfhood')), 'the Patchwork Hood should be in a bunk');
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
