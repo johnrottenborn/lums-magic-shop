@@ -53,6 +53,7 @@ function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.fa
     else if(R.caged)for(const g of GF.gobos){g.st='caged';g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;g.mv=0;}
     else GF.gobos=[];}
   if(r===44&&!C3.gf_nib)GF.nib={x:575,y:497,a:1,out:0};else GF.nib=null;
+  if(r===44&&!solved&&!C3.gf_messIn){GF.cut=2;GF.ct=0;WEVENT.on=true;GF.gobos.forEach((g,i)=>{[g.x,g.y]=GF_MESS_STAIR[i];g.st='cut';g.face=1;});}   /* the first time in: the two guards come down the back steps to their posts (GF_UPD[44], cut 2) */
   if(r===48)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
   if(r===52)GF.lad=C3.gf_ladder?1:0;
   GF.c1=GF.c2=0;for(let i=1;i<=6;i++)GF['s'+i]=0;GF.net=0;GF.roast=null;GF.smA=0;
@@ -143,9 +144,13 @@ function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AM
   gfQuake(dt);gfDragon(dt);if(GF.swat)return;
   GF.stun=Math.max(0,GF.stun-dt);GF.hurtT=Math.max(0,GF.hurtT-dt);if(GF.stun>0){lum.vx*=.5;lum.vy*=.5;}
   for(const g of GF.gobos){gfGoboStep(g,dt);if(!GF.cut&&!g.fought&&lum.bumpT<=0&&gfSees(g)){gfFight(g);break;}}}
+const GF_MESS_STAIR=[[742,352,736,452],[760,372,764,452]];   /* the mess hall guards' way down the back steps: where they start up the stairs, then the foot of the steps, then their posts */
 const GF_UPD={
   44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.wp=n.wp||0;const P=GF_NIB_RUN[Math.min(n.wp,GF_NIB_RUN.length-1)];if(gfWalkTo(n,P[0],P[1],150,dt)&&n.wp<GF_NIB_RUN.length-1)n.wp++;   /* out of his cell, across and up the back steps to the bridges hall */
     if(n.wp>=GF_NIB_RUN.length-1)n.a=Math.max(0,n.a-dt*1.4);if(n.a<=0)GF.nib=null;}
+    if(GF.cut===2){GF.ct+=dt;let all=true;GF.gobos.forEach((g,i)=>{const P=GF_MESS_STAIR[i],[hx,hy]=[g.hx,g.hy];if(g.ct2===undefined)g.ct2=0;
+        if(GF.ct<.6+i*.5){g.mv=0;all=false;return;}if(!g.leg&&gfWalkTo(g,P[2],P[3],60,dt))g.leg=1;if(g.leg&&!gfWalkTo(g,hx,hy,60,dt))all=false;else if(!g.leg)all=false;});
+      if(all&&!GF.c1){GF.c1=1;GF.gobos.forEach((g,i)=>{g.face=GFR[44].gobos[i].face||1;g.mv=0;});talk([['Gobo',"We must stand guard against the intruder."]],false,()=>{C3.gf_messIn=1;GF.cut=0;GF.c1=0;WEVENT.on=false;for(const g of GF.gobos){g.st='patrol';g.leg=0;}});}}
     if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"Oi! Who put the lights out?!"],['Gobo',"It's the dragon! It's coming! RUN!"]],false,()=>{gfLeave(GF.gobos,748,456);GF.cut=0;});}}},
   45:(dt)=>{if(GF.cut===1){GF.ct+=dt;const cook=GF.gobos.find(g=>g.id===450),sc=GF.gobos.find(g=>g.id===451);
       if(cook)gfWalkTo(cook,575,650,70,dt);if(sc)gfWalkTo(sc,950,655,70,dt);
@@ -213,6 +218,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, propped against the pile… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:930+rnd(-14,14),y0:545,x1:660+rnd(-30,30),y1:430+rnd(-8,8),j:rnd(0,9)});
       if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
+    DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,700,730,1)});   /* the open vault leads into the vault room */
     P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);

@@ -2139,8 +2139,12 @@ const CASES = {
       await p.screenshot({ path: path.join(SHOTS, `gf-room${r}-${vp}.png`) });
     }
     // mess hall: a pebble turns a gobo's head; there are no hiding spots
-    await go(44);
-    check(await g_(() => window.__g.GF.gobos.length === 2 && !!window.__g.GF.nib), 'the mess hall should have two gobos and Nib in the cell');
+    await g_(() => { const g = window.__g, [x, y] = g.GFR[44].entry; g.enterDun(44, x, y, 1); }); await wait(1000);
+    await p.screenshot({ path: path.join(SHOTS, `gf-mess-stairs-${vp}.png`) });
+    for (let i = 0; i < 40 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
+    check(await g_(() => (window.__g.DLG.lines || []).some(l => /stand guard against the intruder/.test(l[1]))), 'the mess hall guards should come down the steps and say they must stand guard');
+    await p.screenshot({ path: path.join(SHOTS, `gf-mess-guard-${vp}.png`) }); await end(); await wait(400);
+    check(await g_(() => window.__g.GF.gobos.length === 2 && !!window.__g.GF.nib && window.__g.C3.gf_messIn && !window.__g.GF.cut), 'the mess hall should have two gobos and Nib in the cell');
     await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 700; g.lum.aimx = 1; g.lum.aimy = -.4; g.gfThrow(); }); await wait(900);
     check(await g_(() => window.__g.GF.gobos.some(g => g.st === 'inv')), 'a pebble should make a gobo go and look');
     await p.screenshot({ path: path.join(SHOTS, `gf-pebble-${vp}.png`) });
@@ -2214,7 +2218,12 @@ const CASES = {
     // treasure: tip the gold, open the vault
     await go(50); await use(930, 555); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
-    await use(230, 566); await end(); check(await g_(() => window.__g.BAG.includes("gfpouch")), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
+    await use(230, 566); await end(); await wait(300); check(await g_(() => window.__g.BAG.includes("gfpouch")), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
+    await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.door && d.x === 232); d.onInteract(); }); await wait(1600);
+    check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');
+    await p.screenshot({ path: path.join(SHOTS, `gf-vault-room-${vp}.png`) });
+    await use(1032, 566); await wait(400); check(await g_(() => window.__g.BAG.includes('gfdagger') && window.__g.dunVarB()), 'the jewelled dagger should be taken from the shelf');
+    await p.screenshot({ path: path.join(SHOTS, `gf-vault-dagger-${vp}.png`) });
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
     await go(52); await use(700, 500);
     let shotEat = 0, shotShrink = 0;
