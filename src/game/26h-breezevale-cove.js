@@ -123,6 +123,8 @@ function drawBVGround(x0,y0,x1,y1){if(x1<BVX-300)return;
   ctx.save();ctx.translate(BVX,BVY);
   const poly=P=>{P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
   ctx.beginPath();ctx.rect(-400,BVTOP-400,BVW+800,BVH-BVTOP+800);poly(BVLAND);poly(BVISLE);ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#2f5f78';ctx.fill('evenodd');   /* the designer's water art */
+  {const rimY=x=>BVC.y+Math.sqrt(BVC.r*BVC.r-x*x);   /* the cliff faces run on in under the road's edges, so no sea shows in the sliver where they end */
+    drawBVStrip([[BVC.x-BVROAD-30,rimY(BVROAD+30)],[BVC.x-BVROAD+45,rimY(BVROAD-45)+4]]);drawBVStrip([[BVC.x+BVROAD-45,rimY(BVROAD-45)+4],[BVC.x+BVROAD+30,rimY(BVROAD+30)]]);}
   drawBVStrip(BVLAND);drawBVStrip([...BVISLE,BVISLE[0]]);
   ctx.restore();
   if(!BVROADP)BVROADP=buildPath([[BVGATE.x,BVGATE.y-40],[BVGATE.x,BVGATE.y+200],[BVGATE.x-8,BVH-150],[BVGATE.x,BVH+300]].map(([x,y])=>[x+BVX,y+BVY]),150,6.1);
@@ -156,7 +158,7 @@ drawJakLeaving();updateBVSnake();{const lx=lum.x-BVX;if(lx>BVBR.x0-20&&lx<BVBR.x
   for(let i=0;i<6;i++){const q=(T*.9+i/6)%1,[gx,gy]=bvFP(.3+BVH_(i,41)*.5,.665+BVH_(i,42)*.045);ctx.globalAlpha=Math.sin(q*Math.PI)*.7;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(gx,gy,1.5,0,TAU);ctx.fill();}ctx.globalAlpha=1;   /* glints on the pool */
   /* chimney smoke */
   for(const h of BVHOUSES){if(!h.smoke)continue;const im=IMG[h.img];if(!ready(im))continue;const hh=h.w*im.naturalHeight/im.naturalWidth,cx=BVX+h.x+(h.smoke[0]-.5)*h.w*(h.flip?-1:1),cy=BVY+h.y-hh*.97+h.smoke[1]*hh;
-    for(let i=0;i<7;i++){const q=(T*.16+i/7+h.x*.001)%1,r=10+q*34;ctx.fillStyle=`rgba(225,228,232,${(.36*(1-q)*Math.min(1,q*6)).toFixed(3)})`;ctx.beginPath();ctx.arc(cx+Math.sin(q*5+i)*8+q*40,cy-q*150,r,0,TAU);ctx.fill();}}
+    drawWispSmoke(cx,cy,h.x*.0013);}
   ctx.restore();
   /* white birds drifting over the town */
   const dt=1/60,vw=W/zoom,vh=H/zoom;if(!BVBIRDS.length)for(let i=0;i<3;i++)BVBIRDS.push({alive:false,t:-rnd(0,4),s:rnd(.42,.52),ph:rnd(0,TAU),flap:0});
@@ -312,3 +314,16 @@ function leaveBVHouse(i){const h=BVHOUSES[i];SCENE='thorn';lum.x=BVX+bvDoorX(h);
 for(const [i,h] of BVHOUSES.entries())THINT.push({x:BVX+bvDoorX(h),y:BVY+h.y+24,get reach(){return inBV()?78:-1;},door:true,onInteract:()=>i===0?dunGo(28,240,660,1):i===2?dunGo(25,470,690,1):i===3?dunGo(26,330,720,1):i===4?(C2.lumaMet&&CH<3?dunGo(27,590,650,1):say("It's locked. A sign on the door reads “Gone Fishing.”")):i===1?dunGo(38,690,712,1):say("Lum knocks. No one answers.")});
 
 THINT.push({get x(){return BVX+BVGIRL.x;},get y(){return BVY+BVGIRL.y+10;},get reach(){return inBV()?85:-1;},onInteract:bvGirlTalk});
+
+/* wispy chimney smoke: many faint, soft, stretched puffs along a plume that sways and leans with the breeze, thin at the chimney and
+   spreading and thinning as it rises, so it reads as smoke rather than a stack of circles. One soft puff texture, made once */
+let SMOKE_TEX=null;
+function smokeTex(){if(SMOKE_TEX)return SMOKE_TEX;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(232,234,238,1)');gr.addColorStop(.35,'rgba(228,230,236,.55)');gr.addColorStop(.7,'rgba(222,226,232,.16)');gr.addColorStop(1,'rgba(220,224,230,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return SMOKE_TEX=c;}
+function drawWispSmoke(cx,cy,seed){const tex=smokeTex(),N=34;ctx.save();
+  for(let i=0;i<N;i++){const q=(T*.085+i/N+seed)%1,j=BVH_(i,77),lean=q*q*70+q*18,
+      sway=Math.sin(q*5.2-T*.9+seed*7)*(2+q*16)+Math.sin(q*11+i*1.7-T*1.6)*(1+q*5),
+      x=cx+lean+sway+(j-.5)*q*14,y=cy-q*175-j*6,w=5+q*44+j*8,hgt=w*(.42+.25*BVH_(i,78)),
+      a=.2*Math.pow(1-q,1.4)*Math.min(1,q*9);
+    if(a<.004)continue;ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(-.5+q*.35+(j-.5)*.5);ctx.drawImage(tex,-w/2,-hgt/2,w,hgt);ctx.restore();}
+  ctx.restore();}

@@ -959,6 +959,8 @@ const CASES = {
       const B = g.BVBR, C = g.BVC, mx = (B.x0 + B.x1) / 2; return f(C.x, C.y + 650) && f(C.x + 200, C.y + 250) && f(mx, g.bvBridgeY ? 0 : 0) || f(mx, B.y - B.h * .29) && f(2450, 1050) && !f(C.x, C.y + 20) && !f(C.x - C.r - 80, C.y) && !f(mx, B.y + 150); }), 'Breezevale\'s walkable ground is wrong (green, bridge and islet open; fountain and sea solid)');
     await g_(() => { const g = window.__g; g.lum.x = g.BVX + g.BVC.x; g.lum.y = g.BVY + g.BVC.y + 230; }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `breezevale-fountain-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.lum.x = g.BVX + 1350; g.lum.y = g.BVY + 760; g.cam.y = g.lum.y - 330; }); await wait(6000);
+    await p.screenshot({ path: path.join(SHOTS, `breezevale-smoke-${vp}.png`) });
     await g_(() => { const g = window.__g, t = g.THINTS().find(o => o.onInteract && /bvGirlTalk/.test(String(o.onInteract))); g.lum.x = t.x + 50; g.lum.y = t.y; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(400);
     check(await g_(() => { const l = window.__g.DLG.active && window.__g.DLG.lines; return l && /Welcome to Breezevale Cove/.test(l[0][1]) && /rain makes me so happy/.test(l[1][1]); }), 'the townsgirl by the fountain did not greet Lum');
