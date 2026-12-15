@@ -832,6 +832,8 @@ const CASES = {
     check(await g_(() => window.__g.DUNX.room === 23 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the bookshelf did not lead down to the basement');
     await p.keyboard.down('ArrowRight'); await wait(1200); await p.keyboard.up('ArrowRight'); await wait(400);
     await p.screenshot({ path: path.join(SHOTS, `amroth-cottage-basement-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, f = (x, y) => g.dunFree(x, y); const r = [f(262, 576), f(440, 690), f(560, 730), f(1130, 650), !f(700, 600), !f(1000, 620), !f(250, 700), !f(780, 740), !f(470, 520)]; return r.every(Boolean) || JSON.stringify(r) + g.DUNX.room; }).then(v => { if (v !== true) console.log('basement', v); return v === true; }), 'the basement floor should keep off the table, chests, crystals and walls');
+    for (const [x, y, n] of [[440, 700, 'a'], [1130, 640, 'b']]) { await p.evaluate(([x, y]) => { const g = window.__g; g.lum.x = x; g.lum.y = y; }, [x, y]); await wait(900); await p.screenshot({ path: path.join(SHOTS, `amroth-basement-${n}-${vp}.png`) }); }
     await g_(() => { const g = window.__g; g.lum.x = 270; g.lum.y = 570; }); await wait(500);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1200);
     check(await g_(() => window.__g.DUNX.room === 21), 'the basement ladder did not lead back up');
