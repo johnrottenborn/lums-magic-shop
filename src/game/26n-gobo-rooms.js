@@ -259,7 +259,7 @@ function drawNib(x,y,h,mode,a,flip){const im=IMG.nib_hd;
 /* every sconce and fire in the fortress is lit: the paintings' torches are mostly unlit, so flames are drawn on (x, y = the cup's top, size);
    the big fires (the kitchen's hearth and cauldron fire, the braziers) get extra flames, a flickering glow and rising embers */
 const GF_TORCHES={43:[[77,345,14],[320,375,13]],45:[[385,315,13]],46:[[510,436,15],[1046,398,20],[1304,412,22]],48:[[394,331,13],[655,347,12],[1044,347,12],[1300,390,15]],
-  49:[[400,335,12],[660,355,12]],50:[[403,338,13],[653,348,12],[1047,343,12],[1300,398,15]],52:[[400,335,13]]};
+  49:[[400,335,12],[660,355,12]],50:[[403,338,13],[653,348,12],[1047,343,12],[1300,398,15]],52:[[400,335,13]],60:[[405,338,13],[660,348,12],[1302,402,15]]};
 const GF_HEARTHS={45:[[895,420,30],[932,424,38],[968,420,30],[742,598,28],[774,602,34],[806,598,26]],47:[[418,528,30]],51:[[733,448,34]],52:[[620,412,34]]};
 function gfFlick(i){return .78+.12*Math.sin(T*9.3+i*2.1)+.07*Math.sin(T*15.7+i*.7)+.05*Math.sin(T*4.1+i);}
 function gfFireLayer(L){const r=DUN.room;
