@@ -2225,6 +2225,7 @@ const CASES = {
     check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');
     check(await g_(() => { const g = window.__g; return g.lum.y < 540 && g.lum.x > 840 && g.lum.x < 950; }), 'the party should come into the vault room at the tunnel at its back');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-room-${vp}.png`) });
+    await p.evaluate(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 585; }); await wait(700);   // stand by the shelf so the hand emote is drawn (it once crashed the game)
     await use(1032, 566); await wait(400); check(await g_(() => window.__g.BAG.includes('gfdagger') && window.__g.dunVarB()), 'the jewelled dagger should be taken from the shelf');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-dagger-${vp}.png`) });
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
