@@ -32,7 +32,7 @@ const ITEMS={
   gfhammer:{name:"Smith's Hammer",kind:'key',desc:"The gobo smith's hammer, borrowed while his back was turned. He won't be forging anything without it."},
   gfmap:{name:'Fortress Map',kind:'key',desc:"The gobo smith's map of the fortress, scrawled in charcoal. The chief's throne room lies through the tunnel at the back of the forge, and the red X marks the treasure vault."},
   /* the gobo gear, Chapter 3's four pieces to collect in the Gobo Fortress for its results card (GOBO4: pouch, hood, tunic, booties), plus the Gobo Shortsword and Alma's staff */
-  gfdagger:{name:'Jewelled Dagger',slot:'main',range:'melee',stats:{atk:3},desc:"A gilded dagger set with a ruby, left on a shelf in the gobos' vault. (Placeholder name and stats: +3 ATK.)"},
+  gfdagger:{name:'Jeweled Dagger',slot:'main',range:'melee',stats:{atk:3},desc:"A gilded dagger set with a ruby, left on a shelf in the gobos' vault. (Placeholder name and stats: +3 ATK.)"},
   gfsword:{name:'Gobo Shortsword',slot:'main',range:'melee',stats:{atk:2},desc:"A rusty gobo blade with a bone crossguard, from the armory's locked cage. Chipped, but it bites. +2 ATK. (Placeholder stats.)"},
   gfpouch:{name:'Gobo Pouch',slot:'main',range:'ranged',stats:{atk:3,mag:2},desc:"A gobo coin pouch stitched from a dozen scraps, kept in the chief's vault. It holds a surprising amount of powder. +3 ATK, +2 MAG. (Placeholder stats.)"},
   gfhood:{name:'Gobo Hood',slot:'head',stats:{def:1},desc:"A pointed gobo hood, all patches and loose stitches, left in a barracks bunk. (Placeholder: +1 DEF.)"},
