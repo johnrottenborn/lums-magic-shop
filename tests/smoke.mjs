@@ -1957,7 +1957,9 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `er-nib-${vp}.png`) }); await end(); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `er-nib-run-${vp}.png`) });
     for (let i = 0; i < 30 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
-    await end(); check(await g_(() => window.__g.C3.erIn && window.__g.ERS.nib === 3 && !window.__g.WEVENT.on), 'Nib should run off and disappear');
+    await end(); check(await g_(() => window.__g.C3.erIn && window.__g.ERS.nib === 4 && !window.__g.WEVENT.on), 'Winkl should stay by the crack in the mountain');
+    await wait(5000); check(await g_(() => { const g = window.__g; return Math.hypot(g.ERS.nx - g.ERX - g.ER_NIBHOME.x, (g.ERS.ny - g.ERY - g.ER_NIBHOME.y) * 2) < g.ER_NIBHOME.r + 20 && g.erFree(g.ERS.nx, g.ERS.ny); }), 'Winkl should potter about near the crack');
+    await p.screenshot({ path: path.join(SHOTS, `er-nib-run-${vp}.png`) });
     // the whole path is walkable from the top door to the bottom-right door; the ledges are only the path
     const reach = await g_(() => { const g = window.__g, S = 24, sx = Math.round((g.ERX + g.ER_IN.x + 60) / S), sy = Math.round((g.ERY + g.ER_IN.y) / S), tx = g.ERX + g.ER_OUT.x, ty = g.ERY + g.ER_OUT.y, seen = new Set([sx + ',' + sy]), q = [[sx, sy]]; let best = 1e9, n = 0;
       while (q.length) { const [x, y] = q.shift(); n++; best = Math.min(best, Math.hypot(x * S - tx, y * S - ty)); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !g.erFree((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } } return [best, n]; });
@@ -2288,7 +2290,9 @@ const CASES = {
     await use(640, 585); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
-    await use(930, 630); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder should lead out onto Evermist Ridge');
+    check(await g_(() => { const g = window.__g; return g.GF_BACK.every(([x, y]) => g.dunFree(x, y)) && Math.abs(g.dunH(360, 1030) - g.dunH(600, 700)) < 1; }), "the party should walk up the stone dragon's back to the ladder, keeping their size");
+    await g_(() => { const g = window.__g; g.lum.x = 955; g.lum.y = 460; }); await wait(700); await p.screenshot({ path: path.join(SHOTS, `gf-dragon-back-${vp}.png`) });
+    await use(1032, 362); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder at the top of the dragon\'s back should lead out onto Evermist Ridge');
     check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     await g_(() => { const g = window.__g; g.ERS.nib = 0; g.C3.erIn = 1; g.WEVENT.on = false; g.DLG.active = false; });   /* skip Nib's goodbye (the evermist-ridge case plays it) */
     check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');

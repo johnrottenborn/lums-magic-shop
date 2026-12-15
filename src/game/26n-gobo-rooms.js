@@ -54,7 +54,7 @@ function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.fa
     else GF.gobos=[];}
   if(r===44&&!C3.gf_nib)GF.nib={x:575,y:497,a:1,out:0};else GF.nib=null;
   if(r===44&&!solved&&!C3.gf_messIn){GF.cut=2;GF.ct=0;WEVENT.on=true;GF.gobos.forEach((g,i)=>{[g.x,g.y]=GF_MESS_STAIR[i];g.st='cut';g.face=1;});}   /* the first time in: the two guards come down the back steps to their posts (GF_UPD[44], cut 2) */
-  if(r===48)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
+  if(r===48&&!C3.gf_rd&&!C3.gf_rdBeat)GF.dr={x:820,y:470,face:-1,ph:0,mv:1,stomp:0,s:.72,a:1,wp:2,wait:0,next:4};else GF.dr=null;
   if(r===52)GF.lad=C3.gf_ladder?1:0;
   GF.c1=GF.c2=0;for(let i=1;i<=6;i++)GF['s'+i]=0;GF.net=0;GF.roast=null;GF.smA=0;
   if(r===52)gfThroneStart();
@@ -269,7 +269,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
       C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=5;GF.ct=0;}});});
     P(640,585,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
     P(1060,560,()=>C3.gf_rdBeat?-1:70,()=>talk(C3.gf_nib?[['Lum',"(Winkl's ladder… it doesn't reach anywhere near the floor. We'd need something to stand on.)"]]:[['Lum',"(A platform high up the wall. If only someone up there could help us…)"]]));
-    P(GF_SLAIN.climb[0],GF_SLAIN.climb[1],()=>C3.gf_ladder&&C3.gf_rdBeat?75:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
+    P(GF_BACK[GF_BACK.length-1][0],GF_BACK[GF_BACK.length-1][1]+6,()=>C3.gf_ladder&&C3.gf_rdBeat?60:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
 
 /* ---- Winkl, the gobo prisoner ---- */
 /* Winkl's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;
@@ -404,7 +404,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
-  if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?GF_SLAIN.base+2:-5e3,drawLadder]);
+  if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?(C3.gf_ladder?301:GF_SLAIN.base+2):-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
   if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{ctx.save();ctx.beginPath();ctx.moveTo(900,-400);ctx.lineTo(1400,-400);ctx.lineTo(1400,GF_LIP(1400));ctx.lineTo(900,GF_LIP(900));ctx.closePath();ctx.clip();drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H*.86,'stand',1);ctx.restore();}]);   /* Winkl, on his platform, his feet hidden behind the deck's front edge (clipped at GF_LIP) */   /* Winkl, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
@@ -469,11 +469,13 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   else if(c===31){GF.drop=Math.min(1,GF.drop+dt*1.1);if(GF.drop>=1&&GF.ct>1.3){GF.cut=32;GF.ct=0;}}   /* the rope ladder unrolls… and stops well short of the floor */
   else if(c===32){if(!GF.w2){GF.w2=1;talk([['Lum',"Winkl, we can't reach it! It's far too high."],['Lum',"We need to find something to stand on…"]],false,()=>{C3.gf_wkDrop=1;GF.cut=0;WEVENT.on=false;});}}
   else if(c===20){if(GF.ct>1.2){WEVENT.on=true;lum.vx=lum.vy=0;GF.dr.stomp=.5;shake=8;try{sfxDragonRoar(.8);}catch(e){}GF.cut=21;talk([['Winkl',"It's still small! Go on, finish it!"]],false,gfRDFight);}}}
+const GF_BACK=[[928,628],[908,566],[906,505],[952,458],[1002,408],[1032,356]],GF_BACKW=26;   /* the way up the stone dragon's back, from its head to the foot of Winkl's ladder (the designer's line) */
+function gfOnBack(x,y){if(DUN.room!==52||typeof C3==='undefined'||!C3.gf_rdBeat||!C3.gf_ladder)return false;for(let i=0;i<GF_BACK.length-1;i++){const [ax,ay]=GF_BACK[i],[bx,by]=GF_BACK[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);if(Math.hypot(x-ax-dx*t,y-ay-dy*t)<GF_BACKW)return true;}return false;}
 const GF_POT_T=1.7,GF_FALL={x:1060,y:600,s:.78};   /* where the beaten dragon staggers to and topples, and the size it swells back to */   /* how long the tonic takes to fly */
 function rdMouth(d){const k=goboK(d.x,d.y)*d.s,w=RD_MAPW*k,h=w*736/993;return {x:d.x+(d.face>0?1:-1)*w*.475,y:d.y-h*.725};}   /* the open mouth in rockdragon_hd (at 45,195 of 993x736), as drawn by drawRockDragonMap */
 function gfPotPos(){const u=clamp(GF.pot.t/GF_POT_T,0,1),m=rdMouth(GF.dr),x0=GF_WINKL.x-14,y0=GF_WINKL.y-60;return {x:x0+(m.x-x0)*u,y:y0+(m.y-y0)*u-Math.sin(u*Math.PI)*150};}
 function gfThroneDraw(L){
-  if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.globalAlpha=s.a??1;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
+  if(GF.slain){const s=GF.slain,S=GF_SLAIN,h=S.w*700/1268;L.push([C3.gf_ladder?300:S.base,()=>{const a=IMG.rockdragon_slain,b=IMG.rockdragon_slain_stone;ctx.save();ctx.globalAlpha=s.a??1;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(S.x+S.w*.55,S.base+10,S.w*.42,26,0,0,TAU);ctx.fill();
     ctx.globalAlpha=s.a??1;if(ready(a)&&s.st<1)ctx.drawImage(a,S.x,S.top,S.w,h);if(ready(b)&&s.st>0){ctx.globalAlpha=s.st*(s.a??1);ctx.drawImage(b,S.x,S.top,S.w,h);}ctx.restore();}]);}   /* the slain dragon, crossfading to its stone copy */
   if(GF.pot&&GF.dr){const P=GF.pot,{x,y}=gfPotPos();   /* the tonic, tumbling in an arc from Winkl's hand down into its mouth */
     L.push([9e3,()=>{const im=IMG.icon9_bottle_violet;ctx.save();ctx.translate(x,y);ctx.globalAlpha=.45;const g=ctx.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(255,150,215,.9)');g.addColorStop(1,'rgba(255,150,215,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,40,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.rotate(P.t*9);if(ready(im))ctx.drawImage(im,-26,-26,52,52);ctx.restore();}]);}

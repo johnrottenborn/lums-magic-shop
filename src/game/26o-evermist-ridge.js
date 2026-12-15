@@ -193,7 +193,7 @@ function drawERProp(o,alpha){if(o.k==='fall'){drawERFall(o);return;}
     ctx.save();ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(o.x,o.y,26,7,0,0,TAU);ctx.fill();ctx.restore();c1Frame(ctx,sheet,'fish',i,o.x,o.y,143,f.face<0,alpha??1,0);return;}
   if(o.k==='kappa'){drawERKappa(o);return;}
   if(o.k==='kstat'){drawKStat(o);return;}
-  if(o.k==='nib'){const a=ERS.nibA??1;if(a<=0)return;if(ERS.nib===2)c1Frame(ctx,'nib','run',Math.floor(T*12)%6,o.x,o.y,ER_NIBH*232/223,false,a,0);else drawNib(o.x,o.y,ER_NIBH,'stand',a);}}
+  if(o.k==='nib'){const a=ERS.nibA??1;if(a<=0)return;if(ERS.nib===2)c1Frame(ctx,'nib','run',Math.floor(T*12)%6,o.x,o.y,ER_NIBH*232/223,false,a,0);else if(ERS.nib===4&&ERS.mv)drawNib(o.x,o.y,ER_NIBH,ERS.dir,a,ERS.dir==='side'?!ERS.fr:false);else drawNib(o.x,o.y,ER_NIBH,'stand',a,ERS.fr);}}
 /* the waterfall, from off the top of the map down into the pond: the designer's water art scrolling down, white streaks, foam,
    spray where it pours over each ledge; see-through while Lum is behind it */
 function drawERFall(o){const top=ERY-300,bot=o.y,w=ER_FALL.w,x0=o.x-w/2;ctx.save();
@@ -273,19 +273,28 @@ function drawERTitle(){if(!inER()||ERT.t>=4.5||SCENE!=='thorn')return;ERT.t+=1/6
 const ER_NIBH=NIB_H;
 function enterER(fromFortress){SCENE='thorn';if(typeof kstatInit==='function'&&typeof C3!=='undefined')kstatInit();if(typeof C3!=='undefined')C3.erSeen=1;   /* the stream on the Coastal Breezeway's side path has stopped by now */const p=fromFortress?ER_IN:ER_OUT;lum.x=ERX+p.x+(fromFortress?70:-70);lum.y=ERY+p.y+(fromFortress?8:-40);lum.face=fromFortress?1:-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;
   cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;ERT.t=fromFortress?0:99;if(typeof resetAmrFollow==='function')resetAmrFollow();
-  if(fromFortress&&CH>=3&&!C3.erIn){ERS.nib=1;ERS.t=0;ERS.nibA=1;ERS.nx=lum.x+120;ERS.ny=lum.y+4;WEVENT.on=true;}}
-function leaveERToFortress(){dunGo(52,1010,530,-1);}
-function updateER(dt){if(!inER()||SCENE!=='thorn')return;kappaWatch(dt);kstatUpdate(dt);
+  if(fromFortress&&CH>=3&&!C3.erIn){ERS.nib=1;ERS.t=0;ERS.nibA=1;ERS.nx=lum.x+120;ERS.ny=lum.y+4;WEVENT.on=true;}else if(CH>=3&&typeof C3!=='undefined'&&C3.erIn&&C3.gfOut)erNibHome();}   /* every later visit: Winkl is still up by the crack in the mountain */
+function leaveERToFortress(){dunGo(52,1030,364,-1);}   /* back down the ladder onto the stone dragon's back */
+function updateER(dt){if(!inER()||SCENE!=='thorn')return;erNibWander(dt);kappaWatch(dt);kstatUpdate(dt);
   if(ERS.nib===1){ERS.t+=dt;if(ERS.t>1.4&&!DLG.active&&!FADE.dir){ERS.nib=1.5;lum.face=1;
-      talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Anywhere that dragon isn't! Good luck, friends!"]],false,()=>{ERS.nib=2;ERS.i=0;let b=1e9;ER_PTS.forEach((q,i)=>{const d=Math.hypot(q[0]-ERS.nx,q[1]-ERS.ny);if(d<b){b=d;ERS.i=i;}});ERS.run=0;});}return;}
+      talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Me? I think I'll stay right here a while and breathe this sweet air. Good luck, friends!"]],false,()=>{ERS.nib=4;C3.erIn=1;erNibHome();ERS.wt=1.5;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});});}return;}
   if(ERS.nib===2){const q=ER_PTS[Math.min(ER_PTS.length-1,ERS.i+1)],dx=q[0]-ERS.nx,dy=q[1]-ERS.ny,L=Math.hypot(dx,dy),st=300*dt;if(L<st)ERS.i++;else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}ERS.run+=st;
     if(ERS.run>420)ERS.nibA=Math.max(0,1-(ERS.run-420)/260);   /* he vanishes into the mist along the ledge */
     if(ERS.nibA<=0){ERS.nib=3;C3.erIn=1;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});}}}
 /* Winkl, sorted into the Stranglethorn draw list (22) while he is on the map */
-function erList(L){if(inER()&&CH>=3&&KST.st<6)L.push([ERY+KST.y,{t:'er',k:'kstat',x:ERX+KST.x,y:ERY+KST.y,w:180}]);if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:240}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
+/* Winkl stays by the crack in the mountain, pottering about on the grass (the designer's call: he no longer runs off) */
+const ER_NIBHOME={x:480,y:500,r:140};
+function erNibHome(){ERS.nibA=1;if(ERS.nx==null||ERS.nib!==4){ERS.nx=ERX+ER_NIBHOME.x;ERS.ny=ERY+ER_NIBHOME.y;}ERS.nib=4;ERS.tx=null;ERS.wt=rnd(1,3);ERS.mv=0;}
+function erNibWander(dt){if(ERS.nib!==4)return;if(ERS.talk){ERS.mv=0;return;}
+  if(ERS.tx==null){ERS.wt-=dt;ERS.mv=0;if(ERS.wt<=0){for(let k=0;k<12;k++){const a=rnd(0,TAU),d=rnd(40,ER_NIBHOME.r),x=ERX+ER_NIBHOME.x+Math.cos(a)*d,y=ERY+ER_NIBHOME.y+Math.sin(a)*d*.5;if(erFree(x,y)&&Math.hypot(x-ERX-ER_IN.x,y-ERY-ER_IN.y)>170){ERS.tx=x;ERS.ty=y;break;}}if(ERS.tx==null)ERS.wt=1;}return;}
+  const dx=ERS.tx-ERS.nx,dy=ERS.ty-ERS.ny,L=Math.hypot(dx,dy),st=62*dt;ERS.mv=1;ERS.dir=Math.abs(dy)>Math.abs(dx)*1.2?(dy<0?'up':'down'):'side';if(Math.abs(dx)>1)ERS.fr=dx>0;
+  if(L<=st){ERS.nx=ERS.tx;ERS.ny=ERS.ty;ERS.tx=null;ERS.wt=rnd(1.5,4);ERS.mv=0;}else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}}
+function erNibTalk(){ERS.talk=1;ERS.tx=null;ERS.mv=0;ERS.fr=lum.x>ERS.nx;talk([['Winkl',C3.uhIn?"Back again? Winkl's not going anywhere. The air's too sweet up here!":"Off you go, down the path! The harbor's that way, past the falls."]],false,()=>{ERS.talk=0;ERS.wt=rnd(1,2.5);});}
+function erList(L){if(inER()&&CH>=3&&KST.st<6)L.push([ERY+KST.y,{t:'er',k:'kstat',x:ERX+KST.x,y:ERY+KST.y,w:180}]);if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:240}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2||ERS.nib===4))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?ER_OUTR:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
+THINT.push({get x(){return ERS.nx||0;},get y(){return ERS.ny||0;},get reach(){return inER()&&ERS.nib===4&&!WEVENT.on?80:-1;},onInteract:()=>erNibTalk()});   /* talk to Winkl by the crack */
 for(const f of ER_FISH)THINT.push({x:ERX+f.x,y:ERY+f.y,get reach(){return inER()?84:-1},onInteract:()=>talk(f.lines.map(l=>['Fisherman',l[0]]))});
 /* roaming foes, only on the open ground lower down (ids 5800+, kept dead in C1.thDead): Jade Vipers, Forest Foxes, Forest Dryads, and Tidegold Turtles by the water */
 const ER_FOES=[[900,1690,'ffox',1],[1560,1860,'turtle',1],[2100,1820,'viper',1],[2600,2000,'dryad',1],[2000,2220,'ffox',2],[3260,2070,'turtle',1],[2300,3260,'viper',1],[1900,3000,'dryad',1],[2900,2700,'ffox',1]];
