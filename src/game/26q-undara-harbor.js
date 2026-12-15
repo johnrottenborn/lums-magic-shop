@@ -14,8 +14,8 @@ const UH_PLAT=[[-400,-400],[2760,-400],[2760,420],[2620,660],[2420,940],[2330,10
 /* the streets: a neat grid of cobbles [x0,y0,x1,y1] */
 const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[220,1220,1500,1380],[220,450,400,1380]];
 /* the buildings: the designer's harbor watercolours (tinted where two would otherwise match); door = where its door is across the art */
-const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.66,name:'the inn'},
-  {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.66,name:"the historian's hall"},
+const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.175,name:'the inn'},
+  {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.175,name:"the historian's hall"},
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
   {id:'home1',img:'harbor_cottage_teal',cx:1500,by:882,w:590,door:.52,name:'the cottage'},
   {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2150,by:882,w:570,door:.52,name:'the cottage'},
@@ -50,7 +50,7 @@ function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-
   if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP)&&!inPoly(lx,ly,UH_COBN))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
   if(inPoly(lx,ly,UH_LROCKS))return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
-    for(const b of UH_B){const h=uhBH(b);if(b.doorY&&Math.abs(lx-uhDoorX(b))<32&&ly>uhDoorY(b)-6)continue;if(Math.abs(lx-b.cx)<b.w*.46&&ly>b.by-h*.42&&ly<b.by-4)return false;}
+    for(const b of UH_B){const h=uhBH(b);if(b.doorY&&Math.abs(lx-uhDoorX(b))<32&&ly>uhDoorY(b)-6)continue;if(Math.abs(lx-b.cx)<b.w*.47&&ly>b.by-h*.42&&ly<b.by+(b.doorY?-4:16))return false;}   /* the whole house and the pots and planters along its front */
     for(const [tx,ty] of UH_TRUNKS)if(Math.abs(lx-tx)<34&&ly-ty<14&&ty-ly<22)return false;
     return true;}
   if(segDist(lx,ly,UH_STEPS[0],UH_STEPS[1])<52)return true;   /* the steps down */
