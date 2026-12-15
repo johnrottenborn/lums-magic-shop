@@ -226,7 +226,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, propped against the pile… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:930+rnd(-14,14),y0:545,x1:660+rnd(-30,30),y1:430+rnd(-8,8),j:rnd(0,9)});
       if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;}});});
-    DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,700,730,1)});   /* the open vault leads into the vault room */
+    DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,895,515,-1)});   /* the open vault leads into the vault room, through the tunnel at its back */
     P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);

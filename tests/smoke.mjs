@@ -2223,6 +2223,7 @@ const CASES = {
     await use(230, 566); await end(); await wait(300); check(await g_(() => window.__g.BAG.includes("gfpouch")), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.door && d.x === 232); d.onInteract(); }); await wait(1600);
     check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');
+    check(await g_(() => { const g = window.__g; return g.lum.y < 540 && g.lum.x > 840 && g.lum.x < 950; }), 'the party should come into the vault room at the tunnel at its back');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-room-${vp}.png`) });
     await use(1032, 566); await wait(400); check(await g_(() => window.__g.BAG.includes('gfdagger') && window.__g.dunVarB()), 'the jewelled dagger should be taken from the shelf');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-dagger-${vp}.png`) });
