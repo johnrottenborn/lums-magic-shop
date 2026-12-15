@@ -17,8 +17,8 @@ const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[
 const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.66,name:'the inn'},
   {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.66,name:"the historian's hall"},
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
-  {id:'home1',img:'harbor_cottage_teal',cx:1690,by:882,w:540,door:.52,name:'the cottage'},
-  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2210,by:882,w:520,door:.52,name:'the cottage'},
+  {id:'home1',img:'harbor_cottage_teal',cx:1500,by:882,w:590,door:.52,name:'the cottage'},
+  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2150,by:882,w:570,door:.52,name:'the cottage'},
   {id:'shop',img:'harbor_cottage_navy',cx:860,by:1202,w:560,door:.45,name:'the shop'}];
 const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
 const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
