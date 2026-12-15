@@ -102,7 +102,8 @@ function updateWorldbind10(dt){updateWB10Reward(dt);if(SCENE!=='dun'||DUN.room!=
   for(const p of WB10.rocks){if(p.land){p.land+=dt;continue;}p.vy+=900*dt;p.y+=p.vy*dt;p.rot+=dt*p.spin;if(p.y>=p.ground){p.y=p.ground;p.land=.001;}}
   for(let i=WB10.rocks.length-1;i>=0;i--)if(WB10.rocks[i].land>(WB10.fill>=1?.3:1.2))WB10.rocks.splice(i,1);}
 /* the blocked archway, drawn over the room image (under the characters) */
-function drawWB10Rubble(){if(WB10.fill<=0)return;const im=IMG.worldbind_cliff;ctx.save();ctx.globalAlpha=WB10.fill;
+function drawWB10Rubble(){if(WB10.st===2)WB10.fill=1;   /* after a load or a later chapter the cave-in is already complete */
+  if(WB10.fill<=0)return;const im=IMG.worldbind_cliff;ctx.save();ctx.globalAlpha=WB10.fill;
   /* the passage beyond goes dark */
   archPath(ctx);ctx.fillStyle='#04070c';ctx.fill();
   /* rubble rises from the floor as it piles up */
