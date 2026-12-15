@@ -1517,6 +1517,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; g.enterHome(); const [x, y] = g.c3Pt(g.C3YARD.amr); g.lum.x = x - 200; g.lum.y = y + 40; g.cam.x = g.lum.x; g.cam.y = g.lum.y; }); await wait(1500);
     const a = await g_(() => window.__g.DLG.active ? window.__g.DLG.lines.map(x => x[1]).join(' ') : '');
     check(/better with a blade/.test(a), 'Amroth should talk about the boy when Lum walks up: ' + a.slice(0, 80));
+    check(await g_(() => { const g = window.__g, [bx, by] = g.c3Pt(g.C3YARD.boy); return g.lum.x < bx - 50 && Math.abs(g.lum.y - by) < 20 && g.lum.face === 1; }), 'Lum should walk up to the left of Sariel and face Amroth');
     await p.screenshot({ path: path.join(SHOTS, `ch3-yard-${vp}.png`) });
     await g_(() => { const g = window.__g, i = g.DLG.lines.findIndex(l => l[0] === 'Sariel'); if (i >= 0) g.DLG.i = i; }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `ch3-yard-sariel-${vp}.png`) });
     await end(); await wait(1200);

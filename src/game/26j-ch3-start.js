@@ -56,10 +56,16 @@ function updateC3(dt){if(CH<3)return;C3.t+=dt;const b=C3.boy;b.t+=dt;
   if(SCENE==='thorn'&&inHome()&&!C3.amrIn&&!C3.out&&!C3.party){   /* only before he goes inside: once they come back out together he follows the party */if(C3.walk){if(amrWalk(HOMEX+HOME.cot.x+HOME.cot.door,HOMEY+HOME.cot.y+24,90,dt)){C3.walk=0;C3.amrIn=1;}}
     else{const [x,y]=c3Pt(C3YARD.amr);AMR.x=x;AMR.y=y;AMR.moving=0;AMR.dir='side';AMR.face=lum.x<x?-1:1;}}
   if(SCENE==='thorn'&&inHome()&&C3.st===5&&!C3.out&&!FADE.dir)c3OutsideStart();
+  if(C3.lumGo&&SCENE==='thorn')c3LumGoStep(dt);
   updateC3Follow(dt);if(b.mode==='idle'&&C3.st>=5)b.face=lum.x<b.x?-1:1;
   if(SCENE==='thorn'&&inHome()&&C3.st===2&&!DLG.active&&!FADE.dir&&!WEVENT.on){const [ax,ay]=c3AmrPos();if(Math.hypot(lum.x-ax,lum.y-ay)<240)c3AmrTalk();}}
 function c3AmrTalk(){if(C3.st!==2){if(C3.st===3)talk([['Amroth',"Inside, Lum. I'll be right behind you."]]);return;}
   C3.st=3;WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<AMR.x?1:-1;C3.boy.mode='show';C3.boy.t=0;
+  const [bx,by]=c3Pt(C3YARD.boy);C3.lumGo={x:bx-78,y:by+4};}   /* a little cutscene: Lum walks up to the left of Sariel, turns to face Amroth, then they talk (c3LumGoStep) */
+function c3LumGoStep(dt){const G=C3.lumGo;if(!G)return;const dx=G.x-lum.x,dy=G.y-lum.y,L=Math.hypot(dx,dy);lum.vx=lum.vy=0;
+  if(L>3){const m=Math.min(L,150*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
+  lum.x=G.x;lum.y=G.y;lum.state='idle';lum.dir='side';lum.face=1;C3.lumGo=null;c3AmrLines();}
+function c3AmrLines(){
   talk([['Amroth',"Lum! You're back. Come here, you have to see this."],
     ['Lum',"Is that… the baby?"],
     ['Amroth',"Aye. Sariel, Alma named him. We promised to tell you when you came home."],
