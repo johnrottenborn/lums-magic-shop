@@ -2422,6 +2422,15 @@ const CASES = {
     await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });
     await at(700, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
   },
+  async 'basement-robe'(p) {
+    // Chapter 3: the padlocked chest in Amroth's basement (room 23) gives Alma's Adventurer's Robe once
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterDun(23, 600, 720, 1); }); await wait(1500);
+    await p.screenshot({ path: path.join(SHOTS, `basement-robe-${vp}.png`) });
+    const r = await g_(() => { const g = window.__g, it = g.DUNINT.find(d => d.x === 582 && d.y === 708); const free = g.dunFree(582, 708); it.onInteract(); const got = g.BAG.filter(b => b === 'advrobe').length; g.DUNINT.find(d => d.x === 582 && d.y === 708).onInteract(); return [free, got, g.BAG.filter(b => b === 'advrobe').length, g.canWear('alma', 'advrobe'), g.canWear('lum', 'advrobe')].join(); });
+    check(r === 'true,1,1,true,false', 'the basement chest gives the Adventurer\'s Robe once, for Alma: ' + r);
+  },
   async 'wb10-ch3'(p) {
     // Worldbind room 10 (room 20) stays caved in from Chapter 3 on: rubble fills the archway and the stairs can't be walked
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
