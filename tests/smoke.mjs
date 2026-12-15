@@ -1821,6 +1821,8 @@ const CASES = {
     check(near && near.door === true, 'the opening at the back should offer the door in: ' + JSON.stringify(near));
     check(await g_(() => window.__g.dunFree(560, 452)), 'the party should be able to walk behind the left fence and post');
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.lum.x = 590; g.lum.y = 450; }); await wait(700); await p.screenshot({ path: path.join(SHOTS, `yard-leftfence-${vp}.png`) });
+    check(await g_(() => { const g = window.__g; return g.dunFree(930, 480) && g.dunFree(800, 510) && g.dunFree(930, 440); }), 'the way past the tower to the opening should be wide');
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.lum.x = 925; g.lum.y = 482; }); await wait(700); await p.screenshot({ path: path.join(SHOTS, `yard-tower-${vp}.png`) });
     // the Rock Dragon's rampage through the yard: the camera follows the dragon without pulling back
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.gfYard = 0; g.enterDun(42, 600, 745, 1); }); 
     for (const t of [2500, 3000, 3500]) { await wait(t); await g_(() => { window.__g.DLG.active = false; }); await p.screenshot({ path: path.join(SHOTS, `yard-dragon-${t}-${vp}.png`) }); }
