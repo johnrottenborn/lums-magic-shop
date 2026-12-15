@@ -406,7 +406,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?GF_SLAIN.base+2:-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
-  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H*.66,'stand',1);}]);   /* Winkl, on his platform just behind its front edge */   /* Winkl, up on the ledge by the ladder */
+  if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{ctx.save();ctx.beginPath();ctx.moveTo(900,-400);ctx.lineTo(1400,-400);ctx.lineTo(1400,GF_LIP(1400));ctx.lineTo(900,GF_LIP(900));ctx.closePath();ctx.clip();drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H*.86,'stand',1);ctx.restore();}]);   /* Winkl, on his platform, his feet hidden behind the deck's front edge (clipped at GF_LIP) */   /* Winkl, up on the ledge by the ladder */
   if(gfHidden())L.push([9e3+5,()=>{const k=dunH(lum.y,lum.x)/151,y=lum.y-150*k;ctx.save();ctx.font='700 13px Georgia,serif';ctx.textAlign='center';ctx.fillStyle='rgba(16,12,30,.7)';ctx.beginPath();ctx.roundRect?ctx.roundRect(lum.x-30,y-14,60,20,10):ctx.rect(lum.x-30,y-14,60,20);ctx.fill();ctx.fillStyle='#d9d4ff';ctx.fillText('Hidden',lum.x,y+1);ctx.restore();}]);}
 /* the designer's painting of the dungeon with both cells shut (dun51b): the jailer is drawn inside, then the cell door over him, half see-through, with its bars (dun51b_bars, cut from it) solid on top */
 function drawCellShut(){const im=IMG.dun51b,bars=IMG.dun51b_bars;if(!ready(im))return;ctx.save();ctx.beginPath();ctx.rect(360,262,122,246);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(im,0,0,1375,768);ctx.restore();if(ready(bars))ctx.drawImage(bars,355,200);}
@@ -420,7 +420,7 @@ function drawLadder(){const u=Math.max(GF.lad,0),x0=GF_LADX-16,x1=GF_LADX+16,y0=
    shrunken dragon; beaten, it slowly turns to stone where it fell, and Winkl drops the ladder onto its back so the party can climb up
    and out. A lost fight wakes the party back in the room with the dragon already shrunk, ready to fight again (C3.gf_rd). The stone
    corpse stays for good (C3.gf_rdBeat). Placeholder lines. ---- */
-const GF_SLAIN={x:780,top:313,w:520,base:600,lad:345,climb:[930,630]},GF_WINKL={x:1062,y:136},GF_LADX=1032,GF_LADY=196,GF_LADHANG=330;   /* the dragon falls under Winkl's platform; his ladder hangs from its front edge, out of reach until the stone dragon's back is under it */   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
+const GF_SLAIN={x:780,top:313,w:520,base:600,lad:345,climb:[930,630]},GF_WINKL={x:1062,y:150},GF_LIP=x=>179-.69*(x-997),GF_LADX=1032,GF_LADY=196,GF_LADHANG=330;   /* the dragon falls under Winkl's platform; his ladder hangs from its front edge, out of reach until the stone dragon's back is under it */   /* Winkl on the ledge by the ladder (drawn with the room, from the moment he's freed); the tonic is thrown from here */
 function gfThroneStart(){GF.wk=null;GF.pot=null;GF.spk=[];GF.slain=null;GF.drop=0;
   if(C3.gf_nib&&!C3.gf_wkDrop&&!C3.gf_rdBeat){GF.cut=30;GF.ct=0;WEVENT.on=true;lum.vx=lum.vy=0;return;}   /* the first time in after freeing him: Winkl drops his ladder (it falls short) */
   if(C3.gf_rdBeat){GF.slain={st:1};GF.wk={a:1};if(!C3.gf_ladder){GF.lad=0;GF.cut=14;GF.ct=0;}}   /* left before the ladder came down: Winkl drops it now */
