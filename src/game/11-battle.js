@@ -268,7 +268,7 @@ function renderBattle(){const B=BATTLE,S=bS();ctx.setTransform(DPR,0,0,DPR,0,0);
   drawCommandUI();
   ctx.restore();
   // storybook frame
-  ctx.strokeStyle='rgba(230,200,140,.55)';ctx.lineWidth=2;rr(8,8,W-16,H-16,14);ctx.stroke();ctx.strokeStyle='rgba(230,200,140,.25)';ctx.lineWidth=1;rr(13,13,W-26,H-26,11);ctx.stroke();
+  /* (the gold double border round the battle screen was taken out at the designer's request) */
   for(const p of B.pops)drawPop(p);
   drawBattleSay();drawPartyHUD();drawBattleMenu();drawPowderMenu();drawPowderPuff();drawBattleBanner();
   drawSoundBtn();drawWipe();drawSceneFade();}
