@@ -25,7 +25,8 @@ function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway(
   GOAL.tag='';GOAL.text='';HINT.goalT=99;SAVEC.finished=0;
   c3Ch2Pickups();
   Object.assign(ALMA,{on:1,sit:1,x:ALMASEAT.x,y:ALMASEAT.y,face:-1,dir:'side',moving:0,baby:0});   // Alma sits in her armchair by the fire until she joins the party
-  enterDun(31,688,700,1);lum.dir='up';lum.face=1;WEVENT.on=true;setTimeout(c3LumaOpening,1600);}
+  enterDun(31,800,628,1);lum.dir='side';lum.face=-1;   /* Lum stands to Sage Luma's right, the two facing each other */
+  WEVENT.on=true;setTimeout(c3LumaOpening,1600);}
 /* Chapter 2's one-time pickups in Chapter 3: each can still be found only if Lum didn't bring it from Chapter 2 (what she owns decides).
    The Serpent Charm (Hidden Grove stream), the Serpentskin Pouch (the Wraith Lord wakes again over the skeleton), the Taipan Hat (the Ghost
    Serpent rises again for its Copperhead Key, then the vault chest) and the Serpent Tunic (its chest waits in Worldbind room 10). The Snake
@@ -36,8 +37,7 @@ function c3Ch2Pickups(){const own=id=>BAG.includes(id)||Object.values(PARTY).som
   C2.taipan=C2.gsnakeBeat=own('taipanhat')?1:0;
   if(own('serpentarmor')){WB10.opened=1;WB10.chest=null;}else{WB10.opened=0;WB10.glowOn=1;WB10.glow=1;WB10.chest={x:WB10_CHEST.x,y:WB10_CHEST.y,a:1};}}
 /* Sage Luma at the altar */
-function c3LumaOpening(){if(C3.st!==1)return;const n=BVNPC.find(q=>q.name==='Sage Luma');if(n&&!c3LumaOpening.go){c3LumaOpening.go=1;lumaStep(n,()=>c3LumaOpening());return;}c3LumaOpening.go=0;   /* she steps aside and turns to Lum, and Lum to her, as when spoken to */
-  WEVENT.on=true;
+function c3LumaOpening(){if(C3.st!==1)return;lum.vx=lum.vy=0;lum.state='idle';lum.face=-1;WEVENT.on=true;
   talk([['Sage Luma',"Good morning, Lum. The tide has turned, just as I said it would."],
     ['Sage Luma',"You cannot stay here in Undinia. The answers you need lie across the sea, on the continent of Noma."],
     ['Sage Luma',"Seek out King Bramt. If anyone knows how Fokalur can be stopped, it is him."],
