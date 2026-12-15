@@ -2422,6 +2422,18 @@ const CASES = {
     await at(2990, 1500); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-dock-${vp}.png`) });
     await at(700, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-shop-${vp}.png`) });
   },
+  async 'uh-trades'(p) {
+    // the forest creatures' drops and the Undara Shopkeeper's trades
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
+    const r = await g_(() => { const g = window.__g, F = g.FOE_TYPES; return [F.dryad.drop, F.turtle.drop, F.viper.drop, F.dryad.dropP, g.canWear('alma', 'dryadstaff'), g.canWear('amroth', 'dryadstaff'), g.canWear('spar', 'shellarmor'), g.canWear('alma', 'shellarmor'), g.canWear('spar', 'fangdagger'), g.canWear('amroth', 'fangdagger'), g.canWear('amroth', 'fangsword'), g.canWear('spar', 'fangsword'), g.canWear('amroth', 'shellshield'), g.canWear('spar', 'shellshield')].join(); });
+    check(r === 'oakspirit,tideshell,viperfang,0.33,true,false,true,false,true,false,true,false,true,false', 'drops and who can wear the trade gear: ' + r);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.MATS.oakspirit = 1; g.MATS.tideshell = 3; g.MATS.viperfang = 1; g.BAG.push('oakspirit', 'tideshell', 'viperfang'); g.uhMerchant(false); }); await wait(500);
+    await p.screenshot({ path: path.join(SHOTS, `uh-trades-${vp}.png`) });
+    const t = await g_(() => { const g = window.__g; g.CHOICE.opts[2][1](); return [g.MATS.tideshell, g.BAG.includes('shellarmor')].join(); });
+    check(t === '1,true', 'two Tidegold Shells buy the Shell Armor: ' + t);
+  },
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

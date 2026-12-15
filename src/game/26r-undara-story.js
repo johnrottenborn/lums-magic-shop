@@ -26,7 +26,7 @@ function uhLeave(room){const id=Object.keys(UH_ROOMS).find(k=>UH_ROOMS[k][0]===r
   lum.x=x;lum.y=y;lum.face=1;lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;if(typeof resetAmrFollow==='function')resetAmrFollow();});}
 /* the townsfolk inside (drawn and spoken to like Breezevale's, BVNPC; talk:fn takes over the conversation) */
 BVNPC.push({room:54,atlas:'breeze_girl',x:1015,y:630,name:'Innkeeper',talk:()=>uhInnTalk(),lines:[]},
-  {room:55,atlas:'breeze_boy',x:470,y:548,name:'Shopkeeper',lines:[["Sea charts, rope, spyglasses… everything a sailor needs!"],["Off to Noma? Take something warm. The wind off that coast bites."]]},
+  {room:55,atlas:'breeze_boy',x:470,y:548,name:'Shopkeeper',talk:()=>uhMerchant(true),lines:[["Sea charts, rope, spyglasses… everything a sailor needs!"],["Off to Noma? Take something warm. The wind off that coast bites."]]},
   {room:56,atlas:'breeze_girl',x:700,y:600,name:'Townswoman',lines:[["Oh! Visitors. Come in, come in."],["The captain's ship has been the talk of the town all week."]]},
   {room:59,atlas:'breeze_boy',x:640,y:600,name:'Townsman',lines:[["Welcome to Undara! Have you seen the lighthouse? Best view on the coast."],["My grandfather said the western mountains were the end of the world. Nobody's ever crossed them."]]},
   {room:57,atlas:'breeze_girl',x:735,y:548,name:'Ticket Clerk',talk:()=>uhBoothTalk(),lines:[]},
@@ -171,3 +171,11 @@ function drawUKP(o){if(!ukpOn()||UKP.st===4||UKP.st===6)return;const x=o.x,y=o.y
     c1Frame(ctx,'kappa_green',UKP.st===2?'run':'down',UKP.st===2?3:Math.floor(T*5)%6,x,y+UKP.dy,h,UKP.st===2&&UKP.tx<UKP.sx,1,0);}
   if(UKP.sp>0){const k=1-UKP.sp,sy=UKP.st===1?y-60:y;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${UKP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x,sy,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
     ctx.fillStyle=`rgba(235,245,255,${UKP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(x+Math.cos(a)*d*(n%2?1:-1),sy-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}}   /* the splash */
+
+/* the Undara Shopkeeper trades gear for what the forest creatures leave behind (Oak Spirit, Tidegold Shell, Viper Fang); same list layout as the Breezevale Merchant */
+function uhMerchant(intro){const have=id=>MATS[id]||0,
+  M=[['Oak Spirit','oakspirit',1,'dryadstaff','Dryad Staff','Alma'],['Tidegold Shell','tideshell',1,'shellshield','Shell Shield','Amroth'],['Tidegold Shell','tideshell',2,'shellarmor','Shell Armor','Amroth or Sariel'],['Viper Fang','viperfang',1,'fangdagger','Fang','Sariel'],['Viper Fang','viperfang',2,'fangsword','Fang Sword','Amroth']];
+  const opts=M.map(([nm,id,n,get,gn,who])=>[gn,()=>{if(have(id)<n){talk([['Shopkeeper',n>1?`Bring me ${n} ${nm}s and it's yours.`:`Bring me a ${nm} and it's yours.`]],false,()=>uhMerchant());return;}bvTakeMat(id,n);giveItem(get);setTimeout(()=>uhMerchant(),350);},[id,n,get,`for ${who} \u00b7 you have ${have(id)}`,have(id)<n]]);
+  opts.push(['Leave',()=>{}]);
+  const go=()=>askChoice('Shopkeeper \u00b7 Trades',opts);
+  if(intro)talk([['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you something worth carrying."]],false,go);else go();}

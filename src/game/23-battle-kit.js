@@ -213,7 +213,7 @@ function drawBattleNymph(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
 /* ---- the turtle (the designer's watercolour sheet, kept at full detail: atlas `turtle`, 320x200 cells, facing right so flipped to face left;
    and the large painting `turtle_hd`, which already faces left, for its idle pose). Placeholder name and stats; not placed on a map yet ---- */
 C1ATL.turtle={"cw":320,"ch":200,"rows":{"swim":[0,5],"walk":[1,6],"lunge":[2,5],"shell":[3,5]}};
-FOE_TYPES.turtle={name:'Tidegold Turtle',hp:30,atk:5,def:3,drop:null};
+FOE_TYPES.turtle={name:'Tidegold Turtle',hp:30,atk:5,def:3,drop:'tideshell',dropP:.33};
 function drawBattleTurtle(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(190*S,W*.34)*(f.s||1);let al=1;if(f.dead){al=Math.max(0,1-f.dead/.7);if(al<=0)return;}
   const ph=B.phase,bob=Math.sin(T*1.3+(f.ph||0))*4*S,fl=f.hit>0?Math.min(1,f.hit*3):0;bshadow(x,y,Hb*.55,Hb*.1,.3*al);
   let an=null,fi=0;
@@ -231,7 +231,7 @@ function drawBattleTurtle(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f
    the coiled painting `viper_coil` (faces left) at rest, the slithering painting `viper_slither` (faces left) for later map use, and the sheet `viper`
    (`C1ATL.viper`, 400x190 cells: slide, slide2 face left; slider faces right; coil rears up facing right, frame 3 the open-mouthed strike) ---- */
 C1ATL.viper={"cw":400,"ch":190,"rows":{"slide":[0,4],"slide2":[1,4],"slider":[2,4],"coil":[3,5]}};
-FOE_TYPES.viper={name:'Jade Viper',hp:16,atk:5,def:1,drop:null};
+FOE_TYPES.viper={name:'Jade Viper',hp:16,atk:5,def:1,drop:'viperfang',dropP:.33};
 function drawBattleViper(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(165*S,W*.3)*(f.s||1);let al=1;if(f.dead){al=Math.max(0,1-f.dead/.7);if(al<=0)return;}
   const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;bshadow(x,y,Hb*.6,Hb*.1,.3*al);let an=null,fi=0,flip=false;
   if(me&&ph==='foeWind'){an='coil';fi=Math.floor(T*5)%3;flip=true;}   /* rearing up, ready to strike */
@@ -286,7 +286,7 @@ function drawBattleGoblin(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f
    idle 9 front, walk 9, run 6, jump 4 (the last one kneeling, used as she falls), cast 8 = arms raised, gathering, then a burst of flowers
    from her outstretched hand). She casts from where she stands, like the nymph. Masters `art/hq/dryad_*` ---- */
 C1ATL.dryad={"cw":272,"ch":196,"rows":{"idle":[0,9],"walk":[1,9],"run":[2,6],"jump":[3,4],"cast":[4,8]}};
-FOE_TYPES.dryad={name:'Forest Dryad',hp:20,atk:4,def:1,drop:null};
+FOE_TYPES.dryad={name:'Forest Dryad',hp:20,atk:4,def:1,drop:'oakspirit',dropP:.33,dropOnce:'oakGot'};
 const DRYAD_TALL=2;   /* Forest Dryads are drawn twice as tall but no wider (the designer's call), on the map and in battle */
 function drawBattleDryad(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(150*S,W*.34)*(f.s||1);const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
   let an=null,fi=0,flip=true,al=1;
