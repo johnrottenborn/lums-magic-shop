@@ -248,6 +248,26 @@ function drawBattleViper(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
    walk 4, run 4, act 6 = two dagger slashes, a lunge, a startled flinch, knocked back, sitting dazed) ---- */
 C1ATL.goblin={"cw":260,"ch":250,"rows":{"walk":[0,4],"run":[1,4],"act":[2,6]}};
 FOE_TYPES.goblin={name:'Patchwork Gobo',hp:14,atk:4,def:1,drop:null};
+FOE_TYPES.gwarlord={name:'Gobo Warlord',hp:150,atk:9,def:4,drop:null};   /* the armory's statue come to life (26n): a very hard fight (placeholder numbers) */
+C1ATL.gwarlord={"cw":224,"ch":189,"rows":{"up":[0,6],"side":[1,6],"run":[2,6],"down":[3,6]}};
+C1ATL.gwarlord_atk={"cw":224,"ch":189,"rows":{"back":[0,6],"slash1":[1,6],"slash2":[2,6],"spin":[3,6]}};   /* the designer's sword attacks: two side slashes (facing right, flipped) and a spinning sweep from the front; the back row is saved for later */   /* the designer's sheet: side and run face right, so flipped to face the party */
+/* The Gobo Warlord in battle: the painting (gwarlord_hd) at rest, flipped so he faces the party, breathing; the sheet's side frame
+   as he winds up, its run row as he charges in, then the attack sheet's swings (gwarlord_atk), its side walk (unflipped, walking away) as he goes back. Each turn a Double Slash on
+   one hero or a Cleaving Sweep across the whole party; below half his HP he is Enraged (+3 ATK) for the rest of the fight. */
+function drawBattleWarlord(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*1.8;const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
+  let an=null,fi=0,flip=true,al=1;
+  if(f.dead){al=Math.max(0,1-f.dead/1.1);if(al<=0)return;}
+  else if(me&&ph==='foeWind'){an='side';fi=0;}
+  else if(me&&ph==='foeLeap'){const u=Math.max(0,Math.min(1,B.t/(B.leapD||.4)));const row=f.mode==='sweep'?'spin':f.second?'slash2':'slash1';f.lastRow=row;
+    if(u<.55&&!f.second){an='run';fi=Math.floor(B.t*14)%6;}else{an=row;fi=1+Math.min(2,Math.floor((f.second?u:(u-.55)/.45)*3));}}   /* charges in, then winds up and swings: the blade's arc lands as the blow does */
+  else if(me&&ph==='foeBack'&&B.t<.3&&f.lastRow){an=f.lastRow;fi=B.t<.15?4:5;}   /* the follow-through */
+  else if(me&&ph==='foeBack'){an='side';fi=Math.floor(T*10)%6;flip=false;}
+  bshadow(x,y,Hb*.3,Hb*.06,.35*al);ctx.save();ctx.globalAlpha=al;
+  if(f.enraged){ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,x,y-Hb*.5,Hb*.6,'255,70,40',.18+.06*Math.sin(T*6));ctx.restore();}   /* a red glow once he is enraged */
+  if(an)c1Frame(ctx,['slash1','slash2','spin','back'].includes(an)?'gwarlord_atk':'gwarlord',an,fi,x,y,Hb*1.05,an==='spin'?false:flip,al,fl);
+  else{const im=IMG.gwarlord_hd;if(ready(im)){const w=Hb*im.naturalWidth/im.naturalHeight,br=Math.sin(T*1.8+(f.ph||0))*.012;ctx.translate(x,y);ctx.scale(-1,1+br);if(fl)ctx.filter='brightness(1.8)';ctx.drawImage(im,-w/2,-Hb,w,Hb);ctx.filter='none';}}
+  ctx.restore();
+  if(f.showHp>0&&!f.dead){const bw=80*S,bx=x-bw/2,by=y+14*S;ctx.save();ctx.globalAlpha=Math.min(1,f.showHp*3);ctx.fillStyle='rgba(20,20,30,.55)';rr(bx-2,by-2,bw+4,10,5);ctx.fill();ctx.fillStyle='#7ee08a';rr(bx,by,bw*f.hp/f.max,6,3);ctx.fill();ctx.restore();}}
 function drawBattleGoblin(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,Hb=Math.min(112*S,W*.27)*(f.s||1);const ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
   let an=null,fi=0,flip=true,al=1;
   if(f.dead){an='act';fi=f.dead<.25?4:5;al=Math.max(0,1-Math.max(0,f.dead-.35)/.6);if(al<=0)return;}   /* knocked back, then sits down dazed and fades */

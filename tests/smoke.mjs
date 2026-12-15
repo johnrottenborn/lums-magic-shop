@@ -2235,6 +2235,21 @@ const CASES = {
     await use(1032, 566); await wait(400); check(await g_(() => window.__g.BAG.includes('gfdagger') && window.__g.dunVarB()), 'the jeweled dagger should be taken from the shelf');
     await p.screenshot({ path: path.join(SHOTS, `gf-vault-dagger-${vp}.png`) });
     await p.evaluate(() => { const g = window.__g; g.lum.x = 470; g.lum.y = 600; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `gf-vault-torch-${vp}.png`) });   // the wall torch by the left bookshelf is lit
+    // armory: set the Jeweled Dagger in the warlord statue's hand; the room shakes, dust swirls, the Gobo Warlord fights
+    await go(49); await use(842, 524); await end(); await wait(300);
+    check(await g_(() => window.__g.CHOICE.on), 'with the dagger, the statue should ask to place it');
+    await g_(() => window.__g.pickChoice(0)); await wait(1600);
+    check(await g_(() => !!window.__g.GF.wl && !window.__g.BAG.includes('gfdagger')), 'placing the dagger should wake the statue');
+    await p.screenshot({ path: path.join(SHOTS, `gf-warlord-dust-${vp}.png`) });
+    for (let i = 0; i < 30; i++) { if (await g_(() => window.__g.BATTLE.on)) break; await end(); await wait(250); }
+    check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.foes[0].type === 'gwarlord'), 'the Gobo Warlord should fight the party');
+    await wait(1500); await p.screenshot({ path: path.join(SHOTS, `gf-warlord-battle-${vp}.png`) });
+    for (const [m, nm] of [['double', 'slash'], ['sweep', 'spin']]) {   // freeze a swing mid-air to look at the attack frames
+      await p.evaluate(m => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.foeI = 0; f.tgt = B.heroes[1]; f.mode = m; f.second = 0; B.cmd = { guard: false, lock: 0, tried: false }; B.leapD = 60; B.t = 47; B.phase = 'foeLeap'; }, m);
+      await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-warlord-${nm}-${vp}.png`) }); }
+    await p.evaluate(() => { const B = window.__g.BATTLE; B.leapD = .4; });
+    await g_(() => window.__g.endBattle('win')); await wait(1200);
+    check(await g_(() => window.__g.C3.gf_warlord && !window.__g.WEVENT.on), 'beating the warlord should be remembered');
     // throne room: the horn; the Rock Dragon eats both guards; Winkl's shrinking tonic; the fight; the stone corpse and the ladder
     await go(52); await use(700, 500);
     let shotEat = 0, shotShrink = 0;

@@ -148,6 +148,29 @@ function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AM
   gfQuake(dt);gfDragon(dt);if(GF.swat)return;
   GF.stun=Math.max(0,GF.stun-dt);GF.hurtT=Math.max(0,GF.hurtT-dt);if(GF.stun>0){lum.vx*=.5;lum.vy*=.5;}
   for(const g of GF.gobos){gfGoboStep(g,dt);if(!GF.cut&&!g.fought&&lum.bumpT<=0&&gfSees(g)){gfFight(g);break;}}}
+/* The armory's statue: a gobo warlord on his throne. With the Jeweled Dagger, Lum may set it in his stone hand; the room shakes,
+   dust swirls round the statue and the Gobo Warlord wakes and fights (placeholder lines and stats). A lost fight leaves him awake,
+   so the statue starts the fight again without the dagger. */
+const GF_WL={x:842,y:470};
+function gfHasDagger(){if(BAG.includes('gfdagger'))return true;for(const w in PARTY)for(const s in PARTY[w])if(PARTY[w][s]==='gfdagger')return true;return false;}
+function gfTakeDagger(){gfUseUp('gfdagger');for(const w in PARTY)for(const s in PARTY[w])if(PARTY[w][s]==='gfdagger'){PARTY[w][s]=null;syncMaxHp(w);}}
+function gfWarlordInspect(){if(C3.gf_wlAwake){talk([['Lum',"He's still awake… here we go again!"]],false,gfWarlordFight);return;}
+  const L=[['Lum',"(A stone gobo warlord on his throne… his hand is curled round nothing, as if something should rest there.)"]];
+  if(!gfHasDagger()){talk(L);return;}
+  talk(L,false,()=>askChoice('Place the Jeweled Dagger?',[['Yes',gfWarlordStart],['No',()=>{}]]));}
+function gfWarlordStart(){gfTakeDagger();GF.wl={t:0,dust:[],talked:0};WEVENT.on=true;lum.vx=lum.vy=0;try{sfxCrumble(.7);}catch(e){}}
+function gfWarlordStep(dt){const w=GF.wl;if(!w)return;w.t+=dt;
+  if(w.t<3)shake=Math.max(shake,3+3*Math.min(1,w.t/1.5));
+  if(w.t<3.2&&Math.random()<dt*45){const a=rnd(0,TAU),r=rnd(60,150);w.dust.push({a,r,y0:GF_WL.y+rnd(-170,50),t:0,max:rnd(1.4,2.4),s:rnd(30,64),sp:rnd(1.4,2.6)*(Math.random()<.5?-1:1)});}   /* dust swirling round the statue */
+  for(const d of w.dust){d.t+=dt;d.a+=d.sp*dt;d.r+=dt*12;d.y0-=dt*14;}w.dust=w.dust.filter(d=>d.t<d.max);
+  if(w.t>1.2&&w.t<1.3+dt)try{sfxCrumble(.9);}catch(e){}
+  if(w.t>3.4&&!w.talked){w.talked=1;talk([['Lum',"The statue… it's moving!"],['Gobo Warlord',"WHO DARES DISTURB THE WARLORD'S REST?!"]],false,gfWarlordFight);}}
+function gfWarlordFight(){if(GF.wl)GF.wl.fight=1;WEVENT.on=false;C3.gf_wlAwake=1;
+  startEncounter({kind:'gwarlord',scene:'dun',x:GF_WL.x,y:GF_WL.y+60,face:-1,s:1.6,pack:1,calm:0,boss:1,noFlee:1,
+    onWin:()=>{C3.gf_warlord=1;C3.gf_wlAwake=0;GF.wl=null;WEVENT.on=false;},
+    onLose:()=>{GF.wl=null;ch2Respawn();}},'normal');}
+function drawWarlordDust(){const w=GF.wl;if(!w)return;ctx.save();for(const d of w.dust){const u=d.t/d.max,x=GF_WL.x+Math.cos(d.a)*d.r,y=d.y0+Math.sin(d.a)*d.r*.3,r=d.s*(.6+u*.8);
+    ctx.globalAlpha=Math.sin(u*Math.PI)*.8;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,148,112,.9)');g.addColorStop(1,'rgba(150,128,96,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
 const GF_MESS_STAIR=[[742,352,736,452],[760,372,764,452]];   /* the mess hall guards' way down the back steps: where they start up the stairs, then the foot of the steps, then their posts */
 const GF_UPD={
   44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.wp=n.wp||0;const P=GF_NIB_RUN[Math.min(n.wp,GF_NIB_RUN.length-1)];if(gfWalkTo(n,P[0],P[1],150,dt)&&n.wp<GF_NIB_RUN.length-1)n.wp++;   /* out of his cell, across and up the back steps to the bridges hall */
@@ -163,7 +186,7 @@ const GF_UPD={
   47:(dt)=>{if(GF.cut===1)gfSmashStep(dt);},
   48:(dt)=>{if(GF.cut===1){GF.ct+=dt;const g=GF.gobos.find(g=>g.id===480);if(g){g.posts=null;g.post=0;g.beat=null;gfWalkTo(g,520,600,70,dt);}
       if(GF.ct>2&&!GF.c1){GF.c1=1;talk([['Gobo',"…Me hammer? Where's me hammer?!"],['Gobo',"Somebody's nicked me hammer! When I find 'em…!"]],false,()=>{gfLeave(GF.gobos,950,440);GF.cut=0;C3.gf_forge=1;});}}},
-  49:(dt)=>{if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<575){g.st='trapped';g.mv=0;}
+  49:(dt)=>{gfWarlordStep(dt);if(GF.net>0&&GF.net<1)GF.net=Math.min(1,GF.net+dt*1.6);if(GF.cut===1){GF.ct+=dt;if(GF.ct>.7&&!GF.c1){GF.c1=1;shake=6;try{sfxCrumble(.6);}catch(e){}for(const g of GF.gobos)if(g.x>540&&g.x<820&&g.y<575){g.st='trapped';g.mv=0;}
         talk([['Gobo',"Mmmph! Get it off!"],['Gobo',"I'm all tangled!"]],false,()=>{GF.cut=0;if(!GF.gobos.some(g=>g.st!=='trapped'))C3.gf_armory=1;});}}},
   50:(dt)=>{if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Gold! The gold's rolling away!"],['Gobo',"Mine! It's MINE!"]],false,()=>{gfLeave(GF.gobos,660,420);GF.cut=0;C3.gf_treasure=1;});}}},
   51:()=>{},
@@ -226,6 +249,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
       if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfmap');setTimeout(()=>giveItem('gfkeys'),1600);}else say("The smith's map table, scratched and charcoal-stained.");});}
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
     P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
+    P(842,524,()=>C3.gf_warlord||GF.wl?-1:75,gfWarlordInspect);   /* the gobo warlord's statue on its throne */
     P(1085,578,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfkeys')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure?-1:60,()=>{talk([['Lum',"(A fat sack of gold coins, propped against the pile… one push…)"]],false,()=>{C3.gf_treasure=1;try{sfxPebble();}catch(e){}for(let i=0;i<26;i++)GF.coins.push({t:-i*.05,max:1.6,x0:930+rnd(-14,14),y0:545,x1:660+rnd(-30,30),y1:430+rnd(-8,8),j:rnd(0,9)});
@@ -378,6 +402,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
       else L.push([9e3+1,()=>{ctx.save();for(let k=0;k<3;k++){const q=(T*.35+k/3+i*.17)%1;ctx.globalAlpha=(1-q)*.25;ctx.fillStyle='rgb(150,150,150)';ctx.beginPath();ctx.arc(tx+Math.sin(q*6+i)*5,ty-q*46,4+q*9,0,TAU);ctx.fill();}ctx.restore();}]);}   /* a thin curl of smoke from a doused torch */
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.1})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===45)L.push([9e3+1,drawStewAroma]);
+  if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
   if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&GF.lad>0)L.push([C3.gf_rdBeat?GF_SLAIN.base+2:470,drawLadder]);
