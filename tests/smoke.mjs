@@ -2425,7 +2425,9 @@ const CASES = {
       await wait(600); await p.screenshot({ path: path.join(SHOTS, `misty-kappa-battle-${vp}.png`) });
       await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
       for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) g.BATTLE.t = 99; }); await p.mouse.click(200, 400); await wait(800); }
-      check(await g_(() => window.__g.C3.kappa4Beat === 1 && !window.__g.BATTLE.kappaRed), 'beaten, the red Kappa is gone for good'); }
+      check(await g_(() => window.__g.C3.kappa4Beat === 1 && !window.__g.BATTLE.kappaRed), 'beaten, the red Kappa is gone for good');
+      await wait(1200); await end(); await wait(600);
+      check(await g_(() => { const g = window.__g; return g.BAG.includes('kappastick') && g.canWear('alma', 'kappastick') && !g.canWear('amroth', 'kappastick') && !g.canWear('lum', 'kappastick'); }), 'the red Kappa drops the Kappa Stick, for Alma only'); }
     await at(700, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-grass-${vp}.png`) });
     await at(200, 960); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-west-${vp}.png`) });
     await at(1826, 160); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-top-${vp}.png`) });

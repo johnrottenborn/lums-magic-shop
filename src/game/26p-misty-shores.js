@@ -214,7 +214,7 @@ function msKappaUpdate(dt){if(!inMS()||SCENE!=='thorn')return;if(!mkpOn()){MKP.s
   Object.assign(MKP,{st:1,t:0,sp:1,x:x0,y:msRivY(x0),dy:0,wx,tx:lx+(wx>lx?110:-110),ty:ly});WEVENT.on=true;lum.face=wx>lx?1:-1;lum.dir='side';try{sfxSplash();}catch(e){}}
 function mkpLand(){talk([['Lum',"Look out!"],['Alma',"Another Kappa! And this one's red!"],['Sariel',"It came out from under the bridge!"],['Amroth',"Steady now. Remember the dish on its head!"]],false,()=>{WEVENT.on=false;MKP.st=4;
   BATTLE.kappaBlue=0;BATTLE.kappaGreen=0;BATTLE.kappaRed=1;startEncounter({kind:'kappa',scene:'thorn',x:MSX+MKP.x,y:MSY+MKP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
-    onWin:()=>{C3.kappa4Beat=1;MKP.st=6;BATTLE.kappaRed=0;},
+    onWin:()=>{C3.kappa4Beat=1;MKP.st=6;BATTLE.kappaRed=0;setTimeout(()=>talk([['Lum',"It's gone… it dropped something on the bank."],['Alma',"A stick from the river… it hums in my hand."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappastick');}),700);},
     onLose:()=>{Object.assign(MKP,{st:0,t:0,x:MS_BR.x,dy:0});BATTLE.kappaRed=0;ch2Respawn();}},'normal');});}
 function drawMKP(o){if(!mkpOn()||MKP.st===0||MKP.st===4||MKP.st===6)return;const x=o.x,y=o.y,h=KAPPA_MAPH;
   if(MKP.st===1||MKP.st===2){   /* only its head above the water, rising out of the dark under the bridge; a wake behind it as it swims */
