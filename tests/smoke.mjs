@@ -2193,7 +2193,9 @@ const CASES = {
     check(await until(() => { const j = window.__g.GF.gobos[0]; return j && j.x < 520 && j.y < 500; }, 80), 'the jailer should go into the cell to look: ' + await g_(() => JSON.stringify(window.__g.GF.gobos.map(g => [Math.round(g.x), Math.round(g.y), g.st, g.tx, g.ty]).concat([window.__g.GF.rings.length, window.__g.lum.x, window.__g.lum.y]))));
     await g_(() => { const g = window.__g; g.lum.x = 525; g.lum.y = 560; }); await use(520, 524); await end();
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-dungeon-shut-${vp}.png`) });
-    check(await g_(() => window.__g.C3.gf_dungeon && window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in and drop the cell key');
+    check(await g_(() => window.__g.C3.gf_dungeon && !window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in, still holding his key');
+    await use(520, 524); await end(); await wait(300);
+    check(await g_(() => window.__g.C3.gf_jkey && window.__g.BAG.includes('gfcellkey') && window.__g.GF.gobos[0].st === 'caged'), 'talking to the caged jailer gives Lum the cell key, and he stays locked in');
     await use(272, 640); check(await g_(() => window.__g.BAG.includes('gfboots')), 'the Patchwork Boots should be in the empty cell');
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
     // free Nib
