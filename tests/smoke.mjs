@@ -2798,6 +2798,10 @@ const CASES = {
     check(await p.evaluate(() => { const g = window.__g; g.chselPick(1); return g.CHSEL.confirm === 1; }), 'Chapter 1 stayed locked after finishing the Prologue');
     check(await p.evaluate(() => { const g = window.__g; g.CHSEL.confirm = null; g.chselPick(2); return g.CHSEL.confirm === 2; }), 'Chapter 2 stayed locked after finishing Chapter 1');
     check(await p.evaluate(() => { const g = window.__g; g.CHSEL.confirm = null; g.chselPick(3); return g.CHSEL.confirm === null && /Chapter 2/.test(g.CHSEL.note); }), 'Chapter 3 should stay locked until Chapter 2 is finished');
+    // Chapter 2 finished: Chapter 3's card shows its art (the Gobo Fortress yard) with five empty stars until Chapter 3 is finished
+    await p.evaluate(() => { localStorage.setItem('lums-magic-shop-progress', JSON.stringify({ prologue: { done: 1, best: 5 }, ch1: { done: 1, best: 5 }, ch2: { done: 1, best: 5 } })); const g = window.__g; g.CHSEL.noteT = 0; g.CHSEL.confirm = null; g.CHSEL.t = 1; }); await wait(700);
+    await p.screenshot({ path: path.join(SHOTS, `chapter-select-ch3-${vp}.png`) });
+    check(await p.evaluate(() => { const g = window.__g; g.chselPick(3); return g.CHSEL.confirm === 3; }), 'Chapter 3 unlocks once Chapter 2 is finished');
   },
   async 'ch2-lose-respawn'(p) {
     // losing a battle in Chapter 2 wakes Lum at the way into the area she was in, never back in Chapter 1's Stranglethorn
