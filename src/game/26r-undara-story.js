@@ -98,7 +98,7 @@ function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
   ['Historian',"The room… yes, yes, we'll come to that. But first, look at him!"],
   ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
   ['Historian',"I was to set out for Noma myself, to study its past. But I would gladly put off my excursion if you could show me proof of the Kappa."],
-  ['Historian',"Little is known about them. People claim to have seen them near water."],
+  ['Historian',"Little is known about them. The most recent sighting was on Evermist Ridge, but the Kappa are always near water."],
   ['Historian',"A fisherman told me just recently he was half asleep when a Kappa came right up to him."],
   ['Historian',"No one knows if that fisherman was telling the truth. But I predict that if you want to find the Kappa, you need to stand still."]],false,()=>hsGoal('Find proof of the Kappa'));return;}   /* the morning after: the grown Sariel amazes him; he will give up his room on the ship for proof of the Kappa (placeholder lines) */
   const kp=uhKappaProof();
