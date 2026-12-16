@@ -2442,6 +2442,18 @@ const CASES = {
     check(r === '2,1,false,false', 'the archway is blocked in Chapter 3: ' + r);
     await p.screenshot({ path: path.join(SHOTS, `wb10-ch3-${vp}.png`) });
   },
+  async 'gobo-noise'(p) {
+    // a pebble thrown in the mess hall: its guards (posts, with no walking speed of their own) go to look and come back, never vanishing
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(()=>{const g=window.__g;g.startChapter3();});await wait(2600);
+    await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;Object.assign(g.C3,{party:1,gfYard:1,gfHallCut:1,gfDone:1,gf_messIn:1});g.enterDun(44,500,700,1);});await wait(1500);
+    for(let i=0;i<4;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;const c=g.DLG.onEnd;g.DLG.onEnd=null;c&&c();g.WEVENT.on=false;});await wait(300);}
+    await g_(()=>{const g=window.__g;g.lum.x=200;g.lum.y=720;g.GF.peb.push({x0:200,y0:700,x1:620,y1:620,t:0});});
+    let went=false;for(let i=0;i<14;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;});await wait(500);if(await g_(()=>window.__g.GF.gobos.some(o=>o.st==='inv'&&o.y>560)))went=true;}
+    const r=await g_(()=>window.__g.GF.gobos.every(o=>isFinite(o.x)&&isFinite(o.y)));
+    check(went&&r,'the mess hall guards should walk to the pebble and stay on screen: '+went+' '+r);
+    await p.screenshot({ path: path.join(SHOTS, `gobo-noise-${vp}.png`) });
+  },
   async 'uh-trades'(p) {
     // the forest creatures' drops and the Undara Shopkeeper's trades
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

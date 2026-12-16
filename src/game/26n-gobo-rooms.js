@@ -71,7 +71,7 @@ const GF_FIRST=()=>({
   52:[['Lum',"(The chief's hall. There's a platform way up on the right… and daylight above it!)"]]});
 
 /* ---- the gobos: patrols, posts, looking at noises, leaving, sleeping ---- */
-function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,sp*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}
+function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,(sp>0?sp:70)*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}   /* a gobo with no walking speed of its own (posts) walks at 70 */
 function gfSees(g){if(g.calm>0)return false;const k=goboK(g.x,g.y),hid=gfHidden(),d=Math.hypot(lum.x-g.x,lum.y-g.y);
   if(g.st==='sleep')return !hid&&!g.deep&&d<(g.wake||90)*k;
   if(g.st!=='patrol'&&g.st!=='inv'&&g.st!=='back')return false;
