@@ -1,5 +1,5 @@
 /* Slime Parts and Bone Parts were removed from the game: strip them from old saves */
-function dropRetiredMats(){for(const id of ['slimeparts','boneparts']){delete MATS[id];for(let i=BAG.indexOf(id);i>=0;i=BAG.indexOf(id))BAG.splice(i,1);}}
+function dropRetiredMats(){for(const id of ['slimeparts','boneparts','gfmap']){delete MATS[id];for(let i=BAG.indexOf(id);i>=0;i=BAG.indexOf(id))BAG.splice(i,1);}}
 /* ---------- save & continue (kept in this browser) ---------- */
 const SAVE_KEY='lums-magic-shop-save-v1';const TITLE={hits:[],confirm:-1e9};const SAVEC={t:0};const LOADTRIM={};
 function readSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}

@@ -2217,10 +2217,10 @@ const CASES = {
     check(await g_(() => (window.__g.C3.gfBodies47 || []).length >= 3), 'the dragon should kill the barracks gobos');
     await use(1100, 560); check(await g_(() => window.__g.BAG.includes('gfhood')), 'the Patchwork Hood should be in a bunk');
     // forge: steal the hammer, take the key ring
-    await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); await end();
+    await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); check(await g_(() => window.__g.CHOICE.on && /hammer/.test(window.__g.CHOICE.q)), 'the anvil should ask "Take blacksmith\'s hammer?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
     await wait(1500); await use(1000, 714); await end(); await wait(1900);
-    check(await g_(() => ['gfkeys', 'gfmap', 'gfhammer'].every(id => window.__g.BAG.includes(id))), "the chief's key and the map should be on the map table");
+    check(await g_(() => ['gfkeys', 'gfhammer'].every(id => window.__g.BAG.includes(id)) && !window.__g.BAG.includes('gfmap')), "the chief's key (and no map) should be on the map table");
     // armory: the net, then the cage
     await go(49);
     // a gobo beaten in battle sits dazed where it fell, stars circling its head, for 5 seconds, then walks back to its post
