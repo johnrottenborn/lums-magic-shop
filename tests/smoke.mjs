@@ -2510,7 +2510,7 @@ const CASES = {
     check(await g_(() => window.__g.C3.sarielGrown === 1), 'Sariel has grown in the morning');
     await p.screenshot({ path: path.join(SHOTS, `undara-morning-${vp}.png`) });
     for (let i = 0; i < 20; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
-    check(await g_(() => window.__g.GOAL.text === 'Ask the historian for help'), 'after the morning the party go to the historian');
+    check(await g_(() => window.__g.GOAL.text === 'Ask the historian about the room on the ship'), 'after the morning the party go to the historian');
     await g_(() => window.__g.uhHistTalk()); await wait(400);
     check(await g_(() => (window.__g.DLG.lines || []).some(l => /Kappa/.test(l[1]))), 'the historian tells of the Kappa');
   },

@@ -94,6 +94,8 @@ function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
   ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
   ['Lum',"This is Sariel. He grew again overnight."],
   ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
+  ['Amroth',"He no longer looks like a child. We were hoping you might let us use that room on the ship."],
+  ['Historian',"The room… yes, yes, we'll come to that. But first, look at him!"],
   ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
   ['Historian',"There have been sightings on Evermist Ridge, of late. The fishermen there swear by them."]],false,()=>hsGoal('Find a way aboard the ship to Noma'));return;}   /* the morning after: the grown Sariel amazes him (placeholder lines; what comes of the room on the ship is still to come) */
   if(C3.uhHist2&&(BAG.includes('kappasaucer')||Object.values(PARTY).some(p=>p&&Object.values(p).includes('kappasaucer')))&&!C3.uhSaucer){C3.uhSaucer=1;talk([['Lum',"We met a Kappa on Evermist Ridge. It left this behind."],
@@ -138,8 +140,10 @@ function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;
   ['Amroth',"Ha! Those sleeves barely reach your elbows, lad."],
   ['Lum',"Hee hee… they really don't fit at all."],
   ['Alma',"But you don't look like a child anymore. Maybe now you can board the ship!"],
+  ['Lum',"Maybe it's a sign. Like we're meant to cross the sea together."],
+  ['Amroth',"A good omen, if ever I saw one."],
   ['Sariel',"I'm ready for anything! I want to fight!"],
-  ['Amroth',"Easy now. Let's see if the historian will help us, now that Sariel no longer looks like a child."]],false,()=>hsGoal("Ask the historian for help")),700);}
+  ['Amroth',"Easy now. Our best chance is the historian's room on the ship. Let's see if he'll let us use it."]],false,()=>hsGoal("Ask the historian about the room on the ship")),700);}
 
 /* ---- the green Kappa in the harbor (Chapter 3, once the party has formed): very faint, barely visible in the water just above the top of the
    boat dock (UKP_HOME). Standing still on the dock or the landing near it for 4 seconds (UKP_WAIT), it rises out of the water with a splash,
