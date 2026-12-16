@@ -14,7 +14,7 @@ const UH_PLAT=[[-400,-400],[2760,-400],[2760,420],[2620,660],[2420,940],[2330,10
 /* the streets: a neat grid of cobbles [x0,y0,x1,y1] */
 const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[220,1220,1500,1380],[220,450,400,1380]];
 /* the buildings: the designer's harbor watercolours (tinted where two would otherwise match); door = where its door is across the art */
-const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.175,name:'the inn'},
+const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.175,flip:1,name:'the inn'},
   {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1900,by:432,w:560,door:.175,name:"the historian's hall"},
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
   {id:'home1',img:'harbor_cottage_teal',cx:1500,by:882,w:590,door:.52,name:'the cottage'},

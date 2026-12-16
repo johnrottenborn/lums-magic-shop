@@ -2398,6 +2398,8 @@ const CASES = {
     const at = (lx, ly) => p.evaluate(([lx, ly]) => { const g = window.__g; g.lum.x = g.UHX + lx; g.lum.y = g.UHY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y; g.DLG.active = false; }, [lx, ly]);
     check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, f = (x, y) => g.uhFree(X + x, Y + y), [bx, by] = g.uhBoat(.4, .48); return f(1400, 1300) && f(900, 540) && !f(880, 300) && f(2360, 1130) && f(bx, by) && !f(g.UH_STONE.x, g.UH_STONE.y) && f(2930, 1400) && f(g.UH_DOCK.x, 1500) && !f(2700, 900) && !f(3370, 1300); }), 'streets, steps, the rock, the dirt landing and the dock walkable (the rock in the water not); buildings and the sea not');
     await at(1400, 540); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-top-${vp}.png`) });
+    await at(1080, 470); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-inn-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, b = g.UH_B.find(b => b.id === 'inn'); return b.flip && g.uhDoorX(b) > b.cx; }), 'the inn should be flipped with its door on the right');
     await at(1720, 470); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-hall-${vp}.png`) });   // the historian's hall: its door is the painting's left-hand door
     await at(1980, 960); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-homes-${vp}.png`) });
     await at(2450, 700); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-cliffnorth-${vp}.png`) });
