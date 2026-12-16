@@ -1610,13 +1610,19 @@ const CASES = {
     check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.uhKappaProof() === 'kappasaucer' && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
     await g_(() => { const g = window.__g; g.DLG.active = false; g.uhRoomTrade('kappasaucer'); }); await end(); await wait(600);
-    check(await g_(() => { const g = window.__g; return g.C3.uhRoom === 1 && g.BAG.includes('kappasaucer') && g.GOAL.text === 'Board the ship to Noma'; }), 'he keeps the saucer with the party and gives up his room on the ship');
+    check(await g_(() => { const g = window.__g; return g.C3.uhRoom === 1 && g.BAG.includes('kappasaucer') && g.GOAL.text === 'Check in at the ticket office'; }), 'he keeps the saucer with the party and gives up his room on the ship');
     await p.screenshot({ path: path.join(SHOTS, `kappa-room-${vp}.png`) });
-    // with the room, talking to the captain ends Chapter 3 and shows its results card
-    await g_(() => { const g = window.__g; g.DLG.active = false; g.CHOICE && (g.CHOICE.on = false); g.uhCapTalk(); });
-    for (let i = 0; i < 14; i++) { await end(); await wait(250); }
+    // with the room, the captain sends them to check in; the ticket clerk checks them in and asks if they're ready to board; yes: they walk from the ticket office to the ship, talking, and Chapter 3 ends
+    check(await g_(() => { const g = window.__g; g.DLG.active = false; g.CHOICE && (g.CHOICE.on = false); g.uhCapTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return /check in/.test(t) && !g.C3.done; }), 'with the room, the captain sends them to check in at the ticket office');
+    await g_(() => { const g = window.__g; g.uhBoothTalk(); }); for (let i = 0; i < 4; i++) { await end(); await wait(300); }
+    check(await g_(() => window.__g.CHOICE.on && /prepared to board/.test(window.__g.CHOICE.q)), 'the ticket clerk asks "Are you prepared to board the ship?"');
+    await g_(() => { const g = window.__g; g.CHOICE.on = false; g.uhBoardStart(); }); await wait(2500);
+    const p0 = await g_(() => [window.__g.lum.x, window.__g.lum.y]); await wait(1500);
+    check(await g_(p0 => { const g = window.__g; return g.UHBOARD.on && g.DLG.active && Math.hypot(g.lum.x - p0[0], g.lum.y - p0[1]) > 20; }, p0), 'the party walk toward the ship while they talk');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-board-walk-${vp}.png`) });
+    for (let i = 0; i < 60 && !await g_(() => window.__g.C3.done === 1); i++) { await end(); await wait(400); }
     await wait(1500);
-    check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'with the room, the captain ends Chapter 3 and its results card shows');
+    check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'at the ship Chapter 3 ends and its results card shows');
     await wait(6000); await p.screenshot({ path: path.join(SHOTS, `ch3-results-${vp}.png`) });
     check(await g_(() => { const K = window.__g.RESCH.ch3.keep; return K(3).id === 'shroomsprout' && K(4).id === 'shroompendant' && K(5).id === 'shroomgold' && !K(2); }), 'Chapter 3 gives a Lucky Shroom keepsake for 3, 4 and 5 stars');
   },

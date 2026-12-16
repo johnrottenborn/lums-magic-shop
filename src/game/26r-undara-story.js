@@ -95,23 +95,31 @@ function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeou
   ['Amroth',"We've learned all we can for one day. Let's find rest at the inn."],
   ['Alma',"A warm bed sounds wonderful. Things will look clearer in the morning."]],false,()=>hsGoal('Rest at the inn')),500);}
 /* the end of Chapter 3: with the historian's room on the ship, the captain takes them aboard (placeholder lines) */
-function uhShipEnding(){C3.uhBoard=1;talk([
-  ['Lum',"Captain! The historian has given us his room on your ship."],
-  ['Captain',"So he has, I had word of it this morning. Then welcome aboard, all four of you. We sail with the tide."],
+/* the end of Chapter 3: checked in at the ticket office, the party walk from its door across the landing to the dock and the ship, talking on the way (placeholder lines) */
+const UH_BOARD_PATH=()=>{const [ex,ey]=uhBoat(.56,.5);return [[ex,ey],...UH_LAND_LINK,[UH_DOCK.x-20,1460],[UH_DOCK.x+10,1400]].map(([x,y])=>[UHX+x,UHY+y]);};
+const UHBOARD={on:0,i:0,pts:null,talked:0,done:0};
+function uhBoardStart(){goScene(()=>{SCENE='thorn';const P=UH_BOARD_PATH();lum.x=P[0][0];lum.y=P[0][1];lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;
+  if(typeof resetAmrFollow==='function')resetAmrFollow();C3.uhBoard=1;Object.assign(UHBOARD,{on:1,i:1,pts:P,talked:0,done:0});WEVENT.on=true;
+  setTimeout(()=>talk([
   ['Amroth',"So this is it. We're really leaving."],
   ['Amroth',"Alma… I built that cottage with my own two hands so I could grow old beside you, by the pond, under the firs."],
   ['Amroth',"I never thought I'd leave it. But home was never the walls. Home is wherever you are."],
   ['Alma',"Oh, Amroth… The pond will still be there when we come back. And we will come back."],
   ['Sariel',"Before we go anywhere, I need to find new clothes. These sleeves barely reach my elbows!"],
   ['Lum',"Noma at last. I hope King Bramt will see us."],
-  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],
-  false,()=>{C3.done=1;setTimeout(()=>{finishChapter('ch3');startCh1Results('ch3');},400);});}
-function uhCapTalk(){if(C3.uhRoom&&!C3.done){uhShipEnding();return;}if(C3.uhCap){talk([['Captain',"You'll need a ticket to secure passage. The ticket office is down by the water."]]);return;}C3.uhCap=1;talk([
-  ['Captain',"Ahoy there! Mind the ropes, we're loading."],
-  ['Captain',"I'm preparing her to cross the sea to Noma. We sail as soon as she's stocked."],
-  ['Lum',"To Noma? We need to get there too!"],
-  ['Captain',"Then you'll need a ticket to secure passage. The ticket office is down by the water, at the foot of the steps."]],false,uhStep);}
-function uhBoothTalk(){if(C3.uhBooth||C3.uhRoom){const st=uhStage();talk(st===3?[['Ticket Clerk',"The historian's own room on the ship! Well, that settles it. Enjoy the crossing, dears."]]
+  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],false,()=>{UHBOARD.talked=1;}),900);});}
+function uhBoardStep(dt){const B=UHBOARD;if(!B.on||SCENE!=='thorn'||!inUH())return;WEVENT.on=true;lum.vx=lum.vy=0;
+  const P=B.pts[B.i];if(P){const dx=P[0]-lum.x,dy=P[1]-lum.y,L=Math.hypot(dx,dy);if(L>3){const m=Math.min(L,62*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else B.i++;return;}
+  lum.state='idle';lum.dir='side';lum.face=1;   /* at the ship's side, looking at her */
+  if(B.talked&&!B.done){B.done=1;C3.done=1;setTimeout(()=>{B.on=0;finishChapter('ch3');startCh1Results('ch3');},700);}}
+function uhCapTalk(){if(C3.uhRoom){talk([['Captain',"Got passage, have you? Then check in at the ticket office. I've a ship to ready."]]);return;}
+  if(C3.uhCap){talk([['Captain',"I've no time for deals with passengers. Tickets are sold at the booth by the water."]]);return;}C3.uhCap=1;talk([
+  ['Captain',"Mind the ropes! I'm readying her for sea."],
+  ['Lum',"Captain, we need to get to Noma. Could you make room for us?"],
+  ['Captain',"I'm not interested in making deals with passengers. If you want to sail, buy a ticket at the booth by the water, at the foot of the steps."],
+  ['Captain',"Whether there are any left, I couldn't tell you. Now if you'll excuse me, I've a ship to prepare."]],false,uhStep);}
+function uhBoothTalk(){if(C3.uhRoom&&!C3.done){talk([['Ticket Clerk',"The historian's room! Yes, he sent word. I have it here in the ledger: four passengers to Noma."],['Ticket Clerk',"You're all checked in."]],false,()=>setTimeout(()=>askChoice('Are you prepared to board the ship?',[['Yes',uhBoardStart],['No',()=>talk([['Ticket Clerk',"Take your time, dears. But the captain won't wait forever!"]])]]),200));return;}   /* checking in for the ship: the end of Chapter 3 */
+  if(C3.uhBooth||C3.uhRoom){const st=uhStage();talk(st===3?[['Ticket Clerk',"The historian's own room on the ship! Well, that settles it. Enjoy the crossing, dears."]]
     :st===2?[['Ticket Clerk',"Goodness, is that the little one from yesterday? He's no child anymore!"],['Ticket Clerk',"But I'm still all sold out, I'm afraid."]]
     :[['Ticket Clerk',"All sold out, I'm afraid. And no small children aboard, captain's rules."]]);return;}C3.uhBooth=1;talk([
   ['Ticket Clerk',"Tickets to Noma? Oh, I'm so sorry, dear. I've just sold the last one."],
@@ -162,7 +170,7 @@ const UH_KPROOF=['kappasaucer','kappashell','kappasoles'];
 function uhKappaProof(){return UH_KPROOF.find(k=>BAG.includes(k)||Object.values(PARTY).some(p=>p&&Object.values(p).includes(k)));}
 function uhRoomTrade(kp){const nm=ITEMS[kp].name;talk([['Historian',"Hmm… my room, for a piece of the Kappa itself…"],
   ['Historian',"No. Just knowing the Kappa is real and out there is satisfying enough for me."],
-  ['Historian',"Keep the "+nm+", and take my room on the ship."]],false,()=>{C3.uhRoom=1;C3.uhSaucer=1;learnBanner('Awarded passage on the ship to Noma!');hsGoal('Board the ship to Noma');});}
+  ['Historian',"Keep the "+nm+", and take my room on the ship."]],false,()=>{C3.uhRoom=1;C3.uhSaucer=1;learnBanner('Awarded passage on the ship to Noma!');hsGoal('Check in at the ticket office');});}
 function uhMapLook(){UHMAP.on=1;if(C3.uhHist){talk([['Historian',"Undinia, the southern continent. And beyond those western mountains… your forest, if you say so!"]],false,()=>{UHMAP.on=0;});return;}C3.uhHist=1;talk([
   ['Historian',"Ah, you've found it. This is the southern continent of Undinia."],
   ['Historian',"The old stories say the western mountains were made in a single day."],
