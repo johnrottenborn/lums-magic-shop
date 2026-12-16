@@ -1617,6 +1617,7 @@ const CASES = {
     await wait(1500);
     check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'with the room, the captain ends Chapter 3 and its results card shows');
     await wait(6000); await p.screenshot({ path: path.join(SHOTS, `ch3-results-${vp}.png`) });
+    check(await g_(() => { const K = window.__g.RESCH.ch3.keep; return K(3).id === 'shroomsprout' && K(4).id === 'shroompendant' && K(5).id === 'shroomgold' && !K(2); }), 'Chapter 3 gives a Lucky Shroom keepsake for 3, 4 and 5 stars');
   },
   async 'kappa-dock'(p) {
     // the green Kappa in Undara Harbor (26r): faint in the water above the dock; standing still near it for 4 s it leaps onto the dock and attacks; beaten it leaves the Kappa Soles

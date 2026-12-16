@@ -125,6 +125,7 @@ function ch3Score(){const S_=STATS,gear=GOBO4.filter(([id,f])=>C3[f]||owns(id)).
   const rank=stars>=5?'Legendary Witch':stars>=4?'Brilliant Witch':stars>=3?'Promising Witch':stars>=2?'Curious Witch':'Sleepy Witch';
   return {stars,rank,gear,spotted,strike,guard};}
 function ch3Badges(R){const S_=STATS;return [{id:'treasure',name:'Gobo Collector',got:R.gear>=4},{id:'shield',name:'Untouchable',got:S_.kos===0},{id:'hourglass',name:'Swift Path',got:S_.time<=3600},{id:'target',name:'Perfect Timing',got:S_.atk>=3&&S_.nice/S_.atk>=.9},{id:'ghost',name:'Unseen',got:!!C3.gfOut&&R.spotted===0}];}
+function ch3Keepsake(st){return st>=5?{id:'shroomgold',name:'Golden Lucky Shroom',tier:3}:st>=4?{id:'shroompendant',name:'Lucky Shroom Pendant',tier:2}:st>=3?{id:'shroomsprout',name:'Lucky Shroom Sprout',tier:1}:null;}
 function bestCh3Keepsake(){const p=readProg();return (p.ch3&&p.ch3.keepsake)||null;}
 const RESCH={
   prologue:{end:'End of Prologue',done:'Prologue Complete',seal:'APPRENTICE',keepFor:'Keepsake for Chapter 1',file:'lums-magic-shop-prologue.png',share:'the Prologue',
@@ -149,7 +150,7 @@ const RESCH={
     gold:(k,R)=>(k==='Snakeskin gear found'&&R.snake===5)||(k==='Hidden places found'&&R.places===C2PLACES.length),
     card:(R,S_)=>[['Time',fmtTime(S_.time)],['Snakeskin gear',`${R.snake}/5`],['Timed strikes',S_.atk?Math.round(R.strike*100)+'%':'—'],['Guards',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies',String(S_.kills)],['Steps',S_.steps.toLocaleString()]]},
   ch3:{end:'End of Chapter 3',done:'Chapter 3 Complete',seal:'WITCH',keepFor:'Keepsake for Chapter 4',file:'lums-magic-shop-chapter-3.png',share:'Chapter 3',
-    score:ch3Score,badges:ch3Badges,keep:()=>null,record:(s,b,k)=>recordChapterProg('ch3',s,b,k),best:bestCh3Keepsake,
+    score:ch3Score,badges:ch3Badges,keep:ch3Keepsake,record:(s,b,k)=>recordChapterProg('ch3',s,b,k),best:bestCh3Keepsake,
     rows:(R,S_)=>[['Time to complete',fmtTime(S_.time)],['Steps taken',S_.steps.toLocaleString()],['Gobo gear found',`${R.gear} / 4`],['Times spotted by gobos',String(R.spotted)],
       ['Timed strikes landed',S_.atk?Math.round(R.strike*100)+'%':'—'],['Enemy attacks guarded',S_.foeAtk?Math.round(R.guard*100)+'%':'—'],['Enemies defeated',String(S_.kills)],['Items used',String(S_.items)],
       ['Damage taken',String(S_.dmg)],['Times knocked out',String(S_.kos)],['Battles fled',String(S_.flees)]],
