@@ -2220,7 +2220,7 @@ const CASES = {
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); check(await g_(() => window.__g.CHOICE.on && /hammer/.test(window.__g.CHOICE.q)), 'the anvil should ask "Take blacksmith\'s hammer?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
     await wait(1500); await use(1000, 714); await end(); await wait(1900);
-    check(await g_(() => ['gfkeys', 'gfhammer'].every(id => window.__g.BAG.includes(id)) && !window.__g.BAG.includes('gfmap')), "the chief's key (and no map) should be on the map table");
+    check(await g_(() => ['gfvaultkey', 'gfhammer'].every(id => window.__g.BAG.includes(id)) && !window.__g.BAG.includes('gfmap') && !window.__g.BAG.includes('gfkeys')), "the Vault Key (and no map or chief's key) should be on the map table");
     // armory: the net, then the cage
     await go(49);
     // a gobo beaten in battle sits dazed where it fell, stars circling its head, for 5 seconds, then walks back to its post
@@ -2234,8 +2234,9 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-net-${vp}.png`) });
     await use(1085, 578); await end(); check(await g_(() => window.__g.BAG.includes('gfsword')), 'the cage should hold a sword');
     // treasure: tip the gold, open the vault
-    await go(50); await use(930, 555); await end(); await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-coins-${vp}.png`) });
-    check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should chase the gold');
+    await go(50); await use(930, 555); await wait(1500); await p.screenshot({ path: path.join(SHOTS, `gf-goldfall-${vp}.png`) });
+    await wait(3200); check(await g_(() => window.__g.DLGX.active && /Rock Dragon/.test(JSON.stringify(window.__g.DLGX.lines))), 'the gobos should cry out once the gold comes down'); await p.screenshot({ path: path.join(SHOTS, `gf-goldyell-${vp}.png`) });
+    check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should run out of the room');
     await use(230, 566); await end(); await wait(300); check(await g_(() => window.__g.BAG.includes("gfpouch")), 'the vault should hold the Ember Pouch'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.door && d.x === 232); d.onInteract(); }); await wait(1600);
     check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');
