@@ -1606,6 +1606,7 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappa2Beat === 1 && window.__g.BAG.includes('kappasaucer') && window.__g.KST.st === 6), 'beaten, it drops the Kappa Saucer');
+    check(await g_(() => { const g = window.__g; g.C3.uhMorning = 1; g.C3.uhHist2 = 0; g.uhHistTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return g.C3.uhHist2 === 1 && /captivated/.test(t) && /consider a trade/.test(t); }), 'the morning after, already holding Kappa proof, the historian goes straight to the trade');
     check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.uhKappaProof() === 'kappasaucer' && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
     await g_(() => { const g = window.__g; g.DLG.active = false; g.uhRoomTrade('kappasaucer'); }); await end(); await wait(600);

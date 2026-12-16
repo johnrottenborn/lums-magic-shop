@@ -102,7 +102,15 @@ function uhJakTalk(){if(C3.uhJak){talk([['Jak',"Four tickets, eh? I'd give you m
   ['Lum',"Then we'll need four tickets!"]],false,uhStep);}
 /* the historian and his map of Undinia (map_undinia, shown over the room while he talks) */
 const UHMAP={on:0,a:0};
-function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
+function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2&&uhKappaProof()){C3.uhHist2=1;const kp=uhKappaProof(),nm=ITEMS[kp].name;talk([   /* the morning after, already holding proof of a Kappa: he goes straight to the trade */
+  ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
+  ['Lum',"This is Sariel. He grew again overnight."],
+  ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
+  ['Amroth',"He no longer looks like a child. We were hoping you might let us use that room on the ship."],
+  ['Lum',"And we brought something you might like. We beat a Kappa! Here, look: the "+nm+"."],
+  ['Historian',"The "+nm+"?! A Kappa… a real Kappa! I've been captivated by the Kappa all my life."],
+  ['Historian',"For this, I would consider a trade for my room on the ship to Noma."]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>{hsGoal('Find proof of the Kappa');talk([['Historian',"I understand. Think it over. My offer stands."]]);}]]),200));return;}
+  if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
   ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
   ['Lum',"This is Sariel. He grew again overnight."],
   ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
