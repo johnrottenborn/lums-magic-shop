@@ -19,7 +19,7 @@ const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.175,flip
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
   {id:'home1',img:'harbor_cottage_teal',cx:1500,by:882,w:590,door:.52,name:'the cottage'},
   {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2150,by:882,w:570,door:.52,name:'the cottage'},
-  {id:'shop',img:'harbor_cottage_navy',cx:860,by:1202,w:560,door:.45,name:'the shop'}];
+  {id:'shop',img:'harbor_cottage_navy',cx:790,by:1202,w:660,door:.45,name:'the shop'}];
 const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
 const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
 const uhDoorX=b=>b.cx+(b.flip?.5-b.door:b.door-.5)*b.w,uhDoorY=b=>b.doorY?b.by-uhBH(b)*(1-b.doorY):b.by;   /* where its door is (a door up on a rock has a way up to it) */
@@ -166,7 +166,7 @@ function drawUHCliff(){const im=IMG.cliff_edge;if(!ready(im))return;const BAND=2
 /* the sea against the cliff: the cliff's edge points, splashes where the surf breaks at its foot, swells rolling in, and the sound of the waves */
 let UH_EDGE=null,UH_SURF=null,UHWT=3;const UHSPL=[];
 function uhEdge(){if(UH_EDGE)return UH_EDGE;const pts=splinePts(UH_PLAT.slice(1,-1).reverse().map(([x,y])=>[x+UHX,y+UHY]),14),out=[];for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1;out.push({x:ax,y:ay,nx:-dy/L,ny:dx/L});}return UH_EDGE=out;}   /* (nx,ny) points out to sea, as in drawUHCliff */
-function uhSurfPts(){const out=[];for(const e of uhEdge())for(const f of [.68,.82]){const x=e.x+e.nx*230*f,y=e.y+e.ny*230*f;if(!uhFree(x,y))out.push([x,y]);}return out;}
+function uhSurfPts(){const out=[];for(const e of uhEdge())for(const f of [.68,.82]){const x=e.x+e.nx*230*f,y=e.y+e.ny*230*f;if(!uhFree(x,y)&&Math.abs(x-(UHX+UH_DOCK.x))>UH_DOCK.w*.5+70)out.push([x,y]);}return out;}   /* no surf splashes over the boat dock (the designer's call) */
 function uhSeaNear(){if(!inUH()||SCENE!=='thorn')return 0;let b=1e9;for(const e of uhEdge())b=Math.min(b,Math.hypot(lum.x-e.x,lum.y-e.y));return Math.max(0,Math.min(1,1-(b-120)/1100));}
 function drawUHSwells(){const E=uhEdge();ctx.save();ctx.lineCap='round';for(let k=0;k<6;k++){const q=((T*.045+k/6)%1),d=980-q*780,a=Math.sin(q*Math.PI)*.34;if(a<.02)continue;   /* long swells rolling in toward the cliff */
     ctx.strokeStyle=`rgba(236,246,250,${a.toFixed(3)})`;ctx.lineWidth=2.4+q*2.2;for(let i=0;i<E.length-1;i++){const e=E[i],n=E[i+1],br=Math.sin(i*1.7+k*2.3+T*.4);if(br<-.15)continue;ctx.beginPath();ctx.moveTo(e.x+e.nx*d,e.y+e.ny*d+Math.sin(i+T)*4);ctx.lineTo(n.x+n.nx*d,n.y+n.ny*d+Math.sin(i+1+T)*4);ctx.stroke();}}ctx.restore();}
