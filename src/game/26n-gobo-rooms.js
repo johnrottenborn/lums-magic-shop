@@ -278,15 +278,12 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(GF_BACK[GF_BACK.length-1][0],GF_BACK[GF_BACK.length-1][1]+6,()=>C3.gf_ladder&&C3.gf_rdBeat?60:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
 
 /* ---- Winkl, the gobo prisoner ---- */
-/* Winkl's art (the designer's): standing he is the full painting `nib_hd` (faces left, waving), drawn at full detail with a little breathing;
+/* Winkl's art (the designer's): standing he is the sheet's front frame with a little breathing (the painting `nib_hd` is no longer drawn);
    moving he uses the sheet `nib` (C1ATL.nib, 160x232 cells: up 5, side 4 and run 6 facing right, down 6), kept at the sheet's full size.
    He never fights, so there is no battle art. Masters art/hq/nib_hd.jpg, nib_sheet.jpg. */
 C1ATL.nib={"cw":160,"ch":232,"rows":{"up":[0,5],"side":[1,4],"run":[2,6],"down":[3,6]}};
-function drawNib(x,y,h,mode,a,flip){const im=IMG.nib_hd;
-  if(mode==='stand'&&ready(im)){const br=1+Math.sin(T*2.4)*.012,hh=h*br,w=hh*im.naturalWidth/im.naturalHeight;
-    ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,h*.2,h*.05,0,0,TAU);ctx.fill();
-    ctx.drawImage(im,x-w*.52,y-hh,w,hh);ctx.restore();return;}
+function drawNib(x,y,h,mode,a,flip){
+  if(mode==='stand'){const br=1+Math.sin(T*2.4)*.012;c1Frame(ctx,'nib','down',0,x,y,h*232/223*br,!!flip,a,0);return;}   /* standing: the walk sheet's own front frame (the tall painting nib_hd looked too small beside his walking frames) */
   const run=mode==='run',an=run?'run':mode||'down';
   c1Frame(ctx,'nib',an,Math.floor(T*(run?12:7))%C1ATL.nib.rows[an][1],x,y,h*232/223,flip??run,a,0);}
 /* every sconce and fire in the fortress is lit: the paintings' torches are mostly unlit, so flames are drawn on (x, y = the cup's top, size);
