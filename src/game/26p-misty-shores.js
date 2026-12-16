@@ -86,6 +86,7 @@ function msProps(P){const X=x=>x+MSX,Y=y=>y+MSY,P0=P.length;
   /* bushes and cattails either side of the bridge's ends, so the bank doesn't run straight into it */
   for(const [dx,dy,img,w] of [[-150,-120,'beach_cattail8',74],[150,-118,'beach_cattail2',66],[-150,128,'beach_cattail1',70],[150,124,'beach_grass6',70]])P.push({t:'ms',k:'img',img,x:X(MS_BR.x+dx),y:Y(msRivY(MS_BR.x+dx)+dy*.8),w,flip:dx>0,ph:dx});
   P.push({t:'ms',k:'man',x:X(MS_MAN.x),y:Y(MS_MAN.y),w:80,solid:1});
+  P.push({t:'ms',k:'mkp',get x(){return MSX+MKP.x;},get y(){return MSY+MKP.y;},w:80});   /* the red Kappa (msKappaUpdate) */
   /* nothing stands in the water */
   for(let i=P.length-1;i>=P0;i--){const o=P[i];if(o.k==='man')continue;const lx=o.x-MSX,ly=o.y-MSY;if(lx>msShoreX(ly)-20||(o.t!=='ms'&&msInRiver(lx,ly)))P.splice(i,1);}
   msMouthProps(P,X,Y);}
@@ -108,6 +109,7 @@ function drawMSProp(o,alpha){
   if(o.k==='rock'){const im=mtImg(o.img)||IMG[o.img];if(!ready(im))return;const w=o.w,h=w*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);ctx.save();ctx.globalAlpha*=alpha??1;ctx.translate(o.x,o.y);if(o.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h*.9,w,h);ctx.restore();return;}
   if(o.k==='tuft'){drawTuft(o);return;}
   if(o.k==='img'){const im=IMG[o.img];if(!ready(im))return;const w=o.w,h=w*im.naturalHeight/im.naturalWidth,sw=Math.sin(T*1.3+o.ph)*.05;ctx.save();ctx.translate(o.x,o.y);ctx.transform(1,0,sw,1,0,0);if(o.flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha??1;ctx.drawImage(im,-w/2,-h*.96,w,h);ctx.restore();return;}
+  if(o.k==='mkp'){drawMKP(o);return;}
   if(o.k==='man'){const M=MS_MAN,talking=DLG.active&&M.talking,an=talking&&Math.abs(lum.x-o.x)>30?'side':'down';
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy','gold'),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();if(!DLG.active)M.talking=0;}}
@@ -186,3 +188,44 @@ THINT.push({get x(){return MSX+MS_IN.x;},get y(){return MSY+MS_IN.y;},get reach(
   {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?230:-1;},door:true,onInteract:()=>goScene(enterUH)},   /* on to Undara Harbor (26q); its emote shows well down the trail (the designer asked for a bigger area) */
   ...MS_SHELLS.map(sh=>({x:MSX+sh.x,y:MSY+sh.y,get reach(){return inMS()&&CH>=3&&!C3['msShell'+sh.i]?70:-1;},grab:()=>true,onInteract:()=>msShellPick(sh)})),   /* Tidegold Shells in the sand: hand emote, toast only */
   {get x(){return MSX+MS_MAN.x;},get y(){return MSY+MS_MAN.y+10;},get reach(){return inMS()?85:-1;},onInteract:msManTalk});
+
+/* the red Kappa (Chapter 3, once the party has formed): stand still near the river by the bridge for MKP_WAIT seconds and it comes out from under
+   the bridge, only its head showing above the water as it swims up the river toward the party, then leaps out onto the bank beside Lum and attacks:
+   the same fight as the other Kappas, in red (BATTLE.kappaRed; kappa_red/kappa_red_hd from tools/art-pipeline/make_kappa_variants.py). Beaten,
+   C3.kappa4Beat (no reward yet). A lost fight sends it back under the bridge. Placeholder lines. */
+const MKP_WAIT=2,MKP_SWIM=170;
+const MKP={st:0,t:0,x:MS_BR.x,y:0,dy:0,sp:0,sx:0,sy:0,tx:0,ty:0,wx:0,wy:0,lx:0,ly:0};
+function mkpOn(){return CH>=3&&typeof C3!=='undefined'&&C3.party&&!C3.kappa4Beat;}
+function mkpNearRiver(lx,ly){return Math.abs(lx-MS_BR.x)<760&&Math.abs(ly-msRivY(lx))<MS_RW+170;}
+function msKappaUpdate(dt){if(!inMS()||SCENE!=='thorn')return;if(!mkpOn()){MKP.st=C3&&C3.kappa4Beat?6:0;return;}
+  if(MKP.sp>0)MKP.sp=Math.max(0,MKP.sp-dt);
+  if(MKP.st===1){MKP.t+=dt;if(MKP.t>.7){MKP.st=2;MKP.t=0;}return;}   /* its head breaks the surface under the bridge */
+  if(MKP.st===2){const dx=MKP.wx-MKP.x,L=Math.abs(dx);   /* swimming along the river toward the party, only its head showing */
+    if(L>4){const m=Math.min(L,MKP_SWIM*dt);MKP.x+=Math.sign(dx)*m;MKP.y=msRivY(MKP.x);return;}
+    MKP.st=3;MKP.t=0;MKP.sx=MKP.x;MKP.sy=MKP.y;MKP.sp=1;try{sfxSplash();}catch(e){}return;}
+  if(MKP.st===3){MKP.t+=dt;const u=Math.min(1,MKP.t/.85);MKP.x=MKP.sx+(MKP.tx-MKP.sx)*u;MKP.y=MKP.sy+(MKP.ty-MKP.sy)*u;MKP.dy=-Math.sin(Math.PI*u)*210;
+    if(u>=1){MKP.st=3.5;MKP.dy=0;MKP.sp=1;shake=Math.max(shake,14);try{sfxSplash();sfxRumble(.5,.5);}catch(e){}mkpLand();}return;}
+  if(MKP.st!==0)return;
+  const lx=lum.x-MSX,ly=lum.y-MSY,moved=Math.hypot(lx-MKP.lx,ly-MKP.ly)>1.5;MKP.lx=lx;MKP.ly=ly;
+  if(moved||!mkpNearRiver(lx,ly)||DLG.active||WEVENT.on||BATTLE.on||FADE.dir||MENU.open){MKP.t=0;return;}
+  MKP.t+=dt;if(MKP.t<MKP_WAIT)return;
+  /* it surfaces just past the bridge's edge on Lum's side, swims along the river (always far enough to be seen swimming) to a little past her, then leaps out onto her bank beside her */
+  const side=lx>MS_BR.x?1:-1,x0=MS_BR.x+side*MS_BR.w*.35,wx=MS_BR.x+side*Math.max(Math.abs(lx-MS_BR.x)+110,MS_BR.w*.35+260);
+  Object.assign(MKP,{st:1,t:0,sp:1,x:x0,y:msRivY(x0),dy:0,wx,tx:lx+(wx>lx?110:-110),ty:ly});WEVENT.on=true;lum.face=wx>lx?1:-1;lum.dir='side';try{sfxSplash();}catch(e){}}
+function mkpLand(){talk([['Lum',"Look out!"],['Alma',"Another Kappa! And this one's red!"],['Sariel',"It came out from under the bridge!"],['Amroth',"Steady now. Remember the dish on its head!"]],false,()=>{WEVENT.on=false;MKP.st=4;
+  BATTLE.kappaBlue=0;BATTLE.kappaGreen=0;BATTLE.kappaRed=1;startEncounter({kind:'kappa',scene:'thorn',x:MSX+MKP.x,y:MSY+MKP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
+    onWin:()=>{C3.kappa4Beat=1;MKP.st=6;BATTLE.kappaRed=0;},
+    onLose:()=>{Object.assign(MKP,{st:0,t:0,x:MS_BR.x,dy:0});BATTLE.kappaRed=0;ch2Respawn();}},'normal');});}
+function drawMKP(o){if(!mkpOn()||MKP.st===0||MKP.st===4||MKP.st===6)return;const x=o.x,y=o.y,h=KAPPA_MAPH;
+  if(MKP.st===1||MKP.st===2){   /* only its head above the water, rising out of the dark under the bridge; a wake behind it as it swims */
+    const k=MKP.st===1?Math.min(1,MKP.t/.6):1,under=Math.max(0,1-Math.abs(o.x-MSX-MS_BR.x)/(MS_BR.w*.45)),a=k*(1-under*.75),bob=Math.sin(T*3)*3,wl=y-h*.12+bob,fy=y+h*.36+bob;
+    ctx.save();ctx.beginPath();ctx.rect(x-h,wl-h*1.2,h*2,h*1.2);ctx.clip();c1Frame(ctx,'kappa_red','down',0,x,fy,h,false,a,0);ctx.restore();   /* its head above the water line */
+    ctx.save();ctx.beginPath();ctx.rect(x-h,wl,h*2,h*.3);ctx.clip();c1Frame(ctx,'kappa_red','down',0,x,fy,h,false,a*.22,0);ctx.restore();   /* a faint shape just under it */
+    ctx.save();ctx.strokeStyle=`rgba(225,240,255,${.5*a})`;ctx.lineWidth=2;for(let r=0;r<2;r++){const p=(T*.9+r*.5)%1;ctx.beginPath();ctx.ellipse(x,wl,26+p*34,7+p*7,0,0,TAU);ctx.stroke();}
+    if(MKP.st===2){const d=Math.sign(MKP.wx-MKP.x)||1;ctx.strokeStyle=`rgba(240,248,255,${.55*a})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-d*14,wl);ctx.quadraticCurveTo(x-d*60,wl-14,x-d*110,wl-22);ctx.moveTo(x-d*14,wl+4);ctx.quadraticCurveTo(x-d*60,wl+16,x-d*110,wl+26);ctx.stroke();}
+    ctx.restore();}
+  else{const g=MKP.st===3?1-Math.sin(Math.PI*Math.min(1,MKP.t/.85))*.5:1;
+    ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(x,y,46*g,13*g,0,0,TAU);ctx.fill();ctx.restore();
+    c1Frame(ctx,'kappa_red',MKP.st===3?'run':'down',MKP.st===3?3:Math.floor(T*5)%6,x,y+MKP.dy,h,MKP.st===3&&MKP.tx<MKP.sx,1,0);}
+  if(MKP.sp>0){const k=1-MKP.sp;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${MKP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x,y,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
+    ctx.fillStyle=`rgba(235,245,255,${MKP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(x+Math.cos(a)*d*(n%2?1:-1),y-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}}

@@ -33,3 +33,15 @@ def green(src,dst):
     out=cv2.cvtColor(hsv.astype(np.uint8),cv2.COLOR_HSV2RGB)
     im[...,:3]=out;Image.fromarray(im).save(dst,'WEBP',quality=92,method=6)
 green(A+'kappa.webp',A+'kappa_green.webp');green(A+'kappa_hd.webp',A+'kappa_green_hd.webp')
+
+# red Kappa (Misty Shores' bridge): only the orange skin and shell (hue < 30) pushed to a deep red, the dish water left alone
+def red(src,dst):
+    im=np.array(Image.open(src).convert('RGBA'));rgb=im[...,:3].copy()
+    hsv=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV).astype(np.int32)
+    h,s,v=hsv[...,0],hsv[...,1],hsv[...,2];m=(s>45)&((h<30)|(h>165))
+    hsv[...,0]=np.where(m,(h+172)%180,h)
+    hsv[...,1]=np.where(m,np.minimum(255,s*1.12).astype(np.int32),s)
+    hsv[...,2]=np.where(m,(v*0.88).astype(np.int32),v)
+    out=cv2.cvtColor(hsv.astype(np.uint8),cv2.COLOR_HSV2RGB)
+    im[...,:3]=out;Image.fromarray(im).save(dst,'WEBP',quality=92,method=6)
+red(A+'kappa.webp',A+'kappa_red.webp');red(A+'kappa_hd.webp',A+'kappa_red_hd.webp')

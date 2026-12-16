@@ -2387,6 +2387,7 @@ const CASES = {
   async 'misty-shores'(p) {
     // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); } };
     await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.C3.erSeen = 1; g.DLG.active = false; g.WEVENT.on = false; g.enterMS('south'); }); await wait(1500);
@@ -2410,6 +2411,21 @@ const CASES = {
       check(await p.evaluate(([i, sh]) => { const g = window.__g, t = g.THINTS().find(t => t.reach > 0 && Math.hypot(t.x - g.MSX - sh.x, t.y - g.MSY - sh.y) < 2); if (!t || !t.grab()) return false; const n = g.MATS.tideshell || 0; t.onInteract(); return g.MATS.tideshell === n + 1 && g.C3['msShell' + i] === 1 && !g.DLG.active; }, [i, sh]), 'beach spot ' + (i + 1) + ' gives a Tidegold Shell');
       check(await g_(i => { const g = window.__g, sh = g.MS_SHELLS[i]; return !g.THINTS().some(t => t.reach > 0 && Math.hypot(t.x - g.MSX - sh.x, t.y - g.MSY - sh.y) < 2); }, i), 'and only once');
     }
+    // the red Kappa: standing still by the river near the bridge for 2 s, it comes out from under the bridge, swims up with only its head showing, leaps out and attacks
+    { const ly = await g_(() => { const g = window.__g; return g.msRivY(1560) - 165; }); await at(1560, ly);
+      check(await g_(ly => { const g = window.__g; return g.msFree(g.MSX + 1560, g.MSY + ly); }, ly), 'the spot on the river bank east of the bridge is open ground');
+      await g_(() => { const g = window.__g; g.C3.party = 1; g.DLG.active = false; g.WEVENT.on = false; g.MKP.st = 0; g.MKP.t = 0; }); await wait(2600);
+      check(await g_(() => window.__g.MKP.st >= 1), 'standing still by the river, the red Kappa comes out from under the bridge');
+      await wait(1300); await p.screenshot({ path: path.join(SHOTS, `misty-kappa-swim-${vp}.png`) });
+      for (let i = 0; i < 20 && !await g_(() => window.__g.MKP.st >= 3.5); i++) await wait(250);
+      await wait(200); await p.screenshot({ path: path.join(SHOTS, `misty-kappa-land-${vp}.png`) });
+      for (let i = 0; i < 8; i++) { await end(); await wait(300); }
+      await wait(1800);
+      check(await g_(() => { const g = window.__g; return g.BATTLE.on && g.BATTLE.kappaRed === 1 && g.BATTLE.foes.some(f => f.type === 'kappa'); }), 'the red Kappa attacks');
+      await wait(600); await p.screenshot({ path: path.join(SHOTS, `misty-kappa-battle-${vp}.png`) });
+      await g_(() => { const g = window.__g; for (const f of g.BATTLE.foes) { f.hp = 0; f.dead = .001; } g.BATTLE.phase = 'win'; g.BATTLE.t = 0; }); await wait(6000);
+      for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) g.BATTLE.t = 99; }); await p.mouse.click(200, 400); await wait(800); }
+      check(await g_(() => window.__g.C3.kappa4Beat === 1 && !window.__g.BATTLE.kappaRed), 'beaten, the red Kappa is gone for good'); }
     await at(700, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-grass-${vp}.png`) });
     await at(200, 960); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-west-${vp}.png`) });
     await at(1826, 160); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-top-${vp}.png`) });

@@ -338,7 +338,7 @@ function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.
    Kappa recoloured) and it attacks: the same fight as the waterfall's Kappa (BATTLE.kappaBlue picks the blue art). Beaten (C3.kappa2Beat) it
    drops the Kappa Saucer. A lost fight leaves it standing awake by the river to be fought again. st: 0 stone, 1 Amroth walking, 2 the elixir,
    3 awake (lines, then the fight), 5 awake after a loss, 6 gone. Placeholder lines ---- */
-C1ATL.kappa_stone={"cw":200,"ch":262,"rows":{"down":[0,1]}};C1ATL.kappa_blue=C1ATL.kappa;C1ATL.kappa_green=C1ATL.kappa;
+C1ATL.kappa_stone={"cw":200,"ch":262,"rows":{"down":[0,1]}};C1ATL.kappa_blue=C1ATL.kappa;C1ATL.kappa_green=C1ATL.kappa;C1ATL.kappa_red=C1ATL.kappa;
 const KST={x:2935,y:2018,st:0,t:0};
 function kstatInit(){KST.st=C3.kappa2Beat?6:KST.st===5?5:0;KST.t=0;}
 function kstatUpdate(dt){if(CH<3)return;if(C3.kappa2Beat){KST.st=6;return;}
