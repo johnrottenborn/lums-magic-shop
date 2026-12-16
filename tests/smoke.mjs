@@ -2209,7 +2209,9 @@ const CASES = {
     // barracks: the roast lures the dragon through the wall
     await go(47); await g_(() => { const g = window.__g; g.lum.x = 700; g.lum.y = 650; }); await use(830, 600); check(await g_(() => window.__g.CHOICE.on && /Roast Boar/.test(window.__g.CHOICE.q)), 'the passage should ask to leave the roast'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-roast-${vp}.png`) });
     check(await until(() => window.__g.GF.dr && window.__g.GF.dr.a > .9, 80), 'the dragon should burst through the barracks wall'); await wait(200); await p.screenshot({ path: path.join(SHOTS, `gf-smash-${vp}.png`) });
-    check(await until(() => window.__g.GF.kill === 1, 80), 'the dragon should round on the gobos'); await wait(1300); await p.screenshot({ path: path.join(SHOTS, `gf-smash-kill-${vp}.png`) });
+    check(await until(() => window.__g.GF.kill === 1, 80), 'the dragon should round on the gobos'); await wait(1300);
+    check(await until(() => window.__g.GF.dr && window.__g.GF.dr.x > 950, 120), 'the dragon should rampage over to the gobos on the right');
+    if (vp === 'phone') check(await p.evaluate(() => Math.abs(window.__g.WCAM.x - window.__g.GF.dr.x) < 160), 'the camera should follow the dragon'); await p.screenshot({ path: path.join(SHOTS, `gf-smash-rampage-${vp}.png`) }); await p.screenshot({ path: path.join(SHOTS, `gf-smash-kill-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_smash && !window.__g.GF.cut, 80), 'the dragon should smash the barracks wall and leave');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-smashed-${vp}.png`) });
     check(await g_(() => (window.__g.C3.gfBodies47 || []).length >= 3), 'the dragon should kill the barracks gobos');

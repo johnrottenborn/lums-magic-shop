@@ -195,7 +195,7 @@ const GF_UPD={
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
 const GF_SMASH_LINE=[[548,748],[616,756],[684,748],[750,756]];   /* Lum, Amroth, Alma, Sariel: taking cover at the very front of the barracks, between the crates in the foreground */
 const GF_SMASH_BODIES=[[350,646],[612,628],[985,612],[468,700],[1075,626],[760,668]];   /* where the gobos the dragon kills come to rest */
-function gfSmashStart(){GF.ln=null;GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
+function gfSmashStart(){GF.ln=null;GF.s1=GF.s2=GF.s3=GF.s4=GF.s5=GF.s6=0;GF.tg=null;GF.out=0;GF.kill=0;GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
 function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
   if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
   if(GF.s1&&!GF.ln){GF.ln=GF_SMASH_LINE.map(([x,y],i)=>{const F=[lum,AMR,ALMF,C3.boy][i];if(!F)return null;if(Math.hypot(F.x-lum.x,F.y-lum.y)>700){F.x=lum.x-30*i;F.y=lum.y+8;}return{F,r:dunRoute(F.x,F.y,x,y),i:0};}).filter(Boolean);}
@@ -211,15 +211,20 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
   GF.smA=Math.max(0,GF.smA-dt*1.2);
   if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{GF.kill=1;GF.kt=0;GF.kn=0;});}
-  if(GF.kill===1&&d){GF.kt+=dt;   /* it rounds on them: one stomp or swat after another, each gobo flung across the room to lie where it lands */
-    if(GF.kt>.5&&GF.gobos.length){GF.kt=0;const g=GF.gobos.shift(),[tx,ty]=GF_SMASH_BODIES[GF.kn++%GF_SMASH_BODIES.length],vz=rnd(300,380),ft=2*vz/620;
-      d.stomp=.6;d.face=g.x<d.x?-1:1;shake=Math.max(shake,14);try{sfxDragonStomp&&sfxDragonStomp(1);sfxCrumble(.6);}catch(e){}
-      GF.fly.push({g,x:g.x,y:g.y,z:Math.max(0,60*(g.bed?1:0)),vz,vx:(tx-g.x)/ft,vy:(ty-g.y)/ft,rot:0,kill:1});}
-    if(!GF.gobos.length&&GF.fly.every(f=>!f.kill||f.done)){GF.kill=2;try{sfxDragonRoar(1);}catch(e){}}}
+  if(GF.kill===1&&d){GF.kt+=dt;   /* it rampages round the barracks: it stomps over to each gobo in turn (the nearest next), rocks shaking loose from the ceiling as it goes, and swats it across the room to lie where it lands */
+    if(!GF.tg&&GF.gobos.length&&GF.kt>.45){GF.gobos.sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y));GF.tg=GF.gobos[0];GF.stp=0;}
+    const g=GF.tg;
+    if(g){const side=g.x<d.x?1:-1,ax=g.x+side*120,ay=clamp(g.y+12,440,700),at=gfWalkTo(d,ax,ay,165,dt);GF.stp+=dt;
+      if(GF.stp>.5&&!at){GF.stp=0;shake=Math.max(shake,7);try{sfxDragonStep&&sfxDragonStep(.9);}catch(e){}
+        for(let i=0,n=Math.random()<.6?2:1;i<n;i++)GF.fly.push({x:d.x+rnd(-260,260),y:d.y+rnd(-20,140),z:rnd(220,320),vx:rnd(-30,30),vy:0,vz:0,rot:0,rock:1,s:rnd(12,22)});}
+      if(at){const [tx,ty]=GF_SMASH_BODIES[GF.kn++%GF_SMASH_BODIES.length],vz=rnd(300,380),ft=2*vz/620;GF.gobos.splice(GF.gobos.indexOf(g),1);GF.tg=null;GF.kt=0;
+        d.stomp=.6;d.mv=0;d.face=g.x<d.x?-1:1;shake=Math.max(shake,16);try{sfxDragonStomp&&sfxDragonStomp(1);sfxCrumble(.6);}catch(e){}
+        GF.fly.push({g,x:g.x,y:g.y,z:Math.max(0,60*(g.bed?1:0)),vz,vx:(tx-g.x)/ft,vy:(ty-g.y)/ft,rot:0,kill:1});}}
+    if(!GF.gobos.length&&!GF.tg&&GF.fly.every(f=>!f.kill||f.done)){GF.kill=2;d.mv=0;d.stomp=.6;shake=Math.max(shake,14);try{sfxDragonRoar(1);}catch(e){}}}
   for(const f of GF.fly)if(f.kill&&f.done&&!f.laid){f.laid=1;(C3.gfBodies47=C3.gfBodies47||[]).push([Math.round(f.x),Math.round(f.y),f.g.look,f.g.face]);}
   if(GF.fly.some(f=>f.kill&&f.laid))GF.fly=GF.fly.filter(f=>!(f.kill&&f.laid));
-  if(GF.s5&&GF.kill===2&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,50*RD_SLOW,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
-  if(GF.s6&&t-GF.et>1.4&&d){d.face=-1;d.mv=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}
+  if(GF.s5&&GF.kill===2&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,140,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
+  if(GF.s6&&t-GF.et>1.4&&d){d.mv=1;if(gfWalkTo(d,760,446,120,dt)||GF.out){GF.out=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}}   /* full, it lumbers back to the smashed wall and fades into the dark of the hole */
   if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];GF.kill=0;
     talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
 
