@@ -1607,6 +1607,12 @@ const CASES = {
     await g_(() => { const g = window.__g; g.DLG.active = false; g.uhRoomTrade('kappasaucer'); }); await end(); await wait(600);
     check(await g_(() => { const g = window.__g; return g.C3.uhRoom === 1 && g.BAG.includes('kappasaucer') && g.GOAL.text === 'Board the ship to Noma'; }), 'he keeps the saucer with the party and gives up his room on the ship');
     await p.screenshot({ path: path.join(SHOTS, `kappa-room-${vp}.png`) });
+    // with the room, talking to the captain ends Chapter 3 and shows its results card
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.CHOICE && (g.CHOICE.on = false); g.uhCapTalk(); });
+    for (let i = 0; i < 14; i++) { await end(); await wait(250); }
+    await wait(1500);
+    check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'with the room, the captain ends Chapter 3 and its results card shows');
+    await wait(6000); await p.screenshot({ path: path.join(SHOTS, `ch3-results-${vp}.png`) });
   },
   async 'kappa-dock'(p) {
     // the green Kappa in Undara Harbor (26r): faint in the water above the dock; standing still near it for 4 s it leaps onto the dock and attacks; beaten it leaves the Kappa Soles

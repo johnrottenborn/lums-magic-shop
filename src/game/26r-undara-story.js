@@ -70,7 +70,19 @@ const uhAsked=()=>(C3.uhJak?1:0)+(C3.uhCap?1:0)+(C3.uhBooth?1:0)+(C3.uhHist?1:0)
 function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeout(()=>talk([
   ['Amroth',"We've learned all we can for one day. Let's find rest at the inn."],
   ['Alma',"A warm bed sounds wonderful. Things will look clearer in the morning."]],false,()=>hsGoal('Rest at the inn')),500);}
-function uhCapTalk(){if(C3.uhCap){talk([['Captain',"You'll need a ticket to secure passage. The ticket office is down by the water."]]);return;}C3.uhCap=1;talk([
+/* the end of Chapter 3: with the historian's room on the ship, the captain takes them aboard (placeholder lines) */
+function uhShipEnding(){C3.uhBoard=1;talk([
+  ['Lum',"Captain! The historian has given us his room on your ship."],
+  ['Captain',"So he has, I had word of it this morning. Then welcome aboard, all four of you. We sail with the tide."],
+  ['Amroth',"So this is it. We're really leaving."],
+  ['Amroth',"Alma… I built that cottage with my own two hands so I could grow old beside you, by the pond, under the firs."],
+  ['Amroth',"I never thought I'd leave it. But home was never the walls. Home is wherever you are."],
+  ['Alma',"Oh, Amroth… The pond will still be there when we come back. And we will come back."],
+  ['Sariel',"Before we go anywhere, I need to find new clothes. These sleeves barely reach my elbows!"],
+  ['Lum',"Noma at last. I hope King Bramt will see us."],
+  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],
+  false,()=>{C3.done=1;setTimeout(()=>{finishChapter('ch3');startCh1Results('ch3');},400);});}
+function uhCapTalk(){if(C3.uhRoom&&!C3.done){uhShipEnding();return;}if(C3.uhCap){talk([['Captain',"You'll need a ticket to secure passage. The ticket office is down by the water."]]);return;}C3.uhCap=1;talk([
   ['Captain',"Ahoy there! Mind the ropes, we're loading."],
   ['Captain',"I'm preparing her to cross the sea to Noma. We sail as soon as she's stocked."],
   ['Lum',"To Noma? We need to get there too!"],
