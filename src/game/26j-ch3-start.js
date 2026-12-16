@@ -124,9 +124,12 @@ function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
 const ALMF={x:0,y:0,dir:'down',face:1,moving:0,ph:0,on:0};
 function c3ResetFollow(){Object.assign(ALMF,{x:lum.x,y:lum.y,moving:0,face:lum.face});const b=C3.boy;b.x=lum.x;b.y=lum.y;}
 function trailPt(dist){let acc=0,px=lum.x,py=lum.y;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i];acc+=Math.hypot(cx-px,cy-py);px=cx;py=cy;if(acc>=dist)return [cx,cy];}return null;}
-function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d<2){F.moving=0;return;}const m=Math.min(d,sp*dt);followMove(F,dx/d*m,dy/d*m);F.ph+=m;F.moving=1;
-  if(Math.abs(dy)>Math.abs(dx)*1.2)F.dir=dy>0?'down':'up';else{F.dir='side';F.face=dx<0?-1:1;}}
-function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun'))return;if(AMRCRUMB.length>80)return;
+function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d<2){F.stillT=(F.stillT||0)+dt;if(F.stillT>.18)F.moving=0;return;}   /* a follower who has just caught up keeps walking a moment, so it never flickers between its walk and its standing pose */
+  const m=Math.min(d,sp*dt);followMove(F,dx/d*m,dy/d*m);F.ph+=m;const was=F.moving;F.moving=1;F.stillT=0;
+  const nd=Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'up'):'side';
+  if(nd!==F.dir&&was){F.dirT=(F.dirT||0)+dt;if(F.dirT>=.16){F.dir=nd;F.dirT=0;}}else{F.dir=nd;F.dirT=0;}   /* the view only turns once the new direction has held a moment, so diagonals don't flip between side and front */
+  if(F.dir==='side'&&Math.abs(dx)>.5)F.face=dx<0?-1:1;}
+function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun'))return;if(typeof UHMORN!=='undefined'&&UHMORN.on){if(UHMORN.st&&!DLG.active&&UHMORN.talked)UHMORN.on=0;else{if(DLG.active)UHMORN.talked=1;return;}}if(AMRCRUMB.length>80)return;
   for(const [F,dist] of [[ALMF,118],[C3.boy,170]]){const p=trailPt(dist);if(!p){F.moving=0;continue;}const d=Math.hypot(p[0]-F.x,p[1]-F.y);stepTo(F,p[0],p[1],Math.min(260,70+d*3),dt);}}
 function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:an==='side'?3:0;
   ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,1,0);ctx.restore();}

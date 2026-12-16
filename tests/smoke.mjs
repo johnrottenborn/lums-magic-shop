@@ -2503,7 +2503,8 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `undara-jak-${vp}.png`) });
     // the morning at the inn: Sariel has grown (boy2), beside Lum in the room and on the spellbook page
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.uhInsideGo('inn'); }); await wait(2600);
-    await g_(() => { const g = window.__g; g.uhMorning(); g.C3.boy.x = g.lum.x - 70; g.C3.boy.y = g.lum.y + 4; g.C3.boy.mode = 'idle'; }); await wait(1200);
+    await g_(() => { const g = window.__g; g.C2.joined = 1; g.uhMorning(); }); await wait(1600);
+    check(await g_(() => { const g = window.__g, b = g.C3.boy; return g.lum.x < g.AMR.x - 100 && b.x < g.ALMF.x - 100 && g.lum.face === 1 && g.AMR.face === -1 && g.ALMF.face === -1 && b.face === 1; }), 'in the morning Lum and Sariel stand on the left facing Amroth and Alma on the right');
     check(await g_(() => window.__g.C3.sarielGrown === 1), 'Sariel has grown in the morning');
     await p.screenshot({ path: path.join(SHOTS, `undara-morning-${vp}.png`) });
     for (let i = 0; i < 20; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }

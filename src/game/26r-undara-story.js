@@ -122,8 +122,12 @@ function drawUHMap(){const tgt=UHMAP.on&&SCENE==='dun'&&DUN.room===58?1:0;UHMAP.
 /* the inn: a room for the night once the day's asking is done; in the morning Sariel has grown again */
 function uhInnTalk(){if(!C3.uhRestHint||C3.uhMorning){talk([['Innkeeper',C3.uhMorning?"Good morning! Sleep well?":"Welcome to the inn! See the town first, dears. A room will be waiting tonight."]]);return;}
   talk([['Innkeeper',"You all look worn out. There's a room upstairs, stay the night."]],false,()=>setTimeout(()=>askChoice('Rest for the night?',[['Yes',()=>restLullaby(uhMorning)],['No',()=>{}]]),200));}
-function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;lum.x=740;lum.y=640;lum.state='idle';lum.face=-1;lum.vx=lum.vy=0;WEVENT.on=false;if(typeof resetAmrFollow==='function')resetAmrFollow();
-  C3.uhMorning=1;C3.sarielGrown=1;setTimeout(()=>talk([
+/* the morning at the inn: the party stand in a little circle for the talk, Lum and Sariel on the left facing right, Amroth and Alma on the right facing left (UHMORN holds the followers in place until the talk is over) */
+const UHMORN={on:0,st:0},UHM_POS={lum:[664,632],boy:[676,674],amr:[806,632],alma:[794,674]};
+function uhMorningCircle(){const P=UHM_POS;lum.x=P.lum[0];lum.y=P.lum[1];lum.dir='side';lum.face=1;lum.state='idle';
+  for(const [F,k,f] of [[AMR,'amr',-1],[ALMF,'alma',-1],[C3.boy,'boy',1]]){if(!F)continue;F.x=P[k][0];F.y=P[k][1];F.moving=0;F.dir='side';F.face=f;}UHMORN.on=1;UHMORN.st=0;UHMORN.talked=0;if(typeof followSnap!=='undefined'){followSnap.x=lum.x;followSnap.y=lum.y;}}   /* so placing Lum isn't taken for a jump that snaps the followers back onto her */
+function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;lum.x=740;lum.y=640;lum.state='idle';lum.face=-1;lum.vx=lum.vy=0;WEVENT.on=false;if(typeof resetAmrFollow==='function')resetAmrFollow();uhMorningCircle();
+  C3.uhMorning=1;C3.sarielGrown=1;UHMORN.st=1;setTimeout(()=>talk([
   ['Alma',"Good morning, everyone… Sariel?"],
   ['Amroth',"By the gods… he's grown again! Overnight!"],
   ['Lum',"He's growing at an alarming rate…"],
