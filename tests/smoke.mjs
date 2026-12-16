@@ -2379,7 +2379,7 @@ const CASES = {
   },
   async 'misty-shores'(p) {
     // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
-    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.C3.erSeen = 1; g.DLG.active = false; g.WEVENT.on = false; g.enterMS('south'); }); await wait(1500);
@@ -2395,6 +2395,14 @@ const CASES = {
     check(await g_(() => /bridge is still standing/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'the townsman on the bridge talks about the flood');
     await g_(() => { window.__g.DLG.active = false; });
     await at(2150, 1300); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-beach-${vp}.png`) });
+    // two Tidegold Shells lie in the sand on the beach: hand emote, toast only, once each
+    for (let i = 0; i < 2; i++) {
+      const sh = await g_(i => window.__g.MS_SHELLS[i], i);
+      await at(sh.x - 30, sh.y + 14); await wait(700);
+      if (i === 0) await p.screenshot({ path: path.join(SHOTS, `misty-shell-${vp}.png`) });
+      check(await p.evaluate(([i, sh]) => { const g = window.__g, t = g.THINTS().find(t => t.reach > 0 && Math.hypot(t.x - g.MSX - sh.x, t.y - g.MSY - sh.y) < 2); if (!t || !t.grab()) return false; const n = g.MATS.tideshell || 0; t.onInteract(); return g.MATS.tideshell === n + 1 && g.C3['msShell' + i] === 1 && !g.DLG.active; }, [i, sh]), 'beach spot ' + (i + 1) + ' gives a Tidegold Shell');
+      check(await g_(i => { const g = window.__g, sh = g.MS_SHELLS[i]; return !g.THINTS().some(t => t.reach > 0 && Math.hypot(t.x - g.MSX - sh.x, t.y - g.MSY - sh.y) < 2); }, i), 'and only once');
+    }
     await at(700, 1000); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-grass-${vp}.png`) });
     await at(200, 960); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-west-${vp}.png`) });
     await at(1826, 160); await wait(900); await p.screenshot({ path: path.join(SHOTS, `misty-top-${vp}.png`) });

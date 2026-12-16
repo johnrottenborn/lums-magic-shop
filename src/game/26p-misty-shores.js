@@ -52,6 +52,11 @@ const MS_DECALS=(()=>{const out=[];let k=0;
     if(msOnTrail(lx,ly))continue;   /* not on the trails */
     out.push({x:lx,y:ly,img:star?'beach_star'+(1+Math.floor(MSH_(i,5)*18)):'beach_shell'+(1+Math.floor(MSH_(i,5)*16)),w:star?34+MSH_(i,6)*14:22+MSH_(i,6)*10,r:(MSH_(i,7)-.5)*2.4});k++;}
   return out;})();
+/* two spots on the beach where a Tidegold Shell lies in the sand (Chapter 3, once each; C3.msShell0/1) */
+const MS_SHELLS=[[760,.55],[msRivY(2000)+MS_RW+260,.6]].map(([ly,f],i)=>{const x0=(ly<msRivY(2000)?msPathX(ly)+MS_PW:msSouthX(ly))+40,x1=msShoreX(ly)-30;let lx=x0+(x1-x0)*f;if(msOnTrail(lx,ly))lx=x1-40;return {i,x:lx,y:ly};});
+function msShellPick(s){const k='msShell'+s.i;if(C3[k])return;C3[k]=1;MATS.tideshell=(MATS.tideshell||0)+1;if(!BAG.includes('tideshell'))BAG.push('tideshell');TOAST.t=0;TOAST.name=ITEMS.tideshell.name;TOAST.id='tideshell';MENU.newItems++;sfxItem&&sfxItem();if(typeof SAVEC!=='undefined')SAVEC.t=99;}
+function drawMSShells(){for(const s of MS_SHELLS){if(C3['msShell'+s.i])continue;const x=MSX+s.x,y=MSY+s.y,im=IMG.beach_shell12;if(ready(im)){const w=30,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y-h/2,w,h);}
+  const tw=.5+.5*Math.sin(T*3+s.i*2);ctx.save();ctx.globalAlpha=.35+.55*tw;ctx.fillStyle='#fff6d0';ctx.translate(x+8,y-8);ctx.beginPath();for(let k=0;k<8;k++){const r=k%2?2:7+3*tw,a=k*Math.PI/4;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.fill();ctx.restore();}}   /* a little twinkle so they can be found */
 /* scenery */
 function msProps(P){const X=x=>x+MSX,Y=y=>y+MSY,P0=P.length;
   const tree=(lx,ly,k,s=1)=>{const [img,w]=HTREES[Math.floor(MSH_(k,11)*HTREES.length)];P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*1.35*s*(.82+MSH_(k,12)*.32),flip:MSH_(k,13)<.5,base:.95});};
@@ -152,7 +157,8 @@ function drawMSGround(x0,y0,x1,y1){if(x1<MSX-300)return;const gx=Math.max(x0,MSX
     ctx.save();ctx.lineCap='round';for(let w=0;w<3;w++){const q=(T*.22+w/3)%1,off=70-q*95,a=Math.sin(q*Math.PI)*.55;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=3-q*1.5;ctx.beginPath();
       for(let ly=Math.max(-300,y0-MSY-40);ly<Math.min(MSH+300,y1-MSY+40);ly+=24){const x=MSX+msShoreX(ly)+off+6*Math.sin(ly*.02+w*2),y=MSY+ly;ly===Math.max(-300,y0-MSY-40)?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}ctx.restore();}   /* waves washing in and drawing back */
   /* shells and starfish on the sand */
-  for(const d of MS_DECALS){const x=MSX+d.x,y=MSY+d.y;if(x<x0-60||x>x1+60||y<y0-60||y>y1+60)continue;const im=IMG[d.img];if(!ready(im))continue;const h=d.w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.translate(x,y);ctx.rotate(d.r);ctx.globalAlpha=.95;ctx.drawImage(im,-d.w/2,-h/2,d.w,h);ctx.restore();}}
+  for(const d of MS_DECALS){const x=MSX+d.x,y=MSY+d.y;if(x<x0-60||x>x1+60||y<y0-60||y>y1+60)continue;const im=IMG[d.img];if(!ready(im))continue;const h=d.w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.translate(x,y);ctx.rotate(d.r);ctx.globalAlpha=.95;ctx.drawImage(im,-d.w/2,-h/2,d.w,h);ctx.restore();}
+  if(CH>=3)drawMSShells();}   /* the Tidegold Shells waiting in the sand */
 /* drifting mist off the sea, and gulls wheeling over it */
 const MSGULLS=[];let MSGCRY=4;
 function drawMSFx(){if(!inMS()||SCENE!=='thorn')return;ctx.save();
@@ -178,4 +184,5 @@ function msManTalk(){MS_MAN.talking=1;lum.face=lum.x<MSX+MS_MAN.x?1:-1;talk([['T
 THINT.push({get x(){return MSX+MS_IN.x;},get y(){return MSY+MS_IN.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(enterBWNorth)},   /* back to the Coastal Breezeway */
   {get x(){return MSX+MS_WEST.x;},get y(){return MSY+MS_WEST.y;},get reach(){return inMS()?90:-1;},door:true,onInteract:()=>goScene(()=>enterER(false))},   /* to Evermist Ridge */
   {get x(){return MSX+MS_TOP.x;},get y(){return MSY+MS_TOP.y;},get reach(){return inMS()?230:-1;},door:true,onInteract:()=>goScene(enterUH)},   /* on to Undara Harbor (26q); its emote shows well down the trail (the designer asked for a bigger area) */
+  ...MS_SHELLS.map(sh=>({x:MSX+sh.x,y:MSY+sh.y,get reach(){return inMS()&&CH>=3&&!C3['msShell'+sh.i]?70:-1;},grab:()=>true,onInteract:()=>msShellPick(sh)})),   /* Tidegold Shells in the sand: hand emote, toast only */
   {get x(){return MSX+MS_MAN.x;},get y(){return MSY+MS_MAN.y+10;},get reach(){return inMS()?85:-1;},onInteract:msManTalk});
