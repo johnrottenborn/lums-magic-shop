@@ -26,11 +26,35 @@ function uhInsideGo(id){const r=UH_ROOMS[id];if(!r){say(id==='light'?"The lighth
 function uhLeave(room){const id=Object.keys(UH_ROOMS).find(k=>UH_ROOMS[k][0]===room);goScene(()=>{SCENE='thorn';let x,y;
   if(id==='boat'){const [ex,ey]=uhBoat(.56,.5);x=UHX+ex;y=UHY+ey;}   /* on the open rock just in front of the door: the house's own block reaches down to .45 of its height */else{const b=UH_B.find(b=>b.id===id);x=UHX+uhDoorX(b);y=UHY+uhDoorY(b)+52;}
   lum.x=x;lum.y=y;lum.face=1;lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;if(typeof resetAmrFollow==='function')resetAmrFollow();});}
+/* what the townsfolk say follows the story (placeholder lines): 0 arriving, 1 the evening (all four asked, off to the inn), 2 the morning after (Sariel grown, the Kappa), 3 passage won (the historian's room) */
+function uhStage(){return C3.uhRoom?3:C3.uhMorning?2:C3.uhRestHint?1:0;}
+const UH_SAY={
+  man:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"],
+    ["Turning in for the night? The inn has the softest beds on the coast."],
+    ["Is that the same lad as yesterday? He's shot up like a beanstalk!","And the historian's got the whole town talking about the Kappa again."],
+    ["Word is you're sailing on the captain's ship! Safe travels to Noma."]],
+  fish:[["The captain's been loading his ship since dawn. Must be a long crossing."],
+    ["The tide turns at dawn. The captain will want to be off soon after."],
+    ()=>C3.kappa3Beat?["A Kappa? Something big splashed off the end of this dock yesterday. Haven't seen a ripple since."]:["A Kappa? Hah! Thirty years I've fished these docks…","Though some mornings the water by the dock ripples when there's no wind at all. Stand still long enough and you'd swear something's watching."],
+    ["Fair winds to you! The crossing's calm this time of year."]],
+  walker:[["Welcome to Undara Harbor."],
+    ["Evening, travellers! They light the lamps along the avenue soon."],
+    ["My, your young friend has grown! Was he that tall yesterday?"],
+    ["Sailing today? Oh, I do envy you. I've always wanted to see Noma."]],
+  wife:[["Oh! Visitors. Come in, come in.","The captain's ship has been the talk of the town all week."],
+    ["Staying the night? The inn's just up the street."],
+    ["The historian came by at dawn, raving about the Kappa again. He's chased that legend his whole life."],
+    ["So the historian gave you his room on the ship? He must truly believe in you."]],
+  husband:[["Welcome to Undara! Have you seen the lighthouse? Best view on the coast.","My grandfather said the western mountains were the end of the world. Nobody's ever crossed them."],
+    ["Night falls fast on the coast. Mind the cliff edge after dark."],
+    ["Kappa, eh? My grandfather swore one stole his sandals. Stand still near the water, he'd say, and it'll come to you."],
+    ["Noma! Bring back a story or two, will you?"]]};
+function uhSay(id,name){let L=UH_SAY[id][uhStage()];if(typeof L==='function')L=L();talk(L.map(l=>[name,l]));}
 /* the townsfolk inside (drawn and spoken to like Breezevale's, BVNPC; talk:fn takes over the conversation) */
 BVNPC.push({room:54,atlas:'breeze_girl',x:1015,y:630,name:'Innkeeper',talk:()=>uhInnTalk(),lines:[]},
   {room:55,atlas:'breeze_boy',x:470,y:548,name:'Shopkeeper',talk:()=>uhMerchant(true),lines:[["Sea charts, rope, spyglasses… everything a sailor needs!"],["Off to Noma? Take something warm. The wind off that coast bites."]]},
-  {room:56,atlas:'breeze_girl',x:700,y:600,name:'Townswoman',lines:[["Oh! Visitors. Come in, come in."],["The captain's ship has been the talk of the town all week."]]},
-  {room:59,atlas:'breeze_boy',x:640,y:600,name:'Townsman',lines:[["Welcome to Undara! Have you seen the lighthouse? Best view on the coast."],["My grandfather said the western mountains were the end of the world. Nobody's ever crossed them."]]},
+  {room:56,atlas:'breeze_girl',x:700,y:600,name:'Townswoman',talk:()=>uhSay('wife','Townswoman'),lines:[]},
+  {room:59,atlas:'breeze_boy',x:640,y:600,name:'Townsman',talk:()=>uhSay('husband','Townsman'),lines:[]},
   {room:57,atlas:'breeze_girl',x:735,y:548,name:'Ticket Clerk',talk:()=>uhBoothTalk(),lines:[]},
   {room:58,atlas:'breeze_boy',x:760,y:632,name:'Historian',talk:()=>uhHistTalk(),lines:[]});
 for(const n of BVNPC)if(n.room>=54&&n.room<=59&&!n.look){n.look=1;const L={Innkeeper:['breeze_girl','rose'],Shopkeeper:['breeze_boy','moss'],Townswoman:['breeze_girl','plum'],Townsman:['breeze_boy','rust'],'Ticket Clerk':['breeze_girl','sky'],Historian:['breeze_boy','slate']}[n.name];
@@ -58,7 +82,7 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
   if(n.id==='jak')c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);
   else c1Frame(ctx,folkSheet('breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x<o.x,1,0);ctx.restore();}
 for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
-  if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else talk(n.lines.map(l=>[n.name,l[0]]));}});
+  if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else uhSay(n.id,n.name);}});
 /* ---- the story ---- */
 function uhArrive(){if(CH<3||!C3.party||C3.uhIn)return;C3.uhIn=1;setTimeout(()=>{if(!inUH())return;talk([
   ['Lum',"Undara Harbor! I've never seen so many houses in one place."],
@@ -87,13 +111,17 @@ function uhCapTalk(){if(C3.uhRoom&&!C3.done){uhShipEnding();return;}if(C3.uhCap)
   ['Captain',"I'm preparing her to cross the sea to Noma. We sail as soon as she's stocked."],
   ['Lum',"To Noma? We need to get there too!"],
   ['Captain',"Then you'll need a ticket to secure passage. The ticket office is down by the water, at the foot of the steps."]],false,uhStep);}
-function uhBoothTalk(){if(C3.uhBooth){talk([['Ticket Clerk',"All sold out, I'm afraid. And no small children aboard, captain's rules."]]);return;}C3.uhBooth=1;talk([
+function uhBoothTalk(){if(C3.uhBooth||C3.uhRoom){const st=uhStage();talk(st===3?[['Ticket Clerk',"The historian's own room on the ship! Well, that settles it. Enjoy the crossing, dears."]]
+    :st===2?[['Ticket Clerk',"Goodness, is that the little one from yesterday? He's no child anymore!"],['Ticket Clerk',"But I'm still all sold out, I'm afraid."]]
+    :[['Ticket Clerk',"All sold out, I'm afraid. And no small children aboard, captain's rules."]]);return;}C3.uhBooth=1;talk([
   ['Ticket Clerk',"Tickets to Noma? Oh, I'm so sorry, dear. I've just sold the last one."],
   ['Ticket Clerk',"And I should tell you, the captain allows no small children aboard. It's a rough crossing."],
   ['Sariel',"I'm not small!"],
   ['Alma',"No small children… Oh, Sariel."],
   ['Amroth',"Hm. That makes things difficult."]],false,uhStep);}
-function uhJakTalk(){if(C3.uhJak){talk([['Jak',"Four tickets, eh? I'd give you mine if I could, but I've a father to find up north."]]);return;}C3.uhJak=1;talk([
+function uhJakTalk(){if(C3.uhJak){const st=uhStage();talk(st===3?[['Jak',"You got passage? Ha! I knew you'd find a way."],['Jak',"Looks like we'll be shipmates after all. See you on deck!"]]
+    :st===2?[['Jak',"Whoa… Sariel? You're nearly as tall as me! What are they feeding you?"],['Jak',"Still no tickets, eh? Something will turn up. It always does for you, Lum."]]
+    :[['Jak',"Four tickets, eh? I'd give you mine if I could, but I've a father to find up north."]]);return;}C3.uhJak=1;talk([
   ['Jak',"Lum! Fancy meeting you here!"],
   ['Jak',"I took the scenic walk once the river waters went down. The path from Breezevale opened right back up."],
   ['Lum',"We weren't sure when that path would open again, so we followed the river… right through a gobo fortress. We nearly lost our lives!"],
@@ -154,7 +182,7 @@ function drawUHMap(){const tgt=UHMAP.on&&SCENE==='dun'&&DUN.room===58?1:0;UHMAP.
   const k=Math.min(W*.94/im.naturalWidth,H*.6/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x=(W-w)/2,y=Math.max(10,H*.06);
   ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=24;ctx.drawImage(im,x,y,w,h);ctx.restore();}
 /* the inn: a room for the night once the day's asking is done; in the morning Sariel has grown again */
-function uhInnTalk(){if(!C3.uhRestHint||C3.uhMorning){talk([['Innkeeper',C3.uhMorning?"Good morning! Sleep well?":"Welcome to the inn! See the town first, dears. A room will be waiting tonight."]]);return;}
+function uhInnTalk(){if(!C3.uhRestHint||C3.uhMorning){talk([['Innkeeper',C3.uhRoom?"Off to Noma on the captain's ship? Safe travels, dears. Come back and tell me all about it!":C3.uhMorning?"Good morning! Sleep well? My, your young friend has grown overnight!":"Welcome to the inn! See the town first, dears. A room will be waiting tonight."]]);return;}
   talk([['Innkeeper',"You all look worn out. There's a room upstairs, stay the night."]],false,()=>setTimeout(()=>askChoice('Rest for the night?',[['Yes',()=>restLullaby(uhMorning)],['No',()=>{}]]),200));}
 /* the morning at the inn: the party stand in a little circle for the talk, Lum and Sariel on the left facing right, Amroth and Alma on the right facing left (UHMORN holds the followers in place until the talk is over) */
 const UHMORN={on:0,st:0},UHM_POS={lum:[664,632],boy:[676,674],amr:[806,632],alma:[794,674]};
@@ -218,4 +246,6 @@ function uhMerchant(intro){const have=id=>MATS[id]||0,
   const opts=M.map(([nm,id,n,get,gn,who])=>[gn,()=>{if(have(id)<n){talk([['Shopkeeper',n>1?`Bring me ${n} ${nm}s and it's yours.`:`Bring me a ${nm} and it's yours.`]],false,()=>uhMerchant());return;}bvTakeMat(id,n);giveItem(get);setTimeout(()=>uhMerchant(),350);},[id,n,get,`for ${who} \u00b7 you have ${have(id)}`,have(id)<n]]);
   opts.push(['Leave',()=>{}]);
   const go=()=>askChoice('Shopkeeper \u00b7 Trades',opts);
-  if(intro)talk([['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you something worth carrying."]],false,go);else go();}
+  if(intro)talk(C3.uhRoom?[['Shopkeeper',"Sailing for Noma! Last chance to trade before you go. The wind off that coast bites."]]
+    :C3.uhMorning?[['Shopkeeper',"Back again! Bring me anything the wild things left behind?"]]
+    :[['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you something worth carrying."]],false,go);else go();}

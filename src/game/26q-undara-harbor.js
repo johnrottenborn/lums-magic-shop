@@ -91,7 +91,7 @@ function uhWalker(){const now=T;if(!(UHW_.talk&&DLG.active))UHW_.t+=Math.min(.1,
   const L=760,sp=38,u=(UHW_.t*sp)%(2*L+6*sp),pause=3*sp;let y,dir;   /* walk down, stand a while, walk back up, stand */
   if(u<L){y=1540+u;dir='down';}else if(u<L+pause){y=1540+L;dir='idle';}else if(u<2*L+pause){y=1540+L-(u-L-pause);dir='up';}else{y=1540;dir='idle';}
   return {x:1452,y,dir};}
-function uhFolkTalk(){UHW_.talk=1;talk([['Townswoman',"Welcome to Undara Harbor."]]);}
+function uhFolkTalk(){UHW_.talk=1;uhSay('walker','Townswoman');}   /* her lines follow the story (UH_SAY in 26r) */
 /* scenery */
 function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const b of UH_B)P.push({t:'uh',k:'bld',b,x:X(b.cx),y:Y(b.doorY?uhDoorY(b)-12:b.by),w:b.w,solid:1});   /* a door up on a rock sorts at the door, so whoever climbs to it stands in front */

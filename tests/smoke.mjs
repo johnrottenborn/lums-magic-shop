@@ -2536,6 +2536,12 @@ const CASES = {
     check(await g_(() => window.__g.GOAL.text === 'Ask the historian about the room on the ship'), 'after the morning the party go to the historian');
     await g_(() => window.__g.uhHistTalk()); await wait(400);
     check(await g_(() => (window.__g.DLG.lines || []).some(l => /Kappa/.test(l[1]))), 'the historian tells of the Kappa');
+    // townsfolk, Jak and the clerk follow the story: arriving, the evening, the morning after, passage won
+    check(await g_(() => { const g = window.__g, C = g.C3, said = f => { f(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return t; }, out = [];
+      const save = { uhRestHint: C.uhRestHint, uhMorning: C.uhMorning, uhRoom: C.uhRoom, uhJak: C.uhJak, uhBooth: C.uhBooth };
+      for (const [r, m, rm] of [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]]) { C.uhRestHint = r; C.uhMorning = m; C.uhRoom = rm; C.uhJak = 1; C.uhBooth = 1;
+        out.push([said(() => g.uhSay('man', 'Townsman')), said(() => g.uhSay('walker', 'Townswoman')), said(() => g.uhJakTalk()), said(() => g.uhBoothTalk())].join('|')); }
+      Object.assign(C, save); return new Set(out).size === 4 && /shipmates/.test(out[3]) && /tall as me/.test(out[2]); }), 'Undara townsfolk, Jak and the ticket clerk say something new at each step of the story');
   },
   async 'tunnel-party'(p) {
     // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo
