@@ -2276,7 +2276,7 @@ const CASES = {
     check(await g_(() => window.__g.C3.gf_wkDrop && !window.__g.WEVENT.on), 'Winkl should drop his ladder, and Lum say they cannot reach it');
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-throne-${vp}.png`) });   // Winkl on his platform, his ladder hanging out of reach
     check(await g_(() => { const g = window.__g; return !g.dunFree(1040, 400) && !g.dunFree(800, 520) && g.dunFree(515, 560); }), "the ladder and the throne steps should be out of reach, the horn's spot open");
-    await use(515, 545);
+    await use(515, 545); check(await g_(() => window.__g.CHOICE.on && /war horn/.test(window.__g.CHOICE.q)), 'the horn should ask "Blow into the war horn?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); });
     let shotEat = 0, shotShrink = 0, shotPot = 0, shotSplash = 0;
     for (let i = 0; i < 160; i++) { const c = await g_(() => window.__g.GF.cut); if (c === 5 && !shotEat && await g_(() => window.__g.GF.dr && window.__g.GF.dr.y < 760)) { shotEat = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-eat-${vp}.png`) }); }
       if (c === 8 && !shotPot) { await wait(800); shotPot = 1; await p.screenshot({ path: path.join(SHOTS, `gf-rd-tonic-${vp}.png`) }); }

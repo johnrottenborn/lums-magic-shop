@@ -272,7 +272,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
     P(515,545,()=>C3.gf_horn?-1:60,()=>{if(!C3.gf_nib){say("(If I blow this, the whole fortress will come running… and there's still no way out of here.)");return;}   /* Winkl must be free first: his crawlway, his potion, his ladder */
-      C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"(The chief's war horn…)"],['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=5;GF.ct=0;}});});
+      askChoice('Blow into the war horn?',[['Yes',()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=5;GF.ct=0;}});}],['No',()=>{}]]);});   /* asks first */
     P(640,585,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
     P(1060,560,()=>C3.gf_rdBeat?-1:70,()=>talk(C3.gf_nib?[['Lum',"(Winkl's ladder… it doesn't reach anywhere near the floor. We'd need something to stand on.)"]]:[['Lum',"(A platform high up the wall. If only someone up there could help us…)"]]));
     P(GF_BACK[GF_BACK.length-1][0],GF_BACK[GF_BACK.length-1][1]+6,()=>C3.gf_ladder&&C3.gf_rdBeat?60:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
@@ -456,7 +456,7 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
   if(GF.wk&&GF.wk.a<1)GF.wk.a=Math.min(1,GF.wk.a+dt*1.5);
   if(GF.spl){GF.spl.t+=dt;if(GF.spl.t>1.2)GF.spl=null;}for(const p of GF.spk){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;}GF.spk=GF.spk.filter(p=>p.t<p.max);
   const c=GF.cut;
-  if(c===1){if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The chief's horn! He's calling us!"],['Gobo',"To the yard! Hurry!"]],false,()=>{gfLeave(GF.gobos,1000,780);GF.cut=5;GF.ct=0;});}}
+  if(c===1){if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"The war horn! To arms! TO ARMS!"],['Gobo',"Everyone to the yard! Move!"]],false,()=>{gfLeave(GF.gobos,1000,780);GF.cut=5;GF.ct=0;});}}
   else if(c===5){if(!GF.dr){GF.dr={x:1010,y:860,face:-1,ph:0,mv:1,stomp:0,s:.78,a:1};WEVENT.on=true;lum.vx=lum.vy=0;shake=10;try{sfxDragonRoar(1);sfxRumble(.5,.6);}catch(e){}}   /* up the forge tunnel, right into the fleeing guards */
     const d=GF.dr,prey=GF.gobos.filter(g=>g.st!=='gone');
     if(prey.length){const g=prey.reduce((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)<Math.hypot(b.x-d.x,b.y-d.y)?a:b);gfWalkTo(d,g.x,g.y+10,95,dt);
