@@ -306,7 +306,7 @@ function drawBattleDryad(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.
    painting `rockdragon_hd` (faces left) at rest, breathing slowly, and the sheet `rockdragon` (three 700x660 cells drawn by `rdFrame`, all
    facing right, so flipped: rear = rearing up and roaring, pounce = leaping, stomp = landing in a burst of shattered rock). Each turn it
    either bashes one hero or stomps, shaking the whole party (`f.mode` 'bash'/'stomp' in 11's foeLeap). Masters `art/hq/rockdragon_*` ---- */
-FOE_TYPES.rockdragon={name:'Rock Dragon',hp:80,atk:7,def:3,drop:null};
+FOE_TYPES.rockdragon={name:'Rock Dragon',hp:80,atk:7,def:3,drop:'luckyshroom',dropOnce:'shroomGot'};   /* beaten, it leaves the Lucky Shroom (once) */
 function rdFrame(i,x,y,h,al,fl){const im=IMG.rockdragon;if(!ready(im))return;const cw=700,ch=660,w=h*cw/ch;ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.scale(-1,1);if(fl)ctx.filter=`brightness(${1+fl*.9})`;ctx.drawImage(im,i*cw,0,cw,ch,-w/2,-h*.985,w,h);ctx.filter='none';ctx.restore();}   /* flipped to face left */
 function drawBattleRockDragon(f){const S=bS(),B=BATTLE,me=B.foes[B.foeI]===f,x=f.x+f.ox,y=f.y+f.oy,ph=B.phase,fl=f.hit>0?Math.min(1,f.hit*3):0;
   const Wd=Math.min(W*.56,380*S)*(f.s||1),im=IMG.rockdragon_hd,Hb=ready(im)?Wd*im.naturalHeight/im.naturalWidth:Wd*.74,hs=Wd*1.08;
