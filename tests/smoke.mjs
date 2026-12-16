@@ -1602,8 +1602,11 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappa2Beat === 1 && window.__g.BAG.includes('kappasaucer') && window.__g.KST.st === 6), 'beaten, it drops the Kappa Saucer');
-    check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.C3.uhSaucer === 1 && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
+    check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.uhKappaProof() === 'kappasaucer' && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.uhRoomTrade('kappasaucer'); }); await end(); await wait(600);
+    check(await g_(() => { const g = window.__g; return g.C3.uhRoom === 1 && g.BAG.includes('kappasaucer') && g.GOAL.text === 'Board the ship to Noma'; }), 'he keeps the saucer with the party and gives up his room on the ship');
+    await p.screenshot({ path: path.join(SHOTS, `kappa-room-${vp}.png`) });
   },
   async 'kappa-dock'(p) {
     // the green Kappa in Undara Harbor (26r): faint in the water above the dock; standing still near it for 4 s it leaps onto the dock and attacks; beaten it leaves the Kappa Soles

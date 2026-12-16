@@ -97,14 +97,24 @@ function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
   ['Amroth',"He no longer looks like a child. We were hoping you might let us use that room on the ship."],
   ['Historian',"The room… yes, yes, we'll come to that. But first, look at him!"],
   ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
-  ['Historian',"There have been sightings on Evermist Ridge, of late. The fishermen there swear by them."]],false,()=>hsGoal('Find a way aboard the ship to Noma'));return;}   /* the morning after: the grown Sariel amazes him (placeholder lines; what comes of the room on the ship is still to come) */
-  if(C3.uhHist2&&(BAG.includes('kappasaucer')||Object.values(PARTY).some(p=>p&&Object.values(p).includes('kappasaucer')))&&!C3.uhSaucer){C3.uhSaucer=1;talk([['Lum',"We met a Kappa on Evermist Ridge. It left this behind."],
-    ['Historian',"The Kappa's saucer?! Truly? Oh, this is a treasure beyond words!"],
-    ['Historian',"Keep it safe for me. This will go a long way toward that room aboard the ship."]]);return;}   /* the Kappa Saucer: part of what the historian asks for the room on the ship (placeholder; the rest of what he asks is still to come) */
-  if(C3.uhSaucer){talk([['Historian',"The Kappa's saucer, here in my hall! Leave the matter of the ship with me."]]);return;}
-  if(C3.uhHist2){talk([['Historian',"Sariel, a true wonder. Like the Kappa of Evermist Ridge!"]]);return;}
+  ['Historian',"I was to set out for Noma myself, to study its past. But I would gladly put off my excursion if you could show me proof of the Kappa."],
+  ['Historian',"Little is known about them. People claim to have seen them near water."],
+  ['Historian',"A fisherman told me just recently he was half asleep when a Kappa came right up to him."],
+  ['Historian',"No one knows if that fisherman was telling the truth. But I predict that if you want to find the Kappa, you need to stand still."]],false,()=>hsGoal('Find proof of the Kappa'));return;}   /* the morning after: the grown Sariel amazes him; he will give up his room on the ship for proof of the Kappa (placeholder lines) */
+  const kp=uhKappaProof();
+  if(C3.uhHist2&&!C3.uhRoom&&kp){const nm=ITEMS[kp].name;talk([['Lum',"We found a Kappa! Here, look: the "+nm+"."],
+    ['Historian',"The "+nm+"?! Then it's true… the Kappa is real!"],
+    ['Historian',"Would you be willing to trade a piece of the Kappa for my room on the ship to Noma?"]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>talk([['Historian',"I understand. Think it over. My offer stands."]])]]),200));return;}
+  if(C3.uhRoom){talk([['Historian',"The Kappa is real! Enjoy my room on the ship, and safe travels to Noma."]]);return;}
+  if(C3.uhHist2){talk([['Historian',"Bring me proof of the Kappa, and my room on the ship is yours. Remember: stand still near the water."]]);return;}
   if(C3.uhHist){talk([['Historian',"Leave it with me. I'll see what can be arranged about that room on the ship."]]);return;}
   talk([['Historian',"Welcome to the Historian's Hall! Have a look at the old map there, on the floor."]]);}
+/* proof of the Kappa: any of the three Kappas' leavings, in the satchel or worn */
+const UH_KPROOF=['kappasaucer','kappashell','kappasoles'];
+function uhKappaProof(){return UH_KPROOF.find(k=>BAG.includes(k)||Object.values(PARTY).some(p=>p&&Object.values(p).includes(k)));}
+function uhRoomTrade(kp){const nm=ITEMS[kp].name;talk([['Historian',"Hmm… my room, for a piece of the Kappa itself…"],
+  ['Historian',"No. Just knowing the Kappa is real and out there is satisfying enough for me."],
+  ['Historian',"Keep the "+nm+", and take my room on the ship."]],false,()=>{C3.uhRoom=1;C3.uhSaucer=1;learnBanner('Awarded passage on the ship to Noma!');hsGoal('Board the ship to Noma');});}
 function uhMapLook(){UHMAP.on=1;if(C3.uhHist){talk([['Historian',"Undinia, the southern continent. And beyond those western mountains… your forest, if you say so!"]],false,()=>{UHMAP.on=0;});return;}C3.uhHist=1;talk([
   ['Historian',"Ah, you've found it. This is the southern continent of Undinia."],
   ['Historian',"The old stories say the western mountains were made in a single day."],
