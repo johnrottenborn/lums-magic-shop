@@ -2512,9 +2512,11 @@ const CASES = {
     await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;Object.assign(g.C3,{party:1,gfYard:1,gfHallCut:1,gfDone:1,gf_messIn:1});g.enterDun(44,500,700,1);});await wait(1500);
     for(let i=0;i<4;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;const c=g.DLG.onEnd;g.DLG.onEnd=null;c&&c();g.WEVENT.on=false;});await wait(300);}
     await g_(()=>{const g=window.__g;g.lum.x=200;g.lum.y=720;g.GF.peb.push({x0:200,y0:700,x1:620,y1:620,t:0});});
-    let went=false;for(let i=0;i<14;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;});await wait(500);if(await g_(()=>window.__g.GF.gobos.some(o=>o.st==='inv'&&o.y>560)))went=true;}
+    const home=await g_(()=>window.__g.GF.gobos.map(o=>[o.x,o.y]));let looked=false,turned=false;
+    for(let i=0;i<10;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;});await wait(250);if(await g_(()=>window.__g.GF.gobos.some(o=>o.st==='inv')))looked=true;if(await g_(()=>window.__g.GF.gobos.every(o=>o.st!=='inv'||o.face===(o.tx<o.x?-1:1))))turned=true;}
+    const moved=await p.evaluate((h)=>window.__g.GF.gobos.some((o,i)=>Math.hypot(o.x-h[i][0],o.y-h[i][1])>2),home);
     const r=await g_(()=>window.__g.GF.gobos.every(o=>isFinite(o.x)&&isFinite(o.y)));
-    check(went&&r,'the mess hall guards should walk to the pebble and stay on screen: '+went+' '+r);
+    check(looked&&turned&&!moved&&r,'the mess hall guards stay at the foot of the stairs and only turn toward the pebble: '+[looked,turned,moved,r]);
     await p.screenshot({ path: path.join(SHOTS, `gobo-noise-${vp}.png`) });
   },
   async 'uh-trades'(p) {

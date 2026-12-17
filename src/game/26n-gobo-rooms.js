@@ -17,7 +17,7 @@
 const GF_ROOMS=[44,45,46,47,48,49,50,51,52];
 const GFR={
   44:{key:'mess',entry:[640,735],hides:[],
-    gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
+    gobos:[{id:440,look:'grock',x:706,y:478,post:1,turn:3.6,face:-1,hold:1},{id:441,look:'goblin',x:792,y:476,post:1,turn:4.4,face:1,hold:1}],torches:[[507,368,520,476],[650,382,662,462],[73,358,118,506],[1048,365,1000,492],[1300,412,1255,615]]},   /* five torches: flame (x,y), then the spot to douse it from */
   45:{key:'kitchen',entry:[430,735],hides:[],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40,pose:7},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45,pose:9}]},
   46:{key:'bridge',entry:[70,490],hides:[],
@@ -79,12 +79,13 @@ function gfSees(g){if(g.calm>0)return false;const k=goboK(g.x,g.y),hid=gfHidden(
   if(d<30*k)return true;if(hid)return false;return goboSees(g);}
 function gfNoise(x,y){if(DUN.room===51){const g=GF.gobos.find(g=>g.id===510&&g.st!=='caged');if(g&&x>GF_CELL.x0&&x<GF_CELL.x1&&y>GF_CELL.y0&&y<GF_CELL.y1){g.st='inv';g.tx=465;g.ty=470;g.lookT=4.5;g.q=1.2;return;}}
   for(const g of GF.gobos){if(g.st!=='patrol'&&g.st!=='back'&&g.st!=='inv')continue;const k=goboK(g.x,g.y);if(Math.hypot(x-g.x,y-g.y)>520*k&&!g.bridge)continue;
-    g.st='inv';g.q=1.2;g.lookT=2.6;g.tx=x;g.ty=y;if(!g.bridge){let tx=x,ty=y;for(let i=0;i<10&&!dunFree(tx,ty);i++){tx+=(g.x-tx)*.2;ty+=(g.y-ty)*.2;}g.tx=tx;g.ty=ty;}}}
+    g.st='inv';g.q=1.2;g.lookT=2.6;g.tx=x;g.ty=y;if(!g.bridge&&!g.hold){let tx=x,ty=y;for(let i=0;i<10&&!dunFree(tx,ty);i++){tx+=(g.x-tx)*.2;ty+=(g.y-ty)*.2;}g.tx=tx;g.ty=ty;}}}
 function gfGoboStep(g,dt){g.ph+=dt;if(g.calm>0){g.calm-=dt;g.a=Math.min(1,g.a+dt*1.2);}g.alert=Math.max(0,g.alert-dt);g.q=Math.max(0,g.q-dt);if(g.st==='cut')return;
   if(g.st==='daze'){g.mv=0;g.daze-=dt;if(g.daze<=0)gfDazeEnd(g);return;}   /* beaten in battle: sitting dazed, sees no one */
   if(g.st==='leave'){g.run=1;if(gfWalkTo(g,g.ex,g.ey,150,dt)){g.a=Math.max(0,g.a-dt*3);if(g.a<=0)g.st='gone';}return;}
   if(g.st==='sleep'||g.st==='trapped'||g.st==='caged'||g.st==='gone'){g.mv=0;return;}
   g.run=0;
+  if(g.hold&&g.st==='inv'){g.mv=0;g.face=g.tx<g.x?-1:1;g.lookT-=dt;if(g.lookT<=0)g.st='patrol';return;}   /* the mess hall's stair guards never leave the foot of the stairs: a pebble only turns them to look */
   if(g.bridge){   /* the archer on the bridge: walks the deck, its gaze a pool of light on the floor below */
     if(g.st==='inv'){g.mv=0;g.lx+=(g.tx-g.lx)*Math.min(1,dt*3);g.ly+=(g.ty-g.ly)*Math.min(1,dt*3);g.face=g.tx<g.x?-1:1;g.lookT-=dt;if(g.lookT<=0)g.st='patrol';return;}
     if(g.wait>0){g.wait-=dt;g.mv=0;}else{g.mv=1;g.x+=g.face*g.sp*dt;if(g.x<g.beat[0]){g.x=g.beat[0];g.face=1;g.wait=rnd(1,2);}if(g.x>g.beat[1]){g.x=g.beat[1];g.face=-1;g.wait=rnd(1,2);}}
