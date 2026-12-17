@@ -251,9 +251,10 @@ function drawUKP(o){if(!ukpOn()||UKP.st===4||UKP.st===6)return;const x=o.x,y=o.y
 /* the Undara Shopkeeper trades gear for what the forest creatures leave behind (Oak Spirit, Tidegold Shell, Viper Fang); same list layout as the Breezevale Merchant */
 function uhMerchant(intro){const have=id=>MATS[id]||0,
   M=[['Oak Spirit','oakspirit',1,'dryadstaff','Dryad Staff','Alma'],['Tidegold Shell','tideshell',1,'shellshield','Shell Shield','Amroth'],['Tidegold Shell','tideshell',2,'shellarmor','Shell Armor','Amroth or Sariel'],['Viper Fang','viperfang',1,'fangdagger','Fang','Sariel'],['Viper Fang','viperfang',2,'fangsword','Fang Sword','Amroth']];
-  const opts=M.map(([nm,id,n,get,gn,who])=>[gn,()=>{if(have(id)<n){talk([['Shopkeeper',n>1?`Bring me ${n} ${nm}s and it's yours.`:`Bring me a ${nm} and it's yours.`]],false,()=>uhMerchant());return;}bvTakeMat(id,n);giveItem(get);setTimeout(()=>uhMerchant(),350);},[id,n,get,`for ${who} \u00b7 you have ${have(id)}`,have(id)<n]]);
+  const sold=g=>(C3.uhBuy||{})[g]||owns(g);   /* each piece is one of a kind: once bought it leaves the list (C3.uhBuy) */
+  const opts=M.filter(m=>!sold(m[3])).map(([nm,id,n,get,gn,who])=>[gn,()=>{if(have(id)<n){talk([['Shopkeeper',n>1?`Bring me ${n} ${nm}s and it's yours.`:`Bring me a ${nm} and it's yours.`]],false,()=>uhMerchant());return;}bvTakeMat(id,n);(C3.uhBuy=C3.uhBuy||{})[get]=1;giveItem(get);setTimeout(()=>uhMerchant(),350);},[id,n,get,`for ${who} \u00b7 you have ${have(id)}`,have(id)<n]]);
   opts.push(['Leave',()=>{}]);
-  const go=()=>askChoice('Shopkeeper \u00b7 Trades',opts);
+  const go=()=>opts.length>1?askChoice('Shopkeeper \u00b7 Trades',opts):talk([['Shopkeeper',"You've bought out everything I had! Fair winds to you."]]);
   if(intro)talk(C3.uhRoom?[['Shopkeeper',"Sailing for Noma! Last chance to trade before you go. The wind off that coast bites."]]
     :C3.uhMorning?[['Shopkeeper',"Back again! Bring me anything the wild things left behind?"]]
     :[['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you something worth carrying."]],false,go);else go();}

@@ -2553,6 +2553,9 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `uh-trades-${vp}.png`) });
     const t = await g_(() => { const g = window.__g; g.CHOICE.opts[2][1](); return [g.MATS.tideshell, g.BAG.includes('shellarmor')].join(); });
     check(t === '1,true', 'two Tidegold Shells buy the Shell Armor: ' + t);
+    await wait(700);
+    const left = await g_(() => window.__g.CHOICE.opts.map(o => o[0]).join());
+    check(!left.includes('Shell Armor') && left.includes('Shell Shield'), 'a bought item should leave the shop list: ' + left);
   },
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
