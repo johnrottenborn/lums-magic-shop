@@ -268,6 +268,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
       else say("(An open cell door. If I could get someone inside…)");});
     if(C3.gf_dungeon&&(BAG.includes('gfcellkey')||C3.gf_nib))C3.gf_jkey=1;   /* an older save: the key already came out of the cell */
     P(520,524,()=>C3.gf_dungeon&&!C3.gf_jkey&&!GF.cut?70:-1,()=>talk([['Gobo',"You locked me in here! That's not funny!"],['Gobo',"Here, take the key and let me out. Quick, before the chief hears about this!"],['Lum',"Thank you! I'll take good care of it."],['Gobo',"...Wait. Where are you going? HEY! The door's THIS way!"]],false,()=>{C3.gf_jkey=1;giveItem('gfcellkey');setupDun();}));   /* the caged jailer hands over the Cell Key; Lum keeps it and leaves him in there (placeholder lines) */
+    P(520,524,()=>C3.gf_dungeon&&C3.gf_jkey&&!GF.cut?70:-1,()=>talk([['Gobo',"Please let me out!!"]]));   /* once Lum has his key, the jailer only begs through the bars */
     DUNINT.push({x:740,y:478,get reach(){return GF.cut?-1:95;},fire:true,onInteract:()=>{if(canLumMix())openMix();else say("The brazier crackles and spits.");}});   /* the brazier: Lum can mix here */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));

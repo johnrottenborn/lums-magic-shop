@@ -2225,6 +2225,7 @@ const CASES = {
     await use(520, 524); await end(); await wait(300);
     check(await g_(() => window.__g.C3.gf_jkey && window.__g.BAG.includes('gfcellkey') && window.__g.GF.gobos[0].st === 'caged'), 'talking to the caged jailer gives Lum the cell key, and he stays locked in');
     check(await g_(() => !window.__g.DUNINT.some(d => Math.abs(d.x - 272) < 5 && Math.abs(d.y - 640) < 5)), 'the Gobo Booties are no longer in the empty cell');
+    await use(520, 524); check(await g_(() => { const g = window.__g, l = g.DLG.lines || g.DLG.q || []; return JSON.stringify(l).includes('Please let me out!!'); }), 'with the key taken, the caged jailer begs to be let out'); await end();
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
     // free Nib
     await go(44); await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 600; }); await wait(300);
