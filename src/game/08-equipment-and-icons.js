@@ -87,7 +87,7 @@ const ITEMS={
   snakeskin:{name:'Sea Snake Skin',kind:'mat',desc:"A shimmering blue-green skin shed by the Sea Snake under the Breezevale bridge."},
   seabait:{name:'Sea Bait',kind:'key',desc:"A twist of briny bait from the Breezevale Merchant, traded for two Sea Gems."},
   antidote:{name:'Antidote',kind:'use',cure:1,short:'Cures poison, then restores 3\u20135 HP',desc:"A bitter green tonic from Breezevale. In battle it draws out poison, and the relief restores 3 to 5 HP."},
-  thornsprig:{name:'Thorn Sprigs',kind:'mat',desc:"Prickly twigs shed by a Bramble Wisp. Lum could grind these into a powder that saps an enemy's strength."},
+  thornsprig:{name:'Thorn Sprigs',kind:'mat',desc:"Prickly twigs snapped from dried bushes, or shed by a Bramble Wisp. Lum could grind these into a powder that saps an enemy's strength."},
   mooncharm:{name:"Lum's Moon Charm",slot:'charm',stats:{atk:1,def:1},hp:2,desc:"A crescent moon on a silver chain, earned for a legendary Prologue. +1 ATK, +1 DEF, +2 max HP."},
   moonmint:{name:'Silver Moonmint Sprig',slot:'charm',stats:{def:1},hp:2,desc:"A sprig of moonmint pressed into a moonstone ring. +1 DEF, +2 max HP."},
   duskflower:{name:'Pressed Duskberry Blossom',slot:'charm',stats:{def:1},desc:"A tiny duskberry blossom set in a heart-shaped charm. +1 DEF."},

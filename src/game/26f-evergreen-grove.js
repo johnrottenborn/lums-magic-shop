@@ -37,9 +37,9 @@ const GSHRUBS=[],SWOODS=[];
   else GSHRUBS.push({lx:jx,ly:jy,k:[1,3,10,5][Math.floor(GH_(k,157)*4)],s:.75+GH_(k,158)*.3,flip:GH_(k,159)<.5});}}
 const nearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of GTRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
 /* berry bushes and the new Venomvine (a dark, thorny vine bush) to forage */
-const GFORAGE=[[320,560,6],[380,1000,0],[700,1250,4],[1050,1380,6],[480,330,0],[760,780,4],[1080,1100,0],[300,1000,'venom'],[880,1300,'venom'],[560,300,'venom']]
-  .map(([x,y,k])=>({x:x*1.2+GROVEX,y:y*1.2+GROVEY,k:k==='venom'?11:k,venom:k==='venom',id:k==='venom'?'venomvine':FORAGE_MAP[k],n:2,picked:0}));
-for(const f of GFORAGE){let best=null;for(let r=0;r<420&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-GROVEX,ly=y-GROVEY,d=gpathDist(x,y),nt=nearTree(lx,ly);if(d<100||nt<60||nt>125||inPoly(lx,ly,GLAKE)||lx<60||lx>GW-60||ly<170||ly>GH-170)continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}   /* along the tree line, never on the path */
+const GFORAGE=[[320,560,6],[380,1000,0],[700,1250,4],[1050,1380,6],[480,330,0],[760,780,4],[1080,1100,0],[300,1000,'venom'],[880,1300,'venom'],[560,300,'venom'],[734,790,'dry'],[249,885,'dry'],[631,994,'mint'],[793,617,'mint']]
+  .map(([x,y,k])=>dryF({x:x*1.2+GROVEX,y:y*1.2+GROVEY,k:k==='venom'?11:k,venom:k==='venom',id:k==='venom'?'venomvine':FORAGE_MAP[k],n:2,picked:0}));
+for(const f of GFORAGE){if(f.dry)continue;let best=null;   /* the dried and moonmint bushes are placed by hand */ for(let r=0;r<420&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-GROVEX,ly=y-GROVEY,d=gpathDist(x,y),nt=nearTree(lx,ly);if(d<100||nt<60||nt>125||inPoly(lx,ly,GLAKE)||lx<60||lx>GW-60||ly<170||ly>GH-170)continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}   /* along the tree line, never on the path */
 const inGrove=()=>lum.x>GROVEX-300&&lum.x<GROVEX+2700;   /* (the Coastal Breezeway lies further east) */
 
 function gpathDist(x,y){let best=1e9;for(let i=0;i<GPATH_PTS.length-1;i++){const [ax,ay]=GPATH_PTS[i],[bx,by]=GPATH_PTS[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);best=Math.min(best,Math.hypot(x-ax-dx*t,y-ay-dy*t));}return best;}
@@ -61,7 +61,7 @@ function groveProps(P){const X=x=>x+GROVEX,Y=y=>y+GROVEY;let k=0;
   const KINDS=['lavender','rose','delph','magic','mint'];let q=0;
   for(let i=0;i<260;i++){const lx=60+GH_(i,81)*(GW-120),ly=160+GH_(i,82)*(GH-360);if(!groveFree(X(lx),Y(ly))||gpathDist(X(lx),Y(ly))<90||nearTree(lx,ly)>140)continue;q++;   /* along the tree line; the open grass stays clear */
     const n=1+Math.floor(GH_(i,83)*3);for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(GH_(i,84)*KINDS.length)],i:Math.floor(GH_(i+j,85)*4),x:X(lx+j*22-20),y:Y(ly+(j%2)*10),s:.8+GH_(i+j,86)*.4,flip:GH_(i+j,87)<.5,ph:GH_(i+j,88)*TAU});}
-  for(const f of GFORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01,venom:f.venom});}
+  for(const f of GFORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01,venom:f.venom,...dryProp(f)});}
 /* ground: the worn path, broken into patches, and the lake */
 function drawGroveGround(x0,y0,x1,y1){if(x1<GROVEX-300)return;if(!GPATHP)GPATHP=buildPath(GPATH_CTRL,100,9.7);
   ctx.save();ctx.globalAlpha=.55;drawPath(GPATHP,x0,x1);ctx.restore();   /* faint: hardly anyone walks it any more */

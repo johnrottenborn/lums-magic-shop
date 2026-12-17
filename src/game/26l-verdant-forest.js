@@ -34,9 +34,9 @@ const VF_TREEK=1.9,VF_NORTH=230;   /* VF_NORTH: the mountain wall along the whol
   else if(h>.55&&h<.82&&nt>70&&vfRiverDist(x,y)>VF_RW+55)VF_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(VFH_(k,8)*4)],s:.75+VFH_(k,9)*.3,flip:VFH_(k,10)<.5});}}
 const vfNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of VF_TRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
 /* berry bushes to forage, along the tree line */
-const VF_FORAGE=[[500,2500,6],[900,2200,0],[1300,2600,4],[700,1400,6],[1150,1100,0],[1900,1900,4],[2100,2600,6],[1500,800,0],[600,500,4],[2000,1300,6]]
-  .map(([x,y,k])=>({x:x+VFX,y:y+VFY,k,id:FORAGE_MAP[k],n:2,picked:0}));
-for(const f of VF_FORAGE){let best=null;for(let r=0;r<420&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-VFX,ly=y-VFY,nt=vfNearTree(lx,ly);if(vfRiverDist(x,y)<VF_RW+60||nt<60||nt>130||lx<80||lx>VFW-80||ly<150||ly>VFH-120)continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
+const VF_FORAGE=[[500,2500,6],[900,2200,0],[1300,2600,4],[700,1400,6],[1150,1100,0],[1900,1900,4],[2100,2600,6],[1500,800,0],[600,500,4],[2000,1300,6],[1641,2341,'dry'],[104,2352,'dry'],[1750,650,'mint'],[2240,900,'mint'],[275,725,'mint']]
+  .map(([x,y,k])=>dryF({x:x+VFX,y:y+VFY,k,id:FORAGE_MAP[k],n:2,picked:0}));
+for(const f of VF_FORAGE){if(f.dry)continue;let best=null;   /* the dried and moonmint bushes are placed by hand */ for(let r=0;r<420&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-VFX,ly=y-VFY,nt=vfNearTree(lx,ly);if(vfRiverDist(x,y)<VF_RW+60||nt<60||nt>130||lx<80||lx>VFW-80||ly<150||ly>VFH-120)continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
 function vfFree(x,y){const lx=x-VFX,ly=y-VFY;
   if(lx<30||lx>VFW-30||ly<VF_NORTH+20||ly>VFH-60)return false;
   for(const [tx,ty] of VF_TRUNKS)if(Math.abs(lx-tx)<48&&ly-ty<18&&ty-ly<28)return false;   /* the grass and the shallow rivers are open; only the trunks are solid */
@@ -51,7 +51,7 @@ function vfProps(P){const X=x=>x+VFX,Y=y=>y+VFY;
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<420;i++){const lx=60+VFH_(i,81)*(VFW-120),ly=160+VFH_(i,82)*(VFH-260),x=X(lx),y=Y(ly);if(!vfFree(x,y)||vfRiverDist(x,y)<VF_RW+30||vfNearTree(lx,ly)>150)continue;
     const n=1+Math.floor(VFH_(i,83)*3);for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(VFH_(i,84)*KINDS.length)],i:Math.floor(VFH_(i+j,85)*4),x:x+j*22-20,y:y+(j%2)*10,s:.8+VFH_(i+j,86)*.4,flip:VFH_(i+j,87)<.5,ph:VFH_(i+j,88)*TAU});}
-  for(const f of VF_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01});vfSeamProps(P);}
+  for(const f of VF_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01,...dryProp(f)});vfSeamProps(P);}
 /* the rivers: muddy banks, the designer's stony-stream water, ripples running toward the meeting point; a ring round anyone wading */
 function vfRibbon(P,off){const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,[x,y]=P[i];L.push([x+nx*off,y+ny*off]);R.push([x-nx*off,y-ny*off]);}
   ctx.moveTo(...L[0]);for(const p of L)ctx.lineTo(...p);for(let i=R.length-1;i>=0;i--)ctx.lineTo(...R[i]);ctx.closePath();}

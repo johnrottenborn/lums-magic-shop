@@ -12,7 +12,7 @@ const HPATH_PTS=splinePts(HPATH_CTRL,20);let HPATHP=null;
 const HPATH2_CTRL=[[455,880],[400,1010],[330,1150],[290,1260],[300,1360],[300,1480],[300,1600],[300,1760]]   /* on through the gatehouse arch and out the bottom of the map */.map(([x,y])=>[x+HOMEX,y+HOMEY]);
 const HPATH2_PTS=splinePts(HPATH2_CTRL,20);let HPATH2P=null;
 /* berry bushes to forage (like the woods by Lum's shop): duskberry, dewberry, emberberry */
-const HFORAGE=[[600,700,6],[380,890,0],[620,1080,4],[230,1180,6],[1180,880,0],[1700,1180,4],[960,1290,6]].map(([x,y,k])=>({x:x+HOMEX,y:y+HOMEY,k,id:FORAGE_MAP[k],n:2,picked:0}));
+const HFORAGE=[[600,700,6],[380,890,0],[620,1080,4],[230,1180,6],[1180,880,0],[1700,1180,4],[960,1290,6],[1667,1022,'dry'],[400,590,'dry'],[862,1056,'mint']].map(([x,y,k])=>dryF({x:x+HOMEX,y:y+HOMEY,k,id:FORAGE_MAP[k],n:2,picked:0}));
 const inHome=()=>lum.x>HOMEX-200&&lum.x<HOMEX+2700;   /* (Evergreen Grove lies further east) */
 function hpathDist(x,y){let best=1e9;for(const PTS of [HPATH_PTS,HPATH2_PTS])for(let i=0;i<PTS.length-1;i++){const [ax,ay]=PTS[i],[bx,by]=PTS[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(x-ax-dx*t,y-ay-dy*t);if(d<best)best=d;}return best;}
 /* berry bushes sit just beside the paths, never on them: each one is nudged to the nearest spot off the path, still within reach of it */
@@ -60,7 +60,7 @@ function homeProps(P,PN){const X=x=>x+HOMEX,Y=y=>y+HOMEY,H_=(a,b)=>hash(a,b,971)
       if(clear&&H_(k,123)<.55){const [img,w]=HTREES[Math.floor(H_(k,124)*HTREES.length)];HTRUNKS.push([jx,jy]);P.push({t:'tree',img,x:X(jx),y:Y(jy),w:w*(.7+H_(k,125)*.3),flip:H_(k,126)<.5,base:.95});}
       else if(hpathDist(X(jx),Y(jy))>85){const kk=[1,3,10,5][Math.floor(H_(k,127)*4)];P.push({t:'shrub',k:kk,x:X(jx),y:Y(jy),s:SHR[kk].s*(.75+H_(k,128)*.3),flip:H_(k,129)<.5,ph:jx*.01});}}
     for(let ly=G.y-60;ly<HH+140;ly+=75){k++;for(const lx of [40,120]){const jx=lx+(H_(k,131)-.5)*30;P.push({t:'shrub',k:[1,3,10][k%3],x:X(jx),y:Y(ly),s:SHR[1].s*.85,flip:k%2<1,ph:jx*.01});}}}
-  for(const f of HFORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01});
+  for(const f of HFORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01,...dryProp(f)});
   P.push({t:'gatebars',x:X(HOME.gate.x),y:Y(HOME.gate.y+9),w:120});
   P.push({t:'tree',img:'outpost',x:X(HOME.arch.x+52),y:Y(HOME.arch.y+8),sy:Y(HOME.arch.y-40),w:430,flip:false,solid:1});
   P.push({t:'tree',img:'amroth_cottage',x:X(HOME.cot.x),y:Y(HOME.cot.y),w:HOME.cot.w,flip:false,solid:1});   /* the designer's thatched cottage; its door is left of centre */

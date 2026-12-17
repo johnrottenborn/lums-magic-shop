@@ -79,9 +79,9 @@ for(const f of ER_FISH)ER_SOLID.push([f.x,f.y-4,30,14]);
     else if(f>-.1&&ERH_(k,7)<.2)ER_SHRUBS.push({lx,ly,k:[1,3,10,5][Math.floor(ERH_(k,8)*4)],s:.75+ERH_(k,9)*.3,flip:ERH_(k,10)<.5});}}
 const erNearTree=(lx,ly)=>{let b=1e9;for(const [tx,ty] of ER_TRUNKS)b=Math.min(b,Math.hypot(lx-tx,(ly-ty)*1.4));return b;};
 /* berry bushes to forage on the open ground */
-const ER_FORAGE=[[900,1720,6],[1300,1880,0],[1700,2000,4],[2150,2150,6],[2700,2250,0],[2250,3150,4],[2700,2900,6],[1900,2800,0]]
-  .map(([x,y,k])=>({x:x+ERX,y:y+ERY,k,id:FORAGE_MAP[k],n:2,picked:0}));
-for(const f of ER_FORAGE){let best=null;for(let r=0;r<360&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-ERX,ly=y-ERY;if(!erOpen(lx,ly)||erPathD(x,y)<120||erNearTree(lx,ly)<70||erInLake(lx,ly,60)||ER_FISH.some(q=>Math.hypot(q.x-lx,q.y-ly)<120))continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
+const ER_FORAGE=[[900,1720,6],[1300,1880,0],[1700,2000,4],[2150,2150,6],[2700,2250,0],[2250,3150,4],[2700,2900,6],[1900,2800,0],[1350,2040,'dry'],[2457,3036,'dry'],[1666,2300,'mint'],[2910,2380,'mint']]
+  .map(([x,y,k])=>dryF({x:x+ERX,y:y+ERY,k,id:FORAGE_MAP[k],n:2,picked:0}));
+for(const f of ER_FORAGE){if(f.dry)continue;let best=null;   /* the dried and moonmint bushes are placed by hand */ for(let r=0;r<360&&!best;r+=12)for(let a=0;a<TAU;a+=TAU/24){const x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,lx=x-ERX,ly=y-ERY;if(!erOpen(lx,ly)||erPathD(x,y)<120||erNearTree(lx,ly)<70||erInLake(lx,ly,60)||ER_FISH.some(q=>Math.hypot(q.x-lx,q.y-ly)<120))continue;best=[x,y];break;}if(best)[f.x,f.y]=best;}
 function erFree(x,y){const lx=x-ERX,ly=y-ERY;if(erInSea(lx,ly))return false;if(ly<760&&lx<175)return false;   /* the rock wall on the left of the top ledge */
   if(lx<20||lx>ERW-20||ly<380||ly>ERH-30)return false;
   if(erPathD(x,y)<ER_PR)return true;   /* the path, all the way down */
@@ -137,7 +137,7 @@ function erProps(P){const X=x=>x+ERX,Y=y=>y+ERY,P0=P.length;
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(let i=0;i<320;i++){const lx=600+ERH_(i,81)*(ERW-660),ly=1620+ERH_(i,82)*(ERH-1700),x=X(lx),y=Y(ly);if(!erFree(x,y)||erPathD(x,y)<ER_PR+20||erNearTree(lx,ly)>160)continue;
     const n=1+Math.floor(ERH_(i,83)*3);for(let j=0;j<n;j++)P.push({t:'plant',w:70,kind:KINDS[Math.floor(ERH_(i,84)*KINDS.length)],i:Math.floor(ERH_(i+j,85)*4),x:x+j*22-20,y:y+(j%2)*10,s:.8+ERH_(i+j,86)*.4,flip:ERH_(i+j,87)<.5,ph:ERH_(i+j,88)*TAU});}
-  for(const f of ER_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01});
+  for(const f of ER_FORAGE)P.push({t:'shrub',k:f.k,x:f.x,y:f.y,s:SHR[f.k].s*.85,flip:f.x%2<1,ph:f.x*.01,...dryProp(f)});
   for(const f of ER_FISH)P.push({t:'er',k:'fish',f,x:X(f.x),y:Y(f.y),w:200,solid:1});
   /* rocks where the river leaves the pond, so the corner reads as a shore */
   for(const [ox,oy,w,img] of [[1745,1520,90,'crockpile'],[1790,1515,46,'crockegg'],[1760,1660,70,'crockheap'],[1812,1668,36,'crockegg']])P.push({t:'mt',img,x:X(ox),y:Y(oy),w,flip:ox%2===1,tint:1});

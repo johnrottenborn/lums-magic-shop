@@ -2402,6 +2402,19 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `bw-north-open-${vp}.png`) });
     check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwStream() === 0 && g.bwFree(x, y - 150) && g.bwFree(x, y - g.BNORTH.len + 10) && g.THINTS().some(t => t.door && t.reach > 0 && Math.hypot(t.x - x, t.y - (y - g.BNORTH.len)) < 5); }), 'after Evermist Ridge the side path should be open with a door at its top');
   },
+  async 'forage-bushes'(p) {
+    // the designer's dried bushes (Thorn Sprigs) and moonmint bushes (Moonmint Leaves) in Stranglethorn, Amroth's home, Evergreen Grove, the Verdant Forest and Evermist Ridge
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.enterHome(); g.buildThorn(); }); await wait(800);
+    const counts = await g_(() => { const g = window.__g, c = {}; for (const [n, L] of [['thorn', g.THORN.forage], ['home', g.HFORAGE], ['grove', g.GFORAGE], ['vf', g.VF_FORAGE], ['er', g.ER_FORAGE]]) c[n] = [L.filter(f => f.art === 'dry').length, L.filter(f => f.art === 'mint').length]; return c; });
+    for (const [n, [d, m]] of Object.entries(counts)) check(d >= 1 && m >= 1, n + ' should have dried and moonmint bushes: ' + d + '/' + m);
+    check(await g_(() => { const g = window.__g; return [g.THORN.forage, g.HFORAGE, g.GFORAGE, g.VF_FORAGE, g.ER_FORAGE].flat().filter(f => f.dry).every(f => g.thornFree(f.x, f.y + 35)); }), 'every new bush should have open ground in front to stand on');
+    const got = await g_(() => { const g = window.__g, d = g.GFORAGE.find(f => f.art === 'dry'), m = g.GFORAGE.find(f => f.art === 'mint'), t0 = g.MATS.thornsprig || 0, m0 = g.MATS.moonleaf || 0; g.pickForage(d); g.pickForage(m); return [(g.MATS.thornsprig || 0) - t0, (g.MATS.moonleaf || 0) - m0, g.BAG.includes('thornsprig'), g.BAG.includes('moonleaf')]; });
+    check(got[0] === 2 && got[1] === 2 && got[2] && got[3], 'a dried bush should give Thorn Sprigs and a moonmint bush Moonmint Leaves: ' + got);
+    await g_(() => { const g = window.__g, f = g.GFORAGE.find(f => f.art === 'mint' && !f.picked) || g.GFORAGE.find(f => f.art === 'dry'); g.lum.x = f.x + 50; g.lum.y = f.y + 60; }); await wait(1500);
+    await p.screenshot({ path: path.join(SHOTS, `forage-bushes-${vp}.png`) });
+  },
   async 'misty-shores'(p) {
     // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
