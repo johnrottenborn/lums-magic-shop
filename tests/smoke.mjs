@@ -2568,6 +2568,18 @@ const CASES = {
     check(said[0].includes('Evermist') && said[1].includes('bridge') && said[2].includes('docks') && said[3] === said[0], 'the couple should give the three Kappa clues in turn: ' + said.map(s => s.slice(0, 20)).join(' | '));
     check(await g_(() => { const g = window.__g; return g.thornFree(g.UHX + 390, g.UHY + 1930); }), 'there should be room to stand in front of the couple');
   },
+  async 'uh-port-life'(p) {
+    // Undara's cargo (crates and fish barrels), the walking fishermen and the two dock fishermen
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.uhIn = 1; g.enterUH(); }); await wait(1200);
+    { const bad = await g_(() => { const g = window.__g; return g.UH_CARGO.filter(c => !(!g.uhFree(g.UHX + c.x, g.UHY + c.y - 6) && g.uhFree(g.UHX + c.x, g.UHY + c.y + 30))).map(c => c.k + '@' + c.x + ',' + c.y).join(' '); }); check(!bad, 'every crate and barrel should be solid with open ground in front: ' + bad); }
+    check(await g_(() => { const g = window.__g; return g.UH_FWALK.every(f => [0, .25, .5, .75, 1].every(k => g.uhFree(g.UHX + f.a[0] + (f.b[0] - f.a[0]) * k, g.UHY + f.a[1] + (f.b[1] - f.a[1]) * k))); }), 'the fishermen should walk only on open ground');
+    const shots = [['dock', 2990, 2450], ['landing', 2860, 1420], ['inn', 700, 600], ['shop', 1100, 1320], ['street', 1900, 1080]];
+    for (const [n, x, y] of shots) { await g_(([x, y]) => { const g = window.__g; g.DLG.active = false; g.lum.x = g.UHX + x; g.lum.y = g.UHY + y; if (g.cam) { g.cam.x = g.lum.x; g.cam.y = g.lum.y - 60; } }, [x, y]); await wait(1200); await p.screenshot({ path: path.join(SHOTS, `uh-port-${n}-${vp}.png`) }); }
+    const said = await g_(() => { const g = window.__g, f = g.UH_FWALK[0], q = g.uhFWalk(f); g.lum.x = g.UHX + q.x; g.lum.y = g.UHY + q.y + 40; const t = g.THINTS().filter(o => o.reach > 0 && Math.hypot(o.x - g.lum.x, o.y - g.lum.y) < 80)[0]; t.onInteract(); const l = g.DLG.lines[0]; g.DLG.active = false; return l[0]; });
+    check(said === 'Fisherman', 'a walking fisherman should stop and talk: ' + said);
+  },
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);

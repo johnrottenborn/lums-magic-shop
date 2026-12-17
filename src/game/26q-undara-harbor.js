@@ -47,6 +47,7 @@ const UH_BOATDOOR=uhBoat(.6,.33);
 const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.sin(lx*.047);
 const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
+  for(const c of UH_CARGO)if(((lx-c.x)/(c.w*.42))**2+((ly-c.y+8)/16)**2<1)return false;   /* the crates and fish barrels */
   if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP)&&!inPoly(lx,ly,UH_COBN))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
   if(inPoly(lx,ly,UH_LROCKS))return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
@@ -85,6 +86,23 @@ const UH_LROCKS=[[2731,90],[2681,140],[2689,234],[2707,307],[2655,359],[2571,422
 function uhCobPoly(){const top=UH_COBTOP,L=[[UH_COBNX,top],[uhCobEdgeX(top),top]];for(const p of uhCobEdge())if(p[1]>top)L.push(p);L.push([uhCobEdgeX(2950),2950],[1500,2950],[1500,1060],[2330,1060],[2330,620],[UH_COBNX,620]);return L;}   /* from north of the top street down past the steps, out to the even band of grass along the cliff */
 function uhLandClip(g){const E=uhCobEdge().slice().sort((a,b)=>a[1]-b[1]);g.beginPath();g.moveTo(-400,-400);g.lineTo(E[0][0]+6,-400);for(const [x,y] of E)g.lineTo(x+6,y);g.lineTo(-400,E[E.length-1][1]);g.closePath();let L=UH_LANE,a=0;for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];a+=p[0]*q[1]-q[0]*p[1];}if(a<0)L=L.slice().reverse();L.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();}   /* ...except the lane out to the steps */   /* nothing cobbled past the even band of grass along the cliff (the kerb straddles the line, hence +6) */
 function uhPlatX(ly){let x=-1e9;for(let i=0;i<UH_PLAT.length-1;i++){const a=UH_PLAT[i],b=UH_PLAT[i+1];if((a[1]-ly)*(b[1]-ly)<=0&&a[1]!==b[1]){const t=(ly-a[1])/(b[1]-a[1]);x=Math.max(x,a[0]+(b[0]-a[0])*t);}}return x;}   /* the plateau's east edge at a height */
+/* the designer's cargo, placed round the town, the landing and the boat dock: a crate of rope and nets (harbor_rope_crate) and a barrel of fish (harbor_fish_barrel); x,y = the foot of the piece, w its drawn width, solid in uhFree */
+const UH_CARGO=[
+  {k:'crate',x:2948,y:900,w:122},{k:'barrel',x:3034,y:1030,w:68},   /* the dock north of the landing */
+  {k:'crate',x:2832,y:1268,w:122,flip:1},{k:'barrel',x:2908,y:1596,w:68},   /* the landing by the ticket office */
+  {k:'barrel',x:2944,y:1880,w:68},{k:'crate',x:2950,y:2290,w:122,flip:1},{k:'barrel',x:3040,y:2430,w:68},   /* along the dock below the ship */
+  {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
+  {k:'barrel',x:1150,y:1212,w:68},{k:'crate',x:1214,y:1216,w:122,flip:1},   /* outside the shop */
+  {k:'barrel',x:1830,y:920,w:68}];   /* between the two cottages on the middle street */
+/* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
+const UH_FWALK=[{name:'Fisherman',look:'slate',a:[420,540],b:[1090,540],sp:44,lines:[["Fresh catch for the inn! Mind the smell."],["Mackerel's running thick this season."]]},
+  {name:'Fisherman',look:'moss',a:[1560,985],b:[2240,985],sp:40,lines:[["Up before the gulls, as always."],["The nets don't mend themselves, more's the pity."]]},
+  {name:'Fisherman',look:'gold',a:[420,1300],b:[1260,1300],sp:46,lines:[["Taking this lot down to the docks before the tide turns."],["Ever smelled a barrel of herring in the sun? Don't."]]}];
+for(const f of UH_FWALK){f.t=Math.random()*20;f.last=0;f.talk=0;f.i=0;}
+function uhFWalk(f){const now=T;if(!(f.talk&&DLG.active))f.t+=Math.min(.1,Math.max(0,now-(f.last||now)));if(!DLG.active)f.talk=0;f.last=now;
+  const L=Math.hypot(f.b[0]-f.a[0],f.b[1]-f.a[1]),pause=2.5*f.sp,u=(f.t*f.sp)%(2*L+2*pause);let k,dir;
+  if(u<L){k=u/L;dir=1;}else if(u<L+pause){k=1;dir=0;}else if(u<2*L+pause){k=1-(u-L-pause)/L;dir=-1;}else{k=0;dir=0;}
+  if(dir)f.face=dir*(f.b[0]>=f.a[0]?1:-1);return {x:f.a[0]+(f.b[0]-f.a[0])*k,y:f.a[1]+(f.b[1]-f.a[1])*k,dir};}
 /* a townsperson strolling up and down the avenue; stops to talk */
 const UHW_={t:0,last:0,talk:0,face:1};
 function uhWalker(){const now=T;if(!(UHW_.talk&&DLG.active))UHW_.t+=Math.min(.1,Math.max(0,now-UHW_.last));else UHW_.talk=1;if(!DLG.active)UHW_.talk=0;UHW_.last=now;
@@ -117,6 +135,8 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
    for(let i=0;i<26;i++){const ly=1430+UHH_(i,57)*1040,lx=Math.max(1524,uhCobEdgeX(ly)+20)+UHH_(i,58)*50;if(lx>uhPlatX(ly)-30)continue;P.push({t:'ms',k:'tuft',x:X(lx),y:Y(ly),w:30,n:4+Math.floor(UHH_(i,59)*3),h:20+UHH_(i,60)*18,hue:UHH_(i,61),lean:0});}}
   if(typeof uhNpcProps==='function')uhNpcProps(P);   /* the captain, Jak and the townsfolk (26r) */
   P.push({t:'uh',k:'folk',get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y;},w:60});   /* the townsperson strolling the avenue */
+  for(const c of UH_CARGO)P.push({t:'uh',k:'cargo',c,x:X(c.x),y:Y(c.y),w:c.w});
+  for(const f of UH_FWALK)P.push({t:'uh',k:'fwalk',f,get x(){return UHX+uhFWalk(f).x;},get y(){return UHY+uhFWalk(f).y;},w:60});   /* the walking fishermen */
   /* flowerbeds and bushes in front of the houses, kept off the streets */
   const KINDS=['lavender','rose','delph','magic','mint'];
   for(const b of UH_B){if(b.id==='light')continue;for(let i=0;i<6;i++){const s=i<3?-1:1,lx=b.cx+s*(b.w*.5+20+(i%3)*28),ly=b.by-10-(i%3)*18;if(lx<30)continue;
@@ -141,6 +161,12 @@ function drawUHProp(o,alpha){
   if(o.k==='folk'){const w=uhWalker(),talking=UHW_.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):w.dir==='idle'?'idle':w.dir,fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%(an==='down'?6:an==='up'?5:4);
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_girl','teal'),an,fi,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();return;}
+  if(o.k==='cargo'){const c=o.c,im=IMG[c.k==='crate'?'harbor_rope_crate':'harbor_fish_barrel'];if(!ready(im))return;const h=c.w*im.naturalHeight/im.naturalWidth;
+    ctx.save();ctx.translate(o.x,o.y);if(c.flip)ctx.scale(-1,1);ctx.drawImage(im,-c.w/2,-h*.94,c.w,h);ctx.restore();return;}   /* the art's own soft shadow sits at its foot */
+  if(o.k==='fwalk'){const f=o.f,p=uhFWalk(f),talking=f.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):p.dir?'side':'idle',fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%4,
+      fl=an==='side'&&(talking?lum.x<o.x:f.face<0);   /* the boy sheet's side frames face right */
+    ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy',f.look),an,fi,o.x,o.y,BVFOLK_H,fl,1,0);ctx.restore();return;}
   if(o.k==='boat'){const im=IMG.harbor_boathouse;if(!ready(im))return;const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);return;}
   if(o.k==='stone'){const im=mtImg('crockheap');if(!im)return;const w=o.w,h=w*im.height/im.width;ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#1d3640';ctx.beginPath();ctx.ellipse(o.x,o.y+30,w*.55,w*.16,0,0,TAU);ctx.fill();ctx.restore();ctx.drawImage(im,o.x-w/2,o.y+40-h,w,h);}}
 /* the cobbled streets, baked once */
@@ -218,4 +244,5 @@ const uhInside=b=>uhInsideGo(b.id);   /* the interiors are in 26r */
 THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
   {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInsideGo('boat')});
 THINT.push({get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y+10;},get reach(){return inUH()?85:-1;},onInteract:uhFolkTalk});   /* the townsperson on the avenue */
+for(const f of UH_FWALK)THINT.push({get x(){return UHX+uhFWalk(f).x;},get y(){return UHY+uhFWalk(f).y+10;},get reach(){return inUH()?85:-1;},onInteract:()=>{f.talk=1;const L=f.lines[f.i++%f.lines.length];talk(L.map(l=>[f.name,l]));}});
 for(const b of UH_B)THINT.push({get x(){return UHX+uhDoorX(b);},get y(){return UHY+uhDoorY(b)+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});
