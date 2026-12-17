@@ -95,9 +95,8 @@ const UH_CARGO=[
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
   {k:'barrel',x:1150,y:1212,w:68},{k:'crate',x:1214,y:1216,w:122,flip:1},   /* outside the shop */
   {k:'barrel',x:1830,y:920,w:68}];   /* between the two cottages on the middle street */
-/* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water), and pulled up on land in town, solid */
-const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1},
-  {x:2780,y:1470,w:240,flip:1}];   /* the last one on land, on the landing by the ticket office */
+/* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water) */
+const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1}];
 /* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
 const UH_FWALK=[{name:'Fisherman',look:'slate',a:[420,540],b:[1090,540],sp:44,lines:[["Fresh catch for the inn! Mind the smell."],["Mackerel's running thick this season."]]},
   {name:'Fisherman',look:'moss',a:[1560,985],b:[2240,985],sp:40,lines:[["Up before the gulls, as always."],["The nets don't mend themselves, more's the pity."]]},
