@@ -38,7 +38,7 @@ const ITEMS={
   flamelick:{name:'Flame Lick',slot:'main',range:'melee',stats:{atk:3},desc:"The Jeweled Dagger, woken by the Gobo Warlord's fall. Its ruby burns: after each attack it strikes again, a timed burst of fire. (+3 ATK, placeholder.)"},
   gfdagger:{name:'Jeweled Dagger',slot:'main',range:'melee',stats:{atk:3},desc:"A gilded dagger set with a ruby, left on a shelf in the gobos' vault. (Placeholder name and stats: +3 ATK.)"},
   gfsword:{name:'Gobo Shortsword',slot:'main',range:'melee',stats:{atk:2},desc:"A rusty gobo blade with a bone crossguard, from the armory's locked cage. Chipped, but it bites. +2 ATK. (Placeholder stats.)"},
-  gfpouch:{name:'Gobo Pouch',slot:'main',range:'ranged',stats:{atk:3,mag:2},desc:"A gobo coin pouch stitched from a dozen scraps, kept in the chief's vault. It holds a surprising amount of powder. +3 ATK, +2 MAG. (Placeholder stats.)"},
+  gfpouch:{name:'Gobo Pouch',slot:'main',range:'ranged',stats:{atk:3,mag:2},desc:"A gobo coin pouch stitched from a dozen scraps, left in a sack of coins in the chief's vault. It holds a surprising amount of powder. +3 ATK, +2 MAG. (Placeholder stats.)"},
   gfhood:{name:'Gobo Hood',slot:'head',stats:{def:1},desc:"A pointed gobo hood, all patches and loose stitches, left in a barracks bunk. (Placeholder: +1 DEF.)"},
   kappasoles:{name:'Kappa Soles',slot:'boots',stats:{def:1,spd:2},desc:"Webbed soles left behind by the green Kappa of Undara Harbor. Light and quick, even on wet planks. (Placeholder: +1 DEF +2 SPD.)"},
   kappashell:{name:'Kappa Shell',slot:'chest',stats:{def:3},desc:"The Kappa's own shell, left behind on Evermist Ridge. Hard as river stone. (Placeholder: +3 DEF.)"},

@@ -117,7 +117,7 @@ function ch2Keepsake(st){return st>=5?{id:'serpentmedal',name:'Serpent Medallion
 /* Chapter 3 scoring: all four pieces of gobo gear (the Gobo Pouch, Hood, Tunic and Booties, from the Gobo Fortress) are needed for 5 stars; the
    fortress is a stealth mission, so the card counts how often gobos spotted the party (`C3.gfSpotted`). Its keepsake is still to be decided. The card
    shows once Chapter 3's ending is built: finishChapter('ch3') and startCh1Results('ch3'). */
-const GOBO4=[['gfpouch','gf_vault'],['gfhood','gf_hood'],['gftunic','gf_tunic'],['gfboots','gf_boots']];
+const GOBO4=[['gfpouch','gf_pouch'],['gfhood','gf_hood'],['gftunic','gf_tunic'],['gfboots','gf_boots']];
 function ch3Score(){const S_=STATS,gear=GOBO4.filter(([id,f])=>C3[f]||owns(id)).length,spotted=C3.gfSpotted||0;
   const strike=S_.atk?S_.nice/S_.atk:0,guard=S_.foeAtk?S_.guards/S_.foeAtk:1,mins=S_.time/60;
   const pts=gear/4+Math.min(1,strike/.8)+Math.min(1,guard/.6)+(S_.kos===0?1:S_.kos===1?.5:0)+(mins<=60?1:mins>=130?0:1-(mins-60)/70);

@@ -257,11 +257,12 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
     P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
     P(842,524,()=>C3.gf_warlord||GF.wl?-1:75,gfWarlordInspect);   /* the gobo warlord's statue on its throne */
-    P(1085,578,()=>C3.gf_cage?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A locked cage full of swords and shields.");return;}C3.gf_cage=1;giveItem('gfsword');});}
+    P(1085,578,70,()=>say("A locked cage full of swords and shields."));   /* only a look now: the Gobo Shortsword stands against the rack on the left */
+    P(215,594,()=>C3.gf_cage?-1:70,()=>{C3.gf_cage=1;giveItem('gfsword');});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_cage;   /* the Gobo Shortsword, leaning against the weapon rack on the left: hand emote and toast */}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure||GF.cut?-1:70,gfGoldStart);   /* the great heap of gold: one tug and it all comes down */
     DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,895,515,-1)});   /* the open vault leads into the vault room, through the tunnel at its back */
-    P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;giveItem('gfpouch');});}
+    P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;say("The vault door swings open.");});}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
       if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;try{sfxCrumble(.5);}catch(e){}shake=5;
@@ -423,7 +424,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.1})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===45)L.push([9e3+1,drawStewAroma]);
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
-  if(r===50&&GF.cut===1&&GF.ph>=1)L.push([-9.5e3,drawGoldFall]);if(r===48&&!C3.gf_keys)L.push([714,drawMapGlint]);if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
+  if(r===50&&GF.cut===1&&GF.ph>=1)L.push([-9.5e3,drawGoldFall]);if(r===48&&!C3.gf_keys)L.push([9e3,drawMapGlint]);   /* drawn after the table's fg, which used to cover it */if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?(C3.gf_ladder?301:GF_SLAIN.base+2):-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
