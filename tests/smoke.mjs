@@ -1903,11 +1903,16 @@ const CASES = {
     // placing the roast: the party back off and line up at the front-left of the barracks, away from the dragon
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     await g_(() => window.__g.startChapter3()); await wait(2000);
-    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gf_smash = 0; g.enterDun(47, 830, 640, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C2.joined = 1; g.C3.gf_smash = 0; g.enterDun(47, 830, 640, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.GF.gobos = []; g.gfSmashStart(); });
     for (let i = 0; i < 30; i++) { await wait(150); await g_(() => { const g = window.__g; if (g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } }); }
     await p.screenshot({ path: path.join(SHOTS, `smash-line-${vp}.png`) });
-    check(await g_(() => { const g = window.__g; return g.lum.y > 720 && g.AMR.y > 720 && g.ALMF.y > 720 && g.lum.x > 500 && g.lum.x < 800; }), 'the party should take cover at the front of the room: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.x, g.GF.ct, g.GF.s1, !!g.GF.ln, g.DUN.room]); }));
+    check(await g_(() => { const g = window.__g; return g.lum.y > 740 && g.lum.x > 560 && g.lum.x < 720 && g.AMR.y > 860 && g.ALMF.y > 860; }), 'Lum should stand at the very front looking up, the others below her off screen: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.x, g.lum.y, g.lum.state, g.AMR.x, g.AMR.y, g.ALMF.x, g.ALMF.y]); }));
+    // after the scene, Lum walks on and the others come back up behind her
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.GF.dr = null; g.GF.ln = null; g.AMRCRUMB.length = 0; }); await wait(300);
+    for (let i = 0; i < 20; i++) { await g_(() => { const g = window.__g; g.lum.y = Math.max(620, g.lum.y - 12); g.lum.state = 'walk'; }); await wait(100); }
+    await wait(2500);
+    check(await g_(() => { const g = window.__g; return g.AMR.y < 800 && g.ALMF.y < 820; }), 'the others should follow Lum back up: ' + await g_(() => { const g = window.__g; return JSON.stringify([g.lum.y, g.AMR.x, g.AMR.y, g.ALMF.y]); }));
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_kitchen = 1; g.GF.gobos = []; g.enterDun(45, 650, 505, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.GF.gobos = []; g.DLG.active = false; g.lum.x = 662; g.lum.y = 500; }); await wait(2500); { const bad = await g_(() => { const g = window.__g; return [[760,540],[700,560],[860,580],[780,520]].filter(([x,y]) => g.dunFree(x,y)); }); if (bad.length) throw new Error('can walk under the cauldron at ' + JSON.stringify(bad)); }; await p.screenshot({ path: path.join(SHOTS, `kitchen-cauldron-${vp}.png`) });
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.GF.cut = 0; g.C3.gf_forge = 1; g.enterDun(48, 860, 700, 1); }); await wait(1200);

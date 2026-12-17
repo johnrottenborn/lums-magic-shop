@@ -43,7 +43,7 @@ function gfHidden(){const R=GFR[DUN.room];if(!R)return false;return R.hides.some
 function gfHurtAll(n){for(const id of PARTY_ORDER){const H_=HEROES[id];H_.hp=Math.max(1,H_.hp-n);}}
 
 /* ---- setting a room up ---- */
-function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
+function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.ln=null;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
   const solved=C3['gf_'+R.key];
   GF.gobos=R.gobos.map(d=>{const g=Object.assign({ph:Math.random(),a:1,mv:0,wait:0,alert:0,q:0,face:d.face||1,st:d.st||'patrol',pi:0},d);
     if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
@@ -194,12 +194,13 @@ const GF_UPD={
   52:(dt)=>gfThroneUpdate(dt)};
 
 /* ---- the barracks: the roast, and the dragon smashing through the wall ---- */
-const GF_SMASH_LINE=[[548,748],[616,756],[684,748],[750,756]];   /* Lum, Amroth, Alma, Sariel: taking cover at the very front of the barracks, between the crates in the foreground */
+const GF_SMASH_LINE=[[640,760],[600,760],[660,760],[700,760]];   /* Lum steps to the very front of the barracks and looks up toward the back wall; Amroth, Alma and Sariel go on past her, down off the bottom of the screen (GF_SMASH_OFF), and come back up behind her when she walks on */
+const GF_SMASH_OFF=[[570,880],[640,900],[710,880]];
 const GF_SMASH_BODIES=[[350,646],[612,628],[985,612],[468,700],[1075,626],[760,668]];   /* where the gobos the dragon kills come to rest */
 function gfSmashStart(){GF.ln=null;GF.s1=GF.s2=GF.s3=GF.s4=GF.s5=GF.s6=0;GF.tg=null;GF.out=0;GF.kill=0;GF.cut=1;GF.ct=0;GF.smA=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.roast={x:830,y:578};}
 function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the clock stops while anyone is talking */
   if(t>.6&&!GF.s1){GF.s1=1;talk([['Lum',"(There… now let's get back. Quickly!)"]]);return;}
-  if(GF.s1&&!GF.ln){GF.ln=GF_SMASH_LINE.map(([x,y],i)=>{const F=[lum,AMR,ALMF,C3.boy][i];if(!F)return null;if(Math.hypot(F.x-lum.x,F.y-lum.y)>700){F.x=lum.x-30*i;F.y=lum.y+8;}return{F,r:dunRoute(F.x,F.y,x,y),i:0};}).filter(Boolean);}
+  if(GF.s1&&!GF.ln){GF.ln=GF_SMASH_LINE.map(([x,y],i)=>{const F=[lum,AMR,ALMF,C3.boy][i];if(!F)return null;if(Math.hypot(F.x-lum.x,F.y-lum.y)>700){F.x=lum.x-30*i;F.y=lum.y+8;}const r=dunRoute(F.x,F.y,x,y);if(i>0)r.push(GF_SMASH_OFF[i-1]);return{F,r,i:0};}).filter(Boolean);}
   if(GF.ln)for(const o of GF.ln){const F=o.F;while(o.i<o.r.length-1&&Math.hypot(o.r[o.i][0]-F.x,o.r[o.i][1]-F.y)<8)o.i++;const [tx,ty]=o.r[o.i],dx=tx-F.x,dy=ty-F.y,L=Math.hypot(dx,dy);
     if(L>3){const m=Math.min(L,170*dt);F.x+=dx/L*m;F.y+=dy/L*m;if(Math.abs(dx)>1)F.face=dx<0?-1:1;if(F===lum)lum.state='walk';else{F.moving=1;F.dir=Math.abs(dx)>Math.abs(dy)?'side':dy<0?'up':'down';F.ph=(F.ph||0)+dt*60;}}
     else{F.face=1;if(F===lum)lum.state='idleUp';else{F.moving=0;F.dir='up';}}}   /* the party back off to the front of the barracks and take cover there, watching the back wall */
@@ -226,7 +227,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   if(GF.fly.some(f=>f.kill&&f.laid))GF.fly=GF.fly.filter(f=>!(f.kill&&f.laid));
   if(GF.s5&&GF.kill===2&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,140,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
   if(GF.s6&&t-GF.et>1.4&&d){d.mv=1;if(gfWalkTo(d,760,446,120,dt)||GF.out){GF.out=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}}   /* full, it lumbers back to the smashed wall and fades into the dark of the hole */
-  if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];GF.kill=0;
+  if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];GF.kill=0;GF.ln=null;AMRCRUMB.length=0;   /* the others stay below, off screen, until Lum walks on and they follow her up */
     talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
 
 /* ---- interactions (rooms 44–52), added by setupDun in 26 ---- */
