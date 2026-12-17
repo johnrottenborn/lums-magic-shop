@@ -70,7 +70,13 @@ function uhSetupRoom(r){if(r<54||r>59)return;const d=UH_ROOMDOOR[r];DUNINT.push(
 /* ---- the townsfolk outdoors: the sea captain on the dock, Jak, a townsman and a fisherman ---- */
 const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name:'Jak',x:2060,y:990},
   {id:'man',name:'Townsman',x:1250,y:560,look:'moss',lines:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"]]},
-  {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]}];
+  {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]},
+  /* a young couple out in the park in the south-west: between them they give the Kappa clues, one per talk, in turn (C3.uhClue), whichever of them is spoken to */
+  {id:'hikm',name:'Young Man',x:350,y:1850,look:'rust',face:1,clue:1},{id:'hikw',name:'Young Woman',x:432,y:1850,look:'sky',base:'breeze_girl',face:-1,clue:1}];
+const UH_CLUES=["When we were hiking Evermist there seemed to be a magical creature that kept its distance. It only ever approached us when we were standing still.",
+  "We heard a strange sound under the bridge to Breezevale. I wonder if something lives under that bridge!",
+  "The docks are a great place to watch sunsets. Occasionally we see something swimming below… and it's not a fish!"];
+function uhClueTalk(n){const i=(C3.uhClue||0)%UH_CLUES.length;C3.uhClue=i+1;talk([[n.name,UH_CLUES[i]]]);}
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;const n=UH_NPC.find(n=>n.name===who);return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
 function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,x:UHX+n.x,y:UHY+n.y,w:60});P.push({t:'uh',k:'ukp',get x(){return UHX+UKP.x;},get y(){return UHY+UKP.y;},w:80});}
 function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),side=Math.abs(lum.x-o.x)>30;
@@ -80,9 +86,11 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
   const an=talking?(side?'side':lum.y<o.y?'up':'down'):'down';
   ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);
   if(n.id==='jak')c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);
-  else c1Frame(ctx,folkSheet('breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x<o.x,1,0);ctx.restore();}
+  else{const girl=n.base==='breeze_girl';   /* the girl sheet's side frames face left, the boy's face right */
+    if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',0,o.x,o.y,BVFOLK_H,girl?n.face>0:n.face<0,1,0);   /* the couple face each other at rest */
+    else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&(girl?lum.x>o.x:lum.x<o.x),1,0);}ctx.restore();}
 for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
-  if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else uhSay(n.id,n.name);}});
+  if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else uhSay(n.id,n.name);}});
 /* ---- the story ---- */
 function uhArrive(){if(CH<3||!C3.party||C3.uhIn)return;C3.uhIn=1;setTimeout(()=>{if(!inUH())return;talk([
   ['Lum',"Undara Harbor! I've never seen so many houses in one place."],

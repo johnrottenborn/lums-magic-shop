@@ -2557,6 +2557,17 @@ const CASES = {
     const left = await g_(() => window.__g.CHOICE.opts.map(o => o[0]).join());
     check(!left.includes('Shell Armor') && left.includes('Shell Shield'), 'a bought item should leave the shop list: ' + left);
   },
+  async 'uh-kappa-clues'(p) {
+    // the young couple in Undara's south-west park give the Kappa clues, one per talk, in turn
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.uhIn = 1; g.enterUH(); g.lum.x = g.UHX + 392; g.lum.y = g.UHY + 1950; if (g.cam) { g.cam.x = g.lum.x; g.cam.y = g.lum.y - 40; } }); await wait(1800);
+    await p.screenshot({ path: path.join(SHOTS, `uh-kappa-clues-${vp}.png`) });
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push(await g_(() => { const g = window.__g, t = g.THINTS().filter(o => o.reach > 0 && Math.abs(o.y - g.UHY - 1860) < 20 && Math.abs(o.x - g.UHX - 391) < 60)[0]; t.onInteract(); const l = g.DLG.lines[0]; g.DLG.active = false; return l[1]; }));
+    check(said[0].includes('Evermist') && said[1].includes('bridge') && said[2].includes('docks') && said[3] === said[0], 'the couple should give the three Kappa clues in turn: ' + said.map(s => s.slice(0, 20)).join(' | '));
+    check(await g_(() => { const g = window.__g; return g.thornFree(g.UHX + 390, g.UHY + 1930); }), 'there should be room to stand in front of the couple');
+  },
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
