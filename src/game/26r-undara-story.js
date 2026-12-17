@@ -81,14 +81,24 @@ const UH_CLUES=["When we were hiking Evermist there seemed to be a magical creat
   "The docks are a great place to watch sunsets. Occasionally we see something swimming below… and it's not a fish!"];
 function uhClueTalk(n){const i=(C3.uhClue||0)%UH_CLUES.length;C3.uhClue=i+1;talk([[n.name,UH_CLUES[i]]]);}
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;let n=null,bd=1e9;for(const q of UH_NPC.map(q=>({name:q.name,x:q.x,y:q.y})).concat(UH_FWALK.map(f=>({name:f.name,...uhFWalk(f)}))))if(q.name===who){const d=Math.hypot(UHX+q.x-lum.x,UHY+q.y-lum.y);if(d<bd){bd=d;n=q;}}return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
-function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,x:UHX+n.x,y:UHY+n.y,w:60});P.push({t:'uh',k:'ukp',get x(){return UHX+UKP.x;},get y(){return UHY+UKP.y;},w:80});}
+/* Jak roams the middle street and the avenue: walks from point to point over the cobbles, stops a while at each, and stands still facing Lum while anyone is talking */
+const UH_JAKR=[[2060,990],[2270,1005],[1820,1020],[1560,975],[1400,1120],[1410,1480],[1380,1250],[1600,1040],[1950,960]];
+const JKR={i:0,x:2060,y:990,wait:3,dir:'down',face:1,mv:0,ph:0};   /* stepped from 21's updateThorn */
+function uhJakStep(dt){if(!inUH()||SCENE!=='thorn')return;dt=Math.min(.1,dt||0);JKR.mv=0;
+  if(DLG.active||UHBOARD&&UHBOARD.on)return;if(JKR.wait>0){JKR.wait-=dt;return;}
+  const [tx,ty]=UH_JAKR[(JKR.i+1)%UH_JAKR.length],dx=tx-JKR.x,dy=ty-JKR.y,d=Math.hypot(dx,dy),sp=42;
+  if(d<=sp*dt){JKR.x=tx;JKR.y=ty;JKR.i=(JKR.i+1)%UH_JAKR.length;JKR.wait=2+((JKR.i*7)%5)*.6;return;}
+  JKR.x+=dx/d*sp*dt;JKR.y+=dy/d*sp*dt;JKR.mv=1;JKR.ph+=dt;JKR.dir=Math.abs(dx)>Math.abs(dy)*.8?'side':dy<0?'up':'down';if(Math.abs(dx)>1)JKR.face=dx>0?1:-1;}
+{const j=UH_NPC.find(n=>n.id==='jak');Object.defineProperty(j,'x',{get(){return JKR.x;},configurable:true});Object.defineProperty(j,'y',{get(){return JKR.y;},configurable:true});}
+function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,get x(){return UHX+n.x;},get y(){return UHY+n.y;},w:60});P.push({t:'uh',k:'ukp',get x(){return UHX+UKP.x;},get y(){return UHY+UKP.y;},w:80});}
 function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),side=Math.abs(lum.x-o.x)>30;
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
   if(n.id==='cap'){if(talking)drawCaptain(o.x,o.y,n.h,side?'side':lum.y<o.y?'up':'down',lum.x<o.x?-1:1,0);else drawCaptain(o.x,o.y,n.h,'spy',1,1);return;}   /* at rest he watches the sea through his spyglass */
   if(n.id==='fish'||n.fishing){const c=(T+(n.x%7))%14,i=c<10?Math.floor(T*2.2)%4:c<12?4:5;c1Frame(ctx,folkSheet('folk_fisher',n.look),'fish',i,o.x,o.y,143,!!n.flip,1,0);return;}
   const an=talking?(side?'side':lum.y<o.y?'up':'down'):'down';
   ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);
-  if(n.id==='jak')c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);
+  if(n.id==='jak'){if(!talking&&JKR.mv){const a=JKR.dir,nf=C1ATL.jak2.rows[a][1];c1Frame(ctx,'jak2',a,Math.floor(JKR.ph*7)%nf,o.x,o.y,BVFOLK_H*.97,a==='side'&&JKR.face<0,1,0);}   /* walking: side frames face right */
+    else c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);}
   else{   /* both townsfolk sheets' side frames face left: flip to face right */
     if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',0,o.x,o.y,BVFOLK_H,n.face>0,1,0);   /* the couple face each other at rest */
     else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);}ctx.restore();}
