@@ -276,7 +276,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
     P(515,545,()=>C3.gf_horn?-1:60,()=>{if(!C3.gf_nib){say("(If I blow this, the whole fortress will come running… and there's still no way out of here.)");return;}   /* Winkl must be free first: his crawlway, his potion, his ladder */
       askChoice('Blow into the war horn?',[['Yes',()=>{C3.gf_horn=1;try{sfxDemonRoar(0);}catch(e){}shake=6;talk([['Lum',"HOOOOOOONK!"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;if(!GF.gobos.length){GF.cut=5;GF.ct=0;}});}],['No',()=>{}]]);});   /* asks first */
-    P(640,585,()=>C3.gf_staff?-1:60,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});   /* propped against the throne */
+    P(300,585,()=>C3.gf_staff?-1:75,()=>{if(!C3.gf_horn&&GF.gobos.length){say("(Not with the guards right there…)");return;}C3.gf_staff=1;giveItem('gfstaff');});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_staff;   /* hung on the wall of weapons on the left: hand emote and toast */
     P(1060,560,()=>C3.gf_rdBeat?-1:70,()=>talk(C3.gf_nib?[['Lum',"(Winkl's ladder… it doesn't reach anywhere near the floor. We'd need something to stand on.)"]]:[['Lum',"(A platform high up the wall. If only someone up there could help us…)"]]));
     P(GF_BACK[GF_BACK.length-1][0],GF_BACK[GF_BACK.length-1][1]+6,()=>C3.gf_ladder&&C3.gf_rdBeat?60:-1,()=>{C3.gfOut=1;goScene(()=>enterER(true));},true);}}   /* up the stone dragon's back to the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */   /* up the ladder and out: Evermist Ridge (26o), where Winkl says goodbye */
 

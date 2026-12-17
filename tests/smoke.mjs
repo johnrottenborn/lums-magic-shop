@@ -2334,7 +2334,7 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-ladder-${vp}.png`) });
     check(await g_(() => { const g = window.__g; return !g.dunFree(1050, 590) && g.dunFree(930, 630); }), 'the stone dragon should block the floor, with room to climb on at its foot');
     check(await g_(() => { const g = window.__g, R = g.DROOMS[52]; return g.dunFree ? [[560, 640], [600, 600], [480, 660]].every(([x, y]) => g.dunFree(x, y)) : true; }), 'the middle of the throne room should be open now the table is gone');
-    await use(640, 585); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be by the throne");
+    await use(300, 585); check(await g_(() => window.__g.BAG.includes('gfstaff')), "Alma's staff should be on the wall of weapons");
     check(await g_(() => { const g = window.__g; return g.canWear('alma', 'gfstaff') && !g.canWear('amroth', 'gfstaff') && !g.canWear('lum', 'gfstaff'); }), 'only Alma should wield the staff');
     await g_(() => { const g = window.__g; g.openMenu && g.openMenu(); g.MENU.tab = 'bag'; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-gobo-items-${vp}.png`) }); await g_(() => { const g = window.__g; g.MENU.open = false; }); await wait(200);
     check(await g_(() => { const g = window.__g; return g.GF_BACK.every(([x, y]) => g.dunFree(x, y)) && Math.abs(g.dunH(360, 1030) - g.dunH(600, 700)) < 1; }), "the party should walk up the stone dragon's back to the ladder, keeping their size");
