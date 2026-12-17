@@ -56,7 +56,7 @@ BVNPC.push({room:54,atlas:'breeze_girl',x:1015,y:630,name:'Innkeeper',talk:()=>u
   {room:56,atlas:'breeze_girl',x:700,y:600,name:'Townswoman',talk:()=>uhSay('wife','Townswoman'),lines:[]},
   {room:59,atlas:'breeze_boy',x:640,y:600,name:'Townsman',talk:()=>uhSay('husband','Townsman'),lines:[]},
   {room:57,atlas:'breeze_girl',x:735,y:548,name:'Ticket Clerk',talk:()=>uhBoothTalk(),lines:[]},
-  {room:58,atlas:'breeze_boy',x:760,y:632,name:'Historian',talk:()=>uhHistTalk(),lines:[]});
+  {room:58,atlas:'breeze_boy',x:760,y:632,name:'Historian',sc:.745,talk:()=>uhHistTalk(),lines:[]});
 for(const n of BVNPC)if(n.room>=54&&n.room<=59&&!n.look){n.look=1;const L={Innkeeper:['breeze_girl','rose'],Shopkeeper:['breeze_boy','moss'],Townswoman:['breeze_girl','plum'],Townsman:['breeze_boy','rust'],'Ticket Clerk':['breeze_girl','sky'],Historian:['breeze_boy','slate']}[n.name];
   if(L)Object.defineProperty(n,'atlas',{get(){return folkSheet(L[0],L[1]);},configurable:true});}
 /* a room's doors, its townsfolk and its hearth (called from setupDun in 26) */
