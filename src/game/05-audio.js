@@ -269,7 +269,20 @@ function sfxCrumble(v=1){if(!SND.ready)return;const t=SND.ctx.currentTime,out=SN
   for(let i=0;i<9;i++){const d=.08+Math.random()*1.2;noiseHit(t+d,.05+Math.random()*.06,'bandpass',300+Math.random()*700,4,(.08+Math.random()*.12)*v,out);}}
 function sfxPebble(){if(!SND.ready)return;const t=SND.ctx.currentTime;noiseHit(t,.05+Math.random()*.05,'bandpass',450+Math.random()*700,5,.05+Math.random()*.05,SND.sfx);}
 function sfxGhost(){if(!SND.ready)return;try{const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(220,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(SND.master||c.destination);o.start(t);o.stop(t+.45);}catch(e){}}   /* the ghost blinks in */
-function sfxGull(){if(!SND.ready||!SND.on)return;const c=SND.ctx,t0=c.currentTime,pn=panNode(Math.random()-.5);pn.connect(SND.sfx||SND.master||SND.music);
+/* Undara Harbor's ambience: a distant harbor bell (a buoy bell rocking on the swell, so it often rings twice), and old dock timbers creaking */
+function sfxHarborBell(v=1){if(!SND.ready||!SND.on||!(v>0))return;const c=SND.ctx,t0=c.currentTime,out=SND.sfx||SND.master||SND.music,pn=panNode(.35),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(pn);pn.connect(out);
+  const f0=392,hits=Math.random()<.6?2:1;for(let h=0;h<hits;h++){const t=t0+h*(1.1+Math.random()*.5),hv=v*(h?.6:1);
+    for(const [r,a,d] of [[.5,.05,5.5],[1,.06,4.2],[1.19,.035,3.2],[1.5,.025,2.6],[2,.03,2.4],[2.52,.016,1.7],[3.01,.012,1.3],[4.1,.007,.9]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f0*r*(1+(Math.random()-.5)*.002);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*hv,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.05);}
+    {const s_=c.createBufferSource();s_.buffer=SND.white;const f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=3200;f.Q.value=2;g.gain.setValueAtTime(.02*hv,t);g.gain.exponentialRampToValueAtTime(.0005,t+.05);s_.connect(f);f.connect(g);g.connect(lp);s_.start(t);s_.stop(t+.06);}}}   /* the clapper's strike */
+function sfxCreak(v=1){if(!SND.ready||!SND.on||!(v>0))return;const c=SND.ctx,t=c.currentTime,pn=panNode(Math.random()*1.2-.6);pn.connect(SND.sfx||SND.master||SND.music);
+  const d=.5+Math.random()*.8,o=c.createOscillator(),bp=c.createBiquadFilter(),bp2=c.createBiquadFilter(),g=c.createGain(),am=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+  o.type='sawtooth';const f=70+Math.random()*60;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(.75+Math.random()*.6),t+d);   /* the wood's stick-slip: a slow buzz whose pitch wanders */
+  bp.type='bandpass';bp.frequency.value=650+Math.random()*500;bp.Q.value=6;bp2.type='bandpass';bp2.frequency.value=1700+Math.random()*600;bp2.Q.value=4;
+  lfo.type='square';lfo.frequency.value=14+Math.random()*12;lg.gain.value=.5;am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);   /* the judder */
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*v,t+d*.25);g.gain.linearRampToValueAtTime(.035*v,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(am);am.connect(bp);am.connect(bp2);bp.connect(g);bp2.connect(g);g.connect(pn);o.start(t);lfo.start(t);o.stop(t+d+.05);lfo.stop(t+d+.05);}
+function sfxGull(v=1){if(!SND.ready||!SND.on)return;const c=SND.ctx,t0=c.currentTime,pn=panNode(Math.random()-.5);pn.connect(SND.sfx||SND.master||SND.music);
   for(let k=0;k<2+(Math.random()<.5?1:0);k++){const t=t0+k*.28,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';f.type='bandpass';f.frequency.value=2200;f.Q.value=3;
-    o.frequency.setValueAtTime(1500,t);o.frequency.linearRampToValueAtTime(1900,t+.05);o.frequency.exponentialRampToValueAtTime(900,t+.24);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.26);
+    o.frequency.setValueAtTime(1500,t);o.frequency.linearRampToValueAtTime(1900,t+.05);o.frequency.exponentialRampToValueAtTime(900,t+.24);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035*v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.26);
     o.connect(f);f.connect(g);g.connect(pn);o.start(t);o.stop(t+.3);}}

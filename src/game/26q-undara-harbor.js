@@ -48,6 +48,7 @@ const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.
 const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
   for(const c of UH_CARGO)if(((lx-c.x)/(c.w*.42))**2+((ly-c.y+8)/16)**2<1)return false;   /* the crates and fish barrels */
+  for(const b of UH_ROWB)if(!b.water&&((lx-b.x)/(b.w*.46))**2+((ly-b.y+b.w*.1)/(b.w*.16))**2<1)return false;   /* a boat pulled up on land */
   if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP)&&!inPoly(lx,ly,UH_COBN))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
   if(inPoly(lx,ly,UH_LROCKS))return false;
   if(inPoly(lx,ly,UH_PLAT)&&inPoly(lx+28,ly,UH_PLAT)&&inPoly(lx,ly+20,UH_PLAT)){   /* on the plateau, kept back from its edge */
@@ -94,6 +95,9 @@ const UH_CARGO=[
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
   {k:'barrel',x:1150,y:1212,w:68},{k:'crate',x:1214,y:1216,w:122,flip:1},   /* outside the shop */
   {k:'barrel',x:1830,y:920,w:68}];   /* between the two cottages on the middle street */
+/* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water), and pulled up on land in town, solid */
+const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1},
+  {x:2780,y:1470,w:240,flip:1},{x:340,y:2160,w:250}];   /* last two on land: on the landing by the ticket office, and in the park */
 /* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
 const UH_FWALK=[{name:'Fisherman',look:'slate',a:[420,540],b:[1090,540],sp:44,lines:[["Fresh catch for the inn! Mind the smell."],["Mackerel's running thick this season."]]},
   {name:'Fisherman',look:'moss',a:[1560,985],b:[2240,985],sp:40,lines:[["Up before the gulls, as always."],["The nets don't mend themselves, more's the pity."]]},
@@ -136,6 +140,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   if(typeof uhNpcProps==='function')uhNpcProps(P);   /* the captain, Jak and the townsfolk (26r) */
   P.push({t:'uh',k:'folk',get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y;},w:60});   /* the townsperson strolling the avenue */
   for(const c of UH_CARGO)P.push({t:'uh',k:'cargo',c,x:X(c.x),y:Y(c.y),w:c.w});
+  for(const b of UH_ROWB)P.push({t:'uh',k:'rowb',b,x:X(b.x),y:Y(b.y)-(b.water?400:0),w:b.w});   /* boats in the water sort behind anyone on the dock beside them */
   for(const f of UH_FWALK)P.push({t:'uh',k:'fwalk',f,get x(){return UHX+uhFWalk(f).x;},get y(){return UHY+uhFWalk(f).y;},w:60});   /* the walking fishermen */
   /* flowerbeds and bushes in front of the houses, kept off the streets */
   const KINDS=['lavender','rose','delph','magic','mint'];
@@ -161,6 +166,9 @@ function drawUHProp(o,alpha){
   if(o.k==='folk'){const w=uhWalker(),talking=UHW_.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):w.dir==='idle'?'idle':w.dir,fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%(an==='down'?6:an==='up'?5:4);
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_girl','teal'),an,fi,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();return;}
+  if(o.k==='rowb'){const b=o.b,im=IMG[b.water?'harbor_rowboat_water':'harbor_rowboat'];if(!ready(im))return;const h=b.w*im.naturalHeight/im.naturalWidth,bx=UHX+b.x,by=UHY+b.y,ph=T*1.3+b.x*.01;
+    if(b.water){for(let i=0;i<2;i++){const q=((T*.35+i*.5+b.x*.001)%1);ctx.strokeStyle=`rgba(235,245,250,${(.32*(1-q)).toFixed(3)})`;ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(bx,by-h*.12,b.w*(.48+.22*q),h*(.2+.1*q),0,0,TAU);ctx.stroke();}}   /* soft rings spreading round the hull */
+    ctx.save();ctx.translate(bx,by+(b.water?Math.sin(ph)*2.5:0));if(b.water)ctx.rotate(Math.sin(ph*.8)*.025);if(b.flip)ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,-h*(b.water?.86:.96),b.w,h);ctx.restore();return;}
   if(o.k==='cargo'){const c=o.c,im=IMG[c.k==='crate'?'harbor_rope_crate':'harbor_fish_barrel'];if(!ready(im))return;const h=c.w*im.naturalHeight/im.naturalWidth;
     ctx.save();ctx.translate(o.x,o.y);if(c.flip)ctx.scale(-1,1);ctx.drawImage(im,-c.w/2,-h*.94,c.w,h);ctx.restore();return;}   /* the art's own soft shadow sits at its foot */
   if(o.k==='fwalk'){const f=o.f,p=uhFWalk(f),talking=f.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):p.dir?'side':'idle',fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%4,
@@ -222,12 +230,16 @@ function drawUHGround(x0,y0,x1,y1){if(x1<UHX-300)return;const gx=Math.max(x0,UHX
   {const im=IMG.harbor_ship_top;if(ready(im)){const L=UH_SHIP.len,wd=L*im.naturalHeight/im.naturalWidth,bob=Math.sin(T*.8)*3;ctx.save();ctx.translate(UHX+UH_SHIP.x,UHY+UH_SHIP.y+bob);ctx.rotate(-Math.PI/2);ctx.rotate(Math.sin(T*.6)*.004);ctx.drawImage(im,-L/2,-wd/2,L,wd);ctx.restore();
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;for(let k=0;k<2;k++){const q=(T*.25+k/2)%1;ctx.globalAlpha=(1-q)*.5;ctx.beginPath();ctx.ellipse(UHX+UH_SHIP.x,UHY+UH_SHIP.y,wd*.5+8+q*30,L*.5+8+q*30,0,0,TAU);ctx.stroke();}ctx.restore();}}}   /* ripples round the hull */
 /* gulls over the harbour */
-const UHGULLS=[];let UHGCRY=4;
+const UHGULLS=[];let UHGCRY=4;let UHCRK=2,UHBELL=5;
+function uhDockNear(){const lx=lum.x-UHX,ly=lum.y-UHY;if(ly<300)return 0;return clamp(1-(Math.abs(lx-UH_DOCK.x)-80)/320,0,1);}   /* 1 on the boat dock, fading out across the landing */
 function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
   if(!UHGULLS.length)for(let i=0;i<6;i++)UHGULLS.push({cx:2600+UHH_(i,141)*900,cy:200+UHH_(i,142)*2000,rx:120+UHH_(i,143)*200,ry:30+UHH_(i,144)*50,w:(.16+UHH_(i,145)*.16)*(i%2?1:-1),ph:UHH_(i,146)*TAU,s:.34+UHH_(i,147)*.16,spr:BIRD_SPR[i%BIRD_SPR.length],flap:0});
   const dt=1/60;for(const g of UHGULLS){g.ph+=g.w*dt;g.flap+=dt*(Math.sin(g.ph*3)>0?7:1.5);const x=UHX+g.cx+Math.cos(g.ph)*g.rx,y=UHY+g.cy+Math.sin(g.ph)*g.ry,dir=-Math.sin(g.ph)*Math.sign(g.w)>0?1:-1,[idx,native]=g.spr,im=seabirdImg(idx);if(!im)continue;
     const w=im.width*g.s,h=im.height*g.s,beat=Math.sin(g.flap);ctx.save();ctx.globalAlpha=.92;ctx.translate(x,y+beat);ctx.rotate(Math.sin(g.ph)*.18*dir);if(dir!==native)ctx.scale(-1,1);ctx.scale(1,.85+.15*beat);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}
-  UHGCRY-=dt;if(UHGCRY<=0){UHGCRY=6+Math.random()*10;try{sfxGull();}catch(e){}}
+  {const dk=uhDockNear(),q=!BATTLE.on&&!DLG.active;   /* the sound of the harbor: gulls everywhere, more of them and creaking timbers out on the docks, and a distant bell on the swell */
+   UHGCRY-=dt;if(UHGCRY<=0){UHGCRY=dk>.5?1.8+Math.random()*3.2:6+Math.random()*10;if(q)try{sfxGull(dk>.5?.8+Math.random()*.5:1);if(dk>.5&&Math.random()<.4)setTimeout(()=>{try{sfxGull(.5);}catch(e){}},500+Math.random()*700);}catch(e){}}
+   if(dk>.25){UHCRK-=dt;if(UHCRK<=0){UHCRK=2.2+Math.random()*4;if(q)try{sfxCreak(dk);}catch(e){}}}
+   UHBELL-=dt;if(UHBELL<=0){UHBELL=13+Math.random()*12;if(!BATTLE.on)try{sfxHarborBell(.35+.65*Math.max(dk,uhSeaNear()));}catch(e){}}}
   {const vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;if(!UH_SURF)UH_SURF=uhSurfPts();   /* splashes where the surf breaks against the foot of the cliff */
     for(const [x,y] of UH_SURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.012)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=3+(Math.random()*5|0);UHSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.1});for(let j=0;j<n;j++)UHSPL.push({k:'drop',x:sx+rnd(-6,6),y:sy,z:0,vx:rnd(-55,55),vz:rnd(130,230),t:0,life:rnd(.7,1.05),r:rnd(3.2,5.6)});}
     for(let i=UHSPL.length-1;i>=0;i--){const p=UHSPL[i];p.t+=dt;if(p.t>=p.life){UHSPL.splice(i,1);continue;}const q=p.t/p.life;
