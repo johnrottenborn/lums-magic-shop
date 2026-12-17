@@ -90,7 +90,7 @@ function uhPlatX(ly){let x=-1e9;for(let i=0;i<UH_PLAT.length-1;i++){const a=UH_P
 /* the designer's cargo, placed round the town, the landing and the boat dock: a crate of rope and nets (harbor_rope_crate) and a barrel of fish (harbor_fish_barrel); x,y = the foot of the piece, w its drawn width, solid in uhFree */
 const UH_CARGO=[
   {k:'crate',x:2948,y:900,w:122},{k:'barrel',x:3034,y:1030,w:68},   /* the dock north of the landing */
-  {k:'crate',x:2832,y:1268,w:122,flip:1},{k:'barrel',x:2908,y:1596,w:68},   /* the landing by the ticket office */
+  {k:'crate',x:2832,y:1268,w:122,flip:1},{k:'barrel',x:2946,y:1596,w:68},   /* the landing by the ticket office */
   {k:'barrel',x:2944,y:1880,w:68},{k:'crate',x:2950,y:2290,w:122,flip:1},{k:'barrel',x:3040,y:2430,w:68},   /* along the dock below the ship */
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
   {k:'barrel',x:1150,y:1212,w:68},{k:'crate',x:1214,y:1216,w:122,flip:1},   /* outside the shop */
