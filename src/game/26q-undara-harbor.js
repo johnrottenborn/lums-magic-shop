@@ -97,7 +97,7 @@ const UH_CARGO=[
   {k:'barrel',x:1830,y:920,w:68}];   /* between the two cottages on the middle street */
 /* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water), and pulled up on land in town, solid */
 const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1},
-  {x:2780,y:1470,w:240,flip:1},{x:340,y:2160,w:250}];   /* last two on land: on the landing by the ticket office, and in the park */
+  {x:2780,y:1470,w:240,flip:1}];   /* the last one on land, on the landing by the ticket office */
 /* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
 const UH_FWALK=[{name:'Fisherman',look:'slate',a:[420,540],b:[1090,540],sp:44,lines:[["Fresh catch for the inn! Mind the smell."],["Mackerel's running thick this season."]]},
   {name:'Fisherman',look:'moss',a:[1560,985],b:[2240,985],sp:40,lines:[["Up before the gulls, as always."],["The nets don't mend themselves, more's the pity."]]},
@@ -131,7 +131,9 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
      if(north&&lx>2680)continue;if(UH_B.some(b=>Math.abs(lx-b.cx)<b.w*.5&&ly<b.by+10&&ly>b.by-uhBH(b)))continue;
      if(UHH_(i,9)<.45){const sk=Math.floor(UHH_(i,10)*SHR.length);P.push({t:'shrub',k:sk,x:X(lx),y:Y(ly),s:SHR[sk].s*(.55+UHH_(i,11)*.3),flip:UHH_(i,12)<.5,ph:lx*.01});}
      for(let j=0;j<2+Math.floor(UHH_(i,13)*3);j++)P.push({t:'ms',k:'tuft',x:X(lx+(UHH_(i*5+j,14)-.5)*70),y:Y(ly+(UHH_(i*5+j,15)-.2)*24),w:30,n:4+Math.floor(UHH_(i*5+j,16)*4),h:24+UHH_(i*5+j,17)*26,hue:UHH_(i*5+j,18),lean:(UHH_(i*5+j,19)-.5)*.3});}}
-  for(let r=0;r<2;r++)for(let c=0;c<3;c++)tree(470+c*300+(r%2)*150,1700+r*420,30+r*4+c,.8);
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++){const lx=470+c*300+(r%2)*150,ly=1700+r*420,k=30+r*4+c;
+    if(r===0&&c===0){const [img,w]=HTREES[Math.floor(UHH_(k,1)*HTREES.length)];for(const dx of [-30,0,30])UH_TRUNKS.push([lx+dx,ly]);P.push({t:'tree',img,x:X(lx),y:Y(ly),w:w*.8*2.5,flip:UHH_(k,2)<.5,base:.95});continue;}   /* the park's big old tree, 2.5x the others (the designer's call), its trunk wider */
+    tree(lx,ly,k,.8);}
   /* left of the avenue a thick, natural stand of big trees; right of it, between the avenue and the cliff, flowers */
   {let k=4000;for(let gy=1420;gy<2520;gy+=64)for(let gx=860;gx<1250;gx+=82){k++;const lx=gx+(UHH_(k,3)-.5)*70,ly=gy+(UHH_(k,4)-.5)*56;if(lx>1238||UHH_(k,5)<.3+(1238-lx)/1100)continue;tree(lx,ly,k,.95+UHH_(k,6)*.45);}}
   {const KF=['lavender','rose','delph','magic','mint'];for(let i=0;i<120;i++){const ly=1420+UHH_(i,51)*1060,x1=Math.min(1620,uhPlatX(ly)-36),x0=Math.max(1522,uhCobEdgeX(ly)+22),lx=x0+UHH_(i,52)*Math.max(0,x1-x0);if(lx>x1)continue;
@@ -172,7 +174,7 @@ function drawUHProp(o,alpha){
   if(o.k==='cargo'){const c=o.c,im=IMG[c.k==='crate'?'harbor_rope_crate':'harbor_fish_barrel'];if(!ready(im))return;const h=c.w*im.naturalHeight/im.naturalWidth;
     ctx.save();ctx.translate(o.x,o.y);if(c.flip)ctx.scale(-1,1);ctx.drawImage(im,-c.w/2,-h*.94,c.w,h);ctx.restore();return;}   /* the art's own soft shadow sits at its foot */
   if(o.k==='fwalk'){const f=o.f,p=uhFWalk(f),talking=f.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):p.dir?'side':'idle',fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%4,
-      fl=an==='side'&&(talking?lum.x<o.x:f.face<0);   /* the boy sheet's side frames face right */
+      fl=an==='side'&&(talking?lum.x>o.x:f.face>0);   /* the townsfolk sheets' side frames face left */
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy',f.look),an,fi,o.x,o.y,BVFOLK_H,fl,1,0);ctx.restore();return;}
   if(o.k==='boat'){const im=IMG.harbor_boathouse;if(!ready(im))return;const w=UH_BOAT.w,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,UHX+UH_BOAT.x-w/2,UHY+UH_BOAT.y-h,w,h);return;}

@@ -89,9 +89,9 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
   const an=talking?(side?'side':lum.y<o.y?'up':'down'):'down';
   ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);
   if(n.id==='jak')c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);
-  else{const girl=n.base==='breeze_girl';   /* the girl sheet's side frames face left, the boy's face right */
-    if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',0,o.x,o.y,BVFOLK_H,girl?n.face>0:n.face<0,1,0);   /* the couple face each other at rest */
-    else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&(girl?lum.x>o.x:lum.x<o.x),1,0);}ctx.restore();}
+  else{   /* both townsfolk sheets' side frames face left: flip to face right */
+    if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',0,o.x,o.y,BVFOLK_H,n.face>0,1,0);   /* the couple face each other at rest */
+    else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);}ctx.restore();}
 for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
   if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else if(UH_SAY[n.id])uhSay(n.id,n.name);else{n.i=(n.i||0)+1;talk(n.lines[(n.i-1)%n.lines.length].map(l=>[n.name,l]));}}});
 /* ---- the story ---- */
