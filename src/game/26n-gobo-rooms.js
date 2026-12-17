@@ -268,7 +268,6 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     if(C3.gf_dungeon&&(BAG.includes('gfcellkey')||C3.gf_nib))C3.gf_jkey=1;   /* an older save: the key already came out of the cell */
     P(520,524,()=>C3.gf_dungeon&&!C3.gf_jkey&&!GF.cut?70:-1,()=>talk([['Gobo',"You locked me in here! That's not funny!"],['Gobo',"Here, take the key and let me out. Quick, before the chief hears about this!"],['Lum',"Thank you! I'll take good care of it."],['Gobo',"...Wait. Where are you going? HEY! The door's THIS way!"]],false,()=>{C3.gf_jkey=1;giveItem('gfcellkey');setupDun();}));   /* the caged jailer hands over the Cell Key; Lum keeps it and leaves him in there (placeholder lines) */
     DUNINT.push({x:740,y:478,get reach(){return GF.cut?-1:95;},fire:true,onInteract:()=>{if(canLumMix())openMix();else say("The brazier crackles and spits.");}});   /* the brazier: Lum can mix here */
-    P(272,640,()=>C3.gf_boots?-1:60,()=>{C3.gf_boots=1;giveItem('gfboots');});   /* kicked into the corner of the empty cell */
     P(740,622,70,()=>say("A grate over a deep pit. Water rushes somewhere far below."));P(690,478,50,()=>say("The tunnel has caved in a little way along."));}
   if(r===52){D(1000,762,80,()=>dunGo(48,950,466,1));
     P(515,545,()=>C3.gf_horn?-1:60,()=>{if(!C3.gf_nib){say("(If I blow this, the whole fortress will come running… and there's still no way out of here.)");return;}   /* Winkl must be free first: his crawlway, his potion, his ladder */

@@ -43,7 +43,7 @@ const ITEMS={
   kappasoles:{name:'Kappa Soles',slot:'boots',stats:{def:1,spd:2},desc:"Webbed soles left behind by the green Kappa of Undara Harbor. Light and quick, even on wet planks. (Placeholder: +1 DEF +2 SPD.)"},
   kappashell:{name:'Kappa Shell',slot:'chest',stats:{def:3},desc:"The Kappa's own shell, left behind on Evermist Ridge. Hard as river stone. (Placeholder: +3 DEF.)"},
   gftunic:{name:'Gobo Tunic',slot:'chest',stats:{def:2},desc:"A ragged gobo tunic sewn from scraps, stuffed behind the mess-hall crates. (Placeholder: +2 DEF.)"},
-  gfboots:{name:'Gobo Booties',slot:'boots',stats:{def:1,spd:1},desc:"Worn gobo boots bound with cord, kicked into a corner of an empty cell. Quieter than they look. (Placeholder: +1 DEF, +1 SPD.)"},
+  gfboots:{name:'Gobo Booties',slot:'boots',stats:{def:1,spd:1},desc:"Worn gobo boots bound with cord, pulled off a gobo the Rock Dragon left lying in the fortress hall. Quieter than they look. (Placeholder: +1 DEF, +1 SPD.)"},
   gfstaff:{name:'Sprouting Staff',slot:'main',range:'melee',stats:{mag:2},desc:"A twisted staff of living vine with a glowing crystal at its tip, propped against the gobo chief's throne. Only Alma can wield it. +2 MAG. (Placeholder stats.)"},
   woodsword:{name:'Wooden Sword',slot:'main',range:'melee',stats:{atk:1},desc:"A child's practice sword, carved from a single plank. In Sariel's hands it fells trees. +1 ATK."},
   taipanhat:{name:'Taipan Hat',slot:'head',stats:{def:1},desc:"A snakeskin hat with a serpent's head on the brim, locked away in a chest deep in the ruins. (Placeholder: +1 DEF.)"},

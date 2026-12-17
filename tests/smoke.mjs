@@ -2135,7 +2135,14 @@ const CASES = {
     await wait(900); await p.screenshot({ path: path.join(SHOTS, `fortress-hall-after-${vp}.png`) });
     check(await g_(() => { const g = window.__g; return g.C3.gfDone && g.C3.gfHallCut && !g.GF.dr && !g.GF.gobos.length && !g.WEVENT.on; }), 'the dragon should flatten every gobo and leave by the back tunnel, opening the way on: ' + await g_(() => JSON.stringify({ hs: window.__g.GF.hs, st: window.__g.GF.gobos.map(g => g.st) })));
     await end();
-    await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 600; }); await wait(600);
+    // the Gobo Booties: a hand emote over one of the gobos the dragon left lying in the hall
+    await g_(() => { const g = window.__g; g.enterDun(43, 160, 600, 1); }); await wait(1200);
+    await g_(() => { const g = window.__g, b = g.GFH_SCATTER[0]; g.lum.x = b[0] - 40; g.lum.y = b[1] + 20; }); await wait(700);
+    await p.screenshot({ path: path.join(SHOTS, `gf-hall-booties-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, n = g.NEAR; return n && n.grab && n.grab() && !g.C3.gf_boots; }), 'a hand emote shows over the fallen gobo with the Gobo Booties');
+    await g_(() => window.__g.NEAR.onInteract()); await wait(500);
+    check(await g_(() => window.__g.BAG.includes('gfboots') && window.__g.C3.gf_boots && !window.__g.DLG.active), 'the fallen gobo gives the Gobo Booties, toast only');
+    await g_(() => { const g = window.__g; g.TOAST && (g.TOAST.t = 99); g.lum.x = 160; g.lum.y = 600; }); await wait(600);
     await g_(() => window.__g.NEAR.onInteract()); await wait(1500);
     check(await g_(() => window.__g.DUNX.room === 42), 'the hall gate should lead back to the yard');
     // a trail foe in battle
@@ -2217,7 +2224,7 @@ const CASES = {
     check(await g_(() => window.__g.C3.gf_dungeon && !window.__g.BAG.includes('gfcellkey')), 'the jailer should be locked in, still holding his key');
     await use(520, 524); await end(); await wait(300);
     check(await g_(() => window.__g.C3.gf_jkey && window.__g.BAG.includes('gfcellkey') && window.__g.GF.gobos[0].st === 'caged'), 'talking to the caged jailer gives Lum the cell key, and he stays locked in');
-    await use(272, 640); check(await g_(() => window.__g.BAG.includes('gfboots')), 'the Patchwork Boots should be in the empty cell');
+    check(await g_(() => !window.__g.DUNINT.some(d => Math.abs(d.x - 272) < 5 && Math.abs(d.y - 640) < 5)), 'the Gobo Booties are no longer in the empty cell');
     await p.screenshot({ path: path.join(SHOTS, `gf-jailer-caged-${vp}.png`) });
     // free Nib
     await go(44); await g_(() => { const g = window.__g; g.lum.x = 760; g.lum.y = 600; }); await wait(300);
@@ -2325,6 +2332,7 @@ const CASES = {
     await use(1032, 362); await wait(1500); check(await g_(() => window.__g.inER() && window.__g.SCENE === 'thorn'), 'the ladder at the top of the dragon\'s back should lead out onto Evermist Ridge');
     check(await g_(() => window.__g.C3.gfOut), 'climbing the ladder should finish the fortress');
     await g_(() => { const g = window.__g; g.ERS.nib = 0; g.C3.erIn = 1; g.WEVENT.on = false; g.DLG.active = false; });   /* skip Nib's goodbye (the evermist-ridge case plays it) */
+    await g_(() => { const g = window.__g; g.C3.gf_boots = 1; if (!g.BAG.includes('gfboots')) g.BAG.push('gfboots'); });   /* the Gobo Booties come off a fallen gobo in the hall (checked in mountain-trail) */
     check(await g_(() => { const R = window.__g.RESCH.ch3.score(); return R.gear === 4 && R.spotted === 0; }), 'the Chapter 3 card should count all four pieces of gobo gear and no sightings');
     // a gobo that spots the party starts a battle
     await g_(() => { const g = window.__g; g.C3.gf_horn = 0; g.C3.gf_ladder = 0; g.C3.gfOut = 0; g.C3.gfb520 = 0; g.C3.gfb521 = 0; g.C3.gf_nib = 0; g.C3.gf_rd = 0; g.C3.gf_rdBeat = 0; }); await go(52);
