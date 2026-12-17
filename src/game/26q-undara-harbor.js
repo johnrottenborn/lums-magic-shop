@@ -17,8 +17,8 @@ const UH_STREETS=[[220,450,2660,620],[1300,450,1500,2900],[1300,900,2330,1060],[
 const UH_B=[{id:'inn',img:'harbor_house_teal',cx:880,by:432,w:620,door:.175,flip:1,name:'the inn'},
   {id:'museum',img:'harbor_house_teal',tint:'slate',cx:1760,by:432,w:560,door:.175,name:"the historian's hall"},
   {id:'light',img:'harbor_lighthouse',cx:2480,by:446,w:620,door:.56,doorY:.822,flip:1,name:'the lighthouse'},   /* flipped so its door faces the other way, scaled so the door stands Lum's height; on its rock above the top street's east end, a way up the rock to the door */
-  {id:'home1',img:'harbor_cottage_teal',cx:1500,by:882,w:590,door:.52,name:'the cottage'},
-  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2150,by:882,w:570,door:.52,name:'the cottage'},
+  {id:'home1',img:'harbor_cottage_teal',cx:1397,by:822,w:590,door:.52,name:'the cottage'},
+  {id:'home2',img:'harbor_cottage_teal',tint:'rose',cx:2047,by:822,w:570,door:.52,name:'the cottage'},
   {id:'shop',img:'harbor_cottage_navy',cx:790,by:1202,w:660,door:.45,name:'the shop'}];
 const uhImg=b=>b.tint?bvTinted(b.img,b.tint):IMG[b.img];
 const uhBH=b=>{const im=IMG[b.img];return ready(im)?b.w*im.naturalHeight/im.naturalWidth:b.w*.6;};
@@ -94,7 +94,7 @@ const UH_CARGO=[
   {k:'barrel',x:2944,y:1880,w:68},{k:'crate',x:2950,y:2290,w:122,flip:1},{k:'barrel',x:3040,y:2430,w:68},   /* along the dock below the ship */
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
   {k:'barrel',x:1150,y:1212,w:68},{k:'crate',x:1214,y:1216,w:122,flip:1},   /* outside the shop */
-  {k:'barrel',x:1830,y:920,w:68}];   /* between the two cottages on the middle street */
+  {k:'barrel',x:1727,y:818,w:68}];   /* between the two cottages on the middle street */
 /* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water) */
 const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1}];
 /* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
