@@ -82,7 +82,7 @@ const UH_CLUES=["When we were hiking Evermist there seemed to be a magical creat
 function uhClueTalk(n){const i=(C3.uhClue||0)%UH_CLUES.length;C3.uhClue=i+1;talk([[n.name,UH_CLUES[i]]]);}
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;let n=null,bd=1e9;for(const q of UH_NPC.map(q=>({name:q.name,x:q.x,y:q.y})).concat(UH_FWALK.map(f=>({name:f.name,...uhFWalk(f)}))))if(q.name===who){const d=Math.hypot(UHX+q.x-lum.x,UHY+q.y-lum.y);if(d<bd){bd=d;n=q;}}return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
 /* Jak roams the middle street and the avenue: walks from point to point over the cobbles, stops a while at each, and stands still facing Lum while anyone is talking */
-const UH_JAKR=[[2060,990],[2270,1005],[1820,1020],[1560,975],[1400,1120],[1410,1480],[1380,1250],[1600,1040],[1950,960]];
+const UH_JAKR=[[2060,990],[2270,1005],[1820,1020],[1560,975],[1760,1060],[1760,1330],[1780,1180],[1950,960]];
 const JKR={i:0,x:2060,y:990,wait:3,dir:'down',face:1,mv:0,ph:0};   /* stepped from 21's updateThorn */
 function uhJakStep(dt){if(!inUH()||SCENE!=='thorn')return;dt=Math.min(.1,dt||0);JKR.mv=0;
   if(DLG.active||UHBOARD&&UHBOARD.on)return;if(JKR.wait>0){JKR.wait-=dt;return;}
