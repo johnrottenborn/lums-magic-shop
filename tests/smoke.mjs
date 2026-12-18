@@ -2535,8 +2535,9 @@ const CASES = {
     await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterDun(23, 600, 720, 1); }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `basement-robe-${vp}.png`) });
-    const r = await g_(() => { const g = window.__g, it = g.DUNINT.find(d => d.x === 582 && d.y === 708); const free = g.dunFree(582, 708); it.onInteract(); const got = g.BAG.filter(b => b === 'advrobe').length; g.DUNINT.find(d => d.x === 582 && d.y === 708).onInteract(); return [free, got, g.BAG.filter(b => b === 'advrobe').length, g.canWear('alma', 'advrobe'), g.canWear('lum', 'advrobe')].join(); });
-    check(r === 'true,1,1,true,false', 'the basement chest gives the Adventurer\'s Robe once, for Alma: ' + r);
+    const r = await g_(() => { const g = window.__g, it = g.DUNINT.find(d => d.x === 582 && d.y === 708); const free = g.dunFree(582, 708); it.onInteract(); const got = g.BAG.filter(b => b === 'advrobe').length; g.DUNINT.find(d => d.x === 582 && d.y === 708).onInteract(); return [free, got, g.BAG.filter(b => b === 'advrobe').length, g.canWear('alma', 'advrobe'), g.canWear('lum', 'advrobe'), g.BAG.filter(b => b === 'advstaff').length, g.canWear('alma', 'advstaff'), g.canWear('amroth', 'advstaff')].join(); });
+    check(r === 'true,1,1,true,false,1,true,false', 'the basement chest gives the Adventurer\'s Robe and Staff once, for Alma: ' + r);
+    await wait(2300); await p.screenshot({ path: path.join(SHOTS, `basement-staff-${vp}.png`) });
   },
   async 'basement-shelf'(p) {
     // Chapter 3: once the party has formed, the bookshelf is first a look; Alma's line opens it into the door to the basement

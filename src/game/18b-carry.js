@@ -8,7 +8,7 @@
    items. Weapons and armour have their own tabs (`bagCat`). */
 let SATCAP=8;
 const CH_HEROES={ch1:['lum','spar'],ch2:['lum','amroth','jak'],ch3:['lum','amroth','alma','spar']};
-const CARRY_OWNER={jakaxe:'jak',jakstick:'jak',jakcoat:'jak',staff:'cosmic',cloak:'cosmic',boots:'cosmic',bucket:'cosmic',blade:'cosmic',shroud:'cosmic',gboots:'cosmic',slimering:'cosmic',amrothsword:'amroth',amrothshield:'amroth',sparsword:'spar',woodsword:'spar',dryadstaff:'alma',advrobe:'alma',shellshield:'amroth',fangsword:'amroth',fangdagger:'spar'};
+const CARRY_OWNER={jakaxe:'jak',jakstick:'jak',jakcoat:'jak',staff:'cosmic',cloak:'cosmic',boots:'cosmic',bucket:'cosmic',blade:'cosmic',shroud:'cosmic',gboots:'cosmic',slimering:'cosmic',amrothsword:'amroth',amrothshield:'amroth',sparsword:'spar',woodsword:'spar',dryadstaff:'alma',advrobe:'alma',advstaff:'alma',shellshield:'amroth',fangsword:'amroth',fangdagger:'spar'};
 /* which tab of the satchel an item lives in: Satchel (things to use, trade goods, key items), Weapons, Armor (shields, clothes, boots, charms), Ingredients */
 function bagCat(id){const it=ITEMS[id];if(!it)return 'bag';if(id==='bucket'&&CH===0)return 'bag';if(it.slot==='main')return 'wpn';if(it.slot)return 'arm';if(it.kind==='mat')return 'ing';return 'bag';}
 function saveCarry(id,p){if(!CH_HEROES[id])return;const gear={};for(const h in PARTY){if(!HEROES[h])continue;gear[h]={};for(const s in PARTY[h])if(PARTY[h][s])gear[h][s]=PARTY[h][s];}

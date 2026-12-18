@@ -213,7 +213,7 @@ function setupDun(){DUNINT.length=0;const r=DUN.room,D=(x,y,reach,fn)=>DUNINT.pu
   if(r===22){D(1160,728,70,()=>dunGo(21,1120,672,-1));DUNINT.push({x:760,y:738,reach:95,dynDoor:1,door:false,onInteract:hsBed});   /* the bed: '…' bubble, asks to rest */}
   if(r===23&&CH>=3&&C3.party)C3.grabT=1;
   if(r===23){D(252,560,70,()=>dunGo(21,680,640,1));L(385,520,70,["An old suit of armour stands guard. Amroth's, perhaps, from his younger days."]);
-    DUNINT.push({x:582,y:708,reach:85,grab:()=>CH>=3&&!C3.robe,onInteract:()=>{if(CH>=3&&!C3.robe){C3.robe=1;giveItem('advrobe');setupDun();}else say("An old chest. Nothing else inside.");}});}   /* the padlocked chest in front of the table: the Adventurer's Robe, once, Chapter 3 */   /* up the ladder, back behind the bookshelf */
+    DUNINT.push({x:582,y:708,reach:85,grab:()=>CH>=3&&(!C3.robe||!C3.astaff),onInteract:()=>{if(CH>=3&&(!C3.robe||!C3.astaff)){const both=!C3.robe&&!C3.astaff;if(!C3.robe){C3.robe=1;giveItem('advrobe');}if(!C3.astaff){C3.astaff=1;if(both){BAG.push('advstaff');setTimeout(()=>{TOAST.t=0;TOAST.name=ITEMS.advstaff.name;TOAST.id='advstaff';},1900);}else giveItem('advstaff');}setupDun();}else say("An old chest. Nothing else inside.");}});}   /* the padlocked chest in front of the table: the Adventurer's Robe and Staff, once, Chapter 3 (the staff's toast follows the robe's) */   /* up the ladder, back behind the bookshelf */
   if(r===20&&WB10.chest)DUNINT.push({x:WB10.chest.x+30,y:WB10.chest.y+28,reach:85,onInteract:openWB10Chest});
   if(r===20){if(!WB10.st)D(862,405,60,()=>dunGo(19,1150,560,-1));
     DUNINT.push({x:900,y:745,reach:95,door:true,onInteract:()=>goScene(enterHome)});   /* out into the open: Amroth's home */
