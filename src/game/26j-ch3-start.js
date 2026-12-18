@@ -124,8 +124,9 @@ function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
 /* Alma and the boy follow Lum on the map, further back along the same trail as Amroth */
 const ALMF={x:0,y:0,dir:'down',face:1,moving:0,ph:0,on:0};
 function c3ResetFollow(){Object.assign(ALMF,{x:lum.x,y:lum.y,moving:0,face:lum.face});const b=C3.boy;b.x=lum.x;b.y=lum.y;}
-function trailPt(dist){let acc=0,px=lum.x,py=lum.y;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i];acc+=Math.hypot(cx-px,cy-py);px=cx;py=cy;if(acc>=dist)return [cx,cy];}return null;}
-function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d<2){F.stillT=(F.stillT||0)+dt;if(F.stillT>.18)F.moving=0;return;}   /* a follower who has just caught up keeps walking a moment, so it never flickers between its walk and its standing pose */
+function trailPt(dist){let acc=0,px=lum.x,py=lum.y;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i],s=Math.hypot(cx-px,cy-py);if(acc+s>=dist){const t=s>0?(dist-acc)/s:0;return [px+(cx-px)*t,py+(cy-py)*t];}acc+=s;px=cx;py=cy;}return null;}   /* the exact point that far back along Lum's trail, sliding smoothly between breadcrumbs (it used to hop crumb to crumb, so followers walked in stop-start jerks) */
+function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy),tmv=F.ltx==null?0:Math.hypot(tx-F.ltx,ty-F.lty);F.ltx=tx;F.lty=ty;
+  if(d<2&&tmv<.25){F.stillT=(F.stillT||0)+dt;if(F.stillT>.18)F.moving=0;return;}if(d<.05){F.ph+=tmv;F.moving=1;F.stillT=0;return;}   /* a follower keeps its walk going while its target is still moving, even when it is right on it */   /* a follower who has just caught up keeps walking a moment, so it never flickers between its walk and its standing pose */
   const m=Math.min(d,sp*dt);followMove(F,dx/d*m,dy/d*m);F.ph+=m;const was=F.moving;F.moving=1;F.stillT=0;
   const nd=Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'up'):'side';
   if(nd!==F.dir&&was){F.dirT=(F.dirT||0)+dt;if(F.dirT>=.16){F.dir=nd;F.dirT=0;}}else{F.dir=nd;F.dirT=0;}   /* the view only turns once the new direction has held a moment, so diagonals don't flip between side and front */

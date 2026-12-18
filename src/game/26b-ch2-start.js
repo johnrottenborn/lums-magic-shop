@@ -64,12 +64,11 @@ function c2Finish(){if(!BAG.includes('baby'))BAG.push('baby');if(!PARTY_ORDER.in
   AMR.moving=0;AMR.a=1;GOAL.tag='NEW TASK';GOAL.text='Pass through the mountain to Amroth’s home';HINT.goalT=0;}
 /* once he has joined, Amroth walks behind Lum along the exact path she took (breadcrumbs, like Spar), so he never cuts through walls */
 const AMRCRUMB=[];
-function resetAmrFollow(){AMR.x=lum.x;AMR.y=lum.y;AMR.moving=0;AMR.face=lum.face;AMRCRUMB.length=0;if(CH>=3&&typeof C3!=='undefined'&&C3.party&&C3.boy.mode==='follow')c3ResetFollow();}   /* Chapter 3: Alma and Sariel come along too */
+function resetAmrFollow(){AMR.x=lum.x;AMR.y=lum.y;AMR.moving=0;AMR.ltx=null;AMR.face=lum.face;AMRCRUMB.length=0;if(CH>=3&&typeof C3!=='undefined'&&C3.party&&C3.boy.mode==='follow')c3ResetFollow();}   /* Chapter 3: Alma and Sariel come along too */
 function updateAmrFollow(dt){updateC2Torch(dt);updateHomeStory(dt);if(!C2.joined||CH<2||(SCENE!=='thorn'&&SCENE!=='dun')||C2.torchWalk||(C2.torchScene&&!C2.torchLit)||(BO.st>=1&&BO.st<10)||(HST.st===2&&SCENE==='dun'&&DUN.room===21)||(typeof kstatAmrStep==='function'&&kstatAmrStep())||(typeof UHMORN!=='undefined'&&UHMORN.on)||(WEVENT.on&&C2.torchScene&&DLG.active)||(typeof GF!=='undefined'&&GF.ln))return;const lc=AMRCRUMB[AMRCRUMB.length-1];
   if(!lc||Math.hypot(lc[0]-lum.x,lc[1]-lum.y)>6){AMRCRUMB.push([lum.x,lum.y]);if(AMRCRUMB.length>80)AMRCRUMB.shift();}
-  let acc=0,tx=AMR.x,ty=AMR.y,px=lum.x,py=lum.y,found=false;for(let i=AMRCRUMB.length-1;i>=0;i--){const [cx,cy]=AMRCRUMB[i];acc+=Math.hypot(cx-px,cy-py);px=cx;py=cy;if(acc>=64){tx=cx;ty=cy;found=true;break;}}
-  if(!found){AMR.moving=0;if(!DLG.active){AMR.dir='side';AMR.face=lum.face;}return;}
-  const d=Math.hypot(tx-AMR.x,ty-AMR.y);if(d>2){AMR.follow=1;amrWalk(tx,ty,Math.min(260,70+d*3),dt);AMR.follow=0;}else{AMR.moving=0;}}
+  const tp=trailPt(64);if(!tp){AMR.moving=0;AMR.ltx=null;if(!DLG.active){AMR.dir='side';AMR.face=lum.face;}return;}
+  const d=Math.hypot(tp[0]-AMR.x,tp[1]-AMR.y);AMR.follow=1;stepTo(AMR,tp[0],tp[1],Math.min(260,70+d*3),dt);AMR.follow=0;}   /* glides along Lum's trail like Alma and Sariel (stepTo in 26j), so his walk never stutters */
 /* the cutscene's overlays: narration on black, the fade from black into the rain, the title card */
 function drawC2UI(){if(CH<2)return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
   if(C2.on&&C2.narr>=0){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const L=C2NARR[C2.narr],dur=2.6+L.length*.045,a=Math.min(1,C2.na*1.5,Math.max(0,(dur-C2.na)*1.6));

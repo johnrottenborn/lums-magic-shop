@@ -1622,6 +1622,8 @@ const CASES = {
     const p0 = await g_(() => [window.__g.lum.x, window.__g.lum.y]); await wait(1500);
     check(await g_(p0 => { const g = window.__g; return g.UHBOARD.on && g.DLG.active && Math.hypot(g.lum.x - p0[0], g.lum.y - p0[1]) > 20; }, p0), 'the party walk toward the ship while they talk');
     await p.screenshot({ path: path.join(SHOTS, `ch3-board-walk-${vp}.png`) });
+    {const flips = await g_(() => new Promise(res => { const g = window.__g, F = [g.AMR, g.ALMF, g.C3.boy], last = F.map(f => f.moving), n = F.map(() => 0); let k = 0; const tick = () => { F.forEach((f, i) => { if (f.moving !== last[i]) { n[i]++; last[i] = f.moving; } }); if (++k < 90) requestAnimationFrame(tick); else res(n); }; requestAnimationFrame(tick); }));
+     check(flips.every(x => x <= 1), 'Amroth, Alma and Sariel walk smoothly behind Lum, never flickering between walking and standing: ' + flips.join(','));}
     for (let i = 0; i < 60 && !await g_(() => window.__g.C3.done === 1); i++) { await end(); await wait(400); }
     await wait(1500);
     check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'at the ship Chapter 3 ends and its results card shows');
