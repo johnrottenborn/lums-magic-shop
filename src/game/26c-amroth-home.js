@@ -12,7 +12,7 @@ const HPATH_PTS=splinePts(HPATH_CTRL,20);let HPATHP=null;
 const HPATH2_CTRL=[[455,880],[400,1010],[330,1150],[290,1260],[300,1360],[300,1480],[300,1600],[300,1760]]   /* on through the gatehouse arch and out the bottom of the map */.map(([x,y])=>[x+HOMEX,y+HOMEY]);
 const HPATH2_PTS=splinePts(HPATH2_CTRL,20);let HPATH2P=null;
 /* berry bushes to forage (like the woods by Lum's shop): duskberry, dewberry, emberberry */
-const HFORAGE=[[600,700,6],[380,890,0],[620,1080,4],[230,1180,6],[1180,880,0],[1700,1180,4],[960,1290,6],[1667,1022,'dry'],[400,590,'dry'],[862,1056,'mint']].map(([x,y,k])=>dryF({x:x+HOMEX,y:y+HOMEY,k,id:FORAGE_MAP[k],n:2,picked:0}));
+const HFORAGE=[[600,700,6],[380,890,0],[620,1080,4],[230,1180,6],[1180,880,0],[1700,1180,4],[960,1290,6],[400,590,'dry'],[862,1056,'mint']].map(([x,y,k])=>dryF({x:x+HOMEX,y:y+HOMEY,k,id:FORAGE_MAP[k],n:2,picked:0}));
 const inHome=()=>lum.x>HOMEX-200&&lum.x<HOMEX+2700;   /* (Evergreen Grove lies further east) */
 function hpathDist(x,y){let best=1e9;for(const PTS of [HPATH_PTS,HPATH2_PTS])for(let i=0;i<PTS.length-1;i++){const [ax,ay]=PTS[i],[bx,by]=PTS[i+1],dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(x-ax-dx*t,y-ay-dy*t);if(d<best)best=d;}return best;}
 /* berry bushes sit just beside the paths, never on them: each one is nudged to the nearest spot off the path, still within reach of it */
