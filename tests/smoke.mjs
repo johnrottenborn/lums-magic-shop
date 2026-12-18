@@ -1599,6 +1599,7 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `kappa-statue-awake-${vp}.png`) }); await end(); await wait(2500);
     check(await g_(() => window.__g.BATTLE.on && window.__g.BATTLE.kappaBlue === 1 && window.__g.BATTLE.foes.some(f => f.type === 'kappa')), 'the blue Kappa attacks');
     await wait(500); await p.screenshot({ path: path.join(SHOTS, `kappa-statue-battle-${vp}.png`) });
+    for (const [ph, t] of [['foeWind', .45], ['foeLeap', .2], ['foeRegrow', .3]]) { await g_(([ph, t]) => { const B = window.__g.BATTLE; B.foeI = B.foes.findIndex(f => f.type === 'kappa'); const f = B.foes[B.foeI]; f.tgt = B.heroes[0]; B.phase = ph; B.t = t; B.leapD = 99; }, [ph, t]); await wait(60); await p.screenshot({ path: path.join(SHOTS, `kappa-pose-${ph}-${vp}.png`) }); }
     // the Lucky Shroom charm (the Rock Dragon's drop): a hit from its wearer can put the foe to sleep
     check(await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes.find(x => !x.dead); const i = B.heroes.findIndex(h => h.id === 'lum'); const old = g.PARTY.lum.charm, oc = B.cur, r = Math.random, ph = B.phase, hp = f.hp, sk = f.skip;
       g.PARTY.lum.charm = 'luckyshroom'; B.cur = i; B.phase = 'pause'; Math.random = () => 0; g.hurtFoe(f, 1); const ok = f.skip === 1 && f.drowsy === 1;
