@@ -93,7 +93,6 @@ const UH_CARGO=[
   {k:'crate',x:2832,y:1268,w:122,flip:1},{k:'barrel',x:2946,y:1596,w:68},   /* the landing by the ticket office */
   {k:'barrel',x:2944,y:1880,w:68},{k:'crate',x:2950,y:2290,w:122,flip:1},{k:'barrel',x:3040,y:2430,w:68},   /* along the dock below the ship */
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
-  {k:'barrel',x:1150,y:1212,w:68},   /* outside the shop */
   {k:'crate',x:1392,y:1086,w:118},{k:'crate',x:1500,y:1080,w:124,flip:1},   /* a cluster of six crates where the avenue meets the middle street (the designer's spot) */
   {k:'crate',x:1338,y:1134,w:122,flip:1},{k:'crate',x:1450,y:1140,w:126},{k:'crate',x:1560,y:1128,w:116,flip:1},{k:'crate',x:1508,y:1190,w:120},
   {k:'barrel',x:1727,y:818,w:68}];   /* between the two cottages on the middle street */
