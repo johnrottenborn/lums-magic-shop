@@ -101,7 +101,7 @@ function homeInts(){const X=x=>x+HOMEX,Y=y=>y+HOMEY;return [
   {x:X(HOME.gate.x),y:Y(HH-40),get reach(){return inHome()&&HST.st>=4?80:0},door:true,onInteract:()=>goScene(()=>enterGrove(false))},   /* the coastal path map comes next */
   {x:X(HOME.pond.x-HOME.pond.rx+20),y:Y(HOME.pond.y),get reach(){return inHome()?110:0},onInteract:()=>say("A quiet pond. Rain dimples the water.")}];}
 /* out of the cottage's front door, onto the step */
-function leaveCottage(){SCENE='thorn';lum.x=HOMEX+HOME.cot.x+HOME.cot.door;lum.y=HOMEY+HOME.cot.y+30;lum.face=1;lum.dir='down';if(CH>=3&&C3.st===5&&!C3.out){lum.x=HOMEX+1630;lum.y=HOMEY+1010;lum.dir='side';}   /* Chapter 3: they rush out round the side of the house towards the crash by the east wall */
+function leaveCottage(){SCENE='thorn';lum.x=HOMEX+HOME.cot.x+HOME.cot.door;lum.y=HOMEY+HOME.cot.y+30;lum.face=1;lum.dir='down';   /* Chapter 3, after the crash: they come out of the front door one by one and walk over to Sariel (c3OutsideStart/c3CircleStep in 26j) */
   lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y+200;THORN.t=99;HOME.t=99;}
 function enterHome(){SCENE='thorn';lum.x=HOMEX+HOME.arch.x;lum.y=HOMEY+HOME.arch.y+60;lum.face=1;lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y+200;THORN.t=99;HOME.t=0;if(/Amroth’s home/.test(GOAL.text)){GOAL.tag='';GOAL.text='';}}
 function drawHomeTitle(){if(!inHome()||HOME.t>=4.5||SCENE!=='thorn')return;HOME.t+=1/60;const a=Math.min(1,HOME.t*1.5,(4.5-HOME.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';

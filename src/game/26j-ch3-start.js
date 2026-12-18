@@ -104,14 +104,19 @@ function c3Commotion(){C3.felled=1;try{sfxCrumble();setTimeout(()=>{try{sfxCrumb
 function c3AlmaTalk(){if(C3.st===3)talk([['Alma',"Amroth wants a word with you, Lum. Go on, I'll listen."]]);else if(C3.st>=5&&C3.st<7)talk([['Alma',"Quickly, Lum!"]]);else talk([['Alma',"Sariel is a blessing, Lum. I'm sure of it."]]);}
 /* outside again: Amroth and Alma come out with Lum and see what he has done */
 function c3OutsideStart(){if(C3.st!==5||C3.out)return;C3.out=1;C3.amrIn=0;HST.amrOut=0;ALMA.on=0;
-  const dx=lum.x,dy=lum.y;AMR.x=dx-70;AMR.y=dy+20;AMR.dir='side';AMR.face=1;AMR.moving=0;Object.assign(ALMF,{x:dx-40,y:dy+55,dir:'side',moving:0,face:1,on:1});lum.face=1;
+  const dx=lum.x,dy=lum.y;AMR.x=dx;AMR.y=dy;AMR.dir='down';AMR.face=1;AMR.moving=0;AMR.a=0;Object.assign(ALMF,{x:dx,y:dy,dir:'down',moving:0,face:1,on:1,a:0,ltx:null});lum.dir='down';   /* Alma and Amroth wait unseen inside the door */
   const b=C3.boy;b.mode='idle';[b.x,b.y]=c3Pt([C3YARD.swing[0]+20,C3YARD.swing[1]+40]);
   WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;
-  /* a little cutscene: Lum, Alma and Amroth walk from the door to the fallen trees and stand round Sariel and the trees, then talk (c3CircleStep) */
-  C3.circ={t:0,lum:c3Pt(C3YARD.cLum),alma:c3Pt(C3YARD.cAlma),amr:c3Pt(C3YARD.cAmr)};}
+  /* a little cutscene: Lum, then Alma, then Amroth come out of the front door one after another, step down off the doorstep and walk over to stand round Sariel and the fallen trees, then talk (c3CircleStep) */
+  const mid=[dx+45,dy+95];C3.circ={t:0,lum:c3Pt(C3YARD.cLum),alma:c3Pt(C3YARD.cAlma),amr:c3Pt(C3YARD.cAmr),mid,door:[dx,dy],gone:{lum:0,alma:0,amr:0}};}
+const C3_OUT_T={lum:0,alma:.9,amr:1.8};   /* when each comes through the door */
 function c3CircleStep(dt){const C=C3.circ;if(!C)return;C.t+=dt;const b=C3.boy;
-  const l=lumWalkTo(C.lum[0],C.lum[1],150,dt),m=amrWalk(C.amr[0],C.amr[1],140,dt);stepTo(ALMF,C.alma[0],C.alma[1],145,dt);const a=Math.hypot(ALMF.x-C.alma[0],ALMF.y-C.alma[1])<3;
-  if(!(l&&m&&a)&&C.t<8)return;
+  const fade=k=>clamp((C.t-C3_OUT_T[k])/.35,0,1),leg=k=>C.gone[k]?C[k]:C.mid;   /* first down off the doorstep, then over to their spot */
+  let l=false,m=false,a=false;
+  {const [x,y]=leg('lum');const r=lumWalkTo(x,y,130,dt);if(r&&!C.gone.lum)C.gone.lum=1;else l=r&&C.gone.lum;}
+  ALMF.a=fade('alma');if(C.t<C3_OUT_T.alma){ALMF.moving=0;ALMF.ltx=null;}else{const [x,y]=leg('alma'),d=Math.hypot(ALMF.x-x,ALMF.y-y);if(d<3){if(!C.gone.alma){C.gone.alma=1;ALMF.ltx=null;}else{a=true;ALMF.moving=0;}}else stepTo(ALMF,x,y,125,dt);}
+  AMR.a=fade('amr');if(C.t<C3_OUT_T.amr)AMR.moving=0;else{const [x,y]=leg('amr'),r=amrWalk(x,y,125,dt);if(r&&!C.gone.amr)C.gone.amr=1;else m=r&&C.gone.amr;}
+  if(!(l&&m&&a)&&C.t<14)return;ALMF.a=1;AMR.a=1;
   C3.circ=null;for(const F of [AMR,ALMF]){F.moving=0;F.dir='side';F.face=F.x<b.x?1:-1;}lum.dir='side';lum.face=lum.x<b.x?1:-1;b.face=-1;
   setTimeout(()=>talk([['Lum',"Oh my…"],['Amroth',"He felled them. With a wooden sword."],['Alma',"Sariel! Are you hurt, little one?"],['Sariel',"Fifty swings! …I think the trees got tired."],
     ['Amroth',"This is not natural for any child… but by the gods, I'm impressed."],
