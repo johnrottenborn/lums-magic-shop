@@ -243,11 +243,11 @@ function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
    if(dk>.25){UHCRK-=dt;if(UHCRK<=0){UHCRK=2.2+Math.random()*4;if(q)try{sfxCreak(dk);}catch(e){}}}
    UHBELL-=dt;if(UHBELL<=0){UHBELL=13+Math.random()*12;if(!BATTLE.on)try{sfxHarborBell(.35+.65*Math.max(dk,uhSeaNear()));}catch(e){}}}
   {const vw=W/zoom,vh=H/zoom,x0=cam.x-vw/2-40,x1=cam.x+vw/2+40,y0=cam.y-vh/2-40,y1=cam.y+vh/2+40;if(!UH_SURF)UH_SURF=uhSurfPts();   /* splashes where the surf breaks against the foot of the cliff */
-    for(const [x,y] of UH_SURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.012)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=3+(Math.random()*5|0);UHSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.1});for(let j=0;j<n;j++)UHSPL.push({k:'drop',x:sx+rnd(-6,6),y:sy,z:0,vx:rnd(-55,55),vz:rnd(130,230),t:0,life:rnd(.7,1.05),r:rnd(3.2,5.6)});}
+    for(const [x,y] of UH_SURF){if(x<x0||x>x1||y<y0||y>y1||Math.random()>.0035)continue;const sx=x+rnd(-14,14),sy=y+rnd(-6,6),n=Math.random()*3|0;UHSPL.push({k:'ring',x:sx,y:sy,t:0,life:1.6});for(let j=0;j<n;j++)UHSPL.push({k:'drop',x:sx+rnd(-5,5),y:sy,z:0,vx:rnd(-25,25),vz:rnd(50,95),t:0,life:rnd(.5,.75),r:rnd(2,3.4)});}   /* gentle lapping, not crashing (the designer's call) */
     for(let i=UHSPL.length-1;i>=0;i--){const p=UHSPL[i];p.t+=dt;if(p.t>=p.life){UHSPL.splice(i,1);continue;}const q=p.t/p.life;
-      if(p.k==='ring'){drawGlow(ctx,p.x,p.y-10,40+30*q,'235,245,250',.45*(1-q));ctx.strokeStyle=`rgba(240,248,252,${(.7*(1-q)).toFixed(3)})`;ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(p.x,p.y,16+40*q,(16+40*q)*.38,0,0,TAU);ctx.stroke();}
-      else{p.x+=p.vx*dt;p.vz-=330*dt;p.z+=p.vz*dt;if(p.z<0)p.z=0;ctx.fillStyle=`rgba(245,250,255,${(.85*(1-q*q)).toFixed(3)})`;ctx.beginPath();ctx.arc(p.x,p.y-p.z,p.r,0,TAU);ctx.fill();}}
-    UHWT-=dt;if(UHWT<=0){UHWT=4.5+Math.random()*3.5;const v=uhSeaNear();if(v>0&&!BATTLE.on)try{sfxWave(v);}catch(e){}}}   /* a wave breaking every few seconds, louder nearer the cliff */
+      if(p.k==='ring'){drawGlow(ctx,p.x,p.y-6,26+18*q,'235,245,250',.14*(1-q));ctx.strokeStyle=`rgba(240,248,252,${(.32*(1-q)).toFixed(3)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,12+30*q,(12+30*q)*.38,0,0,TAU);ctx.stroke();}
+      else{p.x+=p.vx*dt;p.vz-=330*dt;p.z+=p.vz*dt;if(p.z<0)p.z=0;ctx.fillStyle=`rgba(245,250,255,${(.5*(1-q*q)).toFixed(3)})`;ctx.beginPath();ctx.arc(p.x,p.y-p.z,p.r,0,TAU);ctx.fill();}}
+    UHWT-=dt;if(UHWT<=0){UHWT=6+Math.random()*4;const v=uhSeaNear();if(v>0&&!BATTLE.on)try{sfxWave(v*.6);}catch(e){}}}   /* a soft wave every several seconds, louder nearer the cliff */
   ctx.restore();}
 function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
