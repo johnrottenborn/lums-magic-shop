@@ -125,7 +125,7 @@ function c3CircleStep(dt){const C=C3.circ;if(!C)return;C.t+=dt;const b=C3.boy;
 function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
   PARTY_ORDER.length=0;PARTY_ORDER.push('lum','amroth','alma','spar');for(const id of PARTY_ORDER){syncMaxHp(id);HEROES[id].hp=HEROES[id].maxHp;}
   PARTY.spar.main='woodsword';   /* his wooden sword: +1 ATK, as strong as Amroth with his */
-  C2.joined=1;C2.basement=1;resetAmrFollow();c3ResetFollow();C3.boy.mode='follow';hsGoal('Set out for the river with your companions');}
+  C2.joined=1;resetAmrFollow();c3ResetFollow();C3.boy.mode='follow';hsGoal('Set out for the river with your companions');}
 /* Alma and the boy follow Lum on the map, further back along the same trail as Amroth */
 const ALMF={x:0,y:0,dir:'down',face:1,moving:0,ph:0,on:0};
 function c3ResetFollow(){Object.assign(ALMF,{x:lum.x,y:lum.y,moving:0,face:lum.face});const b=C3.boy;b.x=lum.x;b.y=lum.y;}

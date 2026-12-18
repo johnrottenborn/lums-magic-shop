@@ -2538,6 +2538,18 @@ const CASES = {
     const r = await g_(() => { const g = window.__g, it = g.DUNINT.find(d => d.x === 582 && d.y === 708); const free = g.dunFree(582, 708); it.onInteract(); const got = g.BAG.filter(b => b === 'advrobe').length; g.DUNINT.find(d => d.x === 582 && d.y === 708).onInteract(); return [free, got, g.BAG.filter(b => b === 'advrobe').length, g.canWear('alma', 'advrobe'), g.canWear('lum', 'advrobe')].join(); });
     check(r === 'true,1,1,true,false', 'the basement chest gives the Adventurer\'s Robe once, for Alma: ' + r);
   },
+  async 'basement-shelf'(p) {
+    // Chapter 3: once the party has formed, the bookshelf is first a look; Alma's line opens it into the door to the basement
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.c3PartyJoins(); g.enterDun(21, 690, 640, 1); }); await wait(3500);
+    await p.screenshot({ path: path.join(SHOTS, `basement-shelf-look-${vp}.png`) });
+    const r = await g_(() => { const g = window.__g, near = () => g.DUNINT.filter(d => Math.abs(d.x - 695) < 10 && d.y === 610); const a = [g.C2.basement ? 1 : 0, near().length, near().some(d => d.door) ? 1 : 0]; near()[0].onInteract(); a.push(g.DLG.active ? 1 : 0, (g.DLG.lines[0] || [])[0]); return a; });
+    await wait(900); await p.screenshot({ path: path.join(SHOTS, `basement-shelf-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.dlgSkip ? g.dlgSkip() : 0; }); await wait(300);
+    const r2 = await g_(() => { const g = window.__g; for (let i = 0; i < 6 && g.DLG.active; i++) { g.DLG.i = g.DLG.lines.length; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); } return [g.C2.basement, g.DUNINT.filter(d => Math.abs(d.x - 695) < 10 && d.y === 610).map(d => d.door ? 'door' : 'look').join()].join(); });
+    check(r.join() === '0,1,0,1,Alma' && r2 === '1,door', 'the bookshelf should be a look, then Alma opens it into the basement door: ' + r + ' / ' + r2);
+  },
   async 'wb10-ch3'(p) {
     // Worldbind room 10 (room 20) stays caved in from Chapter 3 on: rubble fills the archway and the stairs can't be walked
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
