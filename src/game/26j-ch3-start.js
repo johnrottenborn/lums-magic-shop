@@ -131,7 +131,7 @@ function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy),tmv
   const nd=Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'up'):'side';
   if(nd!==F.dir&&was){F.dirT=(F.dirT||0)+dt;if(F.dirT>=.16){F.dir=nd;F.dirT=0;}}else{F.dir=nd;F.dirT=0;}   /* the view only turns once the new direction has held a moment, so diagonals don't flip between side and front */
   if(F.dir==='side'&&Math.abs(dx)>.5)F.face=dx<0?-1:1;}
-function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun')||(typeof GF!=='undefined'&&GF.ln))return;   /* the barracks scene places the party itself (GF.ln) */
+function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun')||(typeof UHBOARD!=='undefined'&&UHBOARD.on&&UHBOARD.line)||(typeof GF!=='undefined'&&GF.ln))return;   /* the barracks scene places the party itself (GF.ln) */
   if(typeof UHMORN!=='undefined'&&UHMORN.on){if(UHMORN.st&&!DLG.active&&UHMORN.talked)UHMORN.on=0;else{if(DLG.active)UHMORN.talked=1;return;}}if(AMRCRUMB.length>80)return;
   for(const [F,dist] of [[ALMF,118],[C3.boy,170]]){const p=trailPt(dist);if(!p){F.moving=0;continue;}const d=Math.hypot(p[0]-F.x,p[1]-F.y);stepTo(F,p[0],p[1],Math.min(260,70+d*3),dt);}}
 function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:an==='side'?3:0;

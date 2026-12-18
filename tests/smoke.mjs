@@ -1620,10 +1620,14 @@ const CASES = {
     check(await g_(() => window.__g.CHOICE.on && /prepared to board/.test(window.__g.CHOICE.q)), 'the ticket clerk asks "Are you prepared to board the ship?"');
     await g_(() => { const g = window.__g; g.CHOICE.on = false; g.uhBoardStart(); }); await wait(2500);
     const p0 = await g_(() => [window.__g.lum.x, window.__g.lum.y]); await wait(1500);
-    check(await g_(p0 => { const g = window.__g; return g.UHBOARD.on && g.DLG.active && Math.hypot(g.lum.x - p0[0], g.lum.y - p0[1]) > 20; }, p0), 'the party walk toward the ship while they talk');
+    check(await g_(p0 => { const g = window.__g; return g.UHBOARD.on && !g.DLG.active && Math.hypot(g.lum.x - p0[0], g.lum.y - p0[1]) > 20; }, p0), 'the party walk toward the ship first, no speeches yet');
     await p.screenshot({ path: path.join(SHOTS, `ch3-board-walk-${vp}.png`) });
     {const flips = await g_(() => new Promise(res => { const g = window.__g, F = [g.AMR, g.ALMF, g.C3.boy], last = F.map(f => f.moving), n = F.map(() => 0); let k = 0; const tick = () => { F.forEach((f, i) => { if (f.moving !== last[i]) { n[i]++; last[i] = f.moving; } }); if (++k < 90) requestAnimationFrame(tick); else res(n); }; requestAnimationFrame(tick); }));
      check(flips.every(x => x <= 1), 'Amroth, Alma and Sariel walk smoothly behind Lum, never flickering between walking and standing: ' + flips.join(','));}
+    for (let i = 0; i < 50 && !await g_(() => window.__g.DLG.active); i++) await wait(400);
+    await wait(600);
+    check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, P = { lum: g.lum, amr: g.AMR, alma: g.ALMF, boy: g.C3.boy }; return g.DLG.active && g.UH_BOARD_LINE.every(([w, x, y]) => Math.hypot(P[w].x - X - x, P[w].y - Y - y) < 6 && P[w].face === 1 && P[w].dir === 'side'); }), 'the party line up along the dock\'s right edge, all facing the ship, for their speeches');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-board-line-${vp}.png`) });
     for (let i = 0; i < 60 && !await g_(() => window.__g.C3.done === 1); i++) { await end(); await wait(400); }
     await wait(1500);
     check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'at the ship Chapter 3 ends and its results card shows');

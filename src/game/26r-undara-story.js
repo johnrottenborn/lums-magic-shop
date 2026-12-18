@@ -89,11 +89,17 @@ function uhJakStep(dt){if(!inUH()||SCENE!=='thorn')return;dt=Math.min(.1,dt||0);
   const [tx,ty]=UH_JAKR[(JKR.i+1)%UH_JAKR.length],dx=tx-JKR.x,dy=ty-JKR.y,d=Math.hypot(dx,dy),sp=42;
   if(d<=sp*dt){JKR.x=tx;JKR.y=ty;JKR.i=(JKR.i+1)%UH_JAKR.length;JKR.wait=2+((JKR.i*7)%5)*.6;return;}
   JKR.x+=dx/d*sp*dt;JKR.y+=dy/d*sp*dt;JKR.mv=1;JKR.ph+=dt;JKR.dir=Math.abs(dx)>Math.abs(dy)*.8?'side':dy<0?'up':'down';if(Math.abs(dx)>1)JKR.face=dx>0?1:-1;}
+/* the captain paces up and down the dock and now and then stops at an end to look out to sea through his spyglass */
+const CAPR={y:1700,to:2060,x:3018,wait:1.5,spy:0,mv:0,dir:'down'};
+function uhCapStep(dt){if(!inUH()||SCENE!=='thorn')return;dt=Math.min(.1,dt||0);CAPR.mv=0;if(DLG.active)return;
+  if(CAPR.spy>0){CAPR.spy-=dt;return;}if(CAPR.wait>0){CAPR.wait-=dt;if(CAPR.wait<=0&&Math.random()<.55)CAPR.spy=4+Math.random()*3;return;}
+  const d=CAPR.to-CAPR.y,sp=34;CAPR.dir=d<0?'up':'down';if(Math.abs(d)<=sp*dt){CAPR.y=CAPR.to;CAPR.to=CAPR.to>1880?1700:2060;CAPR.wait=1.2+Math.random()*1.8;return;}CAPR.y+=Math.sign(d)*sp*dt;CAPR.mv=1;}
+{const c=UH_NPC.find(n=>n.id==='cap');Object.defineProperty(c,'x',{get(){return CAPR.x;},configurable:true});Object.defineProperty(c,'y',{get(){return CAPR.y;},configurable:true});}
 {const j=UH_NPC.find(n=>n.id==='jak');Object.defineProperty(j,'x',{get(){return JKR.x;},configurable:true});Object.defineProperty(j,'y',{get(){return JKR.y;},configurable:true});}
 function uhNpcProps(P){for(const n of UH_NPC)P.push({t:'uh',k:'npc',n,get x(){return UHX+n.x;},get y(){return UHY+n.y;},w:60});P.push({t:'uh',k:'ukp',get x(){return UHX+UKP.x;},get y(){return UHY+UKP.y;},w:80});}
 function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),side=Math.abs(lum.x-o.x)>30;
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
-  if(n.id==='cap'){if(talking)drawCaptain(o.x,o.y,n.h,side?'side':lum.y<o.y?'up':'down',lum.x<o.x?-1:1,0);else drawCaptain(o.x,o.y,n.h,'spy',1,1);return;}   /* at rest he watches the sea through his spyglass */
+  if(n.id==='cap'){if(talking)drawCaptain(o.x,o.y,n.h,side?'side':lum.y<o.y?'up':'down',lum.x<o.x?-1:1,0);else if(CAPR.mv)drawCaptain(o.x,o.y,n.h,CAPR.dir,1);else if(CAPR.spy>0){const q=CAPR.spy;drawCaptain(o.x,o.y,n.h,'spy',1,q>1&&Math.floor(q/1.3)%2?2:1);}else drawCaptain(o.x,o.y,n.h,CAPR.dir,1,0);return;}   /* pacing the dock (up/down rows), standing a moment at each end, and sometimes looking out to sea through his spyglass, squinting now and then */
   if(n.id==='fish'||n.fishing){const c=(T+(n.x%7))%14,i=c<10?Math.floor(T*2.2)%4:c<12?4:5;c1Frame(ctx,folkSheet('folk_fisher',n.look),'fish',i,o.x,o.y,143,!!n.flip,1,0);return;}
   const an=talking?(side?'side':lum.y<o.y?'up':'down'):'down';
   ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);
@@ -120,18 +126,27 @@ function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeou
 const UH_BOARD_PATH=()=>{const [ex,ey]=uhBoat(.56,.5);return [[ex,ey],...UH_LAND_LINK,[UH_DOCK.x-20,1460],[UH_DOCK.x+10,1400]].map(([x,y])=>[UHX+x,UHY+y]);};
 const UHBOARD={on:0,i:0,pts:null,talked:0,done:0};
 function uhBoardStart(){goScene(()=>{SCENE='thorn';const P=UH_BOARD_PATH();lum.x=P[0][0];lum.y=P[0][1];lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;
-  if(typeof resetAmrFollow==='function')resetAmrFollow();C3.uhBoard=1;Object.assign(UHBOARD,{on:1,i:1,pts:P,talked:0,done:0});WEVENT.on=true;
-  setTimeout(()=>talk([
+  if(typeof resetAmrFollow==='function')resetAmrFollow();C3.uhBoard=1;Object.assign(UHBOARD,{on:1,i:1,pts:P,talked:0,done:0,line:0,said:0});WEVENT.on=true;});}
+/* at the dock the party line up along its right edge, all facing the ship, for their departure speeches */
+const UH_BOARD_LINE=[['lum',3036,1330],['amr',3036,1420],['alma',3036,1505],['boy',3036,1590]];
+function uhBoardSpeech(){talk([
   ['Amroth',"So this is it. We're really leaving."],
   ['Amroth',"Alma… I built that cottage with my own two hands so I could grow old beside you, by the pond, under the firs."],
   ['Amroth',"I never thought I'd leave it. But home was never the walls. Home is wherever you are."],
   ['Alma',"Oh, Amroth… The pond will still be there when we come back. And we will come back."],
   ['Sariel',"Before we go anywhere, I need to find new clothes. These sleeves barely reach my elbows!"],
   ['Lum',"Noma at last. I hope King Bramt will see us."],
-  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],false,()=>{UHBOARD.talked=1;}),900);});}
+  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],false,()=>{UHBOARD.talked=1;});}
 function uhBoardStep(dt){const B=UHBOARD;if(!B.on||SCENE!=='thorn'||!inUH())return;WEVENT.on=true;lum.vx=lum.vy=0;
   const P=B.pts[B.i];if(P){const dx=P[0]-lum.x,dy=P[1]-lum.y,L=Math.hypot(dx,dy);if(L>3){const m=Math.min(L,62*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else B.i++;return;}
-  lum.state='idle';lum.dir='side';lum.face=1;   /* at the ship's side, looking at her */
+  if(!B.line){B.line=1;B.lt=0;}   /* the walk is done: everyone steps to the dock's right edge */
+  if(B.line===1){B.lt+=dt;let all=true;const F={amr:AMR,alma:ALMF,boy:C3.boy};
+    for(const [who,x,y] of UH_BOARD_LINE){const tx=UHX+x,ty=UHY+y;
+      if(who==='lum'){const dx=tx-lum.x,dy=ty-lum.y,L=Math.hypot(dx,dy);if(L>3){all=false;const m=Math.min(L,62*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else{lum.state='idle';lum.dir='side';lum.face=1;}}
+      else{const f=F[who];if(!f)continue;const d=Math.hypot(tx-f.x,ty-f.y);if(d>3){all=false;stepTo(f,tx,ty,Math.min(120,50+d*2),dt);}else{f.x=tx;f.y=ty;f.ltx=null;f.moving=0;f.dir='side';f.face=1;}}}
+    if(all||B.lt>9){B.line=2;for(const f of [AMR,ALMF,C3.boy]){f.moving=0;f.dir='side';f.face=1;}lum.state='idle';lum.dir='side';lum.face=1;setTimeout(uhBoardSpeech,400);}
+    return;}
+  lum.state='idle';lum.dir='side';lum.face=1;for(const f of [AMR,ALMF,C3.boy]){f.moving=0;f.dir='side';f.face=1;}   /* lined up at the ship's side, all looking at her */
   if(B.talked&&!B.done){B.done=1;C3.done=1;setTimeout(()=>{B.on=0;finishChapter('ch3');startCh1Results('ch3');},700);}}
 function uhCapTalk(){if(C3.uhRoom){talk([['Captain',"Got passage, have you? Then check in at the ticket office. I've a ship to ready."]]);return;}
   if(C3.uhCap){talk([['Captain',"I've no time for deals with passengers. Tickets are sold at the booth by the water."]]);return;}C3.uhCap=1;talk([
