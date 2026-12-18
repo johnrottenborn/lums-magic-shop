@@ -1660,6 +1660,7 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `home-eastway-${vp}.png`) });
     await g_(() => window.__g.c3EastDoor()); await wait(1600);
     check(await g_(() => { const g = window.__g; return g.inVF() && g.vfFree(g.lum.x, g.lum.y) && g.lum.x - g.VFX < 500 && g.lum.y - g.VFY > 2400; }), 'the east door should lead into the Verdant Forest, south-west corner');
+    check(await g_(() => { const g = window.__g, near = (lx, ly) => { g.lum.x = g.VFX + lx; g.lum.y = g.VFY + ly; return g.THINT.some(t => t.door && t.reach > 0 && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < t.reach && Math.abs(t.y - g.VFY - 2600) < 400 && t.x - g.VFX < 400); }; const r = [near(90, 2420), near(140, 2620), near(110, 2840), !near(600, 2600)]; g.lum.x = g.VFX + 290; g.lum.y = g.VFY + 2770; return r.every(Boolean); }), 'the way back to Amroth\'s home can be taken anywhere along the glade\'s left edge');
     await p.keyboard.down('ArrowUp'); await wait(1400); await p.keyboard.up('ArrowUp'); await wait(800);
     await p.screenshot({ path: path.join(SHOTS, `vf-enter-${vp}.png`) });
     await g_(() => { const g = window.__g; g.VFT.t = 99; g.lum.x = g.VFX + g.VF_IN.x + 260; g.lum.y = g.VFY + g.VF_IN.y - 160; g.cam.x = g.lum.x + 300; g.cam.y = g.lum.y; }); await wait(900);

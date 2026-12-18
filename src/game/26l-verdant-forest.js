@@ -115,7 +115,11 @@ function drawVFGround(x0,y0,x1,y1){if(x1<VFX-300)return;ctx.save();ctx.lineJoin=
 function drawVFTitle(){if(!inVF()||VFT.t>=4.5||SCENE!=='thorn')return;VFT.t+=1/60;const a=Math.min(1,VFT.t*1.5,(4.5-VFT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Verdant Forest',W/2,H*.3+10);ctx.restore();}
 function enterVF(fromTrail){SCENE='thorn';const p=fromTrail?VF_OUT:VF_IN;lum.x=VFX+p.x+(fromTrail?-80:60);lum.y=VFY+p.y+(fromTrail?60:-60);lum.face=fromTrail?-1:1;lum.dir=fromTrail?'down':'up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;VFT.t=fromTrail?99:0;}
-THINT.push({get x(){return VFX+VF_IN.x;},get y(){return VFY+VF_IN.y;},get reach(){return inVF()?80:-1;},door:true,onInteract:()=>goScene(enterHomeFromMT)},   /* back to Amroth's home */
+/* the way back to Amroth's home can be taken anywhere along a strip of the left edge of the glade (the designer's circled area): the door
+   point slides along it to the spot nearest Lum */
+const VF_INSTRIP=[110,2380,2870];
+const vfInY=()=>clamp(lum.y-VFY,VF_INSTRIP[1],VF_INSTRIP[2]);
+THINT.push({get x(){return VFX+VF_INSTRIP[0];},get y(){return VFY+vfInY();},get reach(){return inVF()?150:-1;},door:true,onInteract:()=>goScene(enterHomeFromMT)},   /* back to Amroth's home */
   {get x(){return VFX+VFW-44;},get y(){return clamp(lum.y,VFY+VF_NORTH+40,VFY+VF_OUT.y+160);},get reach(){return inVF()&&lum.x>VFX+VFW-150&&lum.y<VFY+VF_OUT.y+200?110:-1;},door:true,onInteract:()=>goScene(()=>enterMT(false))});   /* on to the riverside trail: only in the top-right corner, by the wide river (the designer's call) */
 for(const f of VF_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inVF()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 /* roamers: Forest Foxes, Verdant Wisps and a Forest Dryad (ids 5700+, kept dead in C1.thDead) */
