@@ -252,15 +252,15 @@ function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroe
   else if(me&&ph==='bonkHit'){an='swing';fi=t<.12?4:5;}
   else if(me&&ph==='aflurry'){const a=B.af||{};an='swing';fi=a.swing>.18?4:a.swing>.08?5:a.swing>0?3:0;}   /* Cub's Fury: a fresh slash each beat */
   bshadow(x,y+2,30*S,9*S,.35);ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);
-  if(!sarGrown()&&IMG.boysw){   /* the young boy's own sword sheets (boysw): side stance, run, slash, and the flame combo */
+  if(sarGrown()&&IMG.boysw){   /* grown Sariel (after the Undara inn): the designer's sword sheets (boysw) of him in his outgrown clothes: side stance, run, slash, and the flame combo */
     let a='atk',f=0,fl=false;
     if(me&&(ph==='bonkRun'||ph==='bonkBack'||ph==='run'||ph==='fled')){a='run';f=Math.floor(t*12)%6;fl=ph!=='bonkRun';}
     else if(me&&ph==='bonkWind')f=1;
     else if(me&&ph==='bonkHit')f=t<.1?2:t<.22?3:t<.34?4:5;
     else if(me&&ph==='sflame'){a='fire';f=t<.62?Math.min(10,Math.floor(t/.062)):Math.min(17,11+Math.floor((t-.62)/.2));}   /* raise, swing the burning blade, hurl the fire; then it smoulders out */
-    c1Frame(ctx,'boysw',a,f,0,2*S,131*S,fl,1,h.hurt>.3?1:0);ctx.restore();return;}
+    c1Frame(ctx,'boysw',a,f,0,2*S,148*S,fl,1,h.hurt>.3?1:0);ctx.restore();return;}   /* sized to his grown map sheet (boy2) */
   if(sarGrown()){const a2=an==='run'?'run':(an==='swing'&&fi>=4)?'run':'side',f2=an==='run'?fi:a2==='run'?3:(an==='swing'&&fi>=2?1:0);c1Frame(ctx,'boy2',a2,f2,0,0,127*S,flip,1,h.hurt>.3?1:0);}   /* grown: walking and running poses stand in until he has an attack sheet */
-  else c1Frame(ctx,'boy',an,fi,0,0,128*S,flip,1,h.hurt>.3?1:0);ctx.restore();
+  else{if(me&&ph==='sflame'){an='swing';fi=t<.62?Math.min(3,Math.floor(t/.16)):Math.min(5,4+Math.floor((t-.62)/.3));}c1Frame(ctx,'boy',an,fi,0,0,97*S,flip,1,h.hurt>.3?1:0);}ctx.restore();   /* the little boy with his wooden sword (atlas boy), a child beside Lum, until he grows at the Undara inn */
 }
 
 /* Chapter 3: the woods east of the cottage have been cleared (stumps left), and a new way east opens there for the party of four */

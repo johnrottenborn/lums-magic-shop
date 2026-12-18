@@ -2551,6 +2551,18 @@ const CASES = {
     const r2 = await g_(() => { const g = window.__g; for (let i = 0; i < 6 && g.DLG.active; i++) { g.DLG.i = g.DLG.lines.length; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); } return [g.C2.basement, g.DUNINT.filter(d => Math.abs(d.x - 695) < 10 && d.y === 610).map(d => d.door ? 'door' : 'look').join()].join(); });
     check(r.join() === '0,1,0,1,Alma' && r2 === '1,door', 'the bookshelf should be a look, then Alma opens it into the basement door: ' + r + ' / ' + r2);
   },
+  async 'sariel-battle'(p) {
+    // Chapter 3: in battle Sariel is the little boy with his wooden sword until he grows at the Undara inn, then the grown sword sheets
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterHome(); g.c3PartyJoins(); }); await wait(800);
+    await g_(() => { const g = window.__g; g.startEncounter({ kind: 'turtle', scene: g.SCENE, x: 0, y: 0, s: 1, pack: 1, calm: 0 }, 'normal'); }); await wait(3500);
+    check(await g_(() => window.__g.BATTLE.on), 'battle did not start');
+    for (const grown of [0, 1]) {
+      await p.evaluate((gr) => { window.__g.C3.sarielGrown = gr; }, grown); await wait(400);
+      await p.screenshot({ path: path.join(SHOTS, `sariel-battle-${grown ? 'grown' : 'kid'}-${vp}.png`) });
+    }
+  },
   async 'wb10-ch3'(p) {
     // Worldbind room 10 (room 20) stays caved in from Chapter 3 on: rubble fills the archway and the stairs can't be walked
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
