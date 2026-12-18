@@ -99,6 +99,12 @@ function msMouthFillets(){const M=msMouth(),R=MS_MOUTH_R,X0=MSX+M.sx+30;ctx.save
     ctx.arc(cx,cy,R,0,d<0?Math.PI/2:-Math.PI/2,d>0);ctx.closePath();}
   ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.restore();
   ctx.save();ctx.strokeStyle='rgba(176,160,124,.55)';ctx.lineWidth=7;ctx.beginPath();for(const [by,d] of [[M.n,-1],[M.s,1]]){const cx=MSX+M.sx+30-R,cy=MSY+by+d*R;ctx.moveTo(cx,MSY+by);ctx.arc(cx,cy,R,d<0?Math.PI/2:-Math.PI/2,0,d<0);}ctx.stroke();ctx.restore();}   /* a soft wet-sand rim round each curve */
+/* past the rounded corners, between them and the sea, only water: the sea fills the gap where the beach's edge showed as sand (the designer's ask),
+   its top and bottom edges sloping out to the shoreline, with a soft line of foam along them */
+function msMouthSea(){const M=msMouth(),R=MS_MOUTH_R,X0=MSX+M.sx+28,top=M.n-R-6,bot=M.s+R+6,xs=y=>MSX+msShoreX(y)+70;
+  const pts=[[X0,MSY+top],[xs(top-70),MSY+top-70],[xs(bot+70),MSY+bot+70],[X0,MSY+bot]];
+  ctx.save();ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=waterPattern(ctx,'water_tile',.6)||'#4d8aa0';ctx.fill();
+  ctx.lineCap='round';ctx.strokeStyle='rgba(250,252,255,.45)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.moveTo(...pts[3]);ctx.lineTo(...pts[2]);ctx.stroke();ctx.restore();}
 function msMouthProps(P,X,Y){const M=msMouth(),R=MS_MOUTH_R;let i=0;
   for(let lx=1880;lx<M.sx-R+10;lx+=34+MSH_(i,301)*30,i++)for(const sd of [-1,1]){const by=msRivY(lx)+sd*(MS_RW+4+MSH_(i*2+sd,302)*10),r=MSH_(i*2+sd,303);if(r<.3)continue;
     P.push(r<.62?{t:'ms',k:'img',img:'beach_grass'+(1+Math.floor(MSH_(i*2+sd,304)*8)),x:X(lx),y:Y(by),w:30+MSH_(i*2+sd,305)*16,flip:MSH_(i,306)<.5,ph:lx*.01}
@@ -154,7 +160,7 @@ function drawMSGround(x0,y0,x1,y1){if(x1<MSX-300)return;const gx=Math.max(x0,MSX
     drawMSShore(y0,y1);
     {ctx.save();ctx.beginPath();for(let ly=1900;ly<2500;ly+=20)ctx.lineTo(MSX+msShoreX(ly)+30,MSY+ly);ctx.lineTo(MSX+1950,MSY+2500);ctx.lineTo(MSX+1950,MSY+1900);ctx.closePath();ctx.clip();   /* the river runs on over the beach into the sea */
      erRibbon(MS_RIV,MS_RW+7);ctx.fillStyle='rgba(176,160,124,.5)';ctx.fill();erRibbon(MS_RIV,MS_RW);ctx.fillStyle=waterPattern(ctx,'water_rocks',.55)||'#4d7b86';ctx.fill();ctx.restore();
-     msMouthFillets();
+     msMouthFillets();msMouthSea();
      const mx=MSX+msShoreX(msRivY(2350)),my=MSY+msRivY(2350);ctx.save();ctx.fillStyle='#f6fbfc';for(let i=0;i<14;i++){const q=(T*.5+MSH_(i,221))%1;ctx.globalAlpha=(1-q)*.6;ctx.beginPath();ctx.ellipse(mx-10+q*70,my+(MSH_(i,222)-.5)*MS_RW*1.8,6+q*10,3+q*4,0,0,TAU);ctx.fill();}ctx.restore();}   /* foam where it meets the waves */
     ctx.save();ctx.lineCap='round';for(let w=0;w<3;w++){const q=(T*.22+w/3)%1,off=70-q*95,a=Math.sin(q*Math.PI)*.55;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=3-q*1.5;ctx.beginPath();
       for(let ly=Math.max(-300,y0-MSY-40);ly<Math.min(MSH+300,y1-MSY+40);ly+=24){const x=MSX+msShoreX(ly)+off+6*Math.sin(ly*.02+w*2),y=MSY+ly;ly===Math.max(-300,y0-MSY-40)?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}ctx.restore();}   /* waves washing in and drawing back */
