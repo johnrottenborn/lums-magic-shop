@@ -94,8 +94,7 @@ const UH_CARGO=[
   {k:'barrel',x:2944,y:1880,w:68},{k:'crate',x:2950,y:2290,w:122,flip:1},{k:'barrel',x:3040,y:2430,w:68},   /* along the dock below the ship */
   {k:'crate',x:560,y:470,w:122},{k:'barrel',x:628,y:478,w:68},   /* outside the inn */
   {k:'crate',x:1392,y:1086,w:118},{k:'crate',x:1500,y:1080,w:124,flip:1},   /* a cluster of six crates where the avenue meets the middle street (the designer's spot) */
-  {k:'crate',x:1338,y:1134,w:122,flip:1},{k:'crate',x:1450,y:1140,w:126},{k:'crate',x:1560,y:1128,w:116,flip:1},{k:'crate',x:1508,y:1190,w:120},
-  {k:'barrel',x:1727,y:818,w:68}];   /* between the two cottages on the middle street */
+  {k:'crate',x:1338,y:1134,w:122,flip:1},{k:'crate',x:1450,y:1140,w:126},{k:'crate',x:1560,y:1128,w:116,flip:1},{k:'crate',x:1508,y:1190,w:120}];
 /* the designer's rowing boat (harbor_rowboat): moored in the water round the dock, bobbing, its lower hull faded into the sea (harbor_rowboat_water) */
 const UH_ROWB=[{x:2765,y:1980,w:270,water:1},{x:3215,y:2320,w:270,water:1,flip:1},{x:2765,y:2720,w:260,water:1,flip:1},{x:3520,y:2160,w:220,water:1}];
 /* fishermen walking about the town, back and forth along the streets with a pause at each end; they stop to talk (placeholder lines) */
