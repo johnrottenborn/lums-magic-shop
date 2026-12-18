@@ -107,6 +107,7 @@ function enterHome(){SCENE='thorn';lum.x=HOMEX+HOME.arch.x;lum.y=HOMEY+HOME.arch
 function drawHomeTitle(){if(!inHome()||HOME.t>=4.5||SCENE!=='thorn')return;HOME.t+=1/60;const a=Math.min(1,HOME.t*1.5,(4.5-HOME.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(10,8,14,.5)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#e8eef6';ctx.font='700 26px "Alegreya SC", Georgia, serif';ctx.fillText("Amroth's Home",W/2,H*.3+10);ctx.restore();}
 THINT.push(...homeInts());
+forageOffPath(HFORAGE,hpathDist,63,(x,y)=>homeFree(x,y)&&homeFree(x-55,y)&&homeFree(x+55,y)&&homeFree(x,y-25));   /* wholly off the paths (25) */
 for(const f of HFORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inHome()?76:0},forage:f,onInteract:()=>pickForage(f)});
 /* a garden plant (painted in 03-garden) standing in the Stranglethorn world, swaying like it does at Lum's shop */
 function drawHomePlant(o){if(!PLANTS.lavender)paintPlants();const set=PLANTS[o.kind];if(!set)return;const sp=set[o.i%set.length],w=sp.w*o.s,h=sp.h*o.s;

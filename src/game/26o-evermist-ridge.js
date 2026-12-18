@@ -294,6 +294,7 @@ function erNibTalk(){ERS.talk=1;ERS.tx=null;ERS.mv=0;ERS.fr=lum.x>ERS.nx;talk([[
 function erList(L){if(inER()&&CH>=3&&KST.st<6)L.push([ERY+KST.y,{t:'er',k:'kstat',x:ERX+KST.x,y:ERY+KST.y,w:180}]);if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:240}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2||ERS.nib===4))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?ER_OUTR:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
+forageOffPath(ER_FORAGE,erPathD,81,(x,y)=>{const lx=x-ERX,ly=y-ERY;return erOpen(lx,ly)&&erFree(x-55,y)&&erFree(x+55,y)&&!erInLake(lx,ly,60)&&erNearTree(lx,ly)>=60&&!ER_FISH.some(q=>Math.hypot(q.x-lx,q.y-ly)<120);});   /* wholly off the path (25) */
 for(const f of ER_FORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inER()?76:-1},forage:f,onInteract:()=>pickForage(f)});
 THINT.push({get x(){return ERS.nx||0;},get y(){return ERS.ny||0;},get reach(){return inER()&&ERS.nib===4&&!WEVENT.on?80:-1;},onInteract:()=>erNibTalk()});   /* talk to Winkl by the crack */
 for(const f of ER_FISH)THINT.push({x:ERX+f.x,y:ERY+f.y,get reach(){return inER()?84:-1},onInteract:()=>talk(f.lines.map(l=>['Fisherman',l[0]]))});

@@ -86,5 +86,6 @@ const GHIDDEN={x:1650,y:122};
 /* the Hidden Grove's stream: something shiny in the water, the Serpent Charm (once) */
 function hiddenStream(){if(C2.serpentCharm){say("The stream babbles over the stones.");return;}C2.serpentCharm=1;talk([['Lum',"Something shiny is glinting in the water…"]],false,()=>{sfxPage&&sfxPage(.8);giveItem('serpentcharm');});}
 function leaveHiddenGrove(){SCENE='thorn';lum.x=GROVEX+GHIDDEN.x;lum.y=GROVEY+GHIDDEN.y+55;lum.face=1;lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;GVT.t=99;}
+forageOffPath(GFORAGE,gpathDist,50,(x,y)=>groveFree(x,y)&&groveFree(x-55,y)&&groveFree(x+55,y)&&groveFree(x,y-25));   /* wholly off the faint path (25) */
 for(const f of GFORAGE)THINT.push({x:f.x,y:f.y,get reach(){return inGrove()?76:0},forage:f,onInteract:()=>pickForage(f)});
 function enterHomeFromGrove(){SCENE='thorn';lum.x=HOMEX+HOME.gate.x;lum.y=HOMEY+HH-70;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-200;THORN.t=99;}

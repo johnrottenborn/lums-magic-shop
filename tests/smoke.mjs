@@ -2423,6 +2423,11 @@ const CASES = {
     check(got[0] === 2 && got[1] === 2 && got[2] && got[3], 'a dried bush should give Thorn Sprigs and a moonmint bush Moonmint Leaves: ' + got);
     await g_(() => { const g = window.__g, f = g.GFORAGE.find(f => f.art === 'mint' && !f.picked) || g.GFORAGE.find(f => f.art === 'dry'); g.lum.x = f.x + 50; g.lum.y = f.y + 60; }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `forage-bushes-${vp}.png`) });
+    check(await g_(() => { const g = window.__g, ok = (L, d, h) => L.every(f => d(f.x, f.y) >= h + g.forageHalf(f) + 12); return ok(g.HFORAGE, g.hpathDist, 63) && ok(g.GFORAGE, g.gpathDist, 50) && ok(g.ER_FORAGE, g.erPathD, 81); }), 'every forage bush stands wholly off the paths');
+    for (const [n, L, X, Y, i] of [['home', 'HFORAGE', 'HOMEX', 'HOMEY', 8], ['grove', 'GFORAGE', 'GROVEX', 'GROVEY', 11], ['ridge', 'ER_FORAGE', 'ERX', 'ERY', 8], ['thorn', 'THORN', null, null, 6]]) {
+      await g_(([L, i]) => { const g = window.__g, f = L === 'THORN' ? g.THORN.forage[i] : g[L][i]; g.WEVENT.on = false; g.DLG.active = false; g.lum.bumpT = 99; g.lum.x = f.x + 40; g.lum.y = f.y + 110; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 200; }, [L, i]); await wait(900);
+      await p.screenshot({ path: path.join(SHOTS, `forage-off-path-${n}-${vp}.png`) });
+    }
   },
   async 'misty-shores'(p) {
     // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
