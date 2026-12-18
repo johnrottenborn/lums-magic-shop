@@ -4,6 +4,7 @@
    Placeholder lines throughout, for the designer to revise. */
 /* the boy (the designer's sheets, masters in art/hq/boy_*): front walk, back walk, side walk and run (facing right), sword swings from the side (facing right),
    front and back, and two back frames holding the sword */
+C1ATL.boysw={"cw":224,"ch":252,"rows":{"atk":[0,6],"atkf":[1,6],"atkb":[2,6],"fire":[3,18],"spin":[4,18],"walkb":[5,5],"walk":[6,4],"run":[7,6],"idle":[8,6]}};   /* young Sariel with his sword (tools/art-pipeline/cut_sariel_sword.py): atk/atkf/atkb slashes side (facing right), front and back; fire = the flame combo; spin = a spin attack saved for Chapter 4; walk/run/idle for battle only */
 C1ATL.boy={"cw":175,"ch":183,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":[3,6],"swing":[4,6],"swingf":[5,6],"swingb":[6,4],"holdb":[7,2]}};
 const BOY_H=80;   /* a little boy beside Lum's 104 */
 /* Sariel after the night at Undara's inn (C3.sarielGrown): the designer's sheet of him grown, almost as tall as Lum, his clothes now too small
@@ -170,7 +171,7 @@ Object.defineProperty(FACEIMG,'spar',{get(){return CH>=3?(sarGrown()?'face_boy2'
 Object.defineProperty(HSUB,'spar',{get(){return CH>=3?"A boy who grows too fast  ·  wooden sword":"Young swordsman  ·  fire blade";},enumerable:true});
 /* from Chapter 3 the boy is Sariel (Alma's name for him; his true identity comes out later): no fire, a wooden sword, Amroth's strength and a multi-hit combo Amroth taught him */
 Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},set(){},enumerable:true});
-Object.defineProperty(HCOMBO,'spar',{get(){return CH>=3?"Cub's Fury":'Blazing Edge';},enumerable:true});
+/* Sariel's combo is Blazing Edge too (a flaming sweep that burns every foe, the 'sflame' phase in 11); Cub's Fury (cubFinish below) is no longer used */
 {const D=MOVEDESC.spar;MOVEDESC.spar={get atk(){return CH>=3?"A swing of his wooden sword, as strong as Amroth's.":D.atk;},get combo(){return CH>=3?"Five rapid strikes Amroth taught him (tap as each ring meets the star), then Amroth steps in with one heavy blow.":D.combo;}};}
 MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder.",combo:"A wave of healing water washes over the whole party and cures poison."};
 const MENU_OPTS_AL=[['heal','Heal'],['bless','Bless'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
@@ -245,6 +246,13 @@ function drawBattleBoy(h){const S=bS(),B=BATTLE,x=h.x+h.ox,y=h.y+h.oy,me=B.heroe
   else if(me&&ph==='bonkHit'){an='swing';fi=t<.12?4:5;}
   else if(me&&ph==='aflurry'){const a=B.af||{};an='swing';fi=a.swing>.18?4:a.swing>.08?5:a.swing>0?3:0;}   /* Cub's Fury: a fresh slash each beat */
   bshadow(x,y+2,30*S,9*S,.35);ctx.save();ctx.translate(x,y+3);if(h.hurt>0)ctx.translate(Math.sin(h.hurt*60)*4,0);
+  if(!sarGrown()&&IMG.boysw){   /* the young boy's own sword sheets (boysw): side stance, run, slash, and the flame combo */
+    let a='atk',f=0,fl=false;
+    if(me&&(ph==='bonkRun'||ph==='bonkBack'||ph==='run'||ph==='fled')){a='run';f=Math.floor(t*12)%6;fl=ph!=='bonkRun';}
+    else if(me&&ph==='bonkWind')f=1;
+    else if(me&&ph==='bonkHit')f=t<.1?2:t<.22?3:t<.34?4:5;
+    else if(me&&ph==='sflame'){a='fire';f=t<.62?Math.min(10,Math.floor(t/.062)):Math.min(17,11+Math.floor((t-.62)/.2));}   /* raise, swing the burning blade, hurl the fire; then it smoulders out */
+    c1Frame(ctx,'boysw',a,f,0,2*S,131*S,fl,1,h.hurt>.3?1:0);ctx.restore();return;}
   if(sarGrown()){const a2=an==='run'?'run':(an==='swing'&&fi>=4)?'run':'side',f2=an==='run'?fi:a2==='run'?3:(an==='swing'&&fi>=2?1:0);c1Frame(ctx,'boy2',a2,f2,0,0,127*S,flip,1,h.hurt>.3?1:0);}   /* grown: walking and running poses stand in until he has an attack sheet */
   else c1Frame(ctx,'boy',an,fi,0,0,128*S,flip,1,h.hurt>.3?1:0);ctx.restore();
 }
