@@ -2267,10 +2267,8 @@ const CASES = {
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); check(await g_(() => window.__g.CHOICE.on && /hammer/.test(window.__g.CHOICE.q)), 'the anvil should ask "Take blacksmith\'s hammer?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
-    await wait(1500); await g_(() => { const g = window.__g; g.lum.x = 1000; g.lum.y = 714; }); await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-forge-vaultkey-${vp}.png`) });
-    check(await g_(() => { const g = window.__g, n = g.NEAR; return n && n.grab && n.grab(); }), 'the hand emote shows at the smith\'s map, where the Vault Key glints');
-    await use(1000, 714); await end(); await wait(1900);
-    check(await g_(() => ['gfvaultkey', 'gfhammer'].every(id => window.__g.BAG.includes(id)) && !window.__g.BAG.includes('gfmap') && !window.__g.BAG.includes('gfkeys')), "the Vault Key (and no map or chief's key) should be on the map table");
+    await use(1000, 714); await end(); await wait(400);
+    check(await g_(() => window.__g.BAG.includes('gfhammer') && !window.__g.BAG.includes('gfvaultkey') && !window.__g.BAG.includes('gfmap') && !window.__g.BAG.includes('gfkeys')), "the smith's map table is only a look now: no Vault Key there");
     // armory: the net, then the cage
     await go(49);
     // a gobo beaten in battle sits dazed where it fell, stars circling its head, for 5 seconds, then walks back to its post
@@ -2287,6 +2285,10 @@ const CASES = {
     await go(50); await use(930, 555); await wait(1500); await p.screenshot({ path: path.join(SHOTS, `gf-goldfall-${vp}.png`) });
     await wait(3200); check(await g_(() => window.__g.DLGX.active && /Rock Dragon/.test(JSON.stringify(window.__g.DLGX.lines))), 'the gobos should cry out once the gold comes down'); await p.screenshot({ path: path.join(SHOTS, `gf-goldyell-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_treasure && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'the gobos should run out of the room');
+    await wait(1200); await g_(() => { const g = window.__g; g.lum.x = g.GF_VKEY.x - 50; g.lum.y = g.GF_VKEY.y + 24; }); await wait(700);
+    check(await g_(() => { const g = window.__g, n = g.NEAR; return g.dunFree(g.lum.x, g.lum.y) && n && n.grab && n.grab(); }), 'after the gold falls, the hand emote shows where the Vault Key glints in the spill');
+    await p.screenshot({ path: path.join(SHOTS, `gf-treasure-vaultkey-${vp}.png`) });
+    await use(945, 588); await end(); await wait(300); check(await g_(() => window.__g.BAG.includes('gfvaultkey')), 'the Vault Key should be picked up from the fallen gold');
     await use(230, 566); await end(); await wait(300); check(await g_(() => window.__g.C3.gf_vault && !window.__g.BAG.includes("gfpouch")), 'the Vault Key should only open the vault'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.door && d.x === 232); d.onInteract(); }); await wait(1600);
     check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');

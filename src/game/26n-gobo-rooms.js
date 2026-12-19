@@ -252,8 +252,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(1100,560,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
   if(r===48){D(240,690,70,()=>dunGo(47,760,462,1));P(745,455,()=>C3.gf_forge?55:-1,()=>dunGo(49,1080,735,1),1);P(950,444,()=>C3.gf_forge?60:-1,()=>dunGo(52,1000,735,1),1);P(1210,494,()=>C3.gf_forge?60:-1,()=>dunGo(50,640,740,1),1);
     P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>askChoice('Take blacksmith\'s hammer?',[['Yes',()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;}],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>!C3.gf_forge&&!C3.gf_hammer;   /* the anvil asks first */
-    P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}
-      if(!C3.gf_keys){C3.gf_keys=1;giveItem('gfvaultkey');}else say("The smith's map table, scratched and charcoal-stained.");});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_keys;   /* the glowing mark on the map: the Vault Key */}
+    P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}say("The smith's map table, scratched and charcoal-stained.");});   /* only a look: the Vault Key now lies in the treasure room's spilled gold */}
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
     P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
     P(842,524,()=>C3.gf_warlord||GF.wl?-1:75,gfWarlordInspect);   /* the gobo warlord's statue on its throne */
@@ -261,6 +260,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(215,594,()=>C3.gf_cage?-1:70,()=>{C3.gf_cage=1;giveItem('gfsword');});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_cage;   /* the Gobo Shortsword, leaning against the weapon rack on the left: hand emote and toast */}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure||GF.cut?-1:70,gfGoldStart);   /* the great heap of gold: one tug and it all comes down */
+    P(GF_VKEY.x,GF_VKEY.y+16,()=>C3.gf_treasure&&!C3.gf_keys&&!GF.cut?70:-1,()=>{C3.gf_keys=1;giveItem('gfvaultkey');});DUNINT[DUNINT.length-1].grab=()=>C3.gf_treasure&&!C3.gf_keys;   /* once the gold has fallen and the gobos have fled, the Vault Key glints in the spill by the dagger stuck in the coins: hand emote and toast */
     DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,895,515,-1)});   /* the open vault leads into the vault room, through the tunnel at its back */
     P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;say("The vault door swings open.");});}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
@@ -343,7 +343,8 @@ function drawBridgeFall(){const im=IMG.bridge_fall;if(!ready(im))return;const rm
 function drawBridgeDust(){const u=Math.min(1,GF.ct/3.2);if(u>=1)return;ctx.save();for(let k=0;k<14;k++){const x=560+k*27+Math.sin(k*2.3)*30,y=610+Math.cos(k*1.7)*40-u*40-k%3*14,r=40+k%4*16+u*40;
   ctx.globalAlpha=(1-u)*.38;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,150,120,1)');g.addColorStop(1,'rgba(170,150,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
 /* a glowing mark on the smith's map, where the Vault Key lies */
-function drawMapGlint(){const x=1062,y=540,p=.6+.4*Math.sin(T*3.2);ctx.save();ctx.globalCompositeOperation='lighter';
+const GF_VKEY={x:945,y:572};   /* the Vault Key's glint in the treasure room's fallen gold (the designer's circled spot) */
+function drawMapGlint(){const x=GF_VKEY.x,y=GF_VKEY.y,p=.6+.4*Math.sin(T*3.2);ctx.save();ctx.globalCompositeOperation='lighter';
   const g=ctx.createRadialGradient(x,y,0,x,y,26+6*p);g.addColorStop(0,'rgba(255,236,150,'+(.75*p)+')');g.addColorStop(.35,'rgba(255,200,80,'+(.35*p)+')');g.addColorStop(1,'rgba(255,180,60,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,34,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,250,220,'+(.9*p)+')';ctx.beginPath();ctx.arc(x,y,3.5,0,TAU);ctx.fill();ctx.restore();}
 /* the treasure room's gold: pulling at the heap brings it all down (the designer's animation gold_fall: 30 frames at 10 a second,
@@ -424,7 +425,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
     if(out)L.push([9e3+2,()=>{ctx.save();ctx.fillStyle=`rgba(6,6,14,${out*.1})`;ctx.fillRect(-2000,-500,5375,1800);ctx.restore();}]);}
   if(r===45)L.push([9e3+1,drawStewAroma]);
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
-  if(r===50&&GF.cut===1&&GF.ph>=1)L.push([-9.5e3,drawGoldFall]);if(r===48&&!C3.gf_keys)L.push([9e3,drawMapGlint]);   /* drawn after the table's fg, which used to cover it */if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
+  if(r===50&&GF.cut===1&&GF.ph>=1)L.push([-9.5e3,drawGoldFall]);if(r===50&&C3.gf_treasure&&!C3.gf_keys&&!GF.cut)L.push([9e3,drawMapGlint]);   /* the Vault Key glinting in the fallen gold */if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
   if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
   if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?(C3.gf_ladder?301:GF_SLAIN.base+2):-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);

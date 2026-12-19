@@ -30,7 +30,7 @@ const ITEMS={
   luckyshroom:{name:'Lucky Shroom',slot:'charm',stats:{def:1,spd:1},desc:"A spotted red mushroom the Rock Dragon left behind, strung on a cord. The wearer's hits sometimes put a foe to sleep."},
   kappasaucer:{name:'Kappa Saucer',slot:'head',stats:{def:2},desc:"The dish from a Kappa's head, worn like a little cap and still wet. The historian of Undara Harbor would surely want to see it. (Placeholder: +2 DEF.)"},
   gfcellkey:{name:'Cell Key',kind:'key',desc:"The jailer's key on its cord, dropped when he was locked in. It opens the mess-hall cell, where someone wants out."},
-  gfvaultkey:{name:'Vault Key',kind:'key',desc:"A heavy iron key, found on the smith's map of the fortress where a glowing mark showed the treasure vault. It opens the vault and the armory's weapon cage."},
+  gfvaultkey:{name:'Vault Key',kind:'key',desc:"A heavy ornate key, found glinting in the gold spilled across the treasure room floor. It opens the vault and the armory's weapon cage."},
   gfjar:{name:'Snoozecaps',kind:'key',desc:"Sleepy little mushrooms picked by the falls on the Mountainside Trail. One whiff and you're out like a snuffed candle. Best keep them away from anything you plan to eat…"},
   gfroast:{name:'Roast Boar',kind:'key',desc:"A whole roast boar off the gobo kitchen spit, still warm. Heavy, and it smells wonderful. Something big and hungry might come running for it."},
   gfhammer:{name:"Smith's Hammer",kind:'key',desc:"The gobo smith's hammer, borrowed while his back was turned. He won't be forging anything without it."},
