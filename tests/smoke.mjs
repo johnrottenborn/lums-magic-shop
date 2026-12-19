@@ -2289,7 +2289,8 @@ const CASES = {
     check(await g_(() => { const g = window.__g, n = g.NEAR; return g.dunFree(g.lum.x, g.lum.y) && n && n.grab && n.grab(); }), 'after the gold falls, the hand emote shows where the Vault Key glints in the spill');
     await p.screenshot({ path: path.join(SHOTS, `gf-treasure-vaultkey-${vp}.png`) });
     await use(945, 588); await end(); await wait(300); check(await g_(() => window.__g.BAG.includes('gfvaultkey')), 'the Vault Key should be picked up from the fallen gold');
-    await use(230, 566); await end(); await wait(300); check(await g_(() => window.__g.C3.gf_vault && !window.__g.BAG.includes("gfpouch")), 'the Vault Key should only open the vault'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
+    await use(230, 566); check(await g_(() => window.__g.CHOICE.on && /Use Vault Key\?/.test(window.__g.CHOICE.q) && !window.__g.C3.gf_vault), 'the vault door should ask "Use Vault Key?"'); await g_(() => window.__g.pickChoice(0));
+    await end(); await wait(300); check(await g_(() => window.__g.C3.gf_vault && !window.__g.BAG.includes("gfpouch")), 'the Vault Key should only open the vault'); await wait(500); await p.screenshot({ path: path.join(SHOTS, `gf-vault-open-${vp}.png`) });
     await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.door && d.x === 232); d.onInteract(); }); await wait(1600);
     check(await g_(() => window.__g.DUNX.room === 60 && window.__g.dunFree(window.__g.lum.x, window.__g.lum.y)), 'the open vault should lead into the vault room');
     check(await g_(() => { const g = window.__g; return g.lum.y < 540 && g.lum.x > 840 && g.lum.x < 950; }), 'the party should come into the vault room at the tunnel at its back');

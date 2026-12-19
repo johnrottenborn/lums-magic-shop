@@ -262,7 +262,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(930,555,()=>C3.gf_treasure||GF.cut?-1:70,gfGoldStart);   /* the great heap of gold: one tug and it all comes down */
     P(GF_VKEY.x,GF_VKEY.y+16,()=>C3.gf_treasure&&!C3.gf_keys&&!GF.cut?70:-1,()=>{C3.gf_keys=1;giveItem('gfvaultkey');});DUNINT[DUNINT.length-1].grab=()=>C3.gf_treasure&&!C3.gf_keys;   /* once the gold has fallen and the gobos have fled, the Vault Key glints in the spill by the dagger stuck in the coins: hand emote and toast */
     DUNINT.push({x:232,y:572,get reach(){return C3.gf_vault&&!GF.cut?70:-1;},door:true,onInteract:()=>dunGo(60,895,515,-1)});   /* the open vault leads into the vault room, through the tunnel at its back */
-    P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A barred vault. Gold glitters beyond the bars.");return;}C3.gf_vault=1;say("The vault door swings open.");});}
+    P(230,566,()=>C3.gf_vault?-1:70,()=>{if(!BAG.includes('gfvaultkey')){say("A barred vault. Gold glitters beyond the bars.");return;}askChoice('Use Vault Key?',[['Yes',()=>{C3.gf_vault=1;say("The vault door swings open.");}],['No',()=>{}]]);});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_vault&&BAG.includes('gfvaultkey');   /* with the key: hand emote and "Use Vault Key?" yes/no */}
   if(r===51){D(300,762,80,()=>dunGo(46,1272,600,-1));
     P(520,524,()=>C3.gf_dungeon?-1:55,()=>{const g=GF.gobos.find(g=>g.id===510);
       if(g&&g.x>GF_CELL.x0-10&&g.x<GF_CELL.x1+6&&g.y<GF_CELL.y1+6){C3.gf_dungeon=1;g.st='caged';g.mv=0;g.x=GF_CAGED.x;g.y=GF_CAGED.y;g.face=1;try{sfxCrumble(.5);}catch(e){}shake=5;
