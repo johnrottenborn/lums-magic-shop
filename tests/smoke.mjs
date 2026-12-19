@@ -2204,13 +2204,27 @@ const CASES = {
     await g_(() => { const g = window.__g; g.lum.x = 160; g.lum.y = 508; }); await wait(400);
     check(await g_(() => !window.__g.gfHidden() && Object.values(window.__g.GFR).every(r => !r.hides.length)), 'the fortress should have no hiding spots');
     await p.screenshot({ path: path.join(SHOTS, `gf-hidden-${vp}.png`) });
+    // the crates while the guards stand: "Search Crate?", the guards rush over and fight; the tunic is found after the battle
+    await g_(() => { const g = window.__g; g.lum.x = 1110; g.lum.y = 620; }); await wait(300);
+    await use(1150, 592); check(await g_(() => window.__g.CHOICE.on && /Search Crate\?/.test(window.__g.CHOICE.q)), 'the crates should ask "Search Crate?"');
+    await g_(() => window.__g.pickChoice(0)); await wait(700); await p.screenshot({ path: path.join(SHOTS, `gf-crate-rush-${vp}.png`) });
+    check(await g_(() => !!window.__g.GF.rush && !window.__g.BAG.includes('gftunic')), 'with the guards at their posts, searching the crates should bring them running');
+    for (let i = 0; i < 30 && !await g_(() => window.__g.BATTLE.on); i++) await wait(200);
+    check(await g_(() => window.__g.BATTLE.on && window.__g.C3.gfSpotted === 1), 'the guards should fight the party (and it counts as being spotted)'); await g_(() => { window.__g.C3.gfSpotted = 0; });
+    await g_(() => { const B = window.__g.BATTLE; B.foes.forEach(f => f.hp = 0); B.phase = 'win'; B.t = 0; B.rewarded = 0; }); await wait(1500);
+    for (let i = 0; i < 20 && await g_(() => window.__g.BATTLE.on); i++) { await p.keyboard.press('Space'); await wait(300); }
+    for (let i = 0; i < 40 && !await g_(() => window.__g.BAG.includes('gftunic')); i++) { await end(); await wait(250); }
+    check(await g_(() => window.__g.BAG.includes('gftunic') && window.__g.C3.gf_tunic && !window.__g.GF.rush), 'the Gobo Tunic should be found after the battle: ' + await g_(() => { const g = window.__g, R = g.GF.rush; return JSON.stringify([g.BATTLE.on, g.BATTLE.pending, g.BATTLE.phase, R && R.list.map(b => [b.st, b.gone]), g.DUNX && g.DUNX.room]); }));
+    await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-crate-won-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.C3.gf_tunic = 0; g.BAG.splice(g.BAG.indexOf('gftunic'), 1); g.GF.gobos.forEach(b => { b.st = 'patrol'; b.daze = 0; b.calm = 0; }); }); await wait(300);
     await g_(() => { const g = window.__g; g.lum.x = 640; g.lum.y = 735; }); await wait(300);
     await use(520, 476); check(await g_(() => /afraid|dark/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'a guard should say he is afraid of the dark after the first torch goes out');
     await p.screenshot({ path: path.join(SHOTS, `gf-dark1-${vp}.png`) }); await end();
     for (const [x, y] of [[662, 462], [118, 506], [1000, 492], [1255, 615]]) { await use(x, y); await end(); }
     check(await until(() => window.__g.C3.gf_mess && window.__g.GF.gobos.every(g => g.st === 'leave' || g.st === 'gone')), 'dousing the torches should send the mess-hall gobos running');
     await wait(600); await p.screenshot({ path: path.join(SHOTS, `gf-mess-dark-${vp}.png`) });
-    await use(1150, 592); check(await g_(() => window.__g.BAG.includes('gftunic')), 'the Patchwork Tunic should be behind the mess-hall crates');
+    await use(1150, 592); check(await g_(() => window.__g.CHOICE.on), 'the crates should ask to be searched'); await g_(() => window.__g.pickChoice(0)); await wait(300);
+    check(await g_(() => window.__g.BAG.includes('gftunic') && !window.__g.GF.rush), 'with the guards gone, the Gobo Tunic is found behind the crates with no battle');
     // kitchen: the Snoozecaps in the stew, then the roast
     await go(45); await use(760, 682); check(await g_(() => /drowsy/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'without Snoozecaps the stew should only hint'); await end();
     check(await g_(() => !window.__g.DUNINT.some(d => d.x === 510 && d.y === 530)), 'the Snoozecaps should no longer sit on the kitchen table');

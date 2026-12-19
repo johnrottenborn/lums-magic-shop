@@ -43,7 +43,7 @@ function gfHidden(){const R=GFR[DUN.room];if(!R)return false;return R.hides.some
 function gfHurtAll(n){for(const id of PARTY_ORDER){const H_=HEROES[id];H_.hp=Math.max(1,H_.hp-n);}}
 
 /* ---- setting a room up ---- */
-function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.ln=null;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
+function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.ln=null;GF.rush=null;GF.t=0;GF.cut=0;GF.falls=[];GF.rocks=[];GF.fly=[];GF.peb=[];GF.rings=[];GF.coins=[];GF.swat=0;GF.stun=0;GF.hurtT=0;GF.qT=rnd(5,9);GF.fightT=-9;
   const solved=C3['gf_'+R.key];
   GF.gobos=R.gobos.map(d=>{const g=Object.assign({ph:Math.random(),a:1,mv:0,wait:0,alert:0,q:0,face:d.face||1,st:d.st||'patrol',pi:0},d);
     if(d.beat){g.x=d.x??d.beat[0];g.y=d.y;}if(d.posts){[g.x,g.y,g.face]=d.posts[0];g.wait=d.posts[0][3];}if(d.bridge){g.x=d.beat[0];g.y=gfBridgeY(g.x);g.lx=g.x;g.ly=565;}
@@ -174,7 +174,7 @@ function drawWarlordDust(){const w=GF.wl;if(!w)return;ctx.save();for(const d of 
     ctx.globalAlpha=Math.sin(u*Math.PI)*.8;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(170,148,112,.9)');g.addColorStop(1,'rgba(150,128,96,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}ctx.restore();}
 const GF_MESS_STAIR=[[742,352,736,452],[760,372,764,452]];   /* the mess hall guards' way down the back steps: where they start up the stairs, then the foot of the steps, then their posts */
 const GF_UPD={
-  44:(dt,free)=>{const n=GF.nib;if(n&&n.out){n.wp=n.wp||0;const P=GF_NIB_RUN[Math.min(n.wp,GF_NIB_RUN.length-1)];if(gfWalkTo(n,P[0],P[1],150,dt)&&n.wp<GF_NIB_RUN.length-1)n.wp++;   /* out of his cell, across and up the back steps to the bridges hall */
+  44:(dt,free)=>{gfCrateStep(dt);const n=GF.nib;if(n&&n.out){n.wp=n.wp||0;const P=GF_NIB_RUN[Math.min(n.wp,GF_NIB_RUN.length-1)];if(gfWalkTo(n,P[0],P[1],150,dt)&&n.wp<GF_NIB_RUN.length-1)n.wp++;   /* out of his cell, across and up the back steps to the bridges hall */
     if(n.wp>=GF_NIB_RUN.length-1)n.a=Math.max(0,n.a-dt*1.4);if(n.a<=0)GF.nib=null;}
     if(GF.cut===2){GF.ct+=dt;let all=true;GF.gobos.forEach((g,i)=>{const P=GF_MESS_STAIR[i],[hx,hy]=[g.hx,g.hy];if(g.ct2===undefined)g.ct2=0;
         if(GF.ct<.6+i*.5){g.mv=0;all=false;return;}if(!g.leg&&gfWalkTo(g,P[2],P[3],60,dt))g.leg=1;if(g.leg&&!gfWalkTo(g,hx,hy,60,dt))all=false;else if(!g.leg)all=false;});
@@ -238,7 +238,7 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
       if(all&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if(all)C3.gf_mess=1;
       else if(!C3.gf_dark1&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_dark1=1;talk([['Gobo',"W-wait… did a torch just go out?"],['Gobo',"I don't like the dark. I really, REALLY don't like the dark…"],['Gobo',"Quit whimpering. It's just a draft."]]);}}));   /* the first torch out: one of the guards admits he's afraid of the dark */
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
-    P(1150,592,()=>C3.gf_tunic?-1:60,()=>{if(!C3.gf_mess){say("(Not with those two gobos watching…)");return;}C3.gf_tunic=1;giveItem('gftunic');});   /* behind the crates */}
+    P(1150,592,()=>C3.gf_tunic||GF.rush?-1:60,()=>askChoice('Search Crate?',[['Yes',gfCrateSearch],['No',()=>{}]]));   /* behind the crates: the Gobo Tunic; with the guards still at their posts, searching brings them running (gfCrateSearch) */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
     P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew. It smells like old socks.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
       askChoice('Toss in the Snoozecaps?',[['Yes',()=>{gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});}],['No',()=>{}]]);});
@@ -359,6 +359,14 @@ function gfGoldStep(dt){GF.ct+=dt;const t=GF.ct;
     talk([['Gobo',"Run! Rock Dragon attack!"],['Gobo',"It's bringing the whole place down! RUN!"]],false,()=>{gfLeave(GF.gobos,640,800);C3.gf_treasure=1;GF.cut=0;GF.ph=0;GF.c1=0;WEVENT.on=false;});}}
 function drawGoldFall(){const im=IMG.gold_fall;if(!ready(im))return;let i,a=1;if(GF.ph===1)i=Math.min(GD_N-1,Math.floor(GF.ct*GD_FPS));else{i=GD_N-1;a=1-Math.min(1,GF.ct/.9);}if(a<=0)return;
   ctx.save();ctx.globalAlpha=a;ctx.drawImage(im,(i%6)*640,Math.floor(i/6)*360,640,360,0,0,1376,768);ctx.restore();}
+/* the mess hall's crates: once the torches are out and the guards have fled, the Gobo Tunic is simply there; while they stand guard, the noise brings them running and they fight the party, and the tunic is found after the battle */
+function gfCrateSearch(){const L=GF.gobos.filter(g=>!['gone','leave','daze','cut','sleep','trapped','caged'].includes(g.st)&&g.a>0);
+  if(C3.gf_mess||!L.length){C3.gf_tunic=1;giveItem('gftunic');return;}
+  try{sfxCrumble&&sfxCrumble(.3);}catch(e){}WEVENT.on=true;lum.vx=lum.vy=0;for(const g of L){g.st='cut';g.alert=.6;g.q=1.2;}GF.rush={t:0,list:L,fought:0};}
+function gfCrateStep(dt){const R=GF.rush;if(!R)return;R.t+=dt;
+  if(!R.fought){lum.vx=lum.vy=0;let near=false;R.list.forEach((g,i)=>{const side=g.x<lum.x?-1:1,tx=lum.x+side*(70+i*45),ty=lum.y+(i?18:-6);g.run=1;if(gfWalkTo(g,tx,ty,230,dt)||Math.hypot(g.x-tx,g.y-ty)<20)near=true;g.face=lum.x<g.x?-1:1;});
+    if(R.t>.5&&(near||R.t>1.8)){R.fought=1;WEVENT.on=false;R.list.forEach(g=>g.mv=0);gfFight(R.list[0]);}return;}
+  if(!BATTLE.on&&!BATTLE.pending&&R.list[0].st==='daze'){for(const g of R.list.slice(1))if(g.st==='cut')gfReturn(g);GF.rush=null;C3.gf_tunic=1;setTimeout(()=>giveItem('gftunic'),600);}}   /* won: the guards sit dazed, and the tunic is the party's */
 function gfTorchesOut(){return GFR[44].torches.every((_,i)=>C3['gf_t'+i]);}
 const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Winkl's run: out of the cell, to the foot of the back steps, up them */
 function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Winkl?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
