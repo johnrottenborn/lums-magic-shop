@@ -2563,10 +2563,16 @@ const CASES = {
     check(await g_(() => window.__g.BATTLE.on), 'battle did not start');
     for (const grown of [0, 1]) {
       await p.evaluate((gr) => { window.__g.C3.sarielGrown = gr; }, grown); await wait(400);
-      const r = await p.evaluate(() => { const g = window.__g; g.C1.comboS = 5; const i = g.BATTLE.heroes.findIndex(h => h.id === 'spar'); const was = g.BATTLE.cur; g.BATTLE.cur = i; const m = g.menuOpts().map(o => o[0]).join(); g.BATTLE.cur = was; return m; });
-      check(grown ? /burst/.test(r) : !/burst/.test(r), (grown ? 'grown Sariel should have Blazing Edge' : 'young Sariel should not have Blazing Edge yet') + ': ' + r);
+      const r = await p.evaluate(() => { const g = window.__g; g.C1.comboS = 5; const i = g.BATTLE.heroes.findIndex(h => h.id === 'spar'); const was = g.BATTLE.cur; g.BATTLE.cur = i; const m = g.menuOpts().map(o => o.join(':')).join(); g.BATTLE.cur = was; return m; });
+      check(grown ? /burst:Blazing Edge/.test(r) : /burst:Cub's Fury/.test(r), (grown ? 'grown Sariel should have Blazing Edge' : "young Sariel should have Cub's Fury") + ': ' + r);
       await p.screenshot({ path: path.join(SHOTS, `sariel-battle-${grown ? 'grown' : 'kid'}-${vp}.png`) });
     }
+    // young Sariel's Cub's Fury plays: five beats, then Amroth's finishing blow
+    await p.evaluate(() => { const g = window.__g; g.C3.sarielGrown = 0; g.C1.comboS = 5; g.BATTLE.cur = g.BATTLE.heroes.findIndex(h => h.id === 'spar'); g.BATTLE.phase = 'menu'; g.chooseMenu(0); });
+    check(await p.evaluate(() => window.__g.BATTLE.phase === 'aflurry' && window.__g.BATTLE.af.cub === 1), "Cub's Fury should start");
+    await wait(1500); await p.screenshot({ path: path.join(SHOTS, `sariel-cubfury-${vp}.png`) });
+    let done = false; for (let i = 0; i < 60 && !done; i++) { done = await p.evaluate(() => window.__g.BATTLE.phase !== 'aflurry'); await wait(250); }
+    check(done, "Cub's Fury should finish");
   },
   async 'wb10-ch3'(p) {
     // Worldbind room 10 (room 20) stays caved in from Chapter 3 on: rubble fills the archway and the stairs can't be walked

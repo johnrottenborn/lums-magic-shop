@@ -177,7 +177,7 @@ Object.defineProperty(FACEIMG,'spar',{get(){return CH>=3?(sarGrown()?'face_boy2'
 Object.defineProperty(HSUB,'spar',{get(){return CH>=3?"A boy who grows too fast  ·  wooden sword":"Young swordsman  ·  fire blade";},enumerable:true});
 /* from Chapter 3 the boy is Sariel (Alma's name for him; his true identity comes out later): no fire, a wooden sword, Amroth's strength and a multi-hit combo Amroth taught him */
 Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},set(){},enumerable:true});
-/* Sariel's combo is Blazing Edge too (a flaming sweep that burns every foe, the 'sflame' phase in 11); Cub's Fury (cubFinish below) is no longer used */
+/* young Sariel's combo is Cub's Fury (cubFinish below); once grown at the Undara inn it is Blazing Edge, the flaming sweep (the 'sflame' phase in 11) */
 {const D=MOVEDESC.spar;MOVEDESC.spar={get atk(){return CH>=3?"A swing of his wooden sword, as strong as Amroth's.":D.atk;},get combo(){return CH>=3?"Five rapid strikes Amroth taught him (tap as each ring meets the star), then Amroth steps in with one heavy blow.":D.combo;}};}
 MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder.",combo:"A wave of healing water washes over the whole party and cures poison."};
 const MENU_OPTS_AL=[['heal','Heal'],['bless','Bless'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
