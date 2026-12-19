@@ -15,7 +15,7 @@ DROOMS[56]={name:'',dark:0,home:1,hk:1.25,floor:[[340,555],[560,545],[800,545],[
 DROOMS[59]=Object.assign({},DROOMS[56]);
 DROOMS[57]={name:'',dark:0,home:1,hk:1.45,floor:[[410,585],[535,563],[668,560],[700,538],[800,523],[808,556],[700,598],[655,620],[650,690],[560,650],[420,604]]};   /* the ticket office: a small plank room, the ticket counter under the sea window */
 DROOMS[58]={name:'',dark:0,home:1,hk:1.3,floor:[[335,602],[425,520],[548,510],[792,510],[792,598],[1030,606],[1034,694],[700,694],[330,614]],
-  block:[{x0:548,y0:540,x1:734,y1:597},{x0:780,y0:520,x1:1032,y1:606},{x0:832,y0:656,x1:1008,y1:697}],
+  block:[{x0:548,y0:540,x1:734,y1:597},{x0:780,y0:520,x1:1032,y1:606},{x0:832,y0:656,x1:1008,y1:697},{x0:262,y0:566,x1:446,y1:640}],   /* the last block is the old map unrolled on the floor: no one walks on it */
   fg:[{y:596,poly:[[548,448],[612,418],[726,458],[734,470],[732,560],[724,596],[560,596],[550,560]]},
     {y:604,poly:[[782,526],[834,506],[840,456],[890,440],[942,470],[946,498],[1000,516],[1028,542],[1022,604],[930,608],[830,590],[782,578]]},
     {y:694,poly:[[828,626],[860,610],[1006,614],[1012,640],[1002,694],[984,694],[980,652],[862,652],[856,694],[838,694],[834,640]]}]};   /* the historian's hall: the open floorboards only; the display table, the globe and crates and the bench are traced round their outlines and drawn in front of anyone behind them */

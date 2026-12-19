@@ -2665,6 +2665,7 @@ const CASES = {
       await p.screenshot({ path: path.join(SHOTS, `undara-room-${nm}-${vp}.png`) });
     }
     check(await g_(() => { const g = window.__g, f = g.dunFree; return f(640, 525) && f(760, 560) && f(920, 645) && f(500, 650) && !f(900, 560) && !f(640, 570) && !f(250, 560) && !f(1100, 650) && !f(1080, 580); }), "the historian's hall floor keeps off the cases, the globe, the crates, the rope and the barrels");
+    check(await g_(() => { const f = window.__g.dunFree; return !f(350, 600) && !f(300, 605) && !f(420, 590) && f(460, 560); }), "no one walks onto the old map on the historian's floor");
     await g_(() => { const g = window.__g; g.lum.x = 920; g.lum.y = 640; g.lum.face = 1; }); await wait(900); await p.screenshot({ path: path.join(SHOTS, `undara-hall-floor-${vp}.png`) });
     await g_(() => { const g = window.__g; g.lum.x = 380; g.lum.y = 596; g.uhMapLook(); }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `undara-map-${vp}.png`) });
