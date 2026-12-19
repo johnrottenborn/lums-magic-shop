@@ -2563,6 +2563,8 @@ const CASES = {
     check(await g_(() => window.__g.BATTLE.on), 'battle did not start');
     for (const grown of [0, 1]) {
       await p.evaluate((gr) => { window.__g.C3.sarielGrown = gr; }, grown); await wait(400);
+      const r = await p.evaluate(() => { const g = window.__g; g.C1.comboS = 5; const i = g.BATTLE.heroes.findIndex(h => h.id === 'spar'); const was = g.BATTLE.cur; g.BATTLE.cur = i; const m = g.menuOpts().map(o => o[0]).join(); g.BATTLE.cur = was; return m; });
+      check(grown ? /burst/.test(r) : !/burst/.test(r), (grown ? 'grown Sariel should have Blazing Edge' : 'young Sariel should not have Blazing Edge yet') + ': ' + r);
       await p.screenshot({ path: path.join(SHOTS, `sariel-battle-${grown ? 'grown' : 'kid'}-${vp}.png`) });
     }
   },

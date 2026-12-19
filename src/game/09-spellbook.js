@@ -91,7 +91,7 @@ function drawCharPage(c,x,y,w,h,MH,prev){const col=HCOL[MH]||'#5a3d22',H_=HEROES
     c.textAlign='center';c.fillStyle='#8a6a42';c.font='700 10.5px "Alegreya SC", Georgia, serif';c.fillText(k.toUpperCase(),tx+6+is/2,yy+th-8);
     c.textAlign='right';c.fillStyle='#3b2a1c';c.font='700 24px "Alegreya SC", Georgia, serif';c.fillText(st[k]+(d||0),tx+tw_-8,yy+(d?28:36));
     if(d){c.font='700 13px "Alegreya SC", Georgia, serif';c.fillStyle=d>0?'#3f7a2e':'#a8402e';c.fillText((d>0?'+':'')+d,tx+tw_-8,yy+46);}});
-  yy+=th+30;if(CH>0&&HCOMBO[MH]){c.textAlign='left';c.font='700 15px "Alegreya SC", Georgia, serif';c.fillStyle='#4a3420';c.fillText('Combo · '+HCOMBO[MH],x+18,yy);const n=comboOf(MH);for(let i=0;i<COMBO_MAX;i++)drawStar5(c,x+w-27-(COMBO_MAX-1-i)*22,yy-5,9,i<n);}}
+  yy+=th+30;if(CH>0&&HCOMBO[MH]&&(MH!=='spar'||sparCombo())){c.textAlign='left';c.font='700 15px "Alegreya SC", Georgia, serif';c.fillStyle='#4a3420';c.fillText('Combo · '+HCOMBO[MH],x+18,yy);const n=comboOf(MH);for(let i=0;i<COMBO_MAX;i++)drawStar5(c,x+w-27-(COMBO_MAX-1-i)*22,yy-5,9,i<n);}}
 /* the satchel grid: everything but mixing ingredients (those have their own tab); trade goods like Fox Tail, Wisp Silk and Sea Gems show here with their count */
 function bagVis(MH,tb='bag'){const VIS=[],seen={};BAG.forEach((b,i)=>{if(MH!=='cosmic'&&!(ITEMS[b]&&(ITEMS[b].kind!=='mat'||!ING_ORDER.includes(b))))return;{const k=bagCat(b);if(!(k===tb||(tb==='bag'&&k==='ing')))return;}if(seen[b]!==undefined)return;seen[b]=i;VIS.push(i);});return VIS;}
 function drawBagPage(c,x,y,w,h,MH){const col=HCOL[MH]||'#7a4f9a',showIng=MH!=='cosmic',mv=BK.spread&&CH>0;let tb=showIng?(MENU.tab||'bag'):'bag';if(tb==='moves'&&!mv)tb='bag';
@@ -131,7 +131,7 @@ function moveList(MH){const L=[],D=MOVEDESC[MH]||{},im=k=>(c,x,y,z)=>{const i=IM
     L.push({icon:im('icon16_wisp_lantern'),title:"Alma's Grace",desc:"Once a battle, while Alma stands, a friend who would fall is left on 1 HP."});}
   if(MH==='lum'&&hasCantrip())L.push({icon:im('icon21_wand_swirl'),title:'Cantrip',tag:'passive',desc:"Mai's gift. Half the time, a powder Lum throws isn't used up."});
   if(MH==='jak')L.push({icon:im('icon17_trap_beast'),title:'Beast Trap',desc:"Set a trap at a friend's feet. The next foe to attack them springs it, taking damage and losing its attack. One trap at a time."});
-  if(HCOMBO[MH]&&CH>0)L.push({icon:(c,x,y,z)=>{c.fillStyle='#e8b84a';c.strokeStyle='#8a5a1a';c.lineWidth=2;drawStar5(c,x,y,z*.42,true);},title:HCOMBO[MH],stars:comboOf(MH),desc:D.combo+' Fill all five stars with well-timed hits to use it.'});
+  if(HCOMBO[MH]&&CH>0&&(MH!=='spar'||sparCombo()))L.push({icon:(c,x,y,z)=>{c.fillStyle='#e8b84a';c.strokeStyle='#8a5a1a';c.lineWidth=2;drawStar5(c,x,y,z*.42,true);},title:HCOMBO[MH],stars:comboOf(MH),desc:D.combo+' Fill all five stars with well-timed hits to use it.'});
   L.push({icon:im('stat_def'),title:'Guard',desc:'Tap just before a foe hits to take less damage.'+(D.guard?' '+D.guard:'')});
   return L;}
 function drawMoves(c,x,w,y0,y1,MH){const L=moveList(MH);let k=1,rows;
