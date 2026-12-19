@@ -72,7 +72,6 @@ const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name
   {id:'man',name:'Townsman',x:1250,y:560,look:'moss',lines:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"]]},
   {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]},
   /* two more fishermen on the boat dock, rods out over the water: one on its west edge facing west, one on its east edge below the ship (placeholder lines) */
-  {id:'fish2',name:'Fisherman',x:2932,y:2560,look:'rose',fishing:1,flip:1,lines:[["Shh! You'll scare off the big one."],["Something nibbled my line clean through yesterday. Didn't feel like any fish."]]},
   {id:'fish3',name:'Fisherman',x:3060,y:2790,look:'gold',fishing:1,lines:[["Best spot on the whole dock, this. Don't tell anyone."],["When the ship sails, the fish come right up to the pilings."]]},
   /* a young couple out in the park in the south-west: between them they give the Kappa clues, one per talk, in turn (C3.uhClue), whichever of them is spoken to */
   {id:'hikm',name:'Young Man',x:350,y:1850,look:'rust',face:1,clue:1},{id:'hikw',name:'Young Woman',x:432,y:1850,look:'sky',base:'breeze_girl',face:-1,clue:1}];
@@ -124,6 +123,7 @@ function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeou
 /* the end of Chapter 3: with the historian's room on the ship, the captain takes them aboard (placeholder lines) */
 /* the end of Chapter 3: checked in at the ticket office, the party walk from its door across the landing to the dock and the ship, talking on the way (placeholder lines) */
 const UH_BOARD_PATH=()=>{const [ex,ey]=uhBoat(.56,.5);return [[ex,ey],...UH_LAND_LINK,[UH_DOCK.x-20,1460],[UH_DOCK.x+10,1400]].map(([x,y])=>[UHX+x,UHY+y]);};
+const UHB_SPD=105;   /* Lum's walking pace in the boarding scene (27 animates her walk from lum.cwS/cwT) */
 const UHBOARD={on:0,i:0,pts:null,talked:0,done:0};
 function uhBoardStart(){goScene(()=>{SCENE='thorn';const P=UH_BOARD_PATH();lum.x=P[0][0];lum.y=P[0][1];lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;
   if(typeof resetAmrFollow==='function')resetAmrFollow();C3.uhBoard=1;Object.assign(UHBOARD,{on:1,i:1,pts:P,talked:0,done:0,line:0,said:0});WEVENT.on=true;});}
@@ -137,17 +137,17 @@ function uhBoardSpeech(){talk([
   ['Sariel',"Before we go anywhere, I need to find new clothes. These sleeves barely reach my elbows!"],
   ['Lum',"Noma at last. I hope King Bramt will see us."],
   ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],false,()=>{UHBOARD.talked=1;});}
-function uhBoardStep(dt){const B=UHBOARD;if(!B.on||SCENE!=='thorn'||!inUH())return;WEVENT.on=true;lum.vx=lum.vy=0;
-  const P=B.pts[B.i];if(P){const dx=P[0]-lum.x,dy=P[1]-lum.y,L=Math.hypot(dx,dy);if(L>3){const m=Math.min(L,62*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else B.i++;return;}
+function uhBoardStep(dt){const B=UHBOARD;if(!B.on)return;if(SCENE!=='thorn'||!inUH()){if(B.done)B.on=0;return;}WEVENT.on=true;lum.vx=lum.vy=0;
+  const P=B.pts[B.i];if(P){const dx=P[0]-lum.x,dy=P[1]-lum.y,L=Math.hypot(dx,dy);if(L>3){const m=Math.min(L,UHB_SPD*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.cwS=UHB_SPD;lum.cwT=T;lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else B.i++;return;}
   if(!B.line){B.line=1;B.lt=0;}   /* the walk is done: everyone steps to the dock's right edge */
   if(B.line===1){B.lt+=dt;let all=true;const F={amr:AMR,alma:ALMF,boy:C3.boy};
     for(const [who,x,y] of UH_BOARD_LINE){const tx=UHX+x,ty=UHY+y;
-      if(who==='lum'){const dx=tx-lum.x,dy=ty-lum.y,L=Math.hypot(dx,dy);if(L>3){all=false;const m=Math.min(L,62*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else{lum.state='idle';lum.dir='side';lum.face=1;}}
+      if(who==='lum'){const dx=tx-lum.x,dy=ty-lum.y,L=Math.hypot(dx,dy);if(L>3){all=false;const m=Math.min(L,UHB_SPD*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.cwS=UHB_SPD;lum.cwT=T;lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else{lum.state='idle';lum.dir='side';lum.face=1;}}
       else{const f=F[who];if(!f)continue;const d=Math.hypot(tx-f.x,ty-f.y);if(d>3){all=false;stepTo(f,tx,ty,Math.min(120,50+d*2),dt);}else{f.x=tx;f.y=ty;f.ltx=null;f.moving=0;f.dir='side';f.face=1;}}}
     if(all||B.lt>9){B.line=2;for(const f of [AMR,ALMF,C3.boy]){f.moving=0;f.dir='side';f.face=1;}lum.state='idle';lum.dir='side';lum.face=1;setTimeout(uhBoardSpeech,400);}
     return;}
   lum.state='idle';lum.dir='side';lum.face=1;for(const f of [AMR,ALMF,C3.boy]){f.moving=0;f.dir='side';f.face=1;}   /* lined up at the ship's side, all looking at her */
-  if(B.talked&&!B.done){B.done=1;C3.done=1;setTimeout(()=>{B.on=0;finishChapter('ch3');startCh1Results('ch3');},700);}}
+  if(B.talked&&!B.done){B.done=1;C3.done=1;setTimeout(()=>{finishChapter('ch3');startCh1Results('ch3');},700);}}   /* B.on stays set, so everyone keeps facing the ship through the fade; it clears once the scene leaves Undara */
 function uhCapTalk(){if(C3.uhRoom){talk([['Captain',"Got passage, have you? Then check in at the ticket office. I've a ship to ready."]]);return;}
   if(C3.uhCap){talk([['Captain',"I've no time for deals with passengers. Tickets are sold at the booth by the water."]]);return;}C3.uhCap=1;talk([
   ['Captain',"Mind the ropes! I'm readying her for sea."],

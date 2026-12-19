@@ -69,7 +69,7 @@ function lumWalkTo(x,y,sp,dt){const dx=x-lum.x,dy=y-lum.y,L=Math.hypot(dx,dy);lu
   if(L>3){const m=Math.min(L,sp*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return false;}
   lum.x=x;lum.y=y;lum.state='idle';return true;}
 function c3LumGoStep(dt){const G=C3.lumGo;if(!G)return;const dx=G.x-lum.x,dy=G.y-lum.y,L=Math.hypot(dx,dy);lum.vx=lum.vy=0;
-  if(L>3){const m=Math.min(L,150*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
+  if(L>3){const m=Math.min(L,150*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.cwS=150;lum.cwT=T;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
   lum.x=G.x;lum.y=G.y;lum.state='idle';lum.dir='side';lum.face=1;C3.lumGo=null;c3AmrLines();}
 function c3AmrLines(){
   talk([['Amroth',"Lum! You're back. Come here, you have to see this."],
@@ -180,7 +180,7 @@ Object.defineProperty(HEROES.spar,'name',{get(){return CH>=3?'Sariel':'Spar';},s
 /* young Sariel's combo is Cub's Fury (cubFinish below); once grown at the Undara inn it is Blazing Edge, the flaming sweep (the 'sflame' phase in 11) */
 {const D=MOVEDESC.spar;MOVEDESC.spar={get atk(){return CH>=3?"A swing of his wooden sword, as strong as Amroth's.":D.atk;},get combo(){return CH>=3?"Five rapid strikes Amroth taught him (tap as each ring meets the star), then Amroth steps in with one heavy blow.":D.combo;}};}
 MOVEDESC.alma={atk:"Roots and thorny vines burst up under one foe (her magic, the same from either row). A well-timed tap hits harder.",combo:"A wave of healing water washes over the whole party and cures poison."};
-const MENU_OPTS_AL=[['heal','Heal'],['bless','Bless'],['bonk','Attack'],['items','Items'],['run','Run']],MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
+const MENU_OPTS_AL=[['heal','Heal'],['bonk','Attack'],['items','Items'],['run','Run']]   /* Bless (['bless','Bless'], ALMA_BLESS) is saved for later: the code stays, it just isn't offered */,MENU_OPTS_ALB=[['burst','Mending Tide'],...MENU_OPTS_AL];
 /* ---------- Alma's battle kit ----------
    Heal: pick a friend, then a ring closes over them; tap as it meets the star. Heals more the more hurt they are; a perfect tap heals half again
    and Shelters them (their next hit is halved). Bless: Renew (2 HP at the start of each round), Ward (take less damage) or Vigor (+2 damage),

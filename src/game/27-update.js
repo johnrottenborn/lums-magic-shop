@@ -40,6 +40,9 @@ function update(dt){
     if(lum.at>=CAST_T[1]){lum.state='idle';lum.ft=0;}
   }else if(lum.state==='interact'){
     lum.at+=dt;lum.fi=0;if(lum.at>=INTERACT_T){lum.state='idle';lum.ft=0;}
+  }else if(!driving&&lum.cwT!=null&&T-lum.cwT<.12&&lum.cwS){   /* a cutscene walking Lum by hand (lum.cwS = its pace): play her walk */
+    const st=lum.dir==='up'?'walkUp':(ANIM.walkDown&&lum.dir==='down'?'walkDown':'walk');if(lum.state!==st)lum.state=st;
+    const A_=ANIM[st];lum.ft+=dt*A_.fps*Math.max(.55,lum.cwS/RUN_SPEED);lum.fi=Math.floor(lum.ft)%A_.frames.length;
   }else if(driving||spd>45){
     // hysteresis: switch to the back run past 30° upward, back to the side run only below 18°
     const dy=driving?iy:lum.vy/(spd||1);let st=lum.state==='walkUp'?(dy<-.3?'walkUp':'walk'):(dy<-.5?'walkUp':'walk');if(ANIM.walkDown&&st==='walk'&&(lum.state==='walkDown'?dy>.3:dy>.5))st='walkDown';

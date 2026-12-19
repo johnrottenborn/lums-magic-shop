@@ -1627,6 +1627,8 @@ const CASES = {
     const p0 = await g_(() => [window.__g.lum.x, window.__g.lum.y]); await wait(1500);
     check(await g_(p0 => { const g = window.__g; return g.UHBOARD.on && !g.DLG.active && Math.hypot(g.lum.x - p0[0], g.lum.y - p0[1]) > 20; }, p0), 'the party walk toward the ship first, no speeches yet');
     await p.screenshot({ path: path.join(SHOTS, `ch3-board-walk-${vp}.png`) });
+    {const fr = await g_(() => new Promise(res => { const g = window.__g, seen = new Set(); let k = 0; const tick = () => { if (/^walk/.test(g.lum.state)) seen.add(g.lum.fi); if (++k < 40) requestAnimationFrame(tick); else res(seen.size); }; tick(); }));
+     check(fr >= 3, 'Lum plays her walk while the scene walks her to the ship: ' + fr + ' frames');}
     {const flips = await g_(() => new Promise(res => { const g = window.__g, F = [g.AMR, g.ALMF, g.C3.boy], last = F.map(f => f.moving), n = F.map(() => 0); let k = 0; const tick = () => { F.forEach((f, i) => { if (f.moving !== last[i]) { n[i]++; last[i] = f.moving; } }); if (++k < 90) requestAnimationFrame(tick); else res(n); }; requestAnimationFrame(tick); }));
      check(flips.every(x => x <= 1), 'Amroth, Alma and Sariel walk smoothly behind Lum, never flickering between walking and standing: ' + flips.join(','));}
     for (let i = 0; i < 50 && !await g_(() => window.__g.DLG.active); i++) await wait(400);
@@ -1634,7 +1636,9 @@ const CASES = {
     check(await g_(() => { const g = window.__g, X = g.UHX, Y = g.UHY, P = { lum: g.lum, amr: g.AMR, alma: g.ALMF, boy: g.C3.boy }; return g.DLG.active && g.UH_BOARD_LINE.every(([w, x, y]) => Math.hypot(P[w].x - X - x, P[w].y - Y - y) < 6 && P[w].face === 1 && P[w].dir === 'side'); }), 'the party line up along the dock\'s right edge, all facing the ship, for their speeches');
     await p.screenshot({ path: path.join(SHOTS, `ch3-board-line-${vp}.png`) });
     for (let i = 0; i < 60 && !await g_(() => window.__g.C3.done === 1); i++) { await end(); await wait(400); }
-    await wait(1500);
+    await wait(400);
+    check(await g_(() => { const g = window.__g; return [g.lum, g.AMR, g.ALMF, g.C3.boy].every(f => f.face === 1 && f.dir === 'side'); }), 'everyone keeps facing the ship as the scene fades out');
+    await wait(1100);
     check(await g_(() => window.__g.C3.done === 1 && window.__g.RESULTS.ch === 'ch3' && window.__g.C1RES.t > 0), 'at the ship Chapter 3 ends and its results card shows');
     await wait(6000); await p.screenshot({ path: path.join(SHOTS, `ch3-results-${vp}.png`) });
     check(await g_(() => { const K = window.__g.RESCH.ch3.keep; return K(3).id === 'shroomsprout' && K(4).id === 'shroompendant' && K(5).id === 'shroomgold' && !K(2); }), 'Chapter 3 gives a Lucky Shroom keepsake for 3, 4 and 5 stars');
@@ -1816,14 +1820,14 @@ const CASES = {
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'); });
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
     const ai = await g_(() => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; B.menu = 0; return i; }); await wait(300);
-    check(ai >= 0 && await g_(() => window.__g.menuOpts().map(o => o[0]).join(',')) === 'heal,bless,bonk,items,run', 'Alma should have Heal, Bless, Attack, Items and Run');
+    check(ai >= 0 && await g_(() => window.__g.menuOpts().map(o => o[0]).join(',')) === 'heal,bonk,items,run', 'Alma should have Heal, Attack, Items and Run (Bless is saved for later)');
     await p.screenshot({ path: path.join(SHOTS, `alma-menu-${vp}.png`) });
     // the heal ring: a perfect tap on a badly hurt Amroth
     const heal = await g_(async () => { const g = window.__g, B = g.BATTLE, am = B.heroes.findIndex(h => h.id === 'amroth'); g.HEROES.amroth.hp = 4; g.C1.comboA = 0; g.chooseMenu(0); g.setTrap(am); await new Promise(r => setTimeout(r, 50)); B.t = B.windD * .92; const ok = g.battleAction(); await new Promise(r => setTimeout(r, 400)); return { ok, phase: B.phase, hp: g.HEROES.amroth.hp, shelter: B.heroes[am].shelter, comboA: g.C1.comboA }; });
     check(heal.ok && heal.hp >= 4 + 10 && heal.shelter === 1 && heal.comboA === 1, 'a perfect heal ring on a hurt Amroth should heal big, Shelter him and give him a combo star: ' + JSON.stringify(heal));
     await wait(900);
     // blessings
-    const bl = await g_(async () => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'heroMenu'; g.chooseMenu(1); const ph = B.phase; await new Promise(r => setTimeout(r, 300)); return { ph, n: g.almaBlessOpts().length }; });
+    const bl = await g_(async () => { const g = window.__g, B = g.BATTLE, i = B.heroes.findIndex(h => h.id === 'alma'); B.cur = i; B.phase = 'blessings'; B.itemSel = 0; const ph = B.phase; await new Promise(r => setTimeout(r, 300)); return { ph, n: g.almaBlessOpts().length }; });
     await p.screenshot({ path: path.join(SHOTS, `alma-bless-${vp}.png`) });
     const ward = await g_(() => { const g = window.__g, B = g.BATTLE; g.almaBlessPick(g.almaBlessOpts().find(o => o.k === 'ward')); g.setTrap(0); return { w: B.heroes[0].ward, dmg: g.almaShield(B.heroes[0], 6) }; });
     check(bl.ph === 'blessings' && bl.n === 4 && ward.w === 3 && ward.dmg === 4, 'Bless should open the list and Ward should cut damage: ' + JSON.stringify([bl, ward]));
@@ -2625,6 +2629,10 @@ const CASES = {
     await wait(700);
     const left = await g_(() => window.__g.CHOICE.opts.map(o => o[0]).join());
     check(!left.includes('Shell Armor') && left.includes('Shell Shield'), 'a bought item should leave the shop list: ' + left);
+    // with one piece left, the trade window keeps its list layout (it used to fall back to the yes/no buttons)
+    await g_(() => { const g = window.__g; g.CHOICE.on = false; g.C3.uhBuy = { dryadstaff: 1, shellshield: 1, shellarmor: 1, fangsword: 1 }; g.uhMerchant(); }); await wait(400);
+    check(await g_(() => window.__g.CHOICE.opts.length === 2), 'one piece left plus Leave');
+    await p.screenshot({ path: path.join(SHOTS, `uh-trades-one-${vp}.png`) });
   },
   async 'uh-kappa-clues'(p) {
     // the young couple in Undara's south-west park give the Kappa clues, one per talk, in turn

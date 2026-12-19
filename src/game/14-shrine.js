@@ -31,7 +31,7 @@ function pondInteract(px,py){if(CH===1){say("The koi are huddled at the very bot
 const CHOICE={on:false,q:'',opts:[],sel:0,hits:[]};
 function askChoice(q,opts){CHOICE.on=true;CHOICE.q=q;CHOICE.opts=opts;CHOICE.sel=0;}
 function pickChoice(i){const o=CHOICE.opts[i];CHOICE.on=false;CHOICE.until=performance.now()+400;sfxPage(.6);if(o)setTimeout(o[1],0);}
-function drawChoice(){if(!CHOICE.on)return;if(CHOICE.opts.length>2){drawChoiceList();return;}CHOICE.hits=[];ctx.save();ctx.fillStyle='rgba(10,20,26,.35)';ctx.fillRect(0,0,W,H);
+function drawChoice(){if(!CHOICE.on)return;if(CHOICE.opts.length>2||CHOICE.opts.some(o=>o[2])){drawChoiceList();return;}   /* trade lists (rows with details) always use the list, even with one item left */CHOICE.hits=[];ctx.save();ctx.fillStyle='rgba(10,20,26,.35)';ctx.fillRect(0,0,W,H);
   const w=Math.min(W-40,300),h=130,x=(W-w)/2,y=H*.38;ctx.fillStyle='rgba(20,10,10,.3)';rr(x+2,y+4,w,h,16);ctx.fill();ctx.fillStyle='#f6ecd2';rr(x,y,w,h,16);ctx.fill();ctx.strokeStyle='#c49a4e';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#4a3420';ctx.font='500 17px Alegreya, Georgia, serif';ctx.textAlign='center';ctx.fillText(CHOICE.q,W/2,y+40);
   CHOICE.opts.forEach(([lab],i)=>{const bw=(w-50)/2,bx=x+18+i*(bw+14),by=y+68,bh=40,sel=CHOICE.sel===i;const g=ctx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,i===0?'#e8b85a':'#b8a68a');g.addColorStop(1,i===0?'#b07a2a':'#8a7a62');ctx.fillStyle=g;rr(bx,by,bw,bh,12);ctx.fill();
