@@ -130,7 +130,7 @@ function nextFoe(){const B=BATTLE;B.foeI++;while(B.foeI<B.foes.length&&B.foes[B.
   if(f.type==='kappa'&&kappaTurn(f))return;   /* the Kappa may drink from its dish and heal, or picks a torrent or a twin splash (23) */
   if(f.type==='rockdragon')try{sfxDragonRoar(.75);}catch(e){}   /* it rears up and roars before it strikes */
   B.phase='foeWind';B.t=0;B.windD=.6+Math.random()*.45;B.cmd={guard:false,lock:0,tried:false};}
-function chooseMenu(i){const B=BATTLE,o=menuOpts()[i][0];sfxPage(.6);B.part='body';   /* the Kappa's head or body (23); every new action starts aimed at the body */
+function chooseMenu(i){const B=BATTLE,o=menuOpts()[i][0];sfxPage(.6);B.part='body';B.aimed=0;   /* the Kappa's head or body (23); every new action starts aimed at the body */
   if(o==='powder'){B.phase='powders';B.itemSel=0;return;}
   if(o==='burst'&&B.heroes[B.cur].id==='amroth'){C1.comboA=0;B.phase='aflurry';B.t=0;B.af={i:0,bt:0,hits:0,hit:-1,pressed:0,swing:0};sfxNice&&sfxNice();return;}
   /* Sariel's combo (Chapter 3) is the same flaming sweep as Spar's: the 'sflame' phase below */
@@ -244,7 +244,7 @@ function battleKey(code){const B=BATTLE;const act=code==='KeyJ'||code==='Space'|
   if(act&&battleAction())return;
   if(B.phase==='heroMenu'){const nm=menuOpts().length;B.menu=Math.min(B.menu,nm-1);if(code==='ArrowLeft'||code==='KeyA')B.menu=(B.menu+nm-1)%nm;if(code==='ArrowRight'||code==='KeyD')B.menu=(B.menu+1)%nm;if(act)chooseMenu(B.menu);return;}
   if(B.phase==='tpick'){const al=B.heroes.map((h,i)=>i).filter(i=>!B.heroes[i].ko);let k=al.indexOf(B.tpick);if(code==='ArrowLeft'||code==='KeyA')B.tpick=al[(k+al.length-1)%al.length];if(code==='ArrowRight'||code==='KeyD')B.tpick=al[(k+1)%al.length];if(act)setTrap(B.tpick);if(code==='Escape')B.phase='heroMenu';return;}
-  if(B.phase==='target'){const al=B.foes.map((f,i)=>i).filter(i=>!B.foes[i].dead);let k=al.indexOf(B.target);if(code==='ArrowLeft'||code==='KeyA')B.target=al[(k+al.length-1)%al.length];if(code==='ArrowRight'||code==='KeyD')B.target=al[(k+1)%al.length];if(B.foes[B.target]&&B.foes[B.target].type==='kappa'){if(code==='ArrowUp'||code==='KeyW')B.part='head';if(code==='ArrowDown'||code==='KeyS')B.part='body';}if(act)startBonk();if(code==='Escape')B.phase='heroMenu';return;}
+  if(B.phase==='target'){const al=B.foes.map((f,i)=>i).filter(i=>!B.foes[i].dead);let k=al.indexOf(B.target);if(code==='ArrowLeft'||code==='KeyA')B.target=al[(k+al.length-1)%al.length];if(code==='ArrowRight'||code==='KeyD')B.target=al[(k+1)%al.length];if(B.foes[B.target]&&B.foes[B.target].type==='kappa'){if(code==='ArrowUp'||code==='KeyW')B.part='head';if(code==='ArrowDown'||code==='KeyS')B.part='body';B.aimed=0;}if(act)startBonk();if(code==='Escape')B.phase='heroMenu';return;}
   if(B.phase==='items'||B.phase==='powders'||B.phase==='blessings'){const n=(B.itemHits||[]).length;B.itemSel=Math.min(B.itemSel||0,Math.max(0,n-1));if(code==='ArrowUp'||code==='KeyW')B.itemSel=Math.max(0,B.itemSel-1);if(code==='ArrowDown'||code==='KeyS')B.itemSel=Math.min(n-1,B.itemSel+1);if(act){if(n)B.itemHits[B.itemSel].act();else B.phase='heroMenu';}if(code==='Escape'||code==='Backspace')B.phase='heroMenu';return;}
   if(B.phase==='win'&&act&&B.t>1.6&&!B.ending){B.ending=1;endBattle('win');}}
 
@@ -467,7 +467,7 @@ function drawBattleMenu(){const B=BATTLE,S=bS();B.menuHits=[];B.itemHits=[];
       drawMenuIcon(k,x,y+bounce,r);ctx.fillStyle='#fdf6e4';ctx.strokeStyle='rgba(30,20,10,.7)';ctx.lineWidth=3;ctx.font=`700 ${Math.round(12*S)}px "Alegreya SC", Georgia, serif`;ctx.strokeText(label,x,y+r+16*S);ctx.fillText(label,x,y+r+16*S);
       B.menuHits.push({x,y,r,i});});ctx.restore();}
   if(B.phase==='tpick'){tutText(B.tpFor==='heal'?tw('Tap a party member to heal','Choose who to heal (arrows, then Space)'):B.tpFor&&B.tpFor.startsWith('bless:')?tw('Tap a party member to bless','Choose who to bless (arrows, then Space)'):tw('Tap a party member to set the Beast Trap','Choose who to guard (arrows, then Space)'));const th=B.heroes[B.tpick];if(th&&!th.ko)tutArrow(ctx,th.x,th.y-200*S,1);}
-  if(B.phase==='target')tutText(B.foes[B.target]&&B.foes[B.target].type==='kappa'?tw('Tap its head or its body','Click its head or body (W/S to choose, Space to attack)'):tw('Tap an enemy to bonk it','Click an enemy (or press Space) to attack it'));
+  if(B.phase==='target')tutText(B.foes[B.target]&&B.foes[B.target].type==='kappa'?tw('Tap its head or body to aim, tap again to attack','Click its head or body to aim, click again (or W/S, then Space) to attack'):tw('Tap an enemy to bonk it','Click an enemy (or press Space) to attack it'));
   if(B.phase==='items'){const use=[...new Set(BAG.filter(id=>ITEMS[id].kind==='use'))];const w=Math.min(W-40,320),x=(W-w)/2,y=H*.55,h_=Math.max(120,use.length*46+70);
     ctx.save();ctx.fillStyle='rgba(20,10,10,.3)';rr(x+2,y+4,w,h_,14);ctx.fill();ctx.fillStyle='#f6ecd2';rr(x,y,w,h_,14);ctx.fill();ctx.strokeStyle='#c49a4e';ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#6a4a28';ctx.font='700 14px "Alegreya SC", Georgia, serif';ctx.textAlign='center';ctx.fillText('Potions & Powders',W/2,y+26);

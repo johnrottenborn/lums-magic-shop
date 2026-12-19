@@ -1969,6 +1969,9 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `kappa-battle-${vp}.png`) });
     await g_(() => { const g = window.__g, B = g.BATTLE; B.phase = 'target'; B.target = 0; B.part = 'head'; }); await wait(500);
     await p.screenshot({ path: path.join(SHOTS, `kappa-target-${vp}.png`) });
+    { const r = await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.phase = 'target'; B.part = 'body'; B.aimed = 0; const z = g.kappaZones(f), out = [];
+        g.kappaPartTap(z.head.x, z.head.y); out.push(B.phase, B.part); g.kappaPartTap(z.body.x, z.body.y); out.push(B.phase, B.part); g.kappaPartTap(z.body.x, z.body.y); out.push(B.phase); B.phase = 'heroMenu'; B.bonk = null; return out.join(); });
+      check(r.startsWith('target,head,target,body,') && !r.endsWith(',target'), 'tapping a part moves the arrow there; tapping it again attacks: ' + r); await wait(300); }
     check(await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.phase = 'heroMenu'; B.part = 'body'; const h0 = f.hp; g.hurtFoe(f, 10, false); return h0 - f.hp === 3 && B.say && /weak point/.test(B.say.text); }), 'blows to its body do little, and Amroth says to find a weak point');
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `kappa-body-${vp}.png`) });
     check(await g_(() => { const g = window.__g, B = g.BATTLE, f = B.foes[0]; B.say = null; B.part = 'head'; const a0 = f.atk; g.hurtFoe(f, 8, false); return f.spilled === 1 && f.atk === a0 - 3 && /strength lives/.test(B.say.text); }), 'a blow to its head spills the dish and weakens it');
