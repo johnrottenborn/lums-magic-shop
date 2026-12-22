@@ -60,15 +60,14 @@ function gfRoomStart(){const r=DUN.room,R=GFR[r];GF.room=r;GF.ln=null;GF.rush=nu
   if(r===52)gfThroneStart();
   const first='gfin'+r;if(!C3[first]){C3[first]=1;const lines=GF_FIRST()[r];if(lines)setTimeout(()=>{if(DUN.room===r&&!DLG.active)talk(lines);},650);}}
 const GF_FIRST=()=>({
-  44:[['Lum',"(Two gobos… and someone locked in that cell.)"],['Amroth',"(Gobos look wherever they hear a noise. A thrown pebble would turn their heads.)"],['Alma',"(And keep to the shadows. They won't see us there.)"],['Lum',STICKUI.touch?"(I can throw pebbles with the pebble button.)":"(I can throw pebbles with Q.)"]],
-  45:[['Lum',"(The kitchen. Something in that pot smells… awful.)"]],
-  46:[['Amroth',"(An archer up on the bridge, watching the floor. Keep out of its gaze.)"]],
-  47:[['Lum',"(The barracks… some of them are asleep. Don't wake them.)"]],
-  48:[['Alma',"(The dragon! It's in here too…)"],['Amroth',"(Stay well away from it.)"]],
-  49:[['Lum',"(The armory. Two of them, pacing right under that net…)"]],
-  50:[['Sariel',"(Treasure! Look at all that gold!)"],['Amroth',"(Quietly, Sariel.)"]],
-  51:[['Lum',"(The dungeon… One of those cells is still open.)"]],
-  52:[['Lum',"(The chief's hall. There's a platform way up on the right… and daylight above it!)"]]});
+  44:[['Amroth',"Gobos look wherever they hear a noise. A thrown pebble could distract them or make them look the other way."],['Lum',STICKUI.touch?"(I can throw pebbles with the pebble button.)":"(I can throw pebbles with Q.)"]],
+  45:[['Lum',"Something in that pot smells… awful."]],
+  46:[['Amroth',"(An archer up on the bridge above... let's keep out of its gaze.)"]],
+  47:[['Lum',"Quiet now so we don't wake the sleeping gobos..."]],
+  48:[['Alma',"The rock dragon!"],['Amroth',"Stay well away from it."]],
+  49:[['Lum',"Hmm, they are pacing right under that net…"]],
+  51:[['Lum',"One of those cells is still open..."]],
+  52:[['Lum',"This must be their chief's hall. There's a platform… and daylight above it!"]]});
 
 /* ---- the gobos: patrols, posts, looking at noises, leaving, sleeping ---- */
 function gfWalkTo(g,tx,ty,sp,dt){const dx=tx-g.x,dy=ty-g.y,L=Math.hypot(dx,dy);if(L<4){g.mv=0;return true;}g.mv=1;if(Math.abs(dx)>2)g.face=dx<0?-1:1;const s=Math.min(L,(sp>0?sp:70)*dt);g.x+=dx/L*s;g.y+=dy/L*s;return false;}   /* a gobo with no walking speed of its own (posts) walks at 70 */
@@ -155,7 +154,7 @@ function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AM
 const GF_WL={x:842,y:470};
 function gfHasDagger(){if(BAG.includes('gfdagger'))return true;for(const w in PARTY)for(const s in PARTY[w])if(PARTY[w][s]==='gfdagger')return true;return false;}
 function gfTakeDagger(){gfUseUp('gfdagger');for(const w in PARTY)for(const s in PARTY[w])if(PARTY[w][s]==='gfdagger'){PARTY[w][s]=null;syncMaxHp(w);}}
-function gfWarlordInspect(){if(C3.gf_wlAwake){talk([['Lum',"He's still awake… here we go again!"]],false,gfWarlordFight);return;}
+function gfWarlordInspect(){if(C3.gf_wlAwake){talk([['Lum',"...here we go again!"]],false,gfWarlordFight);return;}
   const L=[['Lum',"(A stone gobo warlord on his throne… his hand is curled round nothing, as if something should rest there.)"]];
   if(!gfHasDagger()){talk(L);return;}
   talk(L,false,()=>askChoice('Place the Jeweled Dagger?',[['Yes',gfWarlordStart],['No',()=>{}]]));}
@@ -165,7 +164,7 @@ function gfWarlordStep(dt){const w=GF.wl;if(!w)return;w.t+=dt;
   if(w.t<3.2&&Math.random()<dt*45){const a=rnd(0,TAU),r=rnd(60,150);w.dust.push({a,r,y0:GF_WL.y+rnd(-170,50),t:0,max:rnd(1.4,2.4),s:rnd(30,64),sp:rnd(1.4,2.6)*(Math.random()<.5?-1:1)});}   /* dust swirling round the statue */
   for(const d of w.dust){d.t+=dt;d.a+=d.sp*dt;d.r+=dt*12;d.y0-=dt*14;}w.dust=w.dust.filter(d=>d.t<d.max);
   if(w.t>1.2&&w.t<1.3+dt)try{sfxCrumble(.9);}catch(e){}
-  if(w.t>3.4&&!w.talked){w.talked=1;talk([['Lum',"The statue… it's moving!"],['Gobo Warlord',"WHO DARES DISTURB THE WARLORD'S REST?!"]],false,gfWarlordFight);}}
+  if(w.t>3.4&&!w.talked){w.talked=1;talk([['Gobo Warlord',"WHO DARES DISTURB THE WARLORD'S REST?!"]],false,gfWarlordFight);}}
 function gfWarlordFight(){if(GF.wl)GF.wl.fight=1;WEVENT.on=false;C3.gf_wlAwake=1;
   startEncounter({kind:'gwarlord',scene:'dun',x:GF_WL.x,y:GF_WL.y+60,face:-1,s:1.6,pack:1,calm:0,boss:1,noFlee:1,
     onWin:()=>{C3.gf_warlord=1;C3.gf_wlAwake=0;GF.wl=null;WEVENT.on=false;setTimeout(()=>giveItem('flamelick'),600);},   /* the dagger he was holding comes back as Flame Lick */
@@ -212,7 +211,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
     GF.dr={x:760,y:452,face:1,ph:0,mv:0,stomp:.5,s:.78,a:0};for(const g of GF.gobos){g.st='cut';g.deep=0;g.mv=0;g.face=g.x<760?1:-1;}}
   const d=GF.dr;if(d){d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);if(GF.s4&&!GF.s6)d.a=Math.min(1,d.a+dt*3);}
   GF.smA=Math.max(0,GF.smA-dt*1.2);
-  if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"Run for it!"]],false,()=>{GF.kill=1;GF.kt=0;GF.kn=0;});}
+  if(t>4.6&&!GF.s5){GF.s5=1;talk([['Gobo',"DRAGON!!"],['Gobo',"WE'RE DOOMED!"]],false,()=>{GF.kill=1;GF.kt=0;GF.kn=0;});}
   if(GF.kill===1&&d){GF.kt+=dt;   /* it rampages round the barracks: it stomps over to each gobo in turn (the nearest next), rocks shaking loose from the ceiling as it goes, and swats it across the room to lie where it lands */
     if(!GF.tg&&GF.gobos.length&&GF.kt>.45){GF.gobos.sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y));GF.tg=GF.gobos[0];GF.stp=0;}
     const g=GF.tg;
@@ -228,7 +227,7 @@ function gfSmashStep(dt){if(DLG.active)return;GF.ct+=dt;const t=GF.ct;   /* the 
   if(GF.s5&&GF.kill===2&&!DLG.active&&t>5&&!GF.s6){if(d){d.mv=1;gfWalkTo(d,820,528,140,dt);if(Math.hypot(d.x-820,d.y-528)<8){GF.s6=1;GF.et=t;GF.roast=null;d.stomp=.6;try{sfxCrumble(.5);}catch(e){}}}}
   if(GF.s6&&t-GF.et>1.4&&d){d.mv=1;if(gfWalkTo(d,760,446,120,dt)||GF.out){GF.out=1;d.a=Math.max(0,d.a-dt*.9);d.y-=dt*12;}}   /* full, it lumbers back to the smashed wall and fades into the dark of the hole */
   if(GF.s6&&d&&d.a<=0&&GF.cut===1){GF.cut=0;GF.dr=null;WEVENT.on=false;GF.fly=[];GF.kill=0;GF.ln=null;AMRCRUMB.length=0;   /* the others stay below, off screen, until Lum walks on and they follow her up */
-    talk([['Amroth',"…It ate the roast in one bite and went right back through."],['Alma',"And look — it's opened a way for us."],['Lum',"(Through the hole… quietly.)"]]);}}
+    talk([['Amroth',"…It ate the roast in one bite!"],['Alma',"And look — it's opened a way for us."]]);}}
 
 /* ---- interactions (rooms 44–52), added by setupDun in 26 ---- */
 function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(){return GF.cut?-1:(typeof reach==='function'?reach():reach);},door:!!door,onInteract:fn});
@@ -236,11 +235,11 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
   if(r===44){D(640,762,80,()=>dunGo(43,955,522,1));D(130,484,70,()=>dunGo(45,430,735,1));P(748,458,()=>C3.gf_mess?60:-1,()=>dunGo(46,70,490,1),1);
     GFR[44].torches.forEach(([,, sx,sy],i)=>P(sx,sy,()=>C3['gf_t'+i]||C3.gf_mess?-1:70,()=>{C3['gf_t'+i]=1;try{sfxSnuff();}catch(e){}const all=gfTorchesOut();
       if(all&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_mess=1;GF.cut=1;GF.ct=0;GF.c1=0;}else if(all)C3.gf_mess=1;
-      else if(!C3.gf_dark1&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_dark1=1;talk([['Gobo',"W-wait… did a torch just go out?"],['Gobo',"I don't like the dark. I really, REALLY don't like the dark…"],['Gobo',"Quit whimpering. It's just a draft."]]);}}));   /* the first torch out: one of the guards admits he's afraid of the dark */
+      else if(!C3.gf_dark1&&GF.gobos.some(g=>g.st!=='gone')){C3.gf_dark1=1;talk([['Gobo',"W-wait… did a torch just go out?"],['Gobo',"I don't like the dark. I really, REALLY don't like the dark…"],['Gobo',"Quit whimpering."]]);}}));   /* the first torch out: one of the guards admits he's afraid of the dark */
     P(572,480,()=>C3.gf_nib?-1:70,gfNibTalk);
     P(1150,592,()=>C3.gf_tunic||GF.rush?-1:60,()=>askChoice('Search Crate?',[['Yes',gfCrateSearch],['No',()=>{}]]));   /* behind the crates: the Gobo Tunic; with the guards still at their posts, searching brings them running (gfCrateSearch) */}
   if(r===45){D(420,762,80,()=>dunGo(44,140,508,1));
-    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away. Nobody's stirring it now.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew. It smells like old socks.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
+    P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
       askChoice('Toss in the Snoozecaps?',[['Yes',()=>{gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});}],['No',()=>{}]]);});
     DUNINT[DUNINT.length-1].grab=()=>!C3.gf_kitchen&&BAG.includes('gfjar');   /* the hand emote once Lum has Snoozecaps to toss in */
     P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
@@ -251,12 +250,12 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(760,440,()=>C3.gf_smash?75:-1,()=>dunGo(48,300,700,1),1);
     P(1100,560,()=>C3.gf_smash&&!C3.gf_hood?70:-1,()=>{C3.gf_hood=1;giveItem('gfhood');});   /* a bunk, once the sleepers have fled */}
   if(r===48){D(240,690,70,()=>dunGo(47,760,462,1));P(745,455,()=>C3.gf_forge?55:-1,()=>dunGo(49,1080,735,1),1);P(950,444,()=>C3.gf_forge?60:-1,()=>dunGo(52,1000,735,1),1);P(1210,494,()=>C3.gf_forge?60:-1,()=>dunGo(50,640,740,1),1);
-    P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>askChoice('Take blacksmith\'s hammer?',[['Yes',()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;}],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>!C3.gf_forge&&!C3.gf_hammer;   /* the anvil asks first */
-    P(1000,714,70,()=>{if(!C3.gf_forge&&busyG()){say("(The smith keeps coming back to this table…)");return;}say("The smith's map table, scratched and charcoal-stained.");});   /* only a look: the Vault Key now lies in the treasure room's spilled gold */}
+    P(470,642,()=>C3.gf_forge||C3.gf_hammer?-1:70,()=>askChoice('Steal the blacksmith\'s hammer?',[['Yes',()=>{C3.gf_hammer=1;giveItem('gfhammer');if(GF.gobos.length){GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';}else C3.gf_forge=1;}],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>!C3.gf_forge&&!C3.gf_hammer;   /* the anvil asks first */
+    /* the smith's map table had two look lines; the designer cut them, so it is no longer an inspect spot */   /* only a look: the Vault Key now lies in the treasure room's spilled gold */}
   if(r===49){D(1080,762,80,()=>dunGo(48,745,482,1));
     P(945,632,()=>C3.gf_net?-1:70,()=>{C3.gf_net=1;talk([['Lum',"(This chain holds up the net over those two… let it go!)"]],false,()=>{GF.net=0.001;GF.cut=1;GF.ct=0;GF.c1=0;try{sfxRumble(.2,.3);}catch(e){}});});
     P(842,524,()=>C3.gf_warlord||GF.wl?-1:75,gfWarlordInspect);   /* the gobo warlord's statue on its throne */
-    P(1085,578,70,()=>say("A locked cage full of swords and shields."));   /* only a look now: the Gobo Shortsword stands against the rack on the left */
+    /* the weapon cage's look line was cut by the designer */   /* only a look now: the Gobo Shortsword stands against the rack on the left */
     P(215,594,()=>C3.gf_cage?-1:70,()=>{C3.gf_cage=1;giveItem('gfsword');});DUNINT[DUNINT.length-1].grab=()=>!C3.gf_cage;   /* the Gobo Shortsword, leaning against the weapon rack on the left: hand emote and toast */}
   if(r===50){D(640,762,80,()=>dunGo(48,1210,515,1));
     P(930,555,()=>C3.gf_treasure||GF.cut?-1:70,gfGoldStart);   /* the great heap of gold: one tug and it all comes down */
@@ -336,7 +335,7 @@ function gfBridgeStep(dt){GF.ct+=dt;
     lum.state='idle';lum.face=1;GF.ph=1;GF.ct=0;for(const g of GF.gobos)g.hide=1;return;}
   if(GF.ph===1){const t=GF.ct;if(t>1.1&&!GF.snd){GF.snd=1;try{sfxCrumble(1);}catch(e){}}if(t>1.1&&t<2.4)shake=Math.max(shake,7);
     if(t>=BF_N/BF_FPS){GF.ph=2;GF.ct=0;GF.gobos=[];C3.gf_bridge=1;C3.gfBodies46=GF_BRIDGE_BODIES;}return;}
-  if(GF.ph===2&&GF.ct>2.6&&!GF.c1){GF.c1=1;talk([['Amroth',"…Neither of them is getting up."],['Lum',"The way through is clear. Let's keep moving."]],false,()=>{GF.cut=0;GF.ph=0;GF.c1=0;WEVENT.on=false;});}}
+  if(GF.ph===2&&GF.ct>2.6&&!GF.c1){GF.c1=1;talk([['Amroth',"Those gobos are down for the count!"],['Lum',"The way through is clear now. Let's keep moving."]],false,()=>{GF.cut=0;GF.ph=0;GF.c1=0;WEVENT.on=false;});}}
 function drawBridgeFall(){const im=IMG.bridge_fall;if(!ready(im))return;const rm=DROOMS[46],W=1376,H=768;
   let i,a=1;if(GF.ph===1)i=Math.min(BF_N-1,Math.floor(GF.ct*BF_FPS));else{i=BF_N-1;a=1-Math.min(1,GF.ct/.9);}if(a<=0)return;
   if(GF.ph===1&&GF.ct<.3)a=GF.ct/.3;ctx.save();ctx.globalAlpha=a;ctx.drawImage(im,(i%6)*640,Math.floor(i/6)*360,640,360,0,0,W,H);ctx.restore();}
@@ -372,10 +371,10 @@ const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Winkl's run: out of the c
 function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Winkl?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
   gfNibTips();}
 function gfFreeNib(){const i=BAG.indexOf('gfcellkey');if(i>=0)BAG.splice(i,1);C3.gf_nib=1;try{sfxPage&&sfxPage(.9);}catch(e){}
-    talk([['Winkl',"Free! You're alright, for big folk."],['Winkl',"Listen: I know a crawlway up to a lookout in the chief's hall. I'll let down a rope ladder from there — it leads right out the far side of the mountain."],['Winkl',"Get rid of the guards and I'll drop it down for you. See you up there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Winkl in the chief\'s throne room');});}
-function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Winkl',"Psst! Big folk! Get me outta here! The jailer's got the key — he's down in the dungeon, past the bridges hall."]);
+    talk([['Winkl',"Free! Thank you!"],['Winkl',"Listen: I know a crawlway up to a lookout in the chief's hall. I'll let down a rope ladder from there — it leads right out the far side of the mountain."],['Winkl',"Get rid of the guards and I'll drop it down for you. See you there!"]],false,()=>{if(GF.nib)GF.nib.out=1;hsGoal('Meet Winkl in the chief\'s throne room');});}
+function gfNibTips(){const tips=[];if(!C3.gf_dungeon)tips.push(['Winkl',"Psst! Get me outta here! The jailer's got the key — he's down in the dungeon."]);
   if(!C3.gf_smash)tips.push(['Winkl',"That dragon goes mad for roast boar. Cook's got one turning on the spit right now…"]);
-  tips.push(['Winkl',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something!"],['Winkl',"Stick to the shadows and they'll walk right past ya."]);
+  tips.push(['Winkl',"Gobos can't see what's behind 'em. And a gobo always goes to look at a noise. Throw something and they'll always investigate."]);
   GF.tip=((GF.tip||0)+1)%tips.length;talk([tips[0],...(tips.length>1?[tips[1+((GF.tip)%(tips.length-1))]]:[])]);}
 
 /* ---- drawing ---- */
@@ -473,14 +472,14 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
         for(let i=0;i<10;i++)GF.spk.push({x:g.x+rnd(-20,20),y:g.y-rnd(10,50),vx:rnd(-70,70),vy:rnd(-90,-20),t:0,max:rnd(.4,.8),col:'200,180,150'});}}
     else if(gfWalkTo(d,900,618,70,dt)){d.face=-1;GF.cut=6;GF.ct=0;}}
   else if(c===6){if(GF.ct>.5&&!GF.c2){GF.c2=1;GF.dr.stomp=.6;shake=12;try{sfxDragonRoar(1);}catch(e){}
-    talk([['Lum',"It… it swallowed them whole!"],['Amroth',"Behind me, all of you! Stay together!"]],false,()=>{GF.cut=7;GF.ct=0;GF.wk={a:0};});}}
-  else if(c===7){if(GF.ct>.7&&!GF.c3){GF.c3=1;talk([['Winkl',"Oi! Up here, ya great lump of gravel!"],['Winkl',"Winkl's shrinking tonic! Open wide!"]],false,()=>{GF.cut=8;GF.ct=0;GF.pot={t:0};});}}
+    talk([['Amroth',"Behind me, all of you! Stay together!"]],false,()=>{GF.cut=7;GF.ct=0;GF.wk={a:0};});}}
+  else if(c===7){if(GF.ct>.7&&!GF.c3){GF.c3=1;talk([['Winkl',"OI! YOU GREAT LUMP O' ROCK! EYES UP HERE!"],['Winkl',"I've got just the thing for a beast your size! Winkl's shrinking tonic! OPEN WIDE!"]],false,()=>{GF.cut=8;GF.ct=0;GF.pot={t:0};});}}
   else if(c===8){const P=GF.pot;P.t+=dt;const q=gfPotPos();if(Math.random()<dt*40)GF.spk.push({x:q.x+rnd(-6,6),y:q.y+rnd(-6,6),vx:rnd(-20,20),vy:rnd(-10,30),t:0,max:rnd(.4,.8),col:'255,150,215',r:rnd(2,4)});   /* a pink sparkle trail behind the tumbling bottle */
     if(P.t>=GF_POT_T){GF.pot=null;C3.gf_rd=1;GF.cut=9;GF.ct=0;GF.s0=GF.dr.s;try{sfxSplash();}catch(e){}shake=8;   /* right down its throat: a pink splash */
       const m=rdMouth(GF.dr);GF.spl={x:m.x,y:m.y,t:0};for(let i=0;i<46;i++){const a=rnd(0,TAU),v=rnd(60,260);GF.spk.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:0,max:rnd(.6,1.3),col:i%3?'255,105,180':'255,190,225',r:rnd(3,8)});}}}
   else if(c===9){const u=clamp(GF.ct/1.6,0,1),d=GF.dr;d.s=GF.s0+(.5-GF.s0)*u*u*(3-2*u)+Math.sin(GF.ct*30)*.015*(1-u);   /* it shudders and shrinks */
     if(Math.random()<dt*30)GF.spk.push({x:d.x+rnd(-140,140),y:d.y-rnd(20,220),vx:rnd(-30,30),vy:rnd(-60,-10),t:0,max:rnd(.5,1),col:'255,140,205'});
-    if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"It's shrinking!"],['Winkl',"Won't last forever. Get it while it's small!"]],false,gfRDFight);}}
+    if(GF.ct>2&&!GF.c4){GF.c4=1;d.stomp=.5;try{sfxDragonRoar(.8);}catch(e){}talk([['Alma',"Look! It's getting smaller!"],['Winkl',"Aye! But the effects won't last! Take it down while ya can!"]],false,gfRDFight);}}
   else if(c===15){const d=GF.dr;   /* beaten: it shudders, then staggers over under Winkl's platform */
     if(!GF.f1){GF.f1=1;shake=6;try{sfxDragonGrowl();}catch(e){}}
     if(GF.ct<1){d.rot=Math.sin(GF.ct*26)*.03*(1-GF.ct);d.mv=0;}
@@ -492,7 +491,7 @@ function gfThroneUpdate(dt){const d=GF.dr;GF.ct+=dt;if(d){d.ph+=dt;d.stomp=Math.
       if(u>=1&&!GF.f2){GF.f2=1;GF.dr=null;GF.slain.a=1;shake=16;try{sfxDragonStomp();sfxCrumble(.6);sfxRumble(.4,.8);}catch(e){}
         for(let i=0;i<40;i++)GF.spk.push({x:GF_SLAIN.x+rnd(.05,.95)*GF_SLAIN.w,y:GF_SLAIN.base-rnd(0,30),vx:rnd(-90,90),vy:rnd(-120,-20),t:0,max:rnd(.7,1.5),col:'186,160,122',r:rnd(3,7)});}}   /* a great crash and a burst of dust */
     if(GF.f2&&t>3.6){GF.cut=12;GF.ct=0;}}
-  else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"],['Amroth',"Shrunk or not, that was a dragon. Well fought, all of you."]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
+  else if(c===12){if(GF.ct>.9&&!GF.c5){GF.c5=1;talk([['Lum',"We… we actually beat it!"]],false,()=>{GF.cut=13;GF.ct=0;try{sfxCrumble(.6);sfxRumble(.3,1.5);}catch(e){}});}}
   else if(c===13){const s=GF.slain;s.st=Math.min(1,s.st+dt/3.2);if(Math.random()<dt*14)GF.spk.push({x:GF_SLAIN.x+rnd(.1,.95)*GF_SLAIN.w,y:GF_SLAIN.top+rnd(.2,.8)*GF_SLAIN.w*700/1268,vx:rnd(-20,20),vy:rnd(-40,-10),t:0,max:rnd(.6,1.2),col:'170,165,155'});   /* slowly, it turns to stone */
     if(s.st>=1&&!GF.c6){GF.c6=1;talk([['Winkl',"Would ya look at that… it's gone all to stone!"],['Winkl',"Climb up its back and you'll reach me ladder! Hang on, I'll let out the last of the rope!"]],false,()=>{GF.cut=14;GF.ct=0;});}}
   else if(c===14){if(GF.ct>.3){if(!GF.lad)GF.lad=.001;GF.lad=Math.min(1,GF.lad+dt*.9);if(GF.lad>=1){GF.cut=0;C3.gf_ladder=1;WEVENT.on=false;try{sfxCrumble(.3);}catch(e){}}}}

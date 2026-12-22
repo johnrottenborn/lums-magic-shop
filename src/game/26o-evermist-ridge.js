@@ -68,8 +68,8 @@ const ER_TRUNKS=[],ER_TREES=[],ER_SHRUBS=[],ER_SOLID=[];   /* ER_SOLID: [lx, ly,
    were drawn smaller on the sheet and are scaled to the front row); cells bottom-aligned at the feet. Also the painting kappa_hd and the portrait face_kappa */
 C1ATL.kappa={"cw":200,"ch":262,"rows":{"down":[0,6],"up":[1,5],"side":[2,5],"run":[3,6]}};
 const ER_FISH=[{x:1180,y:1612,look:'rose',face:1,off:0,lines:[["The fish have been biting like mad since all that rain."],["Undara Harbor? Just keep to the path. You'll smell the salt long before you see the sea."]]},
-  {x:1830,y:1712,look:'teal',face:-1,off:5,lines:[["Mind your step up on the ridge. The mist never lifts up there."],["That's why we call it Evermist. The falls keep it wet all year round."],["And mind the Kappa. Folk say it shows itself on the trails behind the waterfalls, if you stand still long enough."]]},
-  {x:2400,y:1862,look:'moss',face:-1,off:9,lines:[["A little green fellow came tearing down the path a while ago."],["Never seen anything run so fast in my life!"],["The Kappa? Oh, it's real. Stand still on the trail behind the falls and you might just see it."]]}];
+  {x:1830,y:1712,look:'teal',face:-1,off:5,lines:[["Mind your step up on the ridge. The mist never lifts up there."],["That's why we call it Evermist. The falls keep it wet all year round."],["And mind the Kappa. Folk say it shows itself on the trails behind the waterfalls... if you stand still long enough!"]]},
+  {x:2400,y:1862,look:'moss',face:-1,off:9,lines:[["The Kappa? Oh, it's real. Stand still on the trail behind the falls and you might just see it."]]}];
 for(const f of ER_FISH)ER_SOLID.push([f.x,f.y-4,30,14]);
 /* old evergreens in clumps on the open ground, the path, the water and the fishermen kept clear */
 {const field=(x,y)=>Math.sin(x*.0047+.4)*Math.cos(y*.0041-1.2)+.6*Math.sin((x+y)*.0057+1.1)+.4*Math.cos((x-y)*.0052);let k=0;
@@ -278,7 +278,7 @@ function enterER(fromFortress){SCENE='thorn';if(typeof kstatInit==='function'&&t
 function leaveERToFortress(){dunGo(52,1030,364,-1);}   /* back down the ladder onto the stone dragon's back */
 function updateER(dt){if(!inER()||SCENE!=='thorn')return;erNibWander(dt);kappaWatch(dt);kstatUpdate(dt);
   if(ERS.nib===1){ERS.t+=dt;if(ERS.t>1.4&&!DLG.active&&!FADE.dir){ERS.nib=1.5;lum.face=1;
-      talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Me? I think I'll stay right here a while and breathe this sweet air. Good luck, friends!"]],false,()=>{ERS.nib=4;C3.erIn=1;erNibHome();ERS.wt=1.5;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});});}return;}
+      talk([['Winkl',"Fresh air! I can smell the sea!"],['Winkl',"Thank you, all of you, for helping me break out. I'd still be rotting in that cell."],['Lum',"Where will you go now, Winkl?"],['Winkl',"Me? I think I'll stay right here a while and breathe this sweet air. Good luck, friends!"]],false,()=>{ERS.nib=4;C3.erIn=1;erNibHome();ERS.wt=1.5;talk([['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});});}return;}
   if(ERS.nib===2){const q=ER_PTS[Math.min(ER_PTS.length-1,ERS.i+1)],dx=q[0]-ERS.nx,dy=q[1]-ERS.ny,L=Math.hypot(dx,dy),st=300*dt;if(L<st)ERS.i++;else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}ERS.run+=st;
     if(ERS.run>420)ERS.nibA=Math.max(0,1-(ERS.run-420)/260);   /* he vanishes into the mist along the ledge */
     if(ERS.nibA<=0){ERS.nib=3;C3.erIn=1;talk([['Amroth',"We made it through the whole fortress… well, nearly without a fight."],['Alma',"Look how high up we are. Is that the sea out there?"],['Lum',"Undara Harbor must be somewhere below us. Let's follow the path down."]],false,()=>{WEVENT.on=false;hsGoal('Follow the path down Evermist Ridge');});}}}
@@ -290,7 +290,7 @@ function erNibWander(dt){if(ERS.nib!==4)return;if(ERS.talk){ERS.mv=0;return;}
   if(ERS.tx==null){ERS.wt-=dt;ERS.mv=0;if(ERS.wt<=0){for(let k=0;k<12;k++){const a=rnd(0,TAU),d=rnd(40,ER_NIBHOME.r),x=ERX+ER_NIBHOME.x+Math.cos(a)*d,y=ERY+ER_NIBHOME.y+Math.sin(a)*d*.5;if(erFree(x,y)&&Math.hypot(x-ERX-ER_IN.x,y-ERY-ER_IN.y)>170){ERS.tx=x;ERS.ty=y;break;}}if(ERS.tx==null)ERS.wt=1;}return;}
   const dx=ERS.tx-ERS.nx,dy=ERS.ty-ERS.ny,L=Math.hypot(dx,dy),st=62*dt;ERS.mv=1;ERS.dir=Math.abs(dy)>Math.abs(dx)*1.2?(dy<0?'up':'down'):'side';if(Math.abs(dx)>1)ERS.fr=dx>0;
   if(L<=st){ERS.nx=ERS.tx;ERS.ny=ERS.ty;ERS.tx=null;ERS.wt=rnd(1.5,4);ERS.mv=0;}else{ERS.nx+=dx/L*st;ERS.ny+=dy/L*st;}}
-function erNibTalk(){ERS.talk=1;ERS.tx=null;ERS.mv=0;ERS.fr=lum.x>ERS.nx;talk([['Winkl',C3.uhIn?"Back again? Winkl's not going anywhere. The air's too sweet up here!":"Off you go, down the path! The harbor's that way, past the falls."]],false,()=>{ERS.talk=0;ERS.wt=rnd(1,2.5);});}
+function erNibTalk(){ERS.talk=1;ERS.tx=null;ERS.mv=0;ERS.fr=lum.x>ERS.nx;talk([['Winkl',C3.uhIn?"Back again? Winkl's not going anywhere. I do hope Fingus made it out alive...":"Off you go, down the path! The harbor's that way, past the falls."]],false,()=>{ERS.talk=0;ERS.wt=rnd(1,2.5);});}
 function erList(L){if(inER()&&CH>=3&&KST.st<6)L.push([ERY+KST.y,{t:'er',k:'kstat',x:ERX+KST.x,y:ERY+KST.y,w:180}]);if(inER()&&KAP.st>=1&&KAP.st<3)L.push([KAP.st>=1.5?1e7:KAP.y,{t:'er',k:'kappa',x:KAP.x,y:KAP.y,w:240}]);if(inER()&&(ERS.nib===1||ERS.nib===1.5||ERS.nib===2||ERS.nib===4))L.push([ERS.ny,{t:'er',k:'nib',x:ERS.nx,y:ERS.ny,w:120,solid:1}]);}
 THINT.push({get x(){return ERX+ER_IN.x;},get y(){return ERY+ER_IN.y-10;},get reach(){return inER()&&!WEVENT.on?80:-1;},door:true,onInteract:leaveERToFortress},   /* back down the ladder into the fortress */
   {get x(){return ERX+ER_OUT.x;},get y(){return ERY+ER_OUT.y;},get reach(){return inER()?ER_OUTR:-1;},door:true,onInteract:()=>goScene(()=>enterMS('west'))});   /* on to Misty Shores (26p) */
@@ -322,7 +322,7 @@ function kappaWatch(dt){if(CH<3||!C3.party||C3.kappaBeat)return;
   KAP.dy=-(H/zoomK()+300);KAP.vy=0;WEVENT.on=true;lum.face=KAP.x>lum.x?1:-1;}   /* it starts above the top of the screen, inside the water */
 function zoomK(){return typeof zoom==='number'&&zoom>0?zoom:1;}
 function kappaLand(){const knew=C3.uhHist2;
-  talk(knew?[['Lum',"Look out!"],['Alma',"It's the Kappa! The fishermen were right!"],['Sariel',"Finally, a real fight!"],['Amroth',"Stay sharp. It doesn't look friendly."]]
+  talk(knew?[['Lum',"Look out!"],['Alma',"It's the Kappa! The fishermen were right!"],['Amroth',"Stay sharp!"]]
            :[['Lum',"Look out!"],['Alma',"What in the world is that?!"],['Sariel',"It came down with the water!"],['Amroth',"Whatever it is, it doesn't look friendly. Ready yourselves!"]],false,()=>{WEVENT.on=false;KAP.st=2;
     BATTLE.kappaBlue=0;BATTLE.kappaGreen=0;startEncounter({kind:'kappa',scene:'thorn',x:KAP.x,y:KAP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
       onWin:()=>{C3.kappaBeat=1;KAP.st=3;setTimeout(()=>talk([['Lum',"It's gone… and it left its shell behind!"],['Amroth',"Now that's a story for the historian."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappashell');}),700);},
@@ -352,7 +352,7 @@ function kstatInspect(){if(!C3.party)return talk([['Lum',"A statue of some stran
   if(C3.kstatSeen)return talk([['Amroth',"I wonder… should I use a Stonebane Elixir on it?"]],false,ask);
   C3.kstatSeen=1;talk([['Lum',"What a strange statue… it looks so lifelike!"],['Alma',"Every strand of hair, every scale… as if it turned to stone mid-step."],['Sariel',"It's looking right at us!"],
     ['Amroth',"I wonder… Stonebane freed you from the stone once, Lum. Should I use one on this?"]],false,ask);}
-function kstatWake(){talk([['Lum',"It's moving!"],['Amroth',"It's alive! Everyone, get back!"]],false,()=>{WEVENT.on=false;kstatFight();});}
+function kstatWake(){talk([['Lum',"It's alive!"]],false,()=>{WEVENT.on=false;kstatFight();});}
 function kstatFight(){KST.st=5;BATTLE.kappaBlue=1;BATTLE.kappaGreen=0;startEncounter({kind:'kappa',scene:'thorn',x:ERX+KST.x,y:ERY+KST.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
   onWin:()=>{C3.kappa2Beat=1;KST.st=6;BATTLE.kappaBlue=0;setTimeout(()=>talk([['Lum',"It's gone… and it left its saucer behind!"]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappasaucer');}),700);},
   onLose:()=>{KST.st=5;BATTLE.kappaBlue=0;ch2Respawn();}},'normal');}

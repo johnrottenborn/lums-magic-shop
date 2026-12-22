@@ -61,7 +61,7 @@ function goboSees(g){const k=goboK(g.x,g.y),dx=lum.x-g.x,dy=lum.y-g.y,d=Math.hyp
 const GF_TGOBO={x:850,y:690};
 function gfTunnelSetup(L){DUNINT.push({x:GF_TGOBO.x-20,y:GF_TGOBO.y,reach:70,onInteract:()=>{if(!C3.tunGobo)return;if(!C3.tunPot){C3.tunPot=1;for(let i=0;i<3;i++)giveItem('potion');}else say("He's at rest now.");}});}
 function gfTunnelUpdate(dt){GF.room=53;if(C3.tunGobo||GF.tun||FADE.dir||DLG.active)return;GF.tunT=(GF.tunT||0)+dt;if(GF.tunT<.9)return;GF.tun=1;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idle';lum.face=1;
-  talk([['Gobo',"Hhh… big folk…? Don't… don't go on…"],['Gobo',"A dragon… a rock dragon… came down the mountain… smashing everything…"],['Gobo',"The fortress… is lost… Turn back… while you still can…"],['Lum',"Hold on, let us help you—"]],false,()=>{C3.tunGobo=1;GF.tunDie=performance.now();
+  talk([['Gobo',"Hhh… Don't… don't go on…"],['Gobo',"A dragon… a rock dragon…"],['Gobo',"The fortress… is lost…"],['Lum',"Hold on, let us help you—"]],false,()=>{C3.tunGobo=1;GF.tunDie=performance.now();
     setTimeout(()=>talk([['Alma',"…He's gone. Rest now, little one."],['Amroth',"A rock dragon. If he's right, we'll need to be careful."]],false,()=>{WEVENT.on=false;}),1400);});}
 function drawTunnelGobo(){const g=GF_TGOBO,k=dunH(g.y,g.x)/151*(.4/.58),   /* the party were drawn bigger here (room 53's hk .4 → .58); the gobo keeps his size */dead=C3.tunGobo,u=dead?Math.min(1,(performance.now()-(GF.tunDie||0))/1400):0,br=dead?0:Math.sin(T*1.8)*.012;
   ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(g.x,g.y,48*k,10*k,0,0,TAU);ctx.fill();ctx.translate(g.x+12*k,g.y);ctx.rotate(-.06-u*.16);ctx.scale(1,1+br);ctx.translate(-g.x-12*k,-g.y);
@@ -99,7 +99,9 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
   for(const f of GF.fly)if(f.land&&!f.g.down){f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;f.g.y+=f.vy*dt;f.rot+=dt*9;if(f.z<=0&&f.vz<0){f.z=0;f.g.down=1;shake=Math.max(shake,6);}}   /* every third one lands in the yard and stays down */
   for(const f of GF.fly){if(f.land)continue;f.vz-=520*dt;f.z+=f.vz*dt;f.g.x+=f.vx*dt;if(f.z<0)f.g.y+=(f.vy+(-f.z)*1.5)*dt;f.rot+=dt*9;f.g.a=Math.max(0,(f.g.a??1)-(f.z<-60?dt*1.6:0));}   /* thrown, then dropping down the cliff */
   if(d.a<=0&&GF.cut===1&&!DLG.active){GF.cut=2;WEVENT.on=false;C3.gfYard=1;GF.fall=[];C3.gfBodies42=GF_YARD_BODIES.concat(GF.gobos.filter(g=>g.down).map(g=>[Math.round(g.x),Math.round(g.y),g.look,g.face]));
-    talk([['Amroth',"A rock dragon! Those gobos never stood a chance."],['Alma',"The poor little things…"],['Sariel',"I could beat it!"],['Amroth',"No, you could not. We keep well out of its way."],['Lum',"It went into that cave on the right… we'd better not follow it."],['Lum',"That dark opening at the back of the yard… it must lead inside too."],['Lum',"We'll have to sneak past it… quietly."]],false,()=>hsGoal('Sneak through the gobo fortress'));}}
+    talk([['Amroth',"A rock dragon!"],
+    ['Alma',"The poor little gobos..."],
+    ['Lum',"The rock dragon headed right into that cave..."]],false,()=>hsGoal('Sneak through the gobo fortress'));}}
 function drawGFYard(L){const d=GF.dr;if(!d)return;if(d.a>0)L.push([d.y,()=>drawRockDragonMap(d)]);
   for(const g of GF.gobos)if(g.down)L.push([g.y,()=>drawGoboBody([g.x,g.y,g.look,g.face])]);else if((g.a??1)>0){const f=GF.fly.find(f=>f.g===g);L.push([f?(f.land?g.y:2000):g.y,()=>{if(f){ctx.save();ctx.translate(g.x,g.y-f.z);ctx.rotate(f.rot*(f.vx>0?1:-1));ctx.translate(-g.x,-g.y);drawGoboMap(g);ctx.restore();}else drawGoboMap(g);}]);}
   for(const r of GF.fall)L.push([-1,()=>drawBoulder({x:r.x,y:r.y,s:r.s,rot:r.rot,a:r.a})]);
@@ -157,7 +159,7 @@ const GFH_IN=[[890,470,'goblin'],[1215,625,'goblin'],[1240,600,'garcher'],[560,5
 function gfHallCutStart(){GF.room=43;GF.cut=3;GF.t=0;GF.hs=0;GF.acts=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.rocks=[];GF.falls=[];GF.fly=[];GF.sparks=[];GF.swat=0;GF.stun=0;
   GF.dr={x:760,y:640,face:-1,ph:0,mv:0,stomp:0,s:1,a:1,next:2.6,wi:0,hx:760,hy:640};
   GF.gobos=GFH_IN.map(([x,y,look],i)=>({look,x,y,face:x<760?1:-1,ph:i*.37,a:0,mv:0,in:1+i*.7,st:'wait',i,sp:look==='goblin'?150:130}));
-  setTimeout(()=>{if(DUN.room===43&&GF.cut===3)talk([['Lum',"(Something's coming… Quick, down here! Get down!)"]],false,()=>{GF.hs=1;});},500);}
+  setTimeout(()=>{if(DUN.room===43&&GF.cut===3)talk([['Lum',"Quick, over here! Everybody down!"]],false,()=>{GF.hs=1;});},500);}
 function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-dt);for(const g of GF.gobos)g.ph+=dt;
   for(const s_ of GF.sparks)s_.t+=dt;GF.sparks=GF.sparks.filter(s_=>s_.t<.3);
   for(const f of GF.falls)f.t+=dt;GF.falls=GF.falls.filter(f=>f.t<f.max+1.4);
@@ -188,7 +190,7 @@ function updateGFHallCut(dt){const d=GF.dr;d.ph+=dt;d.stomp=Math.max(0,d.stomp-d
     const [tx,ty]=GFH_TUNNEL[Math.min(d.wi,GFH_TUNNEL.length-1)],dx=tx-d.x,dy=ty-d.y,L_=Math.hypot(dx,dy);d.mv=1;d.face=dx<0?-1:1;
     if(L_>6){d.x+=dx/L_*90*RD_SLOW*dt;d.y+=dy/L_*90*RD_SLOW*dt;}else if(d.wi<GFH_TUNNEL.length-1)d.wi++;else{d.a=Math.max(0,d.a-dt*1.1);d.s=Math.max(.85,d.s-dt*.1);}
     if(d.a<=0&&!DLG.active){GF.hs=4;
-      talk([['Amroth',"(…Every last one of them.)"],['Alma',"(Those poor little things never stood a chance.)"],['Sariel',"(It went into the tunnel at the back!)"],['Lum',"(Then that's our way on. Quietly, everyone… and keep well behind it.)"]],false,()=>{
+      talk([['Alma',"Those gobos never stood a chance."],['Lum',"That's our way on..."]],false,()=>{
         C3.gfHallCut=1;C3.gfDone=1;C3.gfBodies43=GF.gobos.filter(g=>g.st==='down').map(g=>[Math.round(g.x),Math.round(g.y),g.look,g.face]);GF.cut=0;GF.dr=null;GF.gobos=[];GF.falls=[];GF.sparks=[];WEVENT.on=false;hsGoal('Find a way through the gobo fortress');});}}}
 /* the camera: on a narrow screen it follows the fight (the dragon) while the party hide, otherwise Lum */
 function camTargetX(){if(SCENE==='dun'&&DUN.room===52&&GF.room===52&&(GF.cut===15||GF.cut===16||GF.cut===12||GF.cut===13)){if(GF.dr)return GF.dr.x;return GF_SLAIN.x+GF_SLAIN.w*.4;}   /* beaten: the camera follows the dragon as it staggers, topples and turns to stone */if(SCENE==='dun'&&DUN.room===52&&GF.room===52&&GF.cut>=5&&GF.cut<=9){if(GF.cut===8&&GF.pot&&GF.dr)return gfPotPos().x;if(GF.cut===7)return GF_WINKL.x;if(GF.dr)return GF.dr.x;}   /* the war horn: the camera follows the dragon, then Winkl, the tonic and back to the dragon */if(SCENE==='dun'&&DUN.room===52&&GF.room===52&&GF.cut>=30&&GF.cut<=32)return GF_WINKL.x;   /* Winkl drops his ladder */if(SCENE==='dun'&&DUN.room===49&&GF.room===49&&GF.wl)return GF_WL.x;   /* the warlord statue waking */if(SCENE==='dun'&&DUN.room===47&&GF.room===47&&GF.cut===1&&GF.s2)return GF.dr?GF.dr.x:760;   /* the roast: the camera turns to the back wall, then follows the dragon's rampage and its way back out */if(SCENE==='dun'&&DUN.room===54&&typeof UHMORN!=='undefined'&&UHMORN.on)return 735;   /* the morning circle at the inn: the camera between them */if(SCENE==='dun'&&DUN.room===50&&GF.room===50&&GF.cut===1&&GF.ph>=1)return 860;   /* the gold coming down */if(SCENE==='dun'&&DUN.room===46&&GF.room===46&&GF.cut===1&&GF.ph>=1)return 720;if(SCENE==='dun'&&DUN.room===42&&GF.room===42&&GF.cut===1&&GF.dr&&GF.dr.a>0)return GF.dr.x;return SCENE==='dun'&&DUN.room===43&&GF.cut===3&&GF.hs>=2&&GF.dr?GF.dr.x:lum.x;}

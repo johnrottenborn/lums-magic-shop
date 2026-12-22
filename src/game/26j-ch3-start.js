@@ -39,15 +39,23 @@ function c3Ch2Pickups(){const own=id=>BAG.includes(id)||Object.values(PARTY).som
   if(own('serpentarmor')){WB10.opened=1;WB10.chest=null;}else{WB10.opened=0;WB10.glowOn=1;WB10.glow=1;WB10.chest={x:WB10_CHEST.x,y:WB10_CHEST.y,a:1};}}
 /* Sage Luma at the altar */
 function c3LumaOpening(){if(C3.st!==1)return;lum.vx=lum.vy=0;lum.state='idle';lum.face=-1;WEVENT.on=true;
-  talk([['Sage Luma',"Good morning, Lum. The tide has turned, just as I said it would."],
-    ['Sage Luma',"You cannot stay here in Undinia. The answers you need lie across the sea, on the continent of Noma."],
-    ['Sage Luma',"Seek out King Bramt. If anyone knows how Fokalur can be stopped, it is him."],
-    ['Lum',"Noma… I've only ever seen it on old maps."],
-    ['Sage Luma',"The journey will not be easy. The sea is wide, and Noma is not kind to strangers."],
-    ['Sage Luma',"You have made new friends on this side of the world. See if any of them will go with you."],
-    ['Lum',"I will. Thank you, Sage Luma."]],false,()=>{C3.st=2;WEVENT.on=false;hsGoal('Ask your friends to join you on the journey to Noma');});}
-function c3LumaTalk(){if(!C3.party)talk([['Sage Luma',"Your friends are close, Lum. Go to them before you set out."],['Sage Luma',"Then cross the sea to Noma and seek King Bramt. He knows more of Fokalur than I ever learned."]]);   /* Chapter 3 (placeholder lines) */
-  else talk([['Sage Luma',"You are not alone now. Good."],['Sage Luma',"The sea will test you on the way to Noma, but the water remembers you, Lum. Go well."],['Sage Luma',"And tell my sister she is always in my thoughts."]]);}
+  talk([['Sage Luma',"Good morning, Lum. The tide has turned, just as I promised."],
+    ['Lum',"Then it's time?"],
+    ['Sage Luma',"Yes. Your path leads beyond these shores, across the great sea, to the continent of Noma."],
+    ['Lum',"Noma... I've only ever seen it drawn on ancient maps. It feels like a world away."],
+    ['Sage Luma',"It is. And the road ahead will not be gentle. Noma is a land of old kingdoms and guarded secrets. Its people may not welcome a stranger."],
+    ['Sage Luma',"But somewhere there, you will find King Bramt. He knows the history of Fokalur... perhaps even the means to end his reign of darkness."],
+    ['Lum',"Then I'll find him. Whatever it takes to stop that demon god and save Cosmic!"],
+    ['Sage Luma',"I believe you will. But, Lum, there is something you must remember. Even the bravest heart was never meant to carry the world alone."],
+    ['Sage Luma',"You have found something precious here. Friends who have stood beside you, who have shared in your struggles and come to care for you. Ask them to join you."],
+    ['Lum',"I will. I don't think I could say goodbye without asking."],
+    ['Sage Luma',"Then go with an open heart, Lum. The world is far greater than the shores you've known... and there are still so many souls waiting to cross your path."],
+    ['Lum',"Thank you, Sage Luma. For everything."]],false,()=>{C3.st=2;WEVENT.on=false;hsGoal('Ask your friends to join you on the journey to Noma');});}
+function c3LumaTalk(){if(!C3.party)talk([['Sage Luma',"Your friends are waiting, Lum. Do not be afraid to ask them to share the road ahead."],
+    ['Sage Luma',"The sea is vast, but you needn't face it alone. Gather your companions, then set your sights on Noma. King Bramt may hold the answers you seek."]]);   /* Chapter 3 (placeholder lines) */
+  else talk([['Sage Luma',"Look at you... setting out with good friends at your side. There is strength in that, Lum. More than you may yet understand."],
+    ['Sage Luma',"The waters ahead will test you, but remember this: the sea does not divide all things. Sometimes, it brings us exactly where we are meant to be."],
+    ['Sage Luma',"Go now. Noma awaits, and so does your destiny."]]);}
 /* Amroth's yard: Amroth and the boy outdoors; Lum walking up starts the talk */
 function c3HomeActive(){return CH>=3&&C3.st>=2&&!C3.amrIn;}
 function c3AmrPos(){return C3.walk?[AMR.x,AMR.y]:c3Pt(C3YARD.amr);}
@@ -62,7 +70,7 @@ function updateC3(dt){if(CH<3)return;C3.t+=dt;const b=C3.boy;b.t+=dt;
   if(C3.circ&&SCENE==='thorn')c3CircleStep(dt);
   updateC3Follow(dt);if(b.mode==='idle'&&C3.st>=5)b.face=lum.x<b.x?-1:1;
   if(SCENE==='thorn'&&inHome()&&C3.st===2&&!DLG.active&&!FADE.dir&&!WEVENT.on){const [ax,ay]=c3AmrPos();if(Math.hypot(lum.x-ax,lum.y-ay)<240)c3AmrTalk();}}
-function c3AmrTalk(){if(C3.st!==2){if(C3.st===3)talk([['Amroth',"Inside, Lum. I'll be right behind you."]]);return;}
+function c3AmrTalk(){if(C3.st!==2){if(C3.st===3)talk([['Amroth',"Go on inside, Lum. I'll join you shortly."]]);return;}
   C3.st=3;WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<AMR.x?1:-1;C3.boy.mode='show';C3.boy.t=0;
   const [bx,by]=c3Pt(C3YARD.boy);C3.lumGo={x:bx-78,y:by+4};}   /* a little cutscene: Lum walks up to the left of Sariel, turns to face Amroth, then they talk (c3LumGoStep) */
 function lumWalkTo(x,y,sp,dt){const dx=x-lum.x,dy=y-lum.y,L=Math.hypot(dx,dy);lum.vx=lum.vy=0;
@@ -72,36 +80,39 @@ function c3LumGoStep(dt){const G=C3.lumGo;if(!G)return;const dx=G.x-lum.x,dy=G.y
   if(L>3){const m=Math.min(L,150*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.cwS=150;lum.cwT=T;lum.state='walk';lum.dir=Math.abs(dx)>=Math.abs(dy)?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;return;}
   lum.x=G.x;lum.y=G.y;lum.state='idle';lum.dir='side';lum.face=1;C3.lumGo=null;c3AmrLines();}
 function c3AmrLines(){
-  talk([['Amroth',"Lum! You're back. Come here, you have to see this."],
-    ['Lum',"Is that… the baby?"],
-    ['Amroth',"Aye. Sariel, Alma named him. We promised to tell you when you came home."],
-    ['Lum',"Sariel… it suits him."],
-    ['Amroth',"Not only walking, mind you. Watch him with that wooden sword."],
-    ['Amroth',"He's better with a blade than I am! And I've guarded the Worldbind gate for twenty years."],
-    ['Amroth',"I've never seen anything like him. Never."],
-    ['Amroth',"Come inside, Lum. There's something I must speak with you about… away from this little whirlwind."],
-    ['Amroth',"Sariel! Go and practice your swings against that tree. Fifty more, and mind your footwork!"],['Sariel',"Yes, sir!"]],false,()=>{
+  talk([['Amroth',"Lum! Welcome back."],
+    ['Lum',"Is that... the baby?"],
+    ['Amroth',"Aye. Sariel. That's the name Alma chose for him. We wanted you to be the first to know."],
+    ['Lum',"Sariel... what a beautiful name."],
+    ['Amroth',"And look at him now! Walking about as though he's been doing it all his life."],
+    ['Amroth',"He's taken quite a liking to that wooden sword, too. Watch this!"],
+    ['Amroth',"Would you believe he's already better with a blade than I am? And I've guarded the Worldbind Gate for twenty years!"],
+    ['Amroth',"There's something remarkable about that boy. I've never seen the like."],
+    ['Amroth',"Come inside, Lum. There's something I'd like to discuss with you. Best leave this little warrior to his training."],
+    ['Amroth',"Sariel! Back to your practice. Fifty more swings! And mind your footwork."]],false,()=>{
       C3.boy.mode='run';C3.boy.t=0;C3.walk=1;WEVENT.on=false;hsGoal('Speak with Amroth inside');});}
 /* inside, beside Alma's chair: what he tells Lum is still to be written with the designer */
 function c3AmrInside(){lum.state='idle';lum.vx=lum.vy=0;lum.face=lum.x<AMR.x?1:-1;
-  if(C3.st>=5){talk([['Amroth',"Did you hear that? Come, outside!"]]);return;}
-  if(C3.st!==3){talk([['Amroth',"Rest a moment, Lum."]]);return;}
+  if(C3.st>=5){talk([['Amroth',"Did you hear that?! Come, Lum! Quickly!"]]);return;}
+  if(C3.st!==3){talk([['Amroth',"Rest a moment, Lum. There's something I've been meaning to discuss with you."]]);return;}
   C3.st=4;WEVENT.on=true;
-  talk([['Amroth',"Lum… that boy is not natural."],
-    ['Amroth',"A babe in a basket one week, swinging a sword the next. I fear he may be kin to the demons."],
-    ['Alma',"Amroth! Look at Sariel's eyes. They're angelic… and so kind."],
-    ['Amroth',"Aye… his eyes, his manner. I see no darkness in him."],
-    ['Amroth',"But no child grows like this. None."],
+  talk([['Amroth',"Lum... there's something about that boy I cannot explain."],
+    ['Amroth',"Just days ago, he was a helpless babe. Now he's walking and swinging a sword as though he'd trained for years."],
+    ['Amroth',"I've seen my share of strange things guarding the Worldbind Gate. But this... I cannot shake the feeling there's more to him than we know."],
+    ['Alma',"Amroth, there is only kindness in his eyes."],
+    ['Amroth',"Aye... I see it, Alma. There's not a wicked bone in that little body."],
+    ['Amroth',"Still, I've never heard of a child growing so quickly."],
     ['Lum',"I met your sister, Alma. Sage Luma."],
-    ['Lum',"She says I must cross the sea to Noma and seek out King Bramt."],
-    ['Alma',"Noma… that is a long way to go alone."],
-    ['Amroth',"Then perhaps we should at least see you as far as Undara Harbor, where the ships cross the sea."],
-    ['Alma',"The river near here flows right down to the port. It's the safest way to travel."],
-    ['Amroth',"And I wouldn't mind seeing the coastline again. It's been years."]],false,c3Commotion);}
+    ['Alma',"You did? Oh, how is she? It's been far too long."],
+    ['Lum',"She's well. She says my path leads across the sea to Noma. I must find King Bramt. He may know how to stop Fokalur."],
+    ['Alma',"All the way to Noma? That's a long journey, Lum. And a dangerous one."],
+    ['Amroth',"Then you shouldn't have to make it alone. We can follow the river to Undara Harbor. It's the safest way to reach the coast."],
+    ['Alma',"The river will carry us almost to the port. And besides, I'd rather see you off myself than have you disappear over the horizon without a proper goodbye."],
+    ['Amroth',"Ha! It's been years since I've seen the open sea. Perhaps it's time I stretched my legs beyond that old gate."]],false,c3Commotion);}
 /* a crash outside: the boy has felled the trees */
 function c3Commotion(){C3.felled=1;try{sfxCrumble();setTimeout(()=>{try{sfxCrumble();}catch(e){}},380);setTimeout(()=>{try{sfxCrumble();}catch(e){}},760);}catch(e){}if(typeof shake!=='undefined')shake=14;
-  setTimeout(()=>talk([['Amroth',"What was that?!"],['Alma',"The boy!"]],false,()=>{C3.st=5;WEVENT.on=false;hsGoal('See what happened outside');}),1100);}
-function c3AlmaTalk(){if(C3.st===3)talk([['Alma',"Amroth wants a word with you, Lum. Go on, I'll listen."]]);else if(C3.st>=5&&C3.st<7)talk([['Alma',"Quickly, Lum!"]]);else talk([['Alma',"Sariel is a blessing, Lum. I'm sure of it."]]);}
+  setTimeout(()=>talk([['Amroth',"What in the heavens was that?!"],['Alma',"Sariel! Quick!"]],false,()=>{C3.st=5;WEVENT.on=false;hsGoal('See what happened outside');}),1100);}
+function c3AlmaTalk(){if(C3.st===3)talk([['Alma',"Amroth has something he'd like to discuss with you, dear. Go on. I'll be right here."]]);else if(C3.st>=5&&C3.st<7)talk([['Alma',"Quickly, Lum! Something's happened outside!"]]);else talk([['Alma',"Sariel is a blessing, Lum. Whatever mysteries surround him, I know there's goodness in his heart."]]);}
 /* outside again: Amroth and Alma come out with Lum and see what he has done */
 function c3OutsideStart(){if(C3.st!==5||C3.out)return;C3.out=1;C3.amrIn=0;HST.amrOut=0;ALMA.on=0;
   const dx=lum.x,dy=lum.y;AMR.x=dx;AMR.y=dy;AMR.dir='down';AMR.face=1;AMR.moving=0;AMR.a=0;Object.assign(ALMF,{x:dx,y:dy,dir:'down',moving:0,face:1,on:1,a:0,ltx:null});lum.dir='down';   /* Alma and Amroth wait unseen inside the door */
@@ -118,10 +129,17 @@ function c3CircleStep(dt){const C=C3.circ;if(!C)return;C.t+=dt;const b=C3.boy;
   AMR.a=fade('amr');if(C.t<C3_OUT_T.amr)AMR.moving=0;else{const [x,y]=leg('amr'),r=amrWalk(x,y,125,dt);if(r&&!C.gone.amr)C.gone.amr=1;else m=r&&C.gone.amr;}
   if(!(l&&m&&a)&&C.t<14)return;ALMF.a=1;AMR.a=1;
   C3.circ=null;for(const F of [AMR,ALMF]){F.moving=0;F.dir='side';F.face=F.x<b.x?1:-1;}lum.dir='side';lum.face=lum.x<b.x?1:-1;b.face=-1;
-  setTimeout(()=>talk([['Lum',"Oh my…"],['Amroth',"He felled them. With a wooden sword."],['Alma',"Sariel! Are you hurt, little one?"],['Sariel',"Fifty swings! …I think the trees got tired."],
-    ['Amroth',"This is not natural for any child… but by the gods, I'm impressed."],
-    ['Amroth',"That settles it. We leave together, all of us. I'll not leave him here alone, and I'll not let you go alone either, Lum."],
-    ['Alma',"To the river, then."]],false,c3PartyJoins),400);}
+  setTimeout(()=>talk([['Lum',"Oh... my goodness."],
+    ['Amroth',"Those trees... He brought them down with a wooden sword."],
+    ['Alma',"Sariel! Oh, darling, are you hurt?!"],
+    ['Sariel',"Hyah!"],
+    ['Amroth',"Ha...! Well, I've seen grown men struggle to fell a tree with an axe."],
+    ['Amroth',"There's something extraordinary about you, Sariel!"],
+    ['Alma',"He's all right, Amroth. That's what matters."],
+    ['Amroth',"Aye. And whatever this means, we'll face it together."],
+    ['Amroth',"Lum, I've made up my mind. We're coming with you. I won't have you facing the unknown alone. And Sariel... well, I think the world has a few things in store for this boy."],
+    ['Alma',"Then it's settled. We'll follow the river to Undara Harbor, together."],
+    ['Amroth',"Best gather your things. It seems we've got a journey ahead of us!"]],false,c3PartyJoins),400);}
 function c3PartyJoins(){C3.st=7;WEVENT.on=false;C3.party=1;
   PARTY_ORDER.length=0;PARTY_ORDER.push('lum','amroth','alma','spar');for(const id of PARTY_ORDER){syncMaxHp(id);HEROES[id].hp=HEROES[id].maxHp;}
   PARTY.spar.main='woodsword';   /* his wooden sword: +1 ATK, as strong as Amroth with his */
@@ -142,7 +160,7 @@ function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun')||(typ
 function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:an==='side'?3:0;
   ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,1,0);ctx.restore();}
 function c3DunProps(L){if(!C3.party||CH<3)return;const ka=dunH(ALMF.y,ALMF.x)/151,kb=dunH(C3.boy.y,C3.boy.x)/151;L.push([ALMF.y-2,()=>drawAlmaOW(ka)]);L.push([C3.boy.y-3,()=>{ctx.save();ctx.translate(C3.boy.x,C3.boy.y);ctx.scale(kb,kb);ctx.translate(-C3.boy.x,-C3.boy.y);drawBoyOW();ctx.restore();}]);}
-function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel!"],['Sariel',"Hyah! Hyah! …Forty-one!"]],false,()=>{if(b.mode==='practice')b.face=1;});}   /* he turns to Lum while they talk, then back to his tree */
+function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel! You've grown so much!"],['Sariel',"Hyah! Hyah!"]],false,()=>{if(b.mode==='practice')b.face=1;});}   /* he turns to Lum while they talk, then back to his tree */
 /* the practice tree and the boy, sorted into the Stranglethorn draw list (22) */
 const C3TREES=[[1745,1090,240,0],[1680,1050,215,1],[1790,1150,225,0]];   /* the practice tree and two neighbours; the boy fells all three */
 function c3Props(L){if(CH<3)return;

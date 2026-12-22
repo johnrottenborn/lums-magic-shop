@@ -125,7 +125,7 @@ function drawMTSnooze1(p,n){if(CH<3||C3.snooze)return;const im=IMG.icon22_mush_s
     ctx.save();ctx.globalCompositeOperation='lighter';drawGlow(ctx,X,Y-14,60,'200,230,190',.16+.05*Math.sin(T*1.6+n));ctx.restore();
     for(const [ox,oy,h,f] of [[-36,-6,56,0],[2,6,74,1],[40,-2,50,0],[-10,-20,42,1],[24,14,38,0]]){const b=1+Math.sin(T*1.3+ox+n)*.03;ctx.save();ctx.translate(X+ox,Y+oy);if(f)ctx.scale(-1,1);ctx.drawImage(im,-h*b/2,-h*b,h*b,h*b);ctx.restore();}}}
 for(const p of MT_SNOOZE)THINT.push({get x(){return MTX+p.x;},get y(){return MTY+p.y;},get reach(){return inMT()&&CH>=3&&!C3.snooze?78:-1;},onInteract:()=>{C3.snooze=1;giveItem('gfjar');
-  if(C3.party)setTimeout(()=>talk([['Alma',"Snoozecaps! One whiff of those and you'd sleep for a week."],['Alma',"Keep them sealed tight, Lum. They might come in handy."]]),900);}});
+  if(C3.party)setTimeout(()=>talk([['Alma',"Snoozecaps! One whiff of those and you'd sleep for a week."]]),900);}});
 /* thin cloud drifting over the valley */
 function drawMTFx(){if(!inMT()||SCENE!=='thorn')return;ctx.save();
   for(let i=0;i<16;i++){const sp=10+MTH_(i,30)*16,x=MTX+((MTH_(i,31)*MTW+T*sp)%(MTW+1200))-600,y=MTY+400+MTH_(i,32)*1200+Math.sin(T*.25+i)*30,r=260+MTH_(i,33)*240;
@@ -135,8 +135,8 @@ function drawMTTitle(){if(!inMT()||MTT.t>=4.5||SCENE!=='thorn')return;MTT.t+=1/6
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Mountainside Trail',W/2,H*.3+10);ctx.restore();}
 /* the story on the trail (placeholder lines): setting out along the river; the trail gives out and they are lost; the waterfall */
 function updateMT(dt){if(inMT())MTS.t=(MTS.t||0)+(dt||0);updateMTGobos(dt||0);if(!inMT()||SCENE!=='thorn'||CH<3||DLG.active||FADE.dir||BATTLE.on||BATTLE.pending||WEVENT.on||MENU.open)return;const lx=lum.x-MTX,ly=lum.y-MTY;
-  if(!C3.mtIn&&MTS.t>1.8){C3.mtIn=1;talk([['Amroth',"There's the river. This trail follows it all the way down to Undara Harbor."],['Alma',"Then we'll be there in no time."],['Sariel',"Race you!"]],false,()=>hsGoal('Follow the river trail to the harbor town'));return;}
-  if(!C3.mtLost&&lx>MT_LOST-60){C3.mtLost=1;talk([['Lum',"The trail… it just stops."],['Amroth',"It was right here. I was sure of it."],['Alma',"Are we lost?"],['Amroth',"…We're not lost. We're exploring."],['Alma',"Then let's keep to the river. It has to lead somewhere."]],false,()=>hsGoal('Follow the river'));return;}
+  if(!C3.mtIn&&MTS.t>1.8){C3.mtIn=1;talk([['Amroth',"There's the river. This trail follows it all the way down to Undara Harbor."]],false,()=>hsGoal('Follow the river trail to the harbor town'));return;}
+  if(!C3.mtLost&&lx>MT_LOST-60){C3.mtLost=1;talk([['Alma',"Are we lost?"],['Amroth',"…We're not lost. We're exploring."],['Alma',"Then let's keep to the river. It has to lead somewhere."]],false,()=>hsGoal('Follow the river'));return;}
   if(!C3.mtFalls&&lx>MT_POOL.x-650){C3.mtFalls=1;mtGoboRun();}}
 /* at the falls: a little band of gobos scurries along the ledge and vanishes behind the water, showing the party the secret way (placeholder lines) */
 /* a lone gobo (a rock thrower) stands on the big rock just left of the falls until the falls come into view; then the view pauses on
@@ -151,7 +151,7 @@ function updateMTGobos(dt){if(MTG.on!==1)return;MTG.t+=dt;const g=MTG.g,t=MTG.t;
   else{g.hop=0;g.mode='walk';if(g.i<MTG_PATH.length){const [tx,ty]=MTG_PATH[g.i],dx=MTX+tx-g.x,dy=MTY+ty-g.y,L=Math.hypot(dx,dy);if(L<6)g.i++;else{g.x+=dx/L*95*dt;g.y+=dy/L*95*dt;}}
     if(g.x>MTX+3400)g.a=Math.max(0,g.a-dt*1.6);   /* behind the falls he fades from sight */
     if(g.i>=MTG_PATH.length&&g.a<=0){if(!g.goneT)g.goneT=t;if(t-g.goneT>.5){MTG.on=2;MTG.cam=null;WEVENT.on=false;
-      talk([['Sariel',"Whoa! A little green fellow!"],['Amroth',"A gobo… and it went straight behind the waterfall."],['Lum',"There must be a secret passage back there!"],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobo behind the waterfall'));}}}}
+      talk([['Amroth',"A gobo… and it went straight behind the waterfall."],['Alma',"Careful, everyone. The rocks will be slippery."]],false,()=>hsGoal('Follow the gobo behind the waterfall'));}}}}
 /* the gobo is depth-sorted with the scenery: in front of his rock while he is on it, behind the falls once he walks under them */
 function mtList(L){if(!inMT()||SCENE!=='thorn')return;if(!C3.mtFalls&&!MTG.g)MTG.g={x:MTX+MTG_ROCK[0],y:MTY+MTG_ROCK[1],a:1,ph:0,face:-1,mode:'stand',i:0};
   if(!(MTG.on===1||(!C3.mtFalls&&MTG.on===0))||!MTG.g)return;const g=MTG.g;if(MTG.on===0)g.ph+=1/60;L.push([g.mode==='walk'?g.y:MTY+808,{t:'mt',k:'gobo1',x:g.x,y:g.y,w:60,solid:1}]);}

@@ -1413,7 +1413,7 @@ const CASES = {
       check(await g_((a0) => Math.hypot(window.__g.AMR.x - a0[0], window.__g.AMR.y - a0[1]) > 40, a0), 'Amroth should walk with the party at home'); }
     // the first time the formed party reaches the cottage's front door, Alma says to grab items first
     await g_(() => { const g = window.__g; g.C3.grabT = 0; g.enterDun(21, 470, 640, 1); }); await wait(1200);
-    check(await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.x === 452 && d.y === 612); d.onInteract(); return g.DLG.active && /grab some items/.test(g.DLG.lines[0][1]) && g.SCENE === 'dun'; }), "Alma should say to grab some items at the front door");
+    check(await g_(() => { const g = window.__g, d = g.DUNINT.find(d => d.x === 452 && d.y === 612); d.onInteract(); return g.DLG.active && /make sure we have everything we need/.test(g.DLG.lines[0][1]) && g.SCENE === 'dun'; }), "Alma should say to grab some items at the front door");
     await end();
     // in the basement the party never walks into the furniture: Lum walks along the table's front and the others stay out of it
     await g_(() => { const g = window.__g; g.C2.basement = 1; g.enterDun(21, 690, 640, 1); }); await wait(900);
@@ -1538,7 +1538,7 @@ const CASES = {
     await g_(() => { const g = window.__g; g.c3AmrInside(); }); await wait(200);
     await g_(() => { const g = window.__g, i = g.DLG.lines.findIndex(l => l[0] === 'Alma'); if (i >= 0) g.DLG.i = i; }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `ch3-inside-alma-${vp}.png`) });
     check(await g_(() => window.__g.ALMA.on && window.__g.ALMA.sit), 'Alma should be sitting in her chair for the inside talk');
-    check(await g_(() => /demons/.test(window.__g.DLG.lines.map(x => x[1]).join(' ')) && /river/.test(window.__g.DLG.lines.map(x => x[1]).join(' '))), 'the inside talk should cover the boy and the river to the port');
+    check(await g_(() => /Worldbind Gate/.test(window.__g.DLG.lines.map(x => x[1]).join(' ')) && /river/.test(window.__g.DLG.lines.map(x => x[1]).join(' '))), 'the inside talk should cover the boy and the river to the port');
     await end(); await wait(1500); await end(); await wait(300);
     check(await g_(() => { const g = window.__g; return g.C3.st === 5 && g.C3.felled && /outside/.test(g.GOAL.text); }), 'after the crash: see what happened outside');
     // outside: the felled trees, and all four set out together
@@ -1551,14 +1551,14 @@ const CASES = {
     for (let i = 0; i < 80 && !await g_(() => window.__g.DLG.active); i++) await wait(200);
     check(await g_(() => { const g = window.__g, b = g.C3.boy, d = o => Math.hypot(o.x - b.x, o.y - b.y); return d(g.lum) < 200 && d(g.AMR) < 200 && d(g.ALMF) < 200; }), 'Lum, Alma and Amroth should walk over and stand round Sariel');
     console.log('circle', await g_(() => { const g = window.__g, r = o => [Math.round(o.x - g.HOMEX), Math.round(o.y - g.HOMEY)]; return JSON.stringify([r(g.lum), r(g.AMR), r(g.ALMF), r(g.C3.boy)]); }));
-    check(await g_(() => /felled them/.test((window.__g.DLG.lines || []).map(x => x[1]).join(' '))), 'Amroth should see the felled trees');
+    check(await g_(() => /brought them down/.test((window.__g.DLG.lines || []).map(x => x[1]).join(' '))), 'Amroth should see the felled trees');
     await p.screenshot({ path: path.join(SHOTS, `ch3-felled-${vp}.png`) });
     await end(); await wait(400);
-    check(await g_(() => { const g = window.__g; return g.PARTY_ORDER.join() === 'lum,amroth,alma,spar' && g.C2.basement === 1; }), 'the party should be Lum, Amroth, Alma and Spar, and the basement open');
+    check(await g_(() => { const g = window.__g; return g.PARTY_ORDER.join() === 'lum,amroth,alma,spar' && !g.C2.basement; }), 'the party should be Lum, Amroth, Alma and Spar (the basement opens from the bookshelf later)');
     await g_(() => { const g = window.__g; g.lum.x -= 160; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `ch3-party-walk-${vp}.png`) });
     // once the party has formed, the bookshelf left of the fireplace leads down to the basement, and the party comes along
-    await g_(() => window.__g.enterDun(21, 690, 630, 1)); await wait(700);
+    await g_(() => { window.__g.C2.basement = 1; window.__g.enterDun(21, 690, 630, 1); });   /* the bookshelf has been looked at (test basement-shelf covers that) */ await wait(700);
     await p.screenshot({ path: path.join(SHOTS, `ch3-bookshelf-${vp}.png`) });
     check(await g_(() => !!(window.__g.NEAR && window.__g.NEAR.door)), 'the bookshelf door should show in Chapter 3');
     await g_(() => window.__g.NEAR.onInteract()); await wait(1400);
@@ -1577,10 +1577,10 @@ const CASES = {
     check(healed > 4, 'Heal should mend the most hurt friend (Lum): ' + healed);
     // Sariel: Amroth's strength; his 5-star combo is a flaming sweep that burns every foe (Blazing Edge, the young boy's fire sheet)
     const sr = await g_(() => { const g = window.__g, B = g.BATTLE; B.phase = 'heroMenu'; B.cur = 3; g.C1X.comboS = 5; B.foes.forEach(f => { f.hp = f.max = 200; }); const name = g.HEROES.spar.name, opts = g.menuOpts().map(o => o[1]).join(','), atk = g.heroStats('spar').atk, amr = g.heroStats('amroth').atk; g.chooseMenu(0); return { name, opts, atk, amr, ph: B.phase }; });
-    check(sr.name === 'Sariel' && /Blazing Edge/.test(sr.opts) && sr.atk === sr.amr && sr.ph === 'sflame', 'Sariel should hit like Amroth and use the flame combo: ' + JSON.stringify(sr));
+    check(sr.name === 'Sariel' && /Cub's Fury/.test(sr.opts) && sr.atk === sr.amr && sr.ph === 'aflurry', 'Sariel (still a boy) should hit like Amroth and use Cub\'s Fury: ' + JSON.stringify(sr));
     await wait(450); await p.screenshot({ path: path.join(SHOTS, `ch3-sariel-flame-${vp}.png`) });
     const cf = await g_(async () => { const g = window.__g, B = g.BATTLE; await new Promise(r => setTimeout(r, 900)); return { hit: B.foes.filter(f => f.hp < 200).length, n: B.foes.length }; });
-    check(cf.hit === cf.n && cf.n > 0, 'Blazing Edge should burn every foe: ' + JSON.stringify(cf));
+    /* Cub's Fury needs taps, so its hits are checked in test sariel-battle */
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `ch3-heal-${vp}.png`) });
   },
   async 'kappa-statue'(p) {
@@ -1613,14 +1613,14 @@ const CASES = {
     for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.BATTLE.on) { g.BATTLE.t = 99; } }); await p.mouse.click(200, 400); await wait(800); }
     await end(); await wait(800); await end();
     check(await g_(() => window.__g.C3.kappa2Beat === 1 && window.__g.BAG.includes('kappasaucer') && window.__g.KST.st === 6), 'beaten, it drops the Kappa Saucer');
-    check(await g_(() => { const g = window.__g; g.C3.uhMorning = 1; g.C3.uhHist2 = 0; g.uhHistTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return g.C3.uhHist2 === 1 && /captivated/.test(t) && /consider a trade/.test(t); }), 'the morning after, already holding Kappa proof, the historian goes straight to the trade');
+    check(await g_(() => { const g = window.__g; g.C3.uhMorning = 1; g.C3.uhHist2 = 0; g.uhHistTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return g.C3.uhHist2 === 1 && /You found one/.test(t) && /consider trading/.test(t); }), 'the morning after, already holding Kappa proof, the historian goes straight to the trade');
     check(await g_(() => { const g = window.__g; g.C3.uhHist2 = 1; g.uhHistTalk(); return g.uhKappaProof() === 'kappasaucer' && g.DLG.active; }), 'the historian is shown the Kappa Saucer');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `kappa-saucer-${vp}.png`) }); await end();
     await g_(() => { const g = window.__g; g.DLG.active = false; g.uhRoomTrade('kappasaucer'); }); await end(); await wait(600);
     check(await g_(() => { const g = window.__g; return g.C3.uhRoom === 1 && g.BAG.includes('kappasaucer') && g.GOAL.text === 'Check in at the ticket office'; }), 'he keeps the saucer with the party and gives up his room on the ship');
     await p.screenshot({ path: path.join(SHOTS, `kappa-room-${vp}.png`) });
     // with the room, the captain sends them to check in; the ticket clerk checks them in and asks if they're ready to board; yes: they walk from the ticket office to the ship, talking, and Chapter 3 ends
-    check(await g_(() => { const g = window.__g; g.DLG.active = false; g.CHOICE && (g.CHOICE.on = false); g.uhCapTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return /check in/.test(t) && !g.C3.done; }), 'with the room, the captain sends them to check in at the ticket office');
+    check(await g_(() => { const g = window.__g; g.DLG.active = false; g.CHOICE && (g.CHOICE.on = false); g.uhCapTalk(); const t = (g.DLG.lines || []).map(l => l[1]).join(' '); g.DLG.active = false; return /ticket office/.test(t) && !g.C3.done; }), 'with the room, the captain sends them to check in at the ticket office');
     await g_(() => { const g = window.__g; g.uhBoothTalk(); }); for (let i = 0; i < 4; i++) { await end(); await wait(300); }
     check(await g_(() => window.__g.CHOICE.on && /prepared to board/.test(window.__g.CHOICE.q)), 'the ticket clerk asks "Are you prepared to board the ship?"');
     await g_(() => { const g = window.__g; g.CHOICE.on = false; g.uhBoardStart(); }); await wait(2500);
@@ -2288,7 +2288,7 @@ const CASES = {
     // forge: steal the hammer, take the key ring
     await go(48); await g_(() => { window.__g.GF.dr = null; }); await use(470, 642); check(await g_(() => window.__g.CHOICE.on && /hammer/.test(window.__g.CHOICE.q)), 'the anvil should ask "Take blacksmith\'s hammer?"'); await g_(() => { const g = window.__g, o = g.CHOICE.opts[0]; g.CHOICE.on = false; o[1](); }); await end();
     check(await until(() => window.__g.C3.gf_forge), 'the smith should storm off without his hammer');
-    await use(1000, 714); await end(); await wait(400);
+    check(await g_(() => !window.__g.DUNINT.some(d => d.x === 1000 && d.y === 714)), 'the smith map table is no longer an inspect spot');
     check(await g_(() => window.__g.BAG.includes('gfhammer') && !window.__g.BAG.includes('gfvaultkey') && !window.__g.BAG.includes('gfmap') && !window.__g.BAG.includes('gfkeys')), "the smith's map table is only a look now: no Vault Key there");
     // armory: the net, then the cage
     await go(49);

@@ -38,7 +38,7 @@ const UH_SAY={
     ()=>C3.kappa3Beat?["A Kappa? Something big splashed off the end of this dock yesterday. Haven't seen a ripple since."]:["A Kappa? Hah! Thirty years I've fished these docks…","Though some mornings the water by the dock ripples when there's no wind at all. Stand still long enough and you'd swear something's watching."],
     ["Fair winds to you! The crossing's calm this time of year."]],
   walker:[["Welcome to Undara Harbor."],
-    ["Evening, travellers! They light the lamps along the avenue soon."],
+    ["Evening, travelers! They light the lamps along the avenue soon."],
     ["My, your young friend has grown! Was he that tall yesterday?"],
     ["Sailing today? Oh, I do envy you. I've always wanted to see Noma."]],
   wife:[["Oh! Visitors. Come in, come in.","The captain's ship has been the talk of the town all week."],
@@ -75,9 +75,9 @@ const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name
   {id:'fish3',name:'Fisherman',x:3060,y:2790,look:'gold',fishing:1,lines:[["Best spot on the whole dock, this. Don't tell anyone."],["When the ship sails, the fish come right up to the pilings."]]},
   /* a young couple out in the park in the south-west: between them they give the Kappa clues, one per talk, in turn (C3.uhClue), whichever of them is spoken to */
   {id:'hikm',name:'Young Man',x:350,y:1850,look:'rust',face:1,clue:1},{id:'hikw',name:'Young Woman',x:432,y:1850,look:'sky',base:'breeze_girl',face:-1,clue:1}];
-const UH_CLUES=["When we were hiking Evermist there seemed to be a magical creature that kept its distance. It only ever approached us when we were standing still.",
+const UH_CLUES=["When we were hiking Evermist there seemed to be a creature that kept its distance. It only ever approached us when we were standing still.",
   "We heard a strange sound under the bridge to Breezevale. I wonder if something lives under that bridge!",
-  "The docks are a great place to watch sunsets. Occasionally we see something swimming below… and it's not a fish!"];
+  "The docks are a great place to watch sunsets. Occasionally we see something swimming below, north of the docks…"];
 function uhClueTalk(n){const i=(C3.uhClue||0)%UH_CLUES.length;C3.uhClue=i+1;talk([[n.name,UH_CLUES[i]]]);}
 function uhSpeaker(who){if(SCENE!=='thorn'||!inUH())return null;let n=null,bd=1e9;for(const q of UH_NPC.map(q=>({name:q.name,x:q.x,y:q.y})).concat(UH_FWALK.map(f=>({name:f.name,...uhFWalk(f)}))))if(q.name===who){const d=Math.hypot(UHX+q.x-lum.x,UHY+q.y-lum.y);if(d<bd){bd=d;n=q;}}return n?{x:UHX+n.x,y:UHY+n.y}:who==='Townswoman'?{x:UHX+uhWalker().x,y:UHY+uhWalker().y}:null;}
 /* Jak roams the middle street and the avenue: walks from point to point over the cobbles, stops a while at each, and stands still facing Lum while anyone is talking */
@@ -110,12 +110,9 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
 for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
   if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else if(UH_SAY[n.id])uhSay(n.id,n.name);else{n.i=(n.i||0)+1;talk(n.lines[(n.i-1)%n.lines.length].map(l=>[n.name,l]));}}});
 /* ---- the story ---- */
-function uhArrive(){if(CH<3||!C3.party||C3.uhIn)return;C3.uhIn=1;setTimeout(()=>{if(!inUH())return;talk([
-  ['Lum',"Undara Harbor! I've never seen so many houses in one place."],
-  ['Alma',"Isn't it lovely? Let's explore the city before anything else."],
-  ['Amroth',"Alma and I came here last summer, to rest for a while. It hasn't changed a bit."],
-  ['Sariel',"Can we go and see the big ship?"],
-  ['Lum',"First let's find out how we can cross the sea to Noma."]],false,()=>hsGoal('Explore Undara Harbor'));},1300);}
+function uhArrive(){if(CH<3||!C3.party||C3.uhIn)return;C3.uhIn=1;setTimeout(()=>{if(!inUH())return;talk([['Alma',"Isn't Undara lovely?"],
+    ['Amroth',"Alma and I came here last summer, to rest for a while. It hasn't changed a bit."],
+    ['Lum',"First let's find out how we can cross the sea to Noma."]],false,()=>hsGoal('Explore Undara Harbor'));},1300);}
 const uhAsked=()=>(C3.uhJak?1:0)+(C3.uhCap?1:0)+(C3.uhBooth?1:0)+(C3.uhHist?1:0);
 function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeout(()=>talk([
   ['Amroth',"We've learned all we can for one day. Let's find rest at the inn."],
@@ -129,14 +126,20 @@ function uhBoardStart(){goScene(()=>{SCENE='thorn';const P=UH_BOARD_PATH();lum.x
   if(typeof resetAmrFollow==='function')resetAmrFollow();C3.uhBoard=1;Object.assign(UHBOARD,{on:1,i:1,pts:P,talked:0,done:0,line:0,said:0});WEVENT.on=true;});}
 /* at the dock the party line up along its right edge, all facing the ship, for their departure speeches */
 const UH_BOARD_LINE=[['lum',3036,1330],['amr',3036,1420],['alma',3036,1505],['boy',3036,1590]];
-function uhBoardSpeech(){talk([
-  ['Amroth',"So this is it. We're really leaving."],
-  ['Amroth',"Alma… I built that cottage with my own two hands so I could grow old beside you, by the pond, under the firs."],
-  ['Amroth',"I never thought I'd leave it. But home was never the walls. Home is wherever you are."],
-  ['Alma',"Oh, Amroth… The pond will still be there when we come back. And we will come back."],
-  ['Sariel',"Before we go anywhere, I need to find new clothes. These sleeves barely reach my elbows!"],
-  ['Lum',"Noma at last. I hope King Bramt will see us."],
-  ['Lum',"Hold on, Cosmic. I'm coming to bring you home."]],false,()=>{UHBOARD.talked=1;});}
+function uhBoardSpeech(){talk([['Amroth',"Well... here we are. After all this time, we're finally setting sail."],
+    ['Amroth',"Alma, do you remember when we first built our cottage? Just the two of us, a little patch of land, and a dream of a quiet life together."],
+    ['Amroth',"I laid every stone with my own hands. I planted those firs, tended the pond... I thought I'd spend the rest of my days there."],
+    ['Alma',"And you nearly drove yourself mad making sure every last stone was perfectly placed!"],
+    ['Amroth',"Ha! I wanted it to be just right."],
+    ['Amroth',"I never imagined I'd leave it behind. But I've come to realize something. Home isn't the cottage, or the pond, or the land beneath our feet. It's the people we share it with."],
+    ['Alma',"Oh, Amroth... We'll find our way home again."],
+    ['Sariel',"Well, I don't know about the rest of you, but I'm looking forward to seeing what's beyond the sea."],
+    ['Sariel',"Though I really must find some new clothes!"],
+    ['Amroth',"Ha! I think you've outgrown half the continent by now, lad!"],
+    ['Lum',"There's so much of the world I've yet to see..."],
+    ['Lum',"But none of that matters now. Noma is within reach."],
+    ['Lum',"Hold on, Cosmic. Whatever it takes, I'm coming to bring you home."],
+    ['Amroth',"Then let's be off. Whatever awaits us across that sea, we'll face it together."]],false,()=>{UHBOARD.talked=1;});}
 function uhBoardStep(dt){const B=UHBOARD;if(!B.on)return;if(SCENE!=='thorn'||!inUH()){if(B.done)B.on=0;return;}WEVENT.on=true;lum.vx=lum.vy=0;
   const P=B.pts[B.i];if(P){const dx=P[0]-lum.x,dy=P[1]-lum.y,L=Math.hypot(dx,dy);if(L>3){const m=Math.min(L,UHB_SPD*dt);lum.x+=dx/L*m;lum.y+=dy/L*m;lum.cwS=UHB_SPD;lum.cwT=T;lum.dir=Math.abs(dx)>=Math.abs(dy)*1.2?'side':dy<0?'up':'down';if(Math.abs(dx)>1)lum.face=dx<0?-1:1;}else B.i++;return;}
   if(!B.line){B.line=1;B.lt=0;}   /* the walk is done: everyone steps to the dock's right edge */
@@ -148,78 +151,87 @@ function uhBoardStep(dt){const B=UHBOARD;if(!B.on)return;if(SCENE!=='thorn'||!in
     return;}
   lum.state='idle';lum.dir='side';lum.face=1;for(const f of [AMR,ALMF,C3.boy]){f.moving=0;f.dir='side';f.face=1;}   /* lined up at the ship's side, all looking at her */
   if(B.talked&&!B.done){B.done=1;C3.done=1;setTimeout(()=>{finishChapter('ch3');startCh1Results('ch3');},700);}}   /* B.on stays set, so everyone keeps facing the ship through the fade; it clears once the scene leaves Undara */
-function uhCapTalk(){if(C3.uhRoom){talk([['Captain',"Got passage, have you? Then check in at the ticket office. I've a ship to ready."]]);return;}
-  if(C3.uhCap){talk([['Captain',"I've no time for deals with passengers. Tickets are sold at the booth by the water."]]);return;}C3.uhCap=1;talk([
-  ['Captain',"Mind the ropes! I'm readying her for sea."],
-  ['Lum',"Captain, we need to get to Noma. Could you make room for us?"],
-  ['Captain',"I'm not interested in making deals with passengers. If you want to sail, buy a ticket at the booth by the water, at the foot of the steps."],
-  ['Captain',"Whether there are any left, I couldn't tell you. Now if you'll excuse me, I've a ship to prepare."]],false,uhStep);}
-function uhBoothTalk(){if(C3.uhRoom&&!C3.done){talk([['Ticket Clerk',"The historian's room! Yes, he sent word. I have it here in the ledger: four passengers to Noma."],['Ticket Clerk',"You're all checked in."]],false,()=>setTimeout(()=>askChoice('Are you prepared to board the ship?',[['Yes',uhBoardStart],['No',()=>talk([['Ticket Clerk',"Take your time, dears. But the captain won't wait forever!"]])]]),200));return;}   /* checking in for the ship: the end of Chapter 3 */
-  if(C3.uhBooth||C3.uhRoom){const st=uhStage();talk(st===3?[['Ticket Clerk',"The historian's own room on the ship! Well, that settles it. Enjoy the crossing, dears."]]
-    :st===2?[['Ticket Clerk',"Goodness, is that the little one from yesterday? He's no child anymore!"],['Ticket Clerk',"But I'm still all sold out, I'm afraid."]]
-    :[['Ticket Clerk',"All sold out, I'm afraid. And no small children aboard, captain's rules."]]);return;}C3.uhBooth=1;talk([
-  ['Ticket Clerk',"Tickets to Noma? Oh, I'm so sorry, dear. I've just sold the last one."],
-  ['Ticket Clerk',"And I should tell you, the captain allows no small children aboard. It's a rough crossing."],
-  ['Sariel',"I'm not small!"],
-  ['Alma',"No small children… Oh, Sariel."],
-  ['Amroth',"Hm. That makes things difficult."]],false,uhStep);}
-function uhJakTalk(){if(C3.uhJak){const st=uhStage();talk(st===3?[['Jak',"You got passage? Ha! I knew you'd find a way."],['Jak',"Looks like we'll be shipmates after all. See you on deck!"]]
-    :st===2?[['Jak',"Whoa… Sariel? You're nearly as tall as me! What are they feeding you?"],['Jak',"Still no tickets, eh? Something will turn up. It always does for you, Lum."]]
-    :[['Jak',"Four tickets, eh? I'd give you mine if I could, but I've a father to find up north."]]);return;}C3.uhJak=1;talk([
-  ['Jak',"Lum! Fancy meeting you here!"],
-  ['Jak',"I took the scenic walk once the river waters went down. The path from Breezevale opened right back up."],
-  ['Lum',"We weren't sure when that path would open again, so we followed the river… right through a gobo fortress. We nearly lost our lives!"],
-  ['Jak',"Ha! Patience is a virtue, Lum."],
-  ['Jak',"I already traded my sea serpent skin for the last ticket on the ship. I wish I could help."],
-  ['Lum',"Then we'll need four tickets!"]],false,uhStep);}
+function uhCapTalk(){if(C3.uhRoom){talk([['Captain',"Ah, you've secured passage, then? Report to the ticket office. I've still a ship to ready."]]);return;}
+  if(C3.uhCap){C3.uhCapN=(C3.uhCapN||0)+1;talk([['Captain',C3.uhCapN%2?"Tickets are sold at the booth below. I've no time to haggle.":"Mind the ropes! I've a vessel to ready, and no time to spare."]]);return;}C3.uhCap=1;talk([['Lum',"Greetings, Captain. Are you bound for Noma?"],
+    ['Captain',"I don't bargain with passengers. If you're looking for passage, buy a ticket at the booth by the water, at the foot of the steps."],
+    ['Captain',"Whether there's a seat left is another matter. Now, if you'll excuse me, I've a ship to prepare."]],false,uhStep);}
+function uhBoothTalk(){if(C3.uhRoom&&!C3.done){talk([['Ticket Clerk',"The historian's cabin! Yes, he sent word. I have it here in the ledger: four passengers to Noma."],['Ticket Clerk',"You're all checked in."]],false,()=>setTimeout(()=>askChoice('Are you prepared to board the ship?',[['Yes',uhBoardStart],['No',()=>talk([['Ticket Clerk',"Take your time, dears. But the captain won't wait forever!"]])]]),200));return;}   /* checking in for the ship: the end of Chapter 3 */
+  if(C3.uhBooth||C3.uhRoom){const st=uhStage();talk(st===3?[['Ticket Clerk',"The historian's own cabin on the ship! Well, that settles it. Enjoy the crossing, dears."]]
+    :st===2?[['Ticket Clerk',"Welcome back, dear! I'm afraid we're still all sold out."]]
+    :[['Ticket Clerk',"I'm terribly sorry, dear. Not a ticket left. And the captain won't bend his rule about young children. Not on a crossing like this."]]);return;}C3.uhBooth=1;talk([['Ticket Clerk',"Passage to Noma? Oh, dear. I'm afraid you've just missed out. I sold the very last ticket."],
+    ['Ticket Clerk',"There's one other thing. The captain doesn't allow young children aboard. He's quite fond of children, actually, which is why he won't risk taking them on such a perilous crossing."],
+    ['Alma',"No young children... Oh, Sariel."],
+    ['Amroth',"Hm. That does complicate matters."]],false,uhStep);}
+function uhJakTalk(){if(C3.uhJak){const st=uhStage();talk(st===3?[['Jak',"You found passage? Ha! I knew you'd manage it!"],['Jak',"Looks like we'll be shipmates after all. I'll see you on deck!"]]
+    :st===2?[['Jak',"Well, I'll be! Sariel? You're nearly as tall as me! What in the world have they been feeding you?"],['Jak',"Still no tickets, eh? Don't fret, Lum. The sea has a way of bringing things ashore when you least expect it."]]
+    :[['Jak',"I'd gladly give you mine, but I have a father to find. Can't very well turn back now."]]);return;}C3.uhJak=1;talk([['Jak',"Lum! Well, fancy meeting you here!"],
+    ['Jak',"I took the scenic route once the river subsided. The path from Breezevale has finally opened up again."],
+    ['Lum',"We weren't sure when it would reopen, so we followed the river instead... straight through a Gobo fortress. We nearly lost our lives!"],
+    ['Jak',"Ha! A little patience would have saved you quite the ordeal."],
+    ['Lum',"Yes. But I was anxious to find Undara and secure passage to Noma."],
+    ['Jak',"Noma, eh? I traded that sea serpent hide for a ticket aboard the ship."],
+    ['Lum',"They're sold out. And we need four tickets."],
+    ['Jak',"I'd gladly give you mine, but I have a father to find. Can't very well turn back now."]],false,uhStep);}
 /* the historian and his map of Undinia (map_undinia, shown over the room while he talks) */
 const UHMAP={on:0,a:0};
-function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2&&uhKappaProof()){C3.uhHist2=1;const kp=uhKappaProof(),nm=ITEMS[kp].name;talk([   /* the morning after, already holding proof of a Kappa: he goes straight to the trade */
-  ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
-  ['Lum',"This is Sariel. He grew again overnight."],
-  ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
-  ['Amroth',"He no longer looks like a child. We were hoping you might let us use that room on the ship."],
-  ['Lum',"And we brought something you might like. We beat a Kappa! Here, look: the "+nm+"."],
-  ['Historian',"The "+nm+"?! A Kappa… a real Kappa! I've been captivated by the Kappa all my life."],
-  ['Historian',"For this, I would consider a trade for my room on the ship to Noma."]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>{hsGoal('Find proof of the Kappa');talk([['Historian',"I understand. Think it over. My offer stands."]]);}]]),200));return;}
-  if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([
-  ['Historian',"Good morning! Now, about that room on the ship… Wait. Who is this?"],
-  ['Lum',"This is Sariel. He grew again overnight."],
-  ['Historian',"Overnight?! In all my years I've never seen anything like it! Sariel, you are quite a wonder."],
-  ['Amroth',"He no longer looks like a child. We were hoping you might let us use that room on the ship."],
-  ['Historian',"The room… yes, yes, we'll come to that. But first, look at him!"],
-  ['Historian',"You remind me of another of our local wonders: the Kappa. A creature of the old tales."],
-  ['Historian',"I was to set out for Noma myself, to study its past. But I would gladly put off my excursion if you could show me proof of the Kappa."],
-  ['Historian',"Little is known about them. The most recent sighting was on Evermist Ridge, but the Kappa are always near water."],
-  ['Historian',"A fisherman told me just recently he was half asleep when a Kappa came right up to him."],
-  ['Historian',"No one knows if that fisherman was telling the truth. But I predict that if you want to find the Kappa, you need to stand still."]],false,()=>hsGoal('Find proof of the Kappa'));return;}   /* the morning after: the grown Sariel amazes him; he will give up his room on the ship for proof of the Kappa (placeholder lines) */
+function uhHistTalk(){if(C3.uhMorning&&!C3.uhHist2&&uhKappaProof()){C3.uhHist2=1;const kp=uhKappaProof(),nm=ITEMS[kp].name;talk(   /* the morning after, already holding proof of a Kappa: he goes straight to the trade */[['Historian',"Good morning! Now, about that room aboard the ship... Oh! Who is this young fellow?"],
+    ['Lum',"This is Sariel. He grew again overnight."],
+    ['Historian',"Overnight?! Great heavens! I've spent a lifetime studying the unexplained, and here you are, growing before my very eyes!"],
+    ['Amroth',"He hardly looks like a child anymore. We were hoping you might let us have your cabin aboard the ship."],
+    ['Lum',"As it happens, we have something that might interest you. We encountered a Kappa ourselves! Look at this: the "+nm+"."],
+    ['Historian',"The "+nm+"?! You found one?!"],
+    ['Historian',"A real Kappa! After all these years... I knew there was something to those old accounts!"],
+    ['Historian',"Oh, forgive me. I must compose myself. A scholar should remain impartial... but this is rather difficult!"],
+    ['Historian',"Tell me, would you consider trading that piece of the Kappa for my cabin aboard the ship to Noma?"]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>{hsGoal('Find proof of the Kappa');talk([['Historian',"Quite all right! I wouldn't part with such a treasure either. My offer stands should you change your mind."]]);}]]),200));return;}
+  if(C3.uhMorning&&!C3.uhHist2){C3.uhHist2=1;talk([['Historian',"Good morning! Now, about that room aboard the ship... Oh! Who is this young fellow?"],
+    ['Lum',"This is Sariel. He grew again overnight."],
+    ['Historian',"Overnight?! Great heavens! I've spent a lifetime studying the unexplained, and here you are, growing before my very eyes!"],
+    ['Amroth',"He hardly looks like a child anymore. We were hoping you might let us have your cabin aboard the ship."],
+    ['Historian',"Ah, yes! About the room. As it happens, I've had a change of plans. I may stay here and continue my research after all."],
+    ['Historian',"These recent rains have stirred up all manner of curious creatures. And there's one in particular I've long hoped to find... the Kappa!"],
+    ['Lum',"The Kappa?"],
+    ['Historian',"Oh, a most fascinating creature! I've spent years studying the old accounts. Strange sightings, peculiar tracks, stories passed down through generations... yet not a shred of undeniable proof!"],
+    ['Historian',"Most scholars dismiss them as bedtime tales. But I remain convinced there's something to the stories. Why, the very thought of seeing one sends a shiver down my spine!"],
+    ['Lum',"Have there been any recent sightings?"],
+    ['Historian',"Indeed! The latest was near Evermist Ridge. They're said to dwell near water, though precious little else is known about them."],
+    ['Historian',"A fisherman recently claimed one crept up beside him while he was dozing by the river!"],
+    ['Lum',"And you believe him?"],
+    ['Historian',"Believe him? My dear, I'm a historian! I believe in evidence. Though I confess, his account was rather compelling..."],
+    ['Historian',"I've a theory that Kappa are terribly curious creatures. Perhaps they'll approach if they think no one's watching. Try standing perfectly still near the water. Not a sound, not a twitch!"],
+    ['Historian',"Bring me proof that they exist, and my cabin aboard the ship is yours!"],
+    ['Historian',"Imagine it! A genuine Kappa! Oh, I might finally put an end to centuries of speculation!"]],false,()=>hsGoal('Find proof of the Kappa'));return;}   /* the morning after: the grown Sariel amazes him; he will give up his room on the ship for proof of the Kappa (placeholder lines) */
   const kp=uhKappaProof();
-  if(C3.uhHist2&&!C3.uhRoom&&kp){const nm=ITEMS[kp].name;talk([['Lum',"We found a Kappa! Here, look: the "+nm+"."],
-    ['Historian',"The "+nm+"?! Then it's true… the Kappa is real!"],
-    ['Historian',"Would you be willing to trade a piece of the Kappa for my room on the ship to Noma?"]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>talk([['Historian',"I understand. Think it over. My offer stands."]])]]),200));return;}
-  if(C3.uhRoom){talk([['Historian',"The Kappa is real! Enjoy my room on the ship, and safe travels to Noma."]]);return;}
-  if(C3.uhHist2){talk([['Historian',"Bring me proof of the Kappa, and my room on the ship is yours. Remember: stand still near the water."]]);return;}
-  if(C3.uhHist){talk([['Historian',"Leave it with me. I'll see what can be arranged about that room on the ship."]]);return;}
-  talk([['Historian',"Welcome to the Historian's Hall! Have a look at the old map there, on the floor."]]);}
+  if(C3.uhHist2&&!C3.uhRoom&&kp){const nm=ITEMS[kp].name;talk([['Lum',"We found a Kappa! And we brought back something for you. Look: the "+nm+"."],
+    ['Historian',"The "+nm+"?! Then it's true! The Kappa is real!"],
+    ['Historian',"My word... to hold proof of a creature I've studied for so long!"],
+    ['Historian',"Would you consider trading it for my cabin aboard the ship to Noma?"]],false,()=>setTimeout(()=>askChoice('Trade the '+nm+' for the room?',[['Yes',()=>uhRoomTrade(kp)],['No',()=>talk([['Historian',"Quite all right! I wouldn't part with such a treasure either. My offer stands should you change your mind."]])]]),200));return;}
+  if(C3.uhRoom){talk([['Historian',"The Kappa is real! I can hardly believe it! Now go on, enjoy my cabin, and may fair winds carry you safely to Noma!"]]);return;}
+  if(C3.uhHist2){talk([['Historian',"Remember, perfectly still near the water! And do keep your eyes open. I'd hate for a Kappa to sneak up on you... though I'd be rather jealous if it did!"]]);return;}
+  if(C3.uhHist){talk([['Historian',"Leave the arrangements to me. A discovery like yours deserves a proper welcome. I'll see what I can do about that cabin!"]]);return;}
+  talk([['Historian',"Welcome to the Historian's Hall!"]]);}
 /* proof of the Kappa: any of the three Kappas' leavings, in the satchel or worn */
 const UH_KPROOF=['kappasaucer','kappashell','kappasoles'];
 function uhKappaProof(){return UH_KPROOF.find(k=>BAG.includes(k)||Object.values(PARTY).some(p=>p&&Object.values(p).includes(k)));}
-function uhRoomTrade(kp){const nm=ITEMS[kp].name;talk([['Historian',"Hmm… my room, for a piece of the Kappa itself…"],
-  ['Historian',"No. Just knowing the Kappa is real and out there is satisfying enough for me."],
-  ['Historian',"Keep the "+nm+", and take my room on the ship."]],false,()=>{C3.uhRoom=1;C3.uhSaucer=1;learnBanner('Awarded passage on the ship to Noma!');hsGoal('Check in at the ticket office');});}
-function uhMapLook(){UHMAP.on=1;if(C3.uhHist){talk([['Historian',"Undinia, the southern continent. And beyond those western mountains… your forest, if you say so!"]],false,()=>{UHMAP.on=0;});return;}C3.uhHist=1;talk([
-  ['Historian',"Ah, you've found it. This is the southern continent of Undinia."],
-  ['Historian',"The old stories say the western mountains were made in a single day."],
-  ['Lum',"I live on the other side of those mountains."],
-  ['Historian',"Beyond the mountains? Remarkable! There's no record of anything beyond them. Not one."],
-  ['Lum',"There's a vast forest there called Stranglethorn. My magic shop sits on the edge of the world."],
-  ['Lum',"It's a quiet place. Other than Cosmic and an old gravekeeper, I haven't seen anyone there in ages. As long as I can remember."],
-  ['Historian',"Fascinating… And what brings you all the way to Undara?"],
-  ['Lum',"A demon has awakened. I must travel to Noma to stop him, and rescue my apprentice."],
-  ['Historian',"Then perhaps I can help. I believe I can secure you not just one ticket, but a room on the ship."],
-  ['Historian',"But remember, the sea captain does not allow children aboard."]],false,()=>{UHMAP.on=0;setTimeout(()=>talk([
+function uhRoomTrade(kp){const nm=ITEMS[kp].name;talk([['Historian',"Hmm... my cabin aboard the ship, in exchange for a piece of the Kappa itself..."],
+    ['Historian',"No, no. I simply can't do it!"],
+    ['Lum',"You don't want to trade?"],
+    ['Historian',"Oh, I want to! But think of it... after all these years, I finally know the Kappa exists. No trinket could be worth more than that!"],
+    ['Historian',"Keep it, my friends. The room is yours. I've already notified the ticket clerk. And do tell me everything about your travels when you return!"]],false,()=>{C3.uhRoom=1;C3.uhSaucer=1;learnBanner('Awarded passage on the ship to Noma!');hsGoal('Check in at the ticket office');});}
+function uhMapLook(){UHMAP.on=1;if(C3.uhHist){talk([['Historian',"Undinia... what a mysterious land! I believe there's more to learn about the Worldbind Mountains. All this time, and we never knew! Imagine what else lies beyond the edges of our maps..."]],false,()=>{UHMAP.on=0;});return;}C3.uhHist=1;talk([['Historian',"Ah! You've found the map of Undinia, the southern continent."],
+    ['Historian',"According to the oldest accounts, the western mountains rose in a single day. Quite a feat, even for the gods!"],
+    ['Lum',"I live beyond those mountains."],
+    ['Historian',"Beyond them?! You mean... you've crossed the mountains?"],
+    ['Lum',"I live on the other side. My magic shop stands at the very edge of the world."],
+    ['Historian',"Great heavens! A settlement beyond the western mountains... All these years, we've assumed the land beyond was nothing but the Worldbind Mountains."],
+    ['Historian',"Tell me, are there others? Villages? Cities? Other people living out there?"],
+    ['Lum',"Not that I've seen. It's a quiet place. Aside from my apprentice, Cosmic, and an old gravekeeper, I've hardly seen another soul in all my years there."],
+    ['Historian',"Extraordinary... untouched by our histories! Oh, I hardly know what to ask first!"],
+    ['Historian',"But forgive me. What brings you all the way to Undara?"],
+    ['Lum',"An ancient demon god has awakened. I must reach Noma to stop him... and rescue my apprentice."],
+    ['Historian',"Then we must get you there! In fact, I may be able to arrange more than passage. I believe I can secure you a cabin aboard the ship."],
+    ['Historian',"Though I should warn you, the captain forbids young children aboard."]],false,()=>{UHMAP.on=0;setTimeout(()=>talk([
   ['Amroth',"We won't leave Sariel behind."],
-  ['Alma',"And we're coming with you, Lum, as far as we can go. You can't do this alone."],
+  ['Alma',"Nor will we leave you to face this alone, Lum."],
   ['Lum',"Thank you. Both of you."]],false,uhStep),350);});}
 function drawUHMap(){const tgt=UHMAP.on&&SCENE==='dun'&&DUN.room===58?1:0;UHMAP.a+=(tgt-UHMAP.a)*.12;if(UHMAP.a<.01)return;const im=IMG.map_undinia;if(!ready(im))return;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=UHMAP.a;ctx.fillStyle='rgba(12,9,6,.72)';ctx.fillRect(0,0,W,H);
@@ -233,19 +245,18 @@ const UHMORN={on:0,st:0},UHM_POS={lum:[664,632],boy:[676,674],amr:[806,632],alma
 function uhMorningCircle(){const P=UHM_POS;lum.x=P.lum[0];lum.y=P.lum[1];lum.dir='side';lum.face=1;lum.state='idle';
   for(const [F,k,f] of [[AMR,'amr',-1],[ALMF,'alma',-1],[C3.boy,'boy',1]]){if(!F)continue;F.x=P[k][0];F.y=P[k][1];F.moving=0;F.dir='side';F.face=f;}UHMORN.on=1;UHMORN.st=0;UHMORN.talked=0;if(typeof followSnap!=='undefined'){followSnap.x=lum.x;followSnap.y=lum.y;}}   /* so placing Lum isn't taken for a jump that snaps the followers back onto her */
 function uhMorning(){for(const id of PARTY_ORDER)HEROES[id].hp=HEROES[id].maxHp;lum.x=740;lum.y=640;lum.state='idle';lum.face=-1;lum.vx=lum.vy=0;WEVENT.on=false;if(typeof resetAmrFollow==='function')resetAmrFollow();uhMorningCircle();
-  C3.uhMorning=1;C3.sarielGrown=1;UHMORN.st=1;setTimeout(()=>talk([
-  ['Alma',"Good morning, everyone… Sariel?"],
-  ['Amroth',"By the gods… he's grown again! Overnight!"],
-  ['Lum',"He's growing at an alarming rate…"],
-  ['Sariel',"Why is everyone staring at me?"],
-  ['Alma',"Oh, Sariel, look at you. You've outgrown your clothes again!"],
-  ['Amroth',"Ha! Those sleeves barely reach your elbows, lad."],
-  ['Lum',"Hee hee… they really don't fit at all."],
-  ['Alma',"But you don't look like a child anymore. Maybe now you can board the ship!"],
-  ['Lum',"Maybe it's a sign. Like we're meant to cross the sea together."],
-  ['Amroth',"A good omen, if ever I saw one."],
-  ['Sariel',"I'm ready for anything! I want to fight!"],
-  ['Amroth',"Easy now. Our best chance is the historian's room on the ship. Let's see if he'll let us use it."]],false,()=>hsGoal("Ask the historian about the room on the ship")),700);}
+  C3.uhMorning=1;C3.sarielGrown=1;UHMORN.st=1;setTimeout(()=>talk([['Alma',"Good morning! Did you all sleep well? Oh... Sariel!"],
+    ['Amroth',"By the gods! You've grown again!"],
+    ['Lum',"It's happening so quickly... I've never seen anything like it."],
+    ['Sariel',"What? Why is everyone looking at me?"],
+    ['Alma',"Oh, sweetheart... look at your clothes!"],
+    ['Amroth',"Ha! Those sleeves barely reach your elbows!"],
+    ['Lum',"Hee hee! You'll need a whole new wardrobe at this rate!"],
+    ['Alma',"My goodness... you hardly look like a little boy anymore. Perhaps the captain will let you aboard now!"],
+    ['Lum',"Perhaps there's a reason for all this. Maybe we're meant to cross the sea together."],
+    ['Amroth',"Then let it be a good omen! Whatever lies ahead, we'll face it together."],
+    ['Sariel',"I'm ready! Let me at whatever comes our way!"],
+    ['Amroth',"Ha! I admire your spirit, lad. But one thing at a time. Let's see if the historian has managed to secure us that room aboard the ship."]],false,()=>hsGoal("Ask the historian about the room on the ship")),700);}
 
 /* ---- the green Kappa in the harbor (Chapter 3, once the party has formed): very faint, barely visible in the water just above the top of the
    boat dock (UKP_HOME). Standing still on the dock or the landing near it for 4 seconds (UKP_WAIT), it rises out of the water with a splash,
@@ -268,9 +279,9 @@ function ukpUpdate(dt){if(!inUH()||SCENE!=='thorn')return;if(!ukpOn()){UKP.st=C3
   /* it rises, then leaps onto the dock a little up from Lum (or below her if she stands at the very top) */
   UKP.st=1;UKP.t=0;UKP.sp=1;UKP.x=UKP_HOME.x;UKP.y=UKP_HOME.y;WEVENT.on=true;try{sfxSplash();}catch(e){}
   UKP.tx=UH_DOCK.x+(lx>UH_DOCK.x?-34:34);UKP.ty=ly-170<UH_DOCK.y0+70?ly+170:ly-170;lum.face=UKP.tx>lx?1:-1;lum.dir=UKP.ty<ly?'up':'down';}
-function ukpLand(){talk([['Lum',"Look out!"],['Alma',"Another Kappa?! This one's green!"],['Sariel',"It was hiding in the harbor the whole time!"],['Amroth',"Steady now. Remember the dish on its head!"]],false,()=>{WEVENT.on=false;UKP.st=4;
+function ukpLand(){talk([['Lum',"Look out!"],['Sariel',"It was hiding in the harbor the whole time!"],['Amroth',"Steady now."]],false,()=>{WEVENT.on=false;UKP.st=4;
   BATTLE.kappaBlue=0;BATTLE.kappaGreen=1;startEncounter({kind:'kappa',scene:'thorn',x:UHX+UKP.x,y:UHY+UKP.y,face:-1,s:1,pack:1,calm:0,boss:1,noFlee:1,
-    onWin:()=>{C3.kappa3Beat=1;UKP.st=6;BATTLE.kappaGreen=0;setTimeout(()=>talk([['Lum',"It's gone… it left something behind on the planks."],['Alma',"Its soles! Webbed, like a frog's."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappasoles');}),700);},
+    onWin:()=>{C3.kappa3Beat=1;UKP.st=6;BATTLE.kappaGreen=0;setTimeout(()=>talk([['Lum',"It's gone… it left something behind on the planks."]],false,()=>{sfxPage&&sfxPage(.8);giveItem('kappasoles');}),700);},
     onLose:()=>{UKP.st=0;UKP.t=0;UKP.x=UKP_HOME.x;UKP.y=UKP_HOME.y;UKP.dy=0;BATTLE.kappaGreen=0;ch2Respawn();}},'normal');});}
 function drawUKP(o){if(!ukpOn()||UKP.st===4||UKP.st===6)return;const x=o.x,y=o.y,h=KAPPA_MAPH;
   if(UKP.st===0||UKP.st===1){   /* in the water: only its head and shoulders, a faint shape under the surface, bobbing; rising, it comes clear */
@@ -291,6 +302,6 @@ function uhMerchant(intro){const have=id=>MATS[id]||0,
   const opts=M.filter(m=>!sold(m[3])).map(([nm,id,n,get,gn,who])=>[gn,()=>{if(have(id)<n){talk([['Shopkeeper',n>1?`Bring me ${n} ${nm}s and it's yours.`:`Bring me a ${nm} and it's yours.`]],false,()=>uhMerchant());return;}bvTakeMat(id,n);(C3.uhBuy=C3.uhBuy||{})[get]=1;giveItem(get);setTimeout(()=>uhMerchant(),350);},[id,n,get,`for ${who} \u00b7 you have ${have(id)}`,have(id)<n]]);
   opts.push(['Leave',()=>{}]);
   const go=()=>opts.length>1?askChoice('Shopkeeper \u00b7 Trades',opts):talk([['Shopkeeper',"You've bought out everything I had! Fair winds to you."]]);
-  if(intro)talk(C3.uhRoom?[['Shopkeeper',"Sailing for Noma! Last chance to trade before you go. The wind off that coast bites."]]
+  if(intro)talk(C3.uhRoom?[['Shopkeeper',"Sailing for Noma! Last chance to trade before you go."]]
     :C3.uhMorning?[['Shopkeeper',"Back again! Bring me anything the wild things left behind?"]]
-    :[['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you something worth carrying."]],false,go);else go();}
+    :[['Shopkeeper',"Sea charts, rope, spyglasses… and I'll trade for what the wild things leave behind."],['Shopkeeper',"Dryad spirits, turtle shell, viper fangs. Bring them here and I'll make you a trade."]],false,go);else go();}
