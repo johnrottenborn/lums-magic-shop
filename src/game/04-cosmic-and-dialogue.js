@@ -129,7 +129,7 @@ function drawIntroOverlay(){
   if(INTRO.waiting&&CHSEL.on){drawChapterSelect();return;}
   if(INTRO.waiting){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#2f2a3a';ctx.font='700 32px "Alegreya SC", "Palatino Linotype", Georgia, serif';ctx.fillText("Lum's Magic Shop",W/2,H*.44);
-    ctx.restore();drawTitleMenu();return;}
+    ctx.restore();drawTitleMenu();drawTitleFooter();return;}
   {const blk=1-ease((t-.4)/2.4);if(blk>0){ctx.fillStyle=`rgba(0,0,0,${blk.toFixed(3)})`;ctx.fillRect(0,0,W,H);}}
   const a=Math.min(ease((t-1.3)/1.4),1-ease((t-11.6)/1.3));
   if(a>0){const maxW=Math.min(W-72,360);ctx.save();ctx.font='italic 500 19px Alegreya, "Palatino Linotype", Georgia, serif';

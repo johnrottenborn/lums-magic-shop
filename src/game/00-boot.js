@@ -1,4 +1,5 @@
 const ATLAS_SRC="__ATLAS__";
+const BUILD_ID="__BUILD__";
 const ASSET_SRC=__ASSETS__;
 const COSMIC_SRC="__COSMIC__";
 const SLUG_SRC="__SLUG__";
@@ -9,7 +10,18 @@ const game=document.getElementById('game'), cv=document.getElementById('c');let 
 
 /* ---------- images ---------- */
 const atlas=new Image(); atlas.src=ATLAS_SRC;
-const IMG={};for(const k in ASSET_SRC){IMG[k]=new Image();IMG[k].src=ASSET_SRC[k];}
+/* Images load through a queue (a few at a time, the title and chapter-select art first) instead of all ~700 at once:
+   the title appears as soon as its few pictures are in, the rest keep loading behind it, and play waits behind a
+   progress bar (playGate in 29) until everything is in, so nothing pops in mid-game. A failed image is retried once. */
+const IMG={},LOADQ=[];for(const k in ASSET_SRC){IMG[k]=new Image();LOADQ.push(k);}
+const LOAD_CORE=['cottage','forest_bg','slugking','ch1_card','ch2_card','dun42'].filter(k=>ASSET_SRC[k]);
+const LOAD={n:LOADQ.length,done:0,run:0};
+LOADQ.sort((a,b)=>(LOAD_CORE.includes(b)?1:0)-(LOAD_CORE.includes(a)?1:0));
+function loadPump(){while(LOAD.run<10&&LOADQ.length){const k=LOADQ.shift(),im=IMG[k];let tries=0;LOAD.run++;
+  const fin=()=>{im.onload=im.onerror=null;im.ldone=1;LOAD.run--;LOAD.done++;loadPump();};
+  im.onload=fin;im.onerror=()=>{if(tries++<1)setTimeout(()=>{im.src=ASSET_SRC[k]+(ASSET_SRC[k].includes('?')?'&':'?')+'r=1';},500);else fin();};
+  im.decoding='async';im.src=ASSET_SRC[k];}}
+loadPump();
 const ready=im=>im&&(im instanceof HTMLCanvasElement?im.width>0:im.complete&&im.naturalWidth>0);
 const FW=300,FH=280,SPR=0.6;let LUMK=.85;
 let PC='lum';let CH=0,HERO='cosmic';const PLAYER=()=>PC==='cosmic'||CH>0;

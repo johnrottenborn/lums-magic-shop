@@ -23,6 +23,11 @@ for (const f of fs.readdirSync(path.join(pub, 'assets')).filter(f => f.endsWith(
 let js = fs.readdirSync(gameDir).filter(f => f.endsWith('.js')).sort()
   .map(f => fs.readFileSync(path.join(gameDir, f), 'utf8')).join('');
 js = js.replace('__ASSETS__', JSON.stringify(assets));
+// build label shown on the title screen, in Settings and in feedback reports: date + short commit (Vercel gives the commit; locally git does)
+let sha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+if (!sha) { try { sha = (await import('node:child_process')).execSync('git rev-parse --short=7 HEAD', { cwd: R }).toString().trim(); } catch (e) { sha = 'local'; } }
+const BUILD = `${new Date().toISOString().slice(0, 10).replace(/-/g, '.')} · ${sha}`;
+js = js.replace('__BUILD__', BUILD);
 for (const [tok, name] of Object.entries(ATLASES)) js = js.replace(tok, ref(`assets/${name}.webp`));
 
 const page = fs.readFileSync(path.join(R, 'src/index.html'), 'utf8');

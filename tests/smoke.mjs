@@ -3051,6 +3051,32 @@ const CASES = {
     await p.evaluate(() => window.__g.enterDun(3, 300, 600, 1)); await wait(800);
     check(await p.evaluate(i => !window.__g.DFOES.some(f => f.id === i), id), 'a beaten room foe should stay gone after a reload');
   },
+  async 'playtest-ui'(p) {
+    // the build label on the title screen and in Settings, the feedback window and its report, and the crash window
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop';
+    const g_ = f => p.evaluate(f);
+    check(await g_(() => /^\d{4}\.\d\d\.\d\d · \w+/.test(window.__g.BUILD_ID)), 'the build label should be filled in by the build');
+    await wait(500); await p.screenshot({ path: path.join(SHOTS, `playtest-title-${vp}.png`) });
+    check(await g_(() => window.__g.LOAD.done === window.__g.LOAD.n), 'every image should have loaded through the queue');
+    await g_(() => window.__g.openSettings()); await wait(400);
+    await p.screenshot({ path: path.join(SHOTS, `playtest-settings-${vp}.png`) });
+    await g_(() => window.__g.openFeedback()); await wait(500);
+    check(await g_(() => getComputedStyle(document.getElementById('fb')).display === 'flex'), 'Feedback should open its window');
+    await p.fill('#fb-note', 'The gobo walked through a wall.');
+    await p.keyboard.type(' Twice!');
+    check(await g_(() => /Twice!/.test(document.getElementById('fb-note').value) && window.__g.SETUI.on), 'typing in the note should not reach the game');
+    const rep = await g_(() => window.__g.fbReport(document.getElementById('fb-note').value));
+    check(/walked through a wall/.test(rep) && /Lum's Magic Shop: \d{4}/.test(rep) && /Where: /.test(rep) && /Device: /.test(rep), 'the report should carry the note, build, place and device: ' + rep.slice(0, 200));
+    await p.screenshot({ path: path.join(SHOTS, `playtest-feedback-${vp}.png`) });
+    await p.click('#fb-cancel'); await wait(300);
+    check(await g_(() => getComputedStyle(document.getElementById('fb')).display === 'none'), 'Cancel should close the feedback window');
+    await g_(() => window.__g.closeSettings());
+    // a crash: the frame loop stops, and after a moment the crash window offers a report and a reload
+    p.expectErr = /test crash/;
+    await g_(() => window.__g.crashTest()); await wait(3200);
+    check(await g_(() => getComputedStyle(document.getElementById('fb')).display === 'flex' && /went wrong/.test(document.querySelector('#fb .fb-title').textContent) && window.__g.ERRLOG.some(e => /test crash/.test(e))), 'a crash should show the crash window');
+    await p.screenshot({ path: path.join(SHOTS, `playtest-crash-${vp}.png`) });
+  },
   async 'vane-cross-glint'(p) {
     // Vane's lost cross shines in the fox's nest (oak hollow room 4) once the vixen is beaten
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop';
@@ -3073,7 +3099,8 @@ for (const [name, run] of Object.entries(CASES)) {
       await page.goto(URL_);
       await page.waitForFunction(() => window.__g, null, { timeout: 15000 }); await wait(1200);
       await run(page);
-      check(!errors.length, 'page errors: ' + errors.slice(0, 3).join(' | '));
+      const errs = errors.filter(m => !(page.expectErr && page.expectErr.test(m)));   /* a case can expect an error it causes on purpose */
+      check(!errs.length, 'page errors: ' + errs.slice(0, 3).join(' | '));
       console.log(`  ok    ${name} (${vp})`);
     } catch (e) {
       failed++; console.log(`  FAIL  ${name} (${vp}): ${e.message}`);

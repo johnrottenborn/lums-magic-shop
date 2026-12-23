@@ -28,7 +28,7 @@ function openSettings(){SETUI.on=true;audioInit();sfxPage&&sfxPage(.4);}
 function closeSettings(){SETUI.on=false;saveSettings();}
 function drawSettings(){if(!SETUI.on)return;SETUI.hits=[];const H_=(x,y,w,h,f)=>SETUI.hits.push({x,y,w,h,f});
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(10,8,16,.72)';ctx.fillRect(0,0,W,H);
-  const pw=Math.min(W-28,380),ph=420,px=(W-pw)/2,py=Math.max(16,(H-ph)/2);
+  const pw=Math.min(W-28,380),ph=448,px=(W-pw)/2,py=Math.max(16,(H-ph)/2);
   ctx.fillStyle='rgba(0,0,0,.35)';rr(px+3,py+8,pw,ph,20);ctx.fill();ctx.fillStyle='#fbf3dd';rr(px,py,pw,ph,20);ctx.fill();ctx.strokeStyle='#c49a4e';ctx.lineWidth=3;rr(px,py,pw,ph,20);ctx.stroke();
   ctx.textAlign='center';ctx.fillStyle='#5a2e22';ctx.font='700 26px "Alegreya SC", Georgia, serif';ctx.fillText('Settings',px+pw/2,py+44);
   let y=py+86;const lab=t=>{ctx.textAlign='left';ctx.fillStyle='#3b2a1c';ctx.font='700 16px "Alegreya SC", Georgia, serif';ctx.fillText(t,px+22,y);};
@@ -40,7 +40,11 @@ function drawSettings(){if(!SETUI.on)return;SETUI.hits=[];const H_=(x,y,w,h,f)=>
   lab('Sound effects');pips('sfx');
   lab('Text speed');opts([['slow','Slow'],['normal','Normal'],['fast','Fast']],()=>SET.text,v=>SET.text=v);
   lab('Skip dialogue already seen');opts([[1,'On'],[0,'Off']],()=>SET.skipSeen?1:0,v=>SET.skipSeen=v);
-  const bw=150,bx=px+(pw-bw)/2,by=py+ph-58;ctx.fillStyle='#7a4f9a';rr(bx,by,bw,44,12);ctx.fill();ctx.fillStyle='#fbf3dd';ctx.font='700 17px "Alegreya SC", Georgia, serif';ctx.textAlign='center';ctx.fillText('Done',bx+bw/2,by+28);H_(bx,by,bw,44,closeSettings);
+  {const gap=10,bw=Math.min(150,(pw-44-gap)/2),bx0=px+(pw-(bw*2+gap))/2,by=py+ph-84;   /* Feedback (09c) and Done */
+   const b1x=bx0,b2x=bx0+bw+gap;ctx.fillStyle='#efe2c2';rr(b1x,by,bw,44,12);ctx.fill();ctx.strokeStyle='#d6c39a';ctx.lineWidth=1.5;rr(b1x,by,bw,44,12);ctx.stroke();
+   ctx.fillStyle='#5a3d22';ctx.font='700 17px "Alegreya SC", Georgia, serif';ctx.textAlign='center';ctx.fillText('Feedback',b1x+bw/2,by+28);H_(b1x,by,bw,44,()=>openFeedback());
+   ctx.fillStyle='#7a4f9a';rr(b2x,by,bw,44,12);ctx.fill();ctx.fillStyle='#fbf3dd';ctx.fillText('Done',b2x+bw/2,by+28);H_(b2x,by,bw,44,closeSettings);
+   ctx.fillStyle='rgba(59,42,28,.45)';ctx.font='12px Alegreya, Georgia, serif';ctx.fillText('Playtest build '+BUILD_ID,px+pw/2,py+ph-16);}
   SETUI.box=[px,py,pw,ph];}
 function settingsTap(x,y){for(const h of SETUI.hits)if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){h.f();return;}const b=SETUI.box;if(b&&(x<b[0]||x>b[0]+b[2]||y<b[1]||y>b[1]+b[3]))closeSettings();}
 function settingsKey(code){if(code==='Escape'||code==='Enter'||code==='KeyE'){closeSettings();return;}
