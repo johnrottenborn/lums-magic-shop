@@ -1388,7 +1388,7 @@ const CASES = {
     // finishing a chapter remembers its things under that chapter; a replay of Chapter 3 uses only Chapter 2's
     await g_(() => { const g = window.__g, k = Object.keys(localStorage).find(k => /prog/i.test(k)); const p = g.readProg(); g.saveCarry('ch2', p); localStorage.setItem(k, JSON.stringify(p)); });
     check(await g_(() => { const c = window.__g.readProg().carry; return c.ch2 && c.ch2.cap === 12 && c.ch2.bag.includes('foxsuit'); }), 'finishing Chapter 2 should remember its things');
-    await g_(() => { const g = window.__g; g.startChapter3(); g.applyCarry('ch2', 'ch3'); }); await wait(800);
+    await g_(() => { const g = window.__g; g.startChapter3(1); g.applyCarry('ch2', 'ch3'); }); await wait(800);
     const r3 = await g_(() => { const g = window.__g; return { bag: g.BAG.slice(), cap: g.SATCAP, n: g.BAG.filter(b => b === 'foxsuit').length + Object.values(g.PARTY).filter(P => Object.values(P).includes('foxsuit')).length }; });
     check(r3.n === 1 && r3.cap === 12, 'Chapter 3 should get Chapter 2\'s things once, with no copies: ' + JSON.stringify(r3));
     await g_(k => { const kk = Object.keys(localStorage).find(x => /prog/i.test(x)); if (k === null) localStorage.removeItem(kk); else localStorage.setItem(kk, k); }, keep);
@@ -1407,7 +1407,7 @@ const CASES = {
     await p.mouse.click(tag[0], tag[1]); await wait(300);
     check(await g_(() => window.__g.rowOf('cosmic') === 'front'), 'tapping again should bring him back to the front');
     await g_(() => window.__g.closeMenu()); await wait(400);
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); }); await wait(500); await end();
     { const a0 = await g_(() => [window.__g.AMR.x, window.__g.AMR.y]); await g_(() => { const g = window.__g; g.lum.x += 180; }); await wait(1500);
       check(await g_((a0) => Math.hypot(window.__g.AMR.x - a0[0], window.__g.AMR.y - a0[1]) > 40, a0), 'Amroth should walk with the party at home'); }
@@ -1499,7 +1499,16 @@ const CASES = {
     // Chapter 3: Sage Luma sends Lum to King Bramt in Noma; Jak's door is "Gone Fishing"; at Amroth's home the boy swings a wooden sword and Amroth asks Lum inside
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(2600);
+    await g_(() => window.__g.startChapter3()); await wait(1500);
+    check(await g_(() => window.__g.C3.narr === 0 && !window.__g.DLG.active), 'Chapter 3 should open on its narration, before any talk');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-narration-${vp}.png`) });
+    for (let i = 0; i < 6; i++) { await g_(() => { const g = window.__g; if (g.C3.narr >= 0) { g.C3.na = 1; g.c3NarrNext(); } }); await wait(120); }
+    check(await g_(() => window.__g.C3.narr === -1), 'tapping should move through the narration');
+    await wait(1500); await p.screenshot({ path: path.join(SHOTS, `ch3-card-${vp}.png`) });
+    await wait(2600); await p.screenshot({ path: path.join(SHOTS, `ch3-fadein-${vp}.png`) });
+    await wait(1600);
+    check(await g_(() => { const g = window.__g, v = g.roomView(), mid = (g.lum.x + 688) / 2; return Math.abs((g.WCAM.x - mid)) < 30; }), 'the camera should frame Lum and Sage Luma between them');
+    await p.screenshot({ path: path.join(SHOTS, `ch3-framed-${vp}.png`) });
     const l = await g_(() => window.__g.DLG.active ? window.__g.DLG.lines.map(x => x[1]).join(' ') : '');
     check(/Noma/.test(l) && /King Bramt/.test(l), 'Sage Luma should send Lum to King Bramt in Noma: ' + l.slice(0, 80));
     await p.screenshot({ path: path.join(SHOTS, `ch3-luma-${vp}.png`) });
@@ -1587,7 +1596,7 @@ const CASES = {
     // the stone Kappa by the river on Evermist Ridge (26o): inspect it, pour the Stonebane Elixir, it wakes as a blue Kappa and fights; beaten, it drops the Kappa Saucer
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; g.lum.x = g.ERX + 3060; g.lum.y = g.ERY + 2110; g.lum.dir = 'side'; g.lum.face = -1; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); }); await wait(1500);
@@ -1647,7 +1656,7 @@ const CASES = {
     // the green Kappa in Undara Harbor (26r): faint in the water above the dock; standing still near it for 4 s it leaps onto the dock and attacks; beaten it leaves the Kappa Soles
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.C3.uhIn = 1; g.enterUH(); }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.lum.x = g.UHX + 2990; g.lum.y = g.UHY + 620; g.lum.dir = 'up'; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.UKP.t = 0; g.resetAmrFollow && g.resetAmrFollow(); }); for (let i = 0; i < 24; i++) { await g_(() => { window.__g.UKP.t = 0; }); await wait(500); }
@@ -1669,7 +1678,7 @@ const CASES = {
     // Chapter 3: the east door of Amroth's home opens on the Verdant Forest (south-west corner); shallow rivers wind through it and meet in the top-right corner, where a door leads to the riverside trail
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.lum.x = g.HOMEX + 1700; g.lum.y = g.HOMEY + 1060; g.cam.x = g.lum.x - 100; g.cam.y = g.lum.y - 120; }); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `home-eastway-${vp}.png`) });
@@ -1707,7 +1716,7 @@ const CASES = {
   async 'barracks-floor'(p) {
     // the barracks (room 47): no walking into the walls or behind the long table and benches; the strip past the table's end still reaches the back passage
     const g_ = (f, a) => p.evaluate(f, a), vp = p.viewportSize().width < 600 ? 'phone' : 'desktop';
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(47, 640, 735, 1); }); await wait(900);
     const r = await g_(() => { const g = window.__g, F = g.dunFree, S = 5, seen = new Set(['128,147']), q = [[128, 147]]; let back = false;
       while (q.length) { const [x, y] = q.shift(); if (Math.hypot(x * S - 830, y * S - 620) < 40) back = true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (seen.has(k) || !F((x + dx) * S, (y + dy) * S)) continue; seen.add(k); q.push([x + dx, y + dy]); } }
@@ -1730,7 +1739,7 @@ const CASES = {
   async 'dragon-dust'(p) {
     // the rock dragon prowling the forge (room 48) kicks up a brownish dust cloud round its feet as it walks
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.enterDun(48, 330, 735, 1); }); await wait(2600);
     const r = await g_(() => { const g = window.__g, d = g.GF.dr; if (d && g.WCAM) g.WCAM.x = d.x; return d ? { n: (d.dust || []).length, mv: d.mv, s: d.s, sample: (d.dust || []).slice(0, 3).map(p => [Math.round(p.x), Math.round(p.y), Math.round(p.r), +p.t.toFixed(2)]), dx: Math.round(d.x), dy: Math.round(d.y) } : null; });
     await wait(200); await p.screenshot({ path: path.join(SHOTS, `dragon-dust-${vp}.png`) });
@@ -1739,7 +1748,7 @@ const CASES = {
   async 'gobo-gates'(p) {
     // every fortress room must be solved to go on: gobos beaten in battle come back to their posts, and the way onward only appears once the room's puzzle is done
     const g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.gfin44 = 1; g.C3.gfin51 = 1; g.enterDun(44, 640, 735, 1); }); await wait(1200);
     const door = () => g_(() => window.__g.DUNINT.some(o => o.door && o.reach > 0 && Math.abs(o.x - 748) < 5 && Math.abs(o.y - 458) < 5));
     check(!await door(), 'the way to the bridges hall should be hidden while the torches burn');
@@ -1770,7 +1779,7 @@ const CASES = {
   async 'rooms-cover'(p) {
     // every room covers the whole screen (no black bars), on a phone and on a desktop: every numbered room, and the Prologue's rooms
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; setInterval(() => { for (const f of g.DFOES) f.calm = 99; for (const f of g.THFOES) f.calm = 99; if (g.GF) { g.GF.gobos = []; } if (g.DUNX.room >= 44 && g.DUNX.room <= 52) g.BATTLE.pending = false; }, 20); });
     const rooms = await g_(() => Object.keys(window.__g.DROOMS).map(Number));
     const bad = [];
@@ -1795,7 +1804,7 @@ const CASES = {
     // a missed timed attack earns no star but keeps the stars already earned (Lum, Amroth, Sariel)
     const g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(1500); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(1500); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'turtle', scene: 'thorn', x: 0, y: 0, s: 1, pack: 1, calm: 0, over: { hp: 999 } }, 'normal'); });
     for (let i = 0; i < 60; i++) { await wait(150); if (await g_(() => window.__g.BATTLE.phase) === 'heroMenu') break; }
@@ -1814,7 +1823,7 @@ const CASES = {
     // a nature Attack that may root a foe, Alma's Grace once a battle, and her link with Amroth
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(1500); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(1500); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     if (process.env.SAR_GROWN) await g_(() => { window.__g.C3.sarielGrown = 1; });
     await g_(() => { const g = window.__g; g.WEVENT.on = false; g.startEncounter({ kind: 'goblin', scene: 'thorn', x: 0, y: 0, s: 1, pack: 2, calm: 0 }, 'normal'); });
@@ -1846,7 +1855,7 @@ const CASES = {
     // the fortress yard: from the gate the party can walk to the dark opening at the back (the way in, with its door) and onto the dirt there,
     // but never down the face of the stone wall to the rope bridge and the dragon's cave
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.gfYard = 1; g.enterDun(42, 600, 745, 1); }); await wait(1200);
     const r = await g_(() => { const g = window.__g, S = 6, seen = new Set(), q = [[100, 124]]; seen.add('100,124'); let door = false, wall = false;
@@ -1871,7 +1880,7 @@ const CASES = {
     // the hall fight: full screen (no pull-back), the camera follows the dragon
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.C3.party = 1; g.C3.gfYard = 1; g.C3.gfHallCut = 0; g.enterDun(43, 160, 600, 1); }); await wait(800);
     for (let i = 0; i < 20 && !await g_(() => window.__g.DLG.active); i++) await wait(150);
     await end(); await wait(3500);
@@ -1883,7 +1892,7 @@ const CASES = {
   async 'rd-walk'(p) {
     // the Rock Dragon walks on the designer's walk sheets: side-on, from behind going up, from the front coming down
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => window.__g.startChapter3(1)); await wait(2000);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gfYard = 0; g.enterDun(42, 600, 745, 1); }); await wait(1800);
     await p.screenshot({ path: path.join(SHOTS, `rd-walk-side-${vp}.png`) });
     check(await g_(() => window.__g.GF.dr && window.__g.GF.dr.wdir === 'side'), 'charging across the yard the dragon should use its side walk');
@@ -1894,7 +1903,7 @@ const CASES = {
   async 'gf-bubbles'(p) {
     // in the gobo fortress a speaker's text box sits over the speaker, not in the top-left corner
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => window.__g.startChapter3(1)); await wait(2000);
     for (const [room, who] of [[44, 'Amroth'], [44, 'Gobo'], [45, 'Alma'], [52, 'Lum'], [42, 'Sariel']]) {
       await g_(([room]) => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.gfYard = 1; g.C3.gfHallCut = 1; g.enterDun(room, null, null, 1); }, [room]); await wait(1500);
       await g_(([who]) => { const g = window.__g; g.DLG.active = false; g.talk([[who, 'Testing where this box sits.']]); }, [who]); await wait(600);
@@ -1906,7 +1915,7 @@ const CASES = {
   async 'gf-walk-fixes'(p) {
     // mess hall: the floor in front of the crates is open; dungeon: the shut cell can't be entered; bridges hall: Lum keeps to the floor on her way to the steps, the party behind her
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => window.__g.startChapter3(1)); await wait(2000);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.enterDun(44, null, null, 1); }); await wait(1200);
     check(await g_(() => window.__g.dunFree(1060, 560) && window.__g.dunFree(1120, 600)), 'the floor in front of the mess-hall crates should be walkable');
     check(await g_(() => !window.__g.dunFree(575, 490)), "Winkl's cell should not be walkable");
@@ -1920,7 +1929,7 @@ const CASES = {
   async 'gf-smash-line'(p) {
     // placing the roast: the party back off and line up at the front-left of the barracks, away from the dragon
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(2000);
+    await g_(() => window.__g.startChapter3(1)); await wait(2000);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C2.joined = 1; g.C3.gf_smash = 0; g.enterDun(47, 830, 640, 1); }); await wait(1200);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.GF.gobos = []; g.gfSmashStart(); });
     for (let i = 0; i < 30; i++) { await wait(150); await g_(() => { const g = window.__g; if (g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } }); }
@@ -1941,7 +1950,7 @@ const CASES = {
     const g_ = (f, a) => p.evaluate(f, a);
     const r = await g_(async () => { const g = window.__g, out = {}; if (!g.SND.ctx) { try { g.SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (!g.SND.ctx) return 'noaudio';
       const sleep = ms => new Promise(r => setTimeout(r, ms)), bars = () => g.SND.vfBar || 0;
-      g.startChapter3(); await sleep(1500); g.DLG.active = false; g.BMUS.on = false;
+      g.startChapter3(1); await sleep(1500); g.DLG.active = false; g.BMUS.on = false;
       g.enterMT(false); await sleep(500); g.DLG.active = false; let v = bars(); g.SND.vfNext = 0; try { g.scheduleMusic(); } catch (e) { out.err = e.message; } out.mt = bars() > v;
       g.enterDun(53, 695, 735, 1); await sleep(500); v = bars(); g.SND.vfNext = 0; try { g.scheduleMusic(); } catch (e) { out.err = e.message; } out.tunnel = bars() > v;
       g.enterDun(44, 600, 700, 1); await sleep(300); out.gobo = g.goboFight(); const s0 = g.SND.step; g.SND.nextNote = g.SND.ctx.currentTime; try { g.scheduleGoboBattleMusic(); } catch (e) { out.err = e.message; } out.steps = g.SND.step - s0; return out; });
@@ -1953,7 +1962,7 @@ const CASES = {
     // the Kappa (26o + 23): stand still behind the falls on Evermist Ridge and it appears; the boss fight; beaten, it leaves the Kappa Shell
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => { const g = window.__g; g.enterER(false); g.C3.erIn = 1; g.ERS.nib = 3; }); await wait(800); await end();
     await g_(() => { const g = window.__g; g.ERT.t = 99; g.WEVENT.on = false; const lx = g.ER_FALL.x; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + g.erLedgeY(lx, 1); g.lum.vx = g.lum.vy = 0; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); });
@@ -1996,7 +2005,7 @@ const CASES = {
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
     const at = async (lx, ly, name, ms = 900) => { await g_(([lx, ly]) => { const g = window.__g; g.ERT.t = 99; g.lum.x = g.ERX + lx; g.lum.y = g.ERY + ly; g.cam.x = g.lum.x; g.cam.y = g.lum.y - 50; g.resetAmrFollow && g.resetAmrFollow(); }, [lx, ly]); await wait(ms); if (name) await p.screenshot({ path: path.join(SHOTS, `er-${name}-${vp}.png`) }); };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => window.__g.enterER(true)); await wait(1000);
     check(await g_(() => { const g = window.__g; return g.inER() && g.erFree(g.lum.x, g.lum.y) && g.ERS.nib === 1; }), 'the ladder should come out at the top-left of Evermist Ridge with Nib');
@@ -2038,7 +2047,7 @@ const CASES = {
   async 'mt-gobo-falls'(p) {
     // Mountainside Trail: a lone gobo waits on the big rock left of the falls; when the falls come into view the view pauses on him as he drops off and walks behind the water
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = 1; g.C3.mtFalls = 0; g.enterMT(false); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(5500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.lum.x = g.MTX + 2700; g.lum.y = g.MTY + 760; let k = 0; while (!g.mtFree(g.lum.x, g.lum.y) && k++ < 60) g.lum.y -= 10; g.cam.x = g.MTX + 3150; g.cam.y = g.MTY + 700; g.WEVENT.on = true; }); await wait(700);
     await p.screenshot({ path: path.join(SHOTS, `mt-gobo-rock-${vp}.png`) });
@@ -2057,7 +2066,7 @@ const CASES = {
   async 'snoozecaps'(p) {
     // Chapter 3: the Snoozecaps for the kitchen stew are picked by the pool under the falls on the Mountainside Trail
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = g.C3.mtFalls = 1; g.enterMT(false); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(600);
     await wait(600); const spots = await g_(() => { const g = window.__g; return g.mtSnoozeSpots().map(p => [g.MTX + p.x, g.MTY + p.y]); });
     check(spots.length >= 4, 'there should be several Snoozecap patches along the north side of the trail');
@@ -2078,7 +2087,7 @@ const CASES = {
     // Chapter 3: through the east door, the river trail fades out and the party is lost; the river ends at a waterfall; behind it, the goblin fortress yard and first hall
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     // coming back out from behind the falls, Lum stands on the ledge and can walk away; the cliff right of the falls is solid; the yard's floor stays off the gates
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     // all the grass north of the river is walkable up to the mountain face (only its rocks and trunks block)
     check(await g_(() => { const g = window.__g; let f = 0, n = 0, rs = 0, cr = 0; for (let lx = 200; lx < 2600; lx += 40) for (let ly = 470; ly < 1100; ly += 40) { const x = g.MTX + lx, y = g.MTY + ly; if (g.mrivSide(x, y) > -100) continue; n++; if (g.mtFree(x, y)) f++; else if (g.MT_NSOLID.some(([cx, cy, rx, ry]) => ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2 < 1)) rs++; else if (g.MT_CRAGS.some(([cx, cy, r]) => ((lx - cx) / r) ** 2 + ((ly - cy) / (r * .5)) ** 2 < 1)) cr++; } return [f / n, g.mtFree(g.MTX + 1000, g.MTY + 420), rs / n, cr / n]; }).then(r => r[0] > .75 && !r[1]), 'the grass north of the river should be walkable up to the mountain');
@@ -2091,7 +2100,7 @@ const CASES = {
     await g_(() => { window.__g.C3.gfYard = 0; });
     check(await g_(() => { const g = window.__g; g.enterDun(42, 590, 735, 1); return g.dunFree(680, 560) && !g.dunFree(760, 560) && !g.dunFree(900, 480) && !g.dunFree(560, 560); }), 'the fortress yard floor should keep off the gates and fences');
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(250); } };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); setInterval(() => g.THFOES.forEach(f => f.calm = 99), 50); }); await wait(500); await end();
     await g_(() => window.__g.enterMT(false)); await wait(1600);
     check(await g_(() => window.__g.inMT() && window.__g.mtFree(window.__g.lum.x, window.__g.lum.y)), 'the east door should lead to the Mountainside Trail');
@@ -2183,7 +2192,7 @@ const CASES = {
     const go = async (r) => { await g_(r => { const g = window.__g, [x, y] = g.GFR[r].entry; g.enterDun(r, x, y, 1); }, r); await wait(1400); await end(); await wait(300); };
     const use = async (x, y) => { await g_(([x, y]) => { const g = window.__g, d = g.DUNINT.find(d => d.x === x && d.y === y && d.reach > 0) || g.DUNINT.find(d => d.x === x && d.y === y); if (!d) throw new Error('no spot ' + x + ',' + y); d.onInteract(); }, [x, y]); await wait(400); };
     const until = async (f, n = 60) => { for (let i = 0; i < n; i++) { await end(); if (await g_(f)) return true; await wait(200); } return false; };
-    await g_(() => window.__g.startChapter3()); await wait(2000); await end();
+    await g_(() => window.__g.startChapter3(1)); await wait(2000); await end();
     await g_(() => { const g = window.__g; g.enterHome(); g.c3PartyJoins(); Object.assign(g.C3, { gfYard: 1, gfHall: 1, gfDone: 1 }); }); await wait(500); await end();
     // every door in every room can be walked to from where the party comes in
     for (const r of [44, 45, 46, 47, 48, 49, 50, 51, 52]) {
@@ -2431,7 +2440,7 @@ const CASES = {
     await p.screenshot({ path: path.join(SHOTS, `bw-north-ch2-${vp}.png`) });
     check(await g_(() => { const g = window.__g, x = g.BWX + g.BNORTH.x, y = g.BWY + g.BNORTH.y; return g.bwStream() === 2 && !g.bwFree(x, y - 150) && g.bwFree(x, y); }), 'in Chapter 2 the stream should block the side path but not the coastal path');
     check(await g_(() => /too strong/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'Lum should say the current is too strong');
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.C3.erSeen = 0; g.DLG.active = false; g.WEVENT.on = false; g.enterBWEast(); }); await wait(600); await go(); await wait(900);
     await p.screenshot({ path: path.join(SHOTS, `bw-north-ch3-${vp}.png`) });
@@ -2443,7 +2452,7 @@ const CASES = {
   async 'forage-bushes'(p) {
     // the designer's dried bushes (Thorn Sprigs) and moonmint bushes (Moonmint Leaves) in Stranglethorn, Amroth's home, Evergreen Grove, the Verdant Forest and Evermist Ridge
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.enterHome(); g.buildThorn(); }); await wait(800);
     const counts = await g_(() => { const g = window.__g, c = {}; for (const [n, L] of [['thorn', g.THORN.forage], ['home', g.HFORAGE], ['grove', g.GFORAGE], ['vf', g.VF_FORAGE], ['er', g.ER_FORAGE]]) c[n] = [L.filter(f => f.art === 'dry').length, L.filter(f => f.art === 'mint').length]; return c; });
     for (const [n, [d, m]] of Object.entries(counts)) check(d >= 1 && m >= 1, n + ' should have dried and moonmint bushes: ' + d + '/' + m);
@@ -2462,7 +2471,7 @@ const CASES = {
     // Misty Shores (26p): in from the Breezeway's north path at the bottom, the bridge and its townsman, the grass with the door to Evermist on the left, the beach and the sea, the door to Undara Harbor at the top
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
     const end = async () => { for (let i = 0; i < 8; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); } };
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.C3.erSeen = 1; g.DLG.active = false; g.WEVENT.on = false; g.enterMS('south'); }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `misty-in-${vp}.png`) });
@@ -2512,7 +2521,7 @@ const CASES = {
   async 'undara'(p) {
     // Undara Harbor (26q): the plateau town, the steps down to the ticket office, the stepping rock, the dock and the ship
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; g.DLG.onEnd && g.DLG.onEnd(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterUH(); }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `undara-in-${vp}.png`) });
@@ -2556,7 +2565,7 @@ const CASES = {
   async 'basement-robe'(p) {
     // Chapter 3: the padlocked chest in Amroth's basement (room 23) gives Alma's Adventurer's Robe once
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterDun(23, 600, 720, 1); }); await wait(1500);
     await p.screenshot({ path: path.join(SHOTS, `basement-robe-${vp}.png`) });
     const r = await g_(() => { const g = window.__g, it = g.DUNINT.find(d => d.x === 582 && d.y === 708); const free = g.dunFree(582, 708); it.onInteract(); const got = g.BAG.filter(b => b === 'advrobe').length; g.DUNINT.find(d => d.x === 582 && d.y === 708).onInteract(); return [free, got, g.BAG.filter(b => b === 'advrobe').length, g.canWear('alma', 'advrobe'), g.canWear('lum', 'advrobe'), g.BAG.filter(b => b === 'advstaff').length, g.canWear('alma', 'advstaff'), g.canWear('amroth', 'advstaff')].join(); });
@@ -2566,7 +2575,7 @@ const CASES = {
   async 'basement-shelf'(p) {
     // Chapter 3: once the party has formed, the bookshelf is first a look; Alma's line opens it into the door to the basement
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.c3PartyJoins(); g.enterDun(21, 690, 640, 1); }); await wait(3500);
     await p.screenshot({ path: path.join(SHOTS, `basement-shelf-look-${vp}.png`) });
     const r = await g_(() => { const g = window.__g, near = () => g.DUNINT.filter(d => Math.abs(d.x - 695) < 10 && d.y === 610); const a = [g.C2.basement ? 1 : 0, near().length, near().some(d => d.door) ? 1 : 0]; near()[0].onInteract(); a.push(g.DLG.active ? 1 : 0, (g.DLG.lines[0] || [])[0]); return a; });
@@ -2578,7 +2587,7 @@ const CASES = {
   async 'sariel-battle'(p) {
     // Chapter 3: in battle Sariel is the little boy with his wooden sword until he grows at the Undara inn, then the grown sword sheets
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterHome(); g.c3PartyJoins(); }); await wait(800);
     await g_(() => { const g = window.__g; g.startEncounter({ kind: 'turtle', scene: g.SCENE, x: 0, y: 0, s: 1, pack: 1, calm: 0 }, 'normal'); }); await wait(3500);
     check(await g_(() => window.__g.BATTLE.on), 'battle did not start');
@@ -2598,7 +2607,7 @@ const CASES = {
   async 'wb10-ch3'(p) {
     // Worldbind room 10 (room 20) stays caved in from Chapter 3 on: rubble fills the archway and the stairs can't be walked
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterDun(20, 860, 660, 1); }); await wait(1500);
     const r = await g_(() => { const g = window.__g; return [g.WB10.st, g.WB10.fill, g.dunFree(860, 560), g.dunFree(860, 500)].join(); });
     check(r === '2,1,false,false', 'the archway is blocked in Chapter 3: ' + r);
@@ -2607,7 +2616,7 @@ const CASES = {
   async 'gobo-noise'(p) {
     // a pebble thrown in the mess hall: its guards (posts, with no walking speed of their own) go to look and come back, never vanishing
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(()=>{const g=window.__g;g.startChapter3();});await wait(2600);
+    await g_(()=>{const g=window.__g;g.startChapter3(1);});await wait(2600);
     await g_(()=>{const g=window.__g;g.DLG.active=false;g.WEVENT.on=false;Object.assign(g.C3,{party:1,gfYard:1,gfHallCut:1,gfDone:1,gf_messIn:1});g.enterDun(44,500,700,1);});await wait(1500);
     for(let i=0;i<4;i++){await g_(()=>{const g=window.__g;g.DLG.active=false;const c=g.DLG.onEnd;g.DLG.onEnd=null;c&&c();g.WEVENT.on=false;});await wait(300);}
     await g_(()=>{const g=window.__g;g.lum.x=200;g.lum.y=720;g.GF.peb.push({x0:200,y0:700,x1:620,y1:620,t:0});});
@@ -2621,7 +2630,7 @@ const CASES = {
   async 'uh-trades'(p) {
     // the forest creatures' drops and the Undara Shopkeeper's trades
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
     const r = await g_(() => { const g = window.__g, F = g.FOE_TYPES; return [F.dryad.drop, F.turtle.drop, F.viper.drop, F.dryad.dropP, g.canWear('alma', 'dryadstaff'), g.canWear('amroth', 'dryadstaff'), g.canWear('spar', 'shellarmor'), g.canWear('alma', 'shellarmor'), g.canWear('spar', 'fangdagger'), g.canWear('amroth', 'fangdagger'), g.canWear('amroth', 'fangsword'), g.canWear('spar', 'fangsword'), g.canWear('amroth', 'shellshield'), g.canWear('spar', 'shellshield')].join(); });
     check(r === 'oakspirit,tideshell,viperfang,0.33,true,false,true,false,true,false,true,false,true,false', 'drops and who can wear the trade gear: ' + r);
@@ -2640,7 +2649,7 @@ const CASES = {
   async 'uh-kappa-clues'(p) {
     // the young couple in Undara's south-west park give the Kappa clues, one per talk, in turn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.uhIn = 1; g.enterUH(); g.lum.x = g.UHX + 392; g.lum.y = g.UHY + 1950; if (g.cam) { g.cam.x = g.lum.x; g.cam.y = g.lum.y - 40; } }); await wait(1800);
     await p.screenshot({ path: path.join(SHOTS, `uh-kappa-clues-${vp}.png`) });
     const said = [];
@@ -2651,7 +2660,7 @@ const CASES = {
   async 'uh-port-life'(p) {
     // Undara's cargo (crates and fish barrels), the walking fishermen and the two dock fishermen
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = (f, a) => p.evaluate(f, a);
-    await g_(() => window.__g.startChapter3()); await wait(1500);
+    await g_(() => window.__g.startChapter3(1)); await wait(1500);
     await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.party = 1; g.C3.uhIn = 1; g.enterUH(); }); await wait(1200);
     { const bad = await g_(() => { const g = window.__g; return g.UH_CARGO.filter(c => !(!g.uhFree(g.UHX + c.x, g.UHY + c.y - 6) && g.uhFree(g.UHX + c.x, g.UHY + c.y + 30))).map(c => c.k + '@' + c.x + ',' + c.y).join(' '); }); check(!bad, 'every crate and barrel should be solid with open ground in front: ' + bad); }
     check(await g_(() => { const g = window.__g, R = g.UH_JAKR; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; for (let k = 0; k <= 1; k += .1) if (!g.uhFree(g.UHX + a[0] + (b[0] - a[0]) * k, g.UHY + a[1] + (b[1] - a[1]) * k)) return false; } return true; }), 'Jak should roam only on open ground');
@@ -2667,7 +2676,7 @@ const CASES = {
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => { const g = window.__g; g.startChapter3(); }); await wait(2600);
+    await g_(() => { const g = window.__g; g.startChapter3(1); }); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterUH(); }); await wait(1500);
     for (const [id, nm] of [['inn', 'inn'], ['shop', 'shop'], ['home1', 'cottage'], ['home2', 'cottage2'], ['boat', 'tickets'], ['museum', 'hall']]) {
@@ -2714,7 +2723,7 @@ const CASES = {
   async 'tunnel-party'(p) {
     // the tunnel behind the falls (room 53): the party drawn at a good size beside the dying gobo
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
-    await g_(() => window.__g.startChapter3()); await wait(2600);
+    await g_(() => window.__g.startChapter3(1)); await wait(2600);
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.mtIn = g.C3.mtLost = g.C3.mtFalls = 1; g.C3.tunGobo = 1; g.C3.tunPot = 1; g.enterMT(false); }); await wait(600);
     await g_(() => { const g = window.__g; g.lum.x = g.MTX + g.MT_DOOR.x; g.lum.y = g.MTY + g.MT_DOOR.y + 22; }); await wait(700);

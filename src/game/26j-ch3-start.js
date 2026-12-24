@@ -12,11 +12,12 @@ const BOY_H=80;   /* a little boy beside Lum's 104 */
 C1ATL.boy2={"cw":160,"ch":224,"rows":{"down":[0,6],"up":[1,5],"side":[2,4],"run":[3,6]}};
 const BOY2_H=118;   /* just under Lum's height */
 const sarGrown=()=>CH>=3&&typeof C3!=='undefined'&&!!C3.sarielGrown;
-const C3={st:0,t:0,title:0,amrIn:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
+const C3={st:0,t:0,title:0,amrIn:0,narr:-1,na:0,card:0,fadeIn:0,camMid:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
 const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096],cLum:[1590,1112],cAlma:[1662,1214],cAmr:[1738,1192]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
 const c3Pt=p=>[HOMEX+p[0],HOMEY+p[1]];
-function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
+function startChapter3(noNarr){   /* noNarr (tests): skip the narration and fade, as the chapter started before they were added */
+  startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
   /* a finished Chapter 2: the rain is over, the ruins are open, Mai is with Lum, Jak has gone home, Amroth stayed with Alma */
   Object.assign(C2,{on:false,joined:0,lumaMet:1,rainDone:1,bvArrived:1,jak:0,jakLeft:1,ruinWay:1,ruinsIn:1,maiGlimpse:1,maiSeen:1,maiJoined:1,done:1,gsnakeBeat:1,wraithBeat:1,vaultGhosts:1,homeMai:1,babyGrow:1,babyN:7,isl:15,title:0});
   learnVenom(true);learnPotency(true);NIGHT.rain=false;
@@ -27,7 +28,17 @@ function startChapter3(){startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway(
   c3Ch2Pickups();
   Object.assign(ALMA,{on:1,sit:1,x:ALMASEAT.x,y:ALMASEAT.y,face:-1,dir:'side',moving:0,baby:0});   // Alma sits in her armchair by the fire until she joins the party
   enterDun(31,800,628,1);lum.dir='side';lum.face=-1;   /* Lum stands to Sage Luma's right, the two facing each other */
-  WEVENT.on=true;setTimeout(c3LumaOpening,1600);}
+  C3.title=0;C3.narr=0;C3.na=0;C3.fadeIn=0;C3.camMid=744;WCAM.x=C3.camMid;   /* the chapter opens on black narration (C3NARR), then fades in on the two, framed between them */
+  WEVENT.on=true;if(noNarr){C3.narr=-1;C3.title=.001;setTimeout(c3LumaOpening,1600);}}
+/* Chapter 3's opening narration on black, like Chapter 2's (tap to go on; each line also moves on by itself). Placeholder lines. */
+const C3NARR=["At last, the rains that had drowned the southern coast fell silent.",
+  "Within the island ruins, the spirit of Mai joined with Lum, awakening a power long forgotten.",
+  "Sage Luma could tell her only so much. The rest, she said, lay with King Bramt, ruler of the northern empire across the sea.",
+  "And somewhere out in the world, Cosmic remained a prisoner in his own body, held by the demon god Fokalur...",
+  "Now, at the Sanctuary of Water, a new morning dawned."];
+const c3NarrDur=L=>2.6+L.length*.045;
+function c3NarrNext(){if(C3.narr<0||C3.na<.6)return;C3.narr++;C3.na=0;if(C3.narr>=C3NARR.length){C3.narr=-1;C3.card=.001;C3.fadeIn=1;}}   /* then "Chapter 3" on black (C3.card, 3 s), then the fade into the scene and Sage Luma's first line */
+function c3NarrStep(dt){if(C3.narr>=0){C3.na+=dt;if(C3.na>c3NarrDur(C3NARR[C3.narr]))c3NarrNext();}else if(C3.card){C3.card+=dt;if(C3.card>3){C3.card=0;setTimeout(c3LumaOpening,1500);}}else if(C3.fadeIn>0)C3.fadeIn=Math.max(0,C3.fadeIn-dt/1.4);}
 /* Chapter 2's one-time pickups in Chapter 3: each can still be found only if Lum didn't bring it from Chapter 2 (what she owns decides).
    The Serpent Charm (Hidden Grove stream), the Serpentskin Pouch (the Wraith Lord wakes again over the skeleton), the Taipan Hat (the Ghost
    Serpent rises again for its Copperhead Key, then the vault chest) and the Serpent Tunic (its chest waits in Worldbind room 10). The Snake
@@ -50,7 +61,7 @@ function c3LumaOpening(){if(C3.st!==1)return;lum.vx=lum.vy=0;lum.state='idle';lu
     ['Sage Luma',"You have found something precious here. Friends who have stood beside you, who have shared in your struggles and come to care for you. Ask them to join you."],
     ['Lum',"I will. I don't think I could say goodbye without asking."],
     ['Sage Luma',"Then go with an open heart, Lum. The world is far greater than the shores you've known... and there are still so many souls waiting to cross your path."],
-    ['Lum',"Thank you, Sage Luma. For everything."]],false,()=>{C3.st=2;WEVENT.on=false;hsGoal('Ask your friends to join you on the journey to Noma');});}
+    ['Lum',"Thank you, Sage Luma. For everything."]],false,()=>{C3.st=2;C3.camMid=0;WEVENT.on=false;hsGoal('Ask your friends to join you on the journey to Noma');});}
 function c3LumaTalk(){if(!C3.party)talk([['Sage Luma',"Your friends are waiting, Lum. Do not be afraid to ask them to share the road ahead."],
     ['Sage Luma',"The sea is vast, but you needn't face it alone. Gather your companions, then set your sights on Noma. King Bramt may hold the answers you seek."]]);   /* Chapter 3 (placeholder lines) */
   else talk([['Sage Luma',"Look at you... setting out with good friends at your side. There is strength in that, Lum. More than you may yet understand."],
@@ -183,7 +194,17 @@ function drawBoyOW(){const b=C3.boy;let an='down',i=0;const fps=9;
   c1Frame(ctx,'boy',an,i,b.x,b.y,BOY_H,(an==='swing'||an==='run'||an==='side')&&b.face<0,1,0);}
 THINT.push({get x(){return C3.boy.x;},get y(){return C3.boy.y+8;},get reach(){return CH>=3&&inHome()&&C3.boy.mode==='practice'&&!C3.felled&&!DLG.active?80:0;},onInteract:c3BoyTalk});
 /* the chapter's title band as it opens (no subtitle) */
-function drawC3UI(){if(CH<3||!C3.title)return;C3.title+=1/60;const t=C3.title;if(t>5){C3.title=0;return;}const a=Math.min(1,t*1.2,(5-t)*1.2);
+function drawC3UI(){if(CH<3)return;
+  if(C3.narr>=0||C3.card||C3.fadeIn>0){c3NarrStep(1/60);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+    if(C3.narr>=0){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const L=C3NARR[C3.narr],dur=c3NarrDur(L),a=Math.min(1,C3.na*1.5,Math.max(0,(dur-C3.na)*1.6));
+      ctx.globalAlpha=a;ctx.fillStyle='#e9dfc8';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='italic 18px Alegreya, Georgia, serif';
+      const words=L.split(' '),lines=[];let cur='';const mw=Math.min(W-60,520);for(const w of words){const tt=cur?cur+' '+w:w;if(ctx.measureText(tt).width>mw){lines.push(cur);cur=w;}else cur=tt;}lines.push(cur);
+      lines.forEach((l,i)=>ctx.fillText(l,W/2,H*.45+(i-(lines.length-1)/2)*28));ctx.globalAlpha=.4;ctx.font='12px Alegreya, Georgia, serif';ctx.fillText('tap to continue',W/2,H-40);}
+    else if(C3.card){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const t=C3.card;ctx.globalAlpha=Math.max(0,Math.min(1,t*1.4,(3-t)*1.6));ctx.fillStyle='#f3e6c8';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      ctx.font=`600 ${Math.round(Math.min(40,W/9))}px "Alegreya SC", Georgia, serif`;ctx.fillText('Chapter 3',W/2,H*.46);ctx.fillStyle='rgba(196,154,78,.8)';ctx.fillRect(W/2-46,H*.46+20,92,1.5);}
+    else{ctx.fillStyle=`rgba(0,0,0,${C3.fadeIn})`;ctx.fillRect(0,0,W,H);}
+    ctx.restore();if(C3.narr>=0||C3.card)return;}
+  if(!C3.title)return;C3.title+=1/60;const t=C3.title;if(t>5){C3.title=0;return;}const a=Math.min(1,t*1.2,(5-t)*1.2);
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.fillStyle='rgba(20,14,30,.55)';ctx.fillRect(0,H*.3-46,W,92);ctx.textAlign='center';ctx.fillStyle='#f6ecd8';
   ctx.font=`600 ${Math.round(Math.min(34,W/11))}px Georgia,serif`;ctx.fillText('Chapter 3',W/2,H*.3+12);ctx.restore();}
 
