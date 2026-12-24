@@ -49,10 +49,10 @@ const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.s
 /* the night after the four talks (C3.uhRestHint) until the morning: the town grows dark, the townsfolk go indoors and a guard keeps the road to Misty Shores shut */
 function uhNight(){return typeof C3!=='undefined'&&CH>=3&&!!C3.uhRestHint&&!C3.uhMorning;}
 /* the windows painted on each building, as fractions of its image (x, y, half width, half height; lamp = the lighthouse's lantern), lit at night */
-const UH_WIN={harbor_house_teal:[[.185,.47,.02,.05],[.33,.81,.02,.05],[.51,.56,.045,.06],[.67,.53,.02,.05],[.83,.47,.022,.07],[.51,.79,.04,.06],[.68,.80,.03,.06],[.09,.77,.014,.04]],
-  harbor_cottage_teal:[[.155,.67,.04,.08],[.37,.71,.035,.07],[.65,.75,.015,.05],[.80,.74,.025,.06]],
-  harbor_cottage_navy:[[.145,.67,.03,.08],[.35,.71,.025,.07],[.61,.73,.013,.05],[.73,.73,.02,.05],[.875,.70,.025,.07]],
-  harbor_lighthouse:[[.44,.12,.09,.035,1],[.52,.33,.02,.025],[.35,.41,.02,.025],[.53,.51,.02,.025],[.34,.74,.025,.03],[.79,.73,.025,.03],[.48,.76,.012,.02],[.63,.75,.012,.02]]};
+const UH_WIN={harbor_house_teal:[[.186,.468,.018,.047],[.330,.812,.018,.05],[.519,.557,.030,.054],[.670,.529,.018,.049],[.830,.468,.020,.07],[.519,.798,.030,.06],[.680,.798,.027,.06],[.090,.769,.013,.037]],
+  harbor_cottage_teal:[[.154,.677,.026,.072],[.372,.711,.027,.065],[.650,.762,.0125,.058],[.800,.740,.023,.059]],
+  harbor_cottage_navy:[[.145,.668,.026,.079],[.351,.71,.023,.068],[.611,.73,.0105,.047],[.730,.73,.019,.05],[.876,.699,.0215,.068]],
+  harbor_lighthouse:[[.443,.131,.083,.025,1],[.52,.33,.018,.025],[.35,.41,.018,.025],[.53,.51,.018,.025],[.34,.742,.024,.028],[.79,.73,.024,.03],[.48,.76,.012,.02],[.63,.75,.012,.02]]};
 const UH_GUARD={x:1478,y:2320},UHN={a:0};
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;if(uhNight()&&((lx-UH_GUARD.x)/30)**2+((ly-UH_GUARD.y)/14)**2<1)return false;
   for(const c of UH_CARGO)if(((lx-c.x)/(c.w*.42))**2+((ly-c.y+8)/16)**2<1)return false;   /* the crates and fish barrels */
@@ -261,7 +261,8 @@ function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
    if(UHN.a>.01){const vw=W/zoom,vh=H/zoom;ctx.globalAlpha=1;ctx.fillStyle=`rgba(14,20,52,${(.62*UHN.a).toFixed(3)})`;ctx.fillRect(cam.x-vw/2-60,cam.y-vh/2-60,vw+120,vh+120);
      ctx.globalCompositeOperation='lighter';for(const b of UH_B){const W_=UH_WIN[b.img];if(!W_)continue;const h=uhBH(b),x0=UHX+b.cx-b.w/2,y0=UHY+b.by-h;
        W_.forEach(([fx,fy,rx,ry,lamp],i)=>{const x=x0+(b.flip?1-fx:fx)*b.w,y=y0+fy*h,fl=.85+.15*Math.sin(T*(1.3+i*.37)+b.cx)*Math.sin(T*.7+i),a=UHN.a*fl*(lamp?1.4:1);
-         drawGlow(ctx,x,y,Math.max(rx*b.w,ry*h)*3.2,'255,176,92',.13*a);ctx.fillStyle=`rgba(255,190,110,${(.30*a).toFixed(3)})`;ctx.beginPath();ctx.ellipse(x,y,rx*b.w,ry*h,0,0,TAU);ctx.fill();});}
+         const hw=rx*b.w,hh=ry*h,r=Math.min(hw,hh);drawGlow(ctx,x,y,Math.max(hw,hh)*2,'255,176,92',.05*a);ctx.fillStyle=`rgba(255,190,110,${(.32*a).toFixed(3)})`;ctx.beginPath();   /* the pane's own shape: arched windows, the lighthouse's square lantern glass */
+         if(lamp)ctx.rect(x-hw,y-hh,hw*2,hh*2);else{ctx.moveTo(x-hw,y+hh);ctx.lineTo(x-hw,y-hh+r);ctx.arc(x,y-hh+r,hw,Math.PI,0);ctx.lineTo(x+hw,y+hh);ctx.closePath();}ctx.fill();});}
      ctx.globalCompositeOperation='source-over';}}   /* a low, warm glow from the houses' windows (and the lighthouse lamp), flickering a little like candlelight */
   ctx.restore();}
 function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
