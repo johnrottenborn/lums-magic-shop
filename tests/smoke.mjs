@@ -2242,7 +2242,21 @@ const CASES = {
     await use(1150, 592); check(await g_(() => window.__g.CHOICE.on), 'the crates should ask to be searched'); await g_(() => window.__g.pickChoice(0)); await wait(300);
     check(await g_(() => window.__g.BAG.includes('gftunic') && !window.__g.GF.rush), 'with the guards gone, the Gobo Tunic is found behind the crates with no battle');
     // kitchen: the Snoozecaps in the stew, then the roast
-    await go(45); await use(760, 682); check(await g_(() => /drowsy/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'without Snoozecaps the stew should only hint'); await end();
+    await go(45);
+    // the roast while the cook and scullion are awake: "Steal the roast?"; No closes it, Yes brings them running for a fight, and the roast is the party's once they're beaten
+    await use(922, 472); check(await g_(() => window.__g.CHOICE.on && /Steal the roast\?/.test(window.__g.CHOICE.q)), 'the spit should ask "Steal the roast?"');
+    await g_(() => window.__g.pickChoice(1)); await wait(400);
+    check(await g_(() => !window.__g.GF.rush && !window.__g.BAG.includes('gfroast') && !window.__g.BATTLE.on && !window.__g.BATTLE.pending), 'No should leave the roast and start no fight');
+    await use(922, 472); await g_(() => window.__g.pickChoice(0)); await wait(700); await p.screenshot({ path: path.join(SHOTS, `gf-roast-rush-${vp}.png`) });
+    check(await g_(() => !!window.__g.GF.rush && !window.__g.BAG.includes('gfroast')), 'Yes with the cooks awake should bring them running');
+    for (let i = 0; i < 30 && !await g_(() => window.__g.BATTLE.on); i++) await wait(200);
+    check(await g_(() => window.__g.BATTLE.on), 'the cooks should fight the party for the roast');
+    await g_(() => { const B = window.__g.BATTLE; B.foes.forEach(f => f.hp = 0); B.phase = 'win'; B.t = 0; B.rewarded = 0; }); await wait(1500);
+    for (let i = 0; i < 20 && await g_(() => window.__g.BATTLE.on); i++) { await p.keyboard.press('Space'); await wait(300); }
+    for (let i = 0; i < 40 && !await g_(() => window.__g.BAG.includes('gfroast')); i++) { await end(); await wait(250); }
+    check(await g_(() => window.__g.BAG.includes('gfroast') && window.__g.C3.gf_roast && !window.__g.GF.rush), 'the Roast Boar should be the party\'s after the fight');
+    await g_(() => { const g = window.__g; g.C3.gf_roast = 0; g.C3.gfSpotted = 0; g.BAG.splice(g.BAG.indexOf('gfroast'), 1); }); await go(45);
+    await use(760, 682); check(await g_(() => /drowsy/.test((window.__g.DLG.lines || []).map(l => l[1]).join(' '))), 'without Snoozecaps the stew should only hint'); await end();
     check(await g_(() => !window.__g.DUNINT.some(d => d.x === 510 && d.y === 530)), 'the Snoozecaps should no longer sit on the kitchen table');
     await g_(() => { const g = window.__g; g.C3.snooze = 1; g.giveItem('gfjar'); });
     check(await g_(() => { const d = window.__g.DUNINT.find(d => d.x === 760 && d.y === 682); return d && d.grab && d.grab(); }), 'with Snoozecaps the stew should show the hand emote');
@@ -2250,7 +2264,8 @@ const CASES = {
     await wait(400); await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-fire-${vp}.png`) });
     check(await until(() => window.__g.C3.gf_kitchen), 'the cook and scullion should fall asleep');
     await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-asleep-${vp}.png`) });
-    await use(922, 472); await end(); check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar')), 'the Roast Boar should be in the satchel and the Snoozecap Jar used up');
+    await use(922, 472); check(await g_(() => window.__g.CHOICE.on && /Steal the roast/.test(window.__g.CHOICE.q)), 'asleep, the spit still asks'); await g_(() => window.__g.pickChoice(0)); await wait(300); await end();
+    check(await g_(() => window.__g.BAG.includes('gfroast') && !window.__g.BAG.includes('gfjar') && !window.__g.GF.rush && !window.__g.BATTLE.pending && !window.__g.C3.gfSpotted), 'with the cooks asleep the Roast Boar is taken unseen, and the Snoozecap Jar is used up');
     await wait(300); await p.screenshot({ path: path.join(SHOTS, `gf-kitchen-noboar-${vp}.png`) });
     // bridges hall: untie the rope
     await go(46); await g_(() => { const g = window.__g; g.lum.x = 440; g.lum.y = 596; }); await use(432, 560);

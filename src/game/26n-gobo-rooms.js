@@ -179,7 +179,7 @@ const GF_UPD={
         if(GF.ct<.6+i*.5){g.mv=0;all=false;return;}if(!g.leg&&gfWalkTo(g,P[2],P[3],60,dt))g.leg=1;if(g.leg&&!gfWalkTo(g,hx,hy,60,dt))all=false;else if(!g.leg)all=false;});
       if(all&&!GF.c1){GF.c1=1;GF.gobos.forEach((g,i)=>{g.face=GFR[44].gobos[i].face||1;g.mv=0;});talk([['Gobo',"We must stand guard against the intruder."]],false,()=>{C3.gf_messIn=1;GF.cut=0;GF.c1=0;WEVENT.on=false;for(const g of GF.gobos){g.st='patrol';g.leg=0;}});}}
     if(GF.cut===1){GF.ct+=dt;if(GF.ct>1.4&&!GF.c1){GF.c1=1;talk([['Gobo',"Oi! Who put the lights out?!"],['Gobo',"It's the dragon! It's coming! RUN!"]],false,()=>{gfLeave(GF.gobos,748,456);GF.cut=0;});}}},
-  45:(dt)=>{if(GF.cut===1){GF.ct+=dt;const cook=GF.gobos.find(g=>g.id===450),sc=GF.gobos.find(g=>g.id===451);
+  45:(dt)=>{gfCrateStep(dt);if(GF.cut===1){GF.ct+=dt;const cook=GF.gobos.find(g=>g.id===450),sc=GF.gobos.find(g=>g.id===451);
       if(cook)gfWalkTo(cook,575,650,70,dt);if(sc)gfWalkTo(sc,950,655,70,dt);
       if(GF.ct>3.2&&!GF.c1){GF.c1=1;talk([['Gobo',"Stew's ready! Mmm… *slurp*"],['Gobo',"Gimme some! *slurp* …tastes funny…"],['Gobo',"*yawn* …just a little… nap…"]],false,()=>{for(const g of GF.gobos){g.st='sleep';g.deep=1;g.mv=0;}GF.cut=0;C3.gf_kitchen=1;});}}},
   46:(dt)=>{if(GF.cut===1)gfBridgeStep(dt);},
@@ -242,7 +242,8 @@ function gfSetup(r,D,L){const P=(x,y,reach,fn,door)=>DUNINT.push({x,y,get reach(
     P(760,682,85,()=>{if(C3.gf_kitchen){say("The stew bubbles away.");return;}if(!BAG.includes('gfjar')){talk([['Lum',"(A bubbling green stew.)"],['Lum',"(If only there were some way to make those two drowsy…)"]]);return;}
       askChoice('Toss in the Snoozecaps?',[['Yes',()=>{gfUseUp('gfjar');try{sfxSplash();}catch(e){}talk([['Lum',"(In they go… every last Snoozecap.)"]],false,()=>{GF.cut=1;GF.ct=0;GF.c1=0;for(const g of GF.gobos)g.st='cut';});}],['No',()=>{}]]);});
     DUNINT[DUNINT.length-1].grab=()=>!C3.gf_kitchen&&BAG.includes('gfjar');   /* the hand emote once Lum has Snoozecaps to toss in */
-    P(922,472,()=>C3.gf_roast||C3.gf_smash?-1:70,()=>{if(!C3.gf_kitchen&&busyG()){say("(Not with the cook right there…)");return;}C3.gf_roast=1;giveItem('gfroast');});}
+    P(922,472,()=>C3.gf_roast||C3.gf_smash||GF.rush?-1:70,()=>askChoice('Steal the roast?',[['Yes',gfRoastSteal],['No',()=>{}]]));
+    DUNINT[DUNINT.length-1].grab=()=>!C3.gf_roast;}   /* the hand emote at the spit */
   if(r===46){D(30,482,70,()=>dunGo(44,748,482,1));P(935,482,()=>C3.gf_bridge?60:-1,()=>dunGo(47,640,735,1),1);P(1272,560,()=>C3.gf_bridge?70:-1,()=>dunGo(51,330,735,1),1);
     P(432,560,()=>C3.gf_bridge||GF.cut?-1:70,()=>askChoice('Untie the rope?',[['Yes',gfBridgeStart],['No',()=>{}]]));DUNINT[DUNINT.length-1].grab=()=>true;}
   if(r===47){D(640,762,80,()=>dunGo(46,935,502,1));
@@ -359,13 +360,17 @@ function gfGoldStep(dt){GF.ct+=dt;const t=GF.ct;
 function drawGoldFall(){const im=IMG.gold_fall;if(!ready(im))return;let i,a=1;if(GF.ph===1)i=Math.min(GD_N-1,Math.floor(GF.ct*GD_FPS));else{i=GD_N-1;a=1-Math.min(1,GF.ct/.9);}if(a<=0)return;
   ctx.save();ctx.globalAlpha=a;ctx.drawImage(im,(i%6)*640,Math.floor(i/6)*360,640,360,0,0,1376,768);ctx.restore();}
 /* the mess hall's crates: once the torches are out and the guards have fled, the Gobo Tunic is simply there; while they stand guard, the noise brings them running and they fight the party, and the tunic is found after the battle */
-function gfCrateSearch(){const L=GF.gobos.filter(g=>!['gone','leave','daze','cut','sleep','trapped','caged'].includes(g.st)&&g.a>0);
-  if(C3.gf_mess||!L.length){C3.gf_tunic=1;giveItem('gftunic');return;}
-  try{sfxCrumble&&sfxCrumble(.3);}catch(e){}WEVENT.on=true;lum.vx=lum.vy=0;for(const g of L){g.st='cut';g.alert=.6;g.q=1.2;}GF.rush={t:0,list:L,fought:0};}
+const gfAwake=()=>GF.gobos.filter(g=>!['gone','leave','daze','cut','sleep','trapped','caged'].includes(g.st)&&!g.deep&&(g.a??1)>0);
+function gfRush(L,give){try{sfxCrumble&&sfxCrumble(.3);}catch(e){}WEVENT.on=true;lum.vx=lum.vy=0;for(const g of L){g.st='cut';g.alert=.6;g.q=1.2;}GF.rush={t:0,list:L,fought:0,give};}   /* the noise brings the awake gobos running; win the fight and give runs */
+function gfCrateSearch(){const L=gfAwake(),give=()=>{C3.gf_tunic=1;giveItem('gftunic');};
+  if(C3.gf_mess||!L.length){give();return;}gfRush(L,give);}
+/* the kitchen's roast: with the cook and scullion asleep (the Snoozecap stew) it is taken unseen; while they are awake they fight for it, and it is the party's once they are beaten */
+function gfRoastSteal(){const L=C3.gf_kitchen?[]:gfAwake(),give=()=>{C3.gf_roast=1;giveItem('gfroast');};
+  if(!L.length){give();return;}gfRush(L,give);}
 function gfCrateStep(dt){const R=GF.rush;if(!R)return;R.t+=dt;
   if(!R.fought){lum.vx=lum.vy=0;let near=false;R.list.forEach((g,i)=>{const side=g.x<lum.x?-1:1,tx=lum.x+side*(70+i*45),ty=lum.y+(i?18:-6);g.run=1;if(gfWalkTo(g,tx,ty,230,dt)||Math.hypot(g.x-tx,g.y-ty)<20)near=true;g.face=lum.x<g.x?-1:1;});
     if(R.t>.5&&(near||R.t>1.8)){R.fought=1;WEVENT.on=false;R.list.forEach(g=>g.mv=0);gfFight(R.list[0]);}return;}
-  if(!BATTLE.on&&!BATTLE.pending&&R.list[0].st==='daze'){for(const g of R.list.slice(1))if(g.st==='cut')gfReturn(g);GF.rush=null;C3.gf_tunic=1;setTimeout(()=>giveItem('gftunic'),600);}}   /* won: the guards sit dazed, and the tunic is the party's */
+  if(!BATTLE.on&&!BATTLE.pending&&R.list[0].st==='daze'){for(const g of R.list.slice(1))if(g.st==='cut')gfReturn(g);GF.rush=null;setTimeout(()=>R.give(),600);}}   /* won: the gobos sit dazed, and what they guarded is the party's */
 function gfTorchesOut(){return GFR[44].torches.every((_,i)=>C3['gf_t'+i]);}
 const GF_NIB_RUN=[[640,486],[730,462],[750,410]];   /* Winkl's run: out of the cell, to the foot of the back steps, up them */
 function gfNibTalk(){if(BAG.includes('gfcellkey')){askChoice('Free Winkl?',[['Yes',gfFreeNib],['No',()=>{}]]);return;}
