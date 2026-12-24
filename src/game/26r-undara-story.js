@@ -22,7 +22,7 @@ DROOMS[58]={name:'',dark:0,home:1,hk:1.3,floor:[[335,602],[425,520],[548,510],[7
 /* where each building's door leads, and where the party stand inside it */
 const UH_ROOMS={inn:[54,1120,652,-1],shop:[55,330,592,1],home1:[56,1150,640,-1],home2:[59,1150,640,-1],museum:[58,500,530,1],boat:[57,480,592,1]};
 const UH_ROOMDOOR={54:[1182,668],55:[298,590],56:[1192,650],59:[1192,650],57:[462,582],58:[487,514]};
-function uhInsideGo(id){const r=UH_ROOMS[id];if(!r){say(id==='light'?"The lighthouse door is locked tight.":"Nobody answers.");return;}dunGo(r[0],r[1],r[2],r[3]);}
+function uhInsideGo(id){if(id==='inn'&&!C3.uhRestHint){say("A sign on the door reads “Gone fishing. Be back before dark.”");return;}   /* the inn is locked until the evening, when Amroth suggests resting there */const r=UH_ROOMS[id];if(!r){say(id==='light'?"The lighthouse door is locked tight.":"Nobody answers.");return;}dunGo(r[0],r[1],r[2],r[3]);}
 function uhLeave(room){const id=Object.keys(UH_ROOMS).find(k=>UH_ROOMS[k][0]===room);goScene(()=>{SCENE='thorn';let x,y;
   if(id==='boat'){const [ex,ey]=uhBoat(.56,.5);x=UHX+ex;y=UHY+ey;}   /* on the open rock just in front of the door: the house's own block reaches down to .45 of its height */else{const b=UH_B.find(b=>b.id===id);x=UHX+uhDoorX(b);y=UHY+uhDoorY(b)+52;}
   lum.x=x;lum.y=y;lum.face=1;lum.dir='down';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y;THORN.t=99;UHT.t=99;if(typeof resetAmrFollow==='function')resetAmrFollow();});}
