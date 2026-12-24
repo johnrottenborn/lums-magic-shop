@@ -27,8 +27,9 @@ function startChapter3(noNarr){   /* noNarr (tests): skip the narration and fade
   GOAL.tag='';GOAL.text='';HINT.goalT=99;SAVEC.finished=0;
   c3Ch2Pickups();
   Object.assign(ALMA,{on:1,sit:1,x:ALMASEAT.x,y:ALMASEAT.y,face:-1,dir:'side',moving:0,baby:0});   // Alma sits in her armchair by the fire until she joins the party
-  enterDun(31,800,628,1);lum.dir='side';lum.face=-1;   /* Lum stands to Sage Luma's right, the two facing each other */
-  C3.title=0;C3.narr=0;C3.na=0;C3.fadeIn=0;C3.camMid=744;WCAM.x=C3.camMid;   /* the chapter opens on black narration (C3NARR), then fades in on the two, framed between them */
+  enterDun(31,742,628,1);lum.dir='side';lum.face=-1;
+  {const L=BVNPC.find(n=>n.room===31&&n.name==='Sage Luma');if(L){if(L.x0==null)L.x0=L.x;L.x=638;}}   /* the two stand either side of the altar's middle (x 690) for the opening; she is back in her usual place next time Lum comes in */   /* Lum stands to Sage Luma's right, the two facing each other */
+  C3.title=0;C3.narr=0;C3.na=0;C3.fadeIn=0;C3.camMid=690;WCAM.x=C3.camMid;   /* the chapter opens on black narration (C3NARR), then fades in on the two, framed between them */
   WEVENT.on=true;if(noNarr){C3.narr=-1;C3.title=.001;setTimeout(c3LumaOpening,1600);}}
 /* Chapter 3's opening narration on black, like Chapter 2's (tap to go on; each line also moves on by itself). Placeholder lines. */
 const C3NARR=["At last, the rains that had drowned the southern coast fell silent.",

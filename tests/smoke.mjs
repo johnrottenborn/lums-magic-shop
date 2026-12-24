@@ -1507,7 +1507,7 @@ const CASES = {
     await wait(1500); await p.screenshot({ path: path.join(SHOTS, `ch3-card-${vp}.png`) });
     await wait(2600); await p.screenshot({ path: path.join(SHOTS, `ch3-fadein-${vp}.png`) });
     await wait(1600);
-    check(await g_(() => { const g = window.__g, v = g.roomView(), mid = (g.lum.x + 688) / 2; return Math.abs((g.WCAM.x - mid)) < 30; }), 'the camera should frame Lum and Sage Luma between them');
+    check(await g_(() => { const g = window.__g, v = g.roomView(), mid = 690; return Math.abs((g.WCAM.x - mid)) < 30; }), 'the camera should frame Lum and Sage Luma between them');
     await p.screenshot({ path: path.join(SHOTS, `ch3-framed-${vp}.png`) });
     const l = await g_(() => window.__g.DLG.active ? window.__g.DLG.lines.map(x => x[1]).join(' ') : '');
     check(/Noma/.test(l) && /King Bramt/.test(l), 'Sage Luma should send Lum to King Bramt in Noma: ' + l.slice(0, 80));
