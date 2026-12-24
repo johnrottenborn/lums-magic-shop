@@ -48,6 +48,11 @@ const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.
 const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
 /* the night after the four talks (C3.uhRestHint) until the morning: the town grows dark, the townsfolk go indoors and a guard keeps the road to Misty Shores shut */
 function uhNight(){return typeof C3!=='undefined'&&CH>=3&&!!C3.uhRestHint&&!C3.uhMorning;}
+/* the windows painted on each building, as fractions of its image (x, y, half width, half height; lamp = the lighthouse's lantern), lit at night */
+const UH_WIN={harbor_house_teal:[[.185,.47,.02,.05],[.33,.81,.02,.05],[.51,.56,.045,.06],[.67,.53,.02,.05],[.83,.47,.022,.07],[.51,.79,.04,.06],[.68,.80,.03,.06],[.09,.77,.014,.04]],
+  harbor_cottage_teal:[[.155,.67,.04,.08],[.37,.71,.035,.07],[.65,.75,.015,.05],[.80,.74,.025,.06]],
+  harbor_cottage_navy:[[.145,.67,.03,.08],[.35,.71,.025,.07],[.61,.73,.013,.05],[.73,.73,.02,.05],[.875,.70,.025,.07]],
+  harbor_lighthouse:[[.44,.12,.09,.035,1],[.52,.33,.02,.025],[.35,.41,.02,.025],[.53,.51,.02,.025],[.34,.74,.025,.03],[.79,.73,.025,.03],[.48,.76,.012,.02],[.63,.75,.012,.02]]};
 const UH_GUARD={x:1478,y:2320},UHN={a:0};
 function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;if(uhNight()&&((lx-UH_GUARD.x)/30)**2+((ly-UH_GUARD.y)/14)**2<1)return false;
   for(const c of UH_CARGO)if(((lx-c.x)/(c.w*.42))**2+((ly-c.y+8)/16)**2<1)return false;   /* the crates and fish barrels */
@@ -254,7 +259,10 @@ function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
     UHWT-=dt;if(UHWT<=0){UHWT=6+Math.random()*4;const v=uhSeaNear();if(v>0&&!BATTLE.on)try{sfxWave(v*.6);}catch(e){}}}   /* a soft wave every several seconds, louder nearer the cliff */
   {const tg=uhNight()?1:0;UHN.a+=(tg-UHN.a)*Math.min(1,dt*.45);if(Math.abs(tg-UHN.a)<.005)UHN.a=tg;   /* dusk falls over a few seconds once the day's talks are done */
    if(UHN.a>.01){const vw=W/zoom,vh=H/zoom;ctx.globalAlpha=1;ctx.fillStyle=`rgba(14,20,52,${(.62*UHN.a).toFixed(3)})`;ctx.fillRect(cam.x-vw/2-60,cam.y-vh/2-60,vw+120,vh+120);
-     ctx.globalCompositeOperation='lighter';for(const b of UH_B){if(b.id==='light')continue;drawGlow(ctx,UHX+uhDoorX(b),UHY+uhDoorY(b)-50,90,'255,190,110',.16*UHN.a);}ctx.globalCompositeOperation='source-over';}}   /* warm light at the doors of the houses */
+     ctx.globalCompositeOperation='lighter';for(const b of UH_B){const W_=UH_WIN[b.img];if(!W_)continue;const h=uhBH(b),x0=UHX+b.cx-b.w/2,y0=UHY+b.by-h;
+       W_.forEach(([fx,fy,rx,ry,lamp],i)=>{const x=x0+(b.flip?1-fx:fx)*b.w,y=y0+fy*h,fl=.85+.15*Math.sin(T*(1.3+i*.37)+b.cx)*Math.sin(T*.7+i),a=UHN.a*fl*(lamp?1.4:1);
+         drawGlow(ctx,x,y,Math.max(rx*b.w,ry*h)*3.2,'255,176,92',.13*a);ctx.fillStyle=`rgba(255,190,110,${(.30*a).toFixed(3)})`;ctx.beginPath();ctx.ellipse(x,y,rx*b.w,ry*h,0,0,TAU);ctx.fill();});}
+     ctx.globalCompositeOperation='source-over';}}   /* a low, warm glow from the houses' windows (and the lighthouse lamp), flickering a little like candlelight */
   ctx.restore();}
 function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
