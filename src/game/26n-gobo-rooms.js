@@ -21,7 +21,7 @@ const GFR={
   45:{key:'kitchen',entry:[430,735],hides:[],asleep:1,
     gobos:[{id:450,look:'goblin',posts:[[700,482,-1,3],[935,476,1,3]],sp:40,pose:7},{id:451,look:'goblin',beat:[700,1080],y:712,sp:45,pose:9}]},
   46:{key:'bridge',entry:[70,490],hides:[],
-    gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',beat:[780,1180],y:628,sp:48}]},
+    gobos:[{id:460,look:'garcher',bridge:1,beat:[600,900],sp:35},{id:461,look:'grock',x:1212,y:618,post:1,turn:4,face:-1,hold:1}]},   /* 461 guards the arch to the dungeon, looking round the hall; a pebble only turns his head */
   47:{key:'smash',entry:[640,735],hides:[],
     gobos:[{id:470,look:'goblin',beat:[320,960],y:620,sp:45},{id:471,look:'goblin',x:1110,y:455,st:'sleep',wake:150,face:-1,bed:1,pose:13},{id:472,look:'goblin',x:1165,y:505,st:'sleep',wake:150,face:1,bed:1,pose:4},{id:473,look:'goblin',x:712,y:438,st:'sleep',wake:110,face:-1,bed:1,pose:13}]},   /* 473 asleep on the bottom bunk of the bed against the back wall */
   48:{key:'forge',entry:[300,700],hides:[],dragon:[[620,500],[820,468],[1060,478],[1180,525],[900,505]],
@@ -316,7 +316,7 @@ function gfCrackleStep(dt){const F=GF_HEARTHS[DUN.room];if(!F)return;GF.crT=(GF.
 /* the bridges hall's rope: Lum unties it, the party back off to the front steps, and the designer's animation (bridge_fall: 30 frames
    at 10 a second, 640x360 each in a 6x5 sheet, drawn over the painting it was made from) plays once: the lower bridge and the lookout
    tower come down on the two gobos. When the dust clears they lie dead in the rubble (C3.gfBodies46). */
-const GF_BRIDGE_STEPS={x:250,y:600},GF_BRIDGE_BODIES=[[700,640,'garcher',1],[835,656,'grock',-1]],BF_N=30,BF_FPS=10;
+const GF_BRIDGE_STEPS={x:250,y:600},GF_BRIDGE_BODIES=[[700,640,'garcher',1],[1205,622,'grock',-1]],BF_N=30,BF_FPS=10;
 function gfBridgeStart(){GF.cut=1;GF.ph=0;GF.ct=0;GF.snd=0;WEVENT.on=true;lum.vx=lum.vy=0;GF.route=dunRoute(lum.x,lum.y,GF_BRIDGE_STEPS.x,GF_BRIDGE_STEPS.y);GF.rs=0;GF.rtrail=[[lum.x,lum.y]];}
 /* a walk across a room that keeps to the floor: a coarse grid search over dunFree, then the corners smoothed off */
 function dunRoute(sx,sy,gx,gy){const S=12,Wd=Math.ceil(1400/S),Hd=Math.ceil(800/S),id=(c,r)=>r*Wd+c,ok=(c,r)=>c>=0&&r>=0&&c<Wd&&r<Hd&&dunFree(c*S,r*S);
