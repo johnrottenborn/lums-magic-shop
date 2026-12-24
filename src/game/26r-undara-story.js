@@ -68,7 +68,7 @@ function uhSetupRoom(r){if(r<54||r>59)return;const d=UH_ROOMDOOR[r];DUNINT.push(
   if(r===54)DUNINT.push({x:680,y:612,reach:80,onInteract:()=>say("The stair climbs to a loft of quilted beds.")});
   if(r===57)DUNINT.push({x:640,y:470,reach:90,onInteract:()=>say("A calendar marked TIDE hangs by the window.")});}
 /* ---- the townsfolk outdoors: the sea captain on the dock, Jak, a townsman and a fisherman ---- */
-const UH_NPC=[{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name:'Jak',x:2060,y:990},
+const UH_NPC=[{id:'guard',name:'Guard',x:UH_GUARD.x,y:UH_GUARD.y,look:'slate',night:1},{id:'cap',name:'Captain',x:2990,y:1700,h:CAPTAIN_H},{id:'jak',name:'Jak',x:2060,y:990},
   {id:'man',name:'Townsman',x:1250,y:560,look:'moss',lines:[["The inn up the street is the finest in Undara. Ask for a room with a sea view!"]]},
   {id:'fish',name:'Fisherman',x:3068,y:2150,look:'teal',lines:[["The captain's been loading his ship since dawn. Must be a long crossing."]]},
   /* two more fishermen on the boat dock, rods out over the water: one on its west edge facing west, one on its east edge below the ship (placeholder lines) */
@@ -107,14 +107,18 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
   else{   /* both townsfolk sheets' side frames face left: flip to face right */
     if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',stF(n.base||'breeze_boy','side'),o.x,o.y,BVFOLK_H,n.face>0,1,0);   /* the couple face each other at rest */
     else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,stF(n.base||'breeze_boy',an),o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);}ctx.restore();}
-for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
-  if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else if(UH_SAY[n.id])uhSay(n.id,n.name);else{n.i=(n.i||0)+1;talk(n.lines[(n.i-1)%n.lines.length].map(l=>[n.name,l]));}}});
+for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'&&!!n.night===uhNight()?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
+  if(n.id==='guard')uhGuardTalk();else if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else if(UH_SAY[n.id])uhSay(n.id,n.name);else{n.i=(n.i||0)+1;talk(n.lines[(n.i-1)%n.lines.length].map(l=>[n.name,l]));}}});
 /* ---- the story ---- */
 function uhArrive(){if(CH<3||!C3.party||C3.uhIn)return;C3.uhIn=1;setTimeout(()=>{if(!inUH())return;talk([['Alma',"Isn't Undara lovely?"],
     ['Amroth',"Alma and I came here last summer, to rest for a while. It hasn't changed a bit."],
     ['Lum',"First let's find out how we can cross the sea to Noma."]],false,()=>hsGoal('Explore Undara Harbor'));},1300);}
 const uhAsked=()=>(C3.uhJak?1:0)+(C3.uhCap?1:0)+(C3.uhBooth?1:0)+(C3.uhHist?1:0);
-function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;setTimeout(()=>talk([
+/* the night guard at the road to Misty Shores, and Amroth's word the first time the party step out into the dark (placeholder lines) */
+function uhGuardTalk(){talk([['Guard',"Halt! The road out of town is closed after dark."],['Guard',"No one passes until morning. Find yourselves a bed at the inn."]]);}
+function uhNightStep(){if(!uhNight()||C3.uhNightSeen||SCENE!=='thorn'||!inUH()||DLG.active||WEVENT.on)return;C3.uhNightSeen=1;
+  setTimeout(()=>talk([['Amroth',"It's getting dark. The townsfolk have all gone indoors."],['Amroth',"We should stay the night at the inn."]]),1800);}
+function uhStep(){if(uhAsked()<4||C3.uhRestHint)return;C3.uhRestHint=1;if(SCENE==='thorn'&&inUH())C3.uhNightSeen=1;setTimeout(()=>talk([
   ['Amroth',"We've learned all we can for one day. Let's find rest at the inn."],
   ['Alma',"A warm bed sounds wonderful. Things will look clearer in the morning."]],false,()=>hsGoal('Rest at the inn')),500);}
 /* the end of Chapter 3: with the historian's room on the ship, the captain takes them aboard (placeholder lines) */

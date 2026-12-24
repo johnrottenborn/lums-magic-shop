@@ -46,7 +46,10 @@ const UH_BOATDOOR=uhBoat(.6,.33);
 /* the woods closing the town in: a ragged edge across the north and down the west side (nobody walks into them) */
 const uhNorthY=lx=>300+28*Math.sin(lx*.0061+1.3)+16*Math.sin(lx*.019+.4)+9*Math.sin(lx*.047);
 const uhWestX=ly=>150+22*Math.sin(ly*.0071+2.1)+12*Math.sin(ly*.023+.7)+7*Math.sin(ly*.053);
-function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;
+/* the night after the four talks (C3.uhRestHint) until the morning: the town grows dark, the townsfolk go indoors and a guard keeps the road to Misty Shores shut */
+function uhNight(){return typeof C3!=='undefined'&&CH>=3&&!!C3.uhRestHint&&!C3.uhMorning;}
+const UH_GUARD={x:1478,y:2320},UHN={a:0};
+function uhFree(x,y){const lx=x-UHX,ly=y-UHY;if(lx<30||ly<40||lx>UHW-20||ly>UHH-20)return false;if(uhNight()&&((lx-UH_GUARD.x)/30)**2+((ly-UH_GUARD.y)/14)**2<1)return false;
   for(const c of UH_CARGO)if(((lx-c.x)/(c.w*.42))**2+((ly-c.y+8)/16)**2<1)return false;   /* the crates and fish barrels */
   for(const b of UH_ROWB)if(!b.water&&((lx-b.x)/(b.w*.46))**2+((ly-b.y+b.w*.1)/(b.w*.16))**2<1)return false;   /* a boat pulled up on land */
   if(lx<2700&&ly<uhNorthY(lx)&&!(lx>UH_COBNX&&ly>UH_COBTOP)&&!inPoly(lx,ly,UH_COBN))return false;if(lx<uhWestX(ly)&&ly<2440)return false;
@@ -160,6 +163,7 @@ function uhProps(P){const X=x=>x+UHX,Y=y=>y+UHY;
   for(const [lx,ly,w,img,f] of [[2386,1296,120,'crockheap',0],[2352,1270,64,'crockpile',1],[2418,1312,46,'crockegg',0],[2506,1236,104,'crockpile',1],[2532,1258,58,'crockegg',0],[2480,1214,44,'crockegg',1]])P.push({t:'mt',img,x:X(lx),y:Y(ly),w,flip:!!f,tint:1});   /* rocks either side of the foot of the steps, hiding where they meet the rock and jetty below */
   P.push({t:'uh',k:'stone',x:X(UH_STONE.x),y:Y(UH_STONE.y-30),w:150});}
 function drawUHProp(o,alpha){
+  if((o.k==='npc'&&!!o.n.night!==uhNight())||((o.k==='folk'||o.k==='fwalk')&&uhNight()))return;   /* at night the townsfolk are all indoors; only the guard is out */
   if(o.k==='npc'){drawUHNpc(o);return;}
   if(o.k==='ukp'){drawUKP(o);return;}
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
@@ -248,15 +252,18 @@ function drawUHFx(){if(!inUH()||SCENE!=='thorn')return;ctx.save();
       if(p.k==='ring'){drawGlow(ctx,p.x,p.y-6,26+18*q,'235,245,250',.14*(1-q));ctx.strokeStyle=`rgba(240,248,252,${(.32*(1-q)).toFixed(3)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,12+30*q,(12+30*q)*.38,0,0,TAU);ctx.stroke();}
       else{p.x+=p.vx*dt;p.vz-=330*dt;p.z+=p.vz*dt;if(p.z<0)p.z=0;ctx.fillStyle=`rgba(245,250,255,${(.5*(1-q*q)).toFixed(3)})`;ctx.beginPath();ctx.arc(p.x,p.y-p.z,p.r,0,TAU);ctx.fill();}}
     UHWT-=dt;if(UHWT<=0){UHWT=6+Math.random()*4;const v=uhSeaNear();if(v>0&&!BATTLE.on)try{sfxWave(v*.6);}catch(e){}}}   /* a soft wave every several seconds, louder nearer the cliff */
+  {const tg=uhNight()?1:0;UHN.a+=(tg-UHN.a)*Math.min(1,dt*.45);if(Math.abs(tg-UHN.a)<.005)UHN.a=tg;   /* dusk falls over a few seconds once the day's talks are done */
+   if(UHN.a>.01){const vw=W/zoom,vh=H/zoom;ctx.globalAlpha=1;ctx.fillStyle=`rgba(14,20,52,${(.62*UHN.a).toFixed(3)})`;ctx.fillRect(cam.x-vw/2-60,cam.y-vh/2-60,vw+120,vh+120);
+     ctx.globalCompositeOperation='lighter';for(const b of UH_B){if(b.id==='light')continue;drawGlow(ctx,UHX+uhDoorX(b),UHY+uhDoorY(b)-50,90,'255,190,110',.16*UHN.a);}ctx.globalCompositeOperation='source-over';}}   /* warm light at the doors of the houses */
   ctx.restore();}
 function drawUHTitle(){if(!inUH()||UHT.t>=4.5||SCENE!=='thorn')return;UHT.t+=1/60;const a=Math.min(1,UHT.t*1.5,(4.5-UHT.t)*1.2);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=a;ctx.textAlign='center';
   ctx.fillStyle='rgba(20,16,12,.55)';ctx.fillRect(0,H*.3-40,W,80);ctx.fillStyle='#f6ecd8';ctx.font=`600 ${Math.round(Math.min(30,W/13))}px Georgia,serif`;ctx.fillText('Undara Harbor',W/2,H*.3+10);ctx.restore();}
 function uhCam(vw,vh){cam.x=vw>=UHW?UHX+UHW/2:clamp(cam.x,UHX+vw/2,UHX+UHW-vw/2);cam.y=vh>=UHH+100?UHY+UHH/2-50:clamp(cam.y,UHY-100+vh/2,UHY+UHH-vh/2);}
 /* in from Misty Shores, at the middle of the plateau's south side */
-function enterUH(){SCENE='thorn';lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;UHT.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();if(typeof uhArrive==='function')uhArrive();}
+function enterUH(){SCENE='thorn';UHN.a=uhNight()?1:0;lum.x=UHX+UH_IN.x;lum.y=UHY+UH_IN.y-90;lum.face=1;lum.dir='up';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;UHT.t=0;if(typeof resetAmrFollow==='function')resetAmrFollow();if(typeof uhArrive==='function')uhArrive();}
 const uhInside=b=>uhInsideGo(b.id);   /* the interiors are in 26r */
-THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>goScene(()=>enterMS('top'))},   /* back to Misty Shores */
+THINT.push({get x(){return UHX+UH_IN.x;},get y(){return UHY+UH_IN.y;},get reach(){return inUH()?90:-1;},door:true,onInteract:()=>uhNight()?uhGuardTalk():goScene(()=>enterMS('top'))},   /* back to Misty Shores */
   {get x(){return UHX+UH_BOATDOOR[0];},get y(){return UHY+UH_BOATDOOR[1]+14;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInsideGo('boat')});
-THINT.push({get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y+10;},get reach(){return inUH()?85:-1;},onInteract:uhFolkTalk});   /* the townsperson on the avenue */
-for(const f of UH_FWALK)THINT.push({get x(){return UHX+uhFWalk(f).x;},get y(){return UHY+uhFWalk(f).y+10;},get reach(){return inUH()?85:-1;},onInteract:()=>{f.talk=1;const L=f.lines[f.i++%f.lines.length];talk(L.map(l=>[f.name,l]));}});
+THINT.push({get x(){return UHX+uhWalker().x;},get y(){return UHY+uhWalker().y+10;},get reach(){return inUH()&&!uhNight()?85:-1;},onInteract:uhFolkTalk});   /* the townsperson on the avenue */
+for(const f of UH_FWALK)THINT.push({get x(){return UHX+uhFWalk(f).x;},get y(){return UHY+uhFWalk(f).y+10;},get reach(){return inUH()&&!uhNight()?85:-1;},onInteract:()=>{f.talk=1;const L=f.lines[f.i++%f.lines.length];talk(L.map(l=>[f.name,l]));}});
 for(const b of UH_B)THINT.push({get x(){return UHX+uhDoorX(b);},get y(){return UHY+uhDoorY(b)+8;},get reach(){return inUH()?80:-1;},door:true,onInteract:()=>uhInside(b)});

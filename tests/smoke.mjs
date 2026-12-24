@@ -2688,6 +2688,21 @@ const CASES = {
     const said = await g_(() => { const g = window.__g, f = g.UH_FWALK[0], q = g.uhFWalk(f); g.lum.x = g.UHX + q.x; g.lum.y = g.UHY + q.y + 40; const t = g.THINTS().filter(o => o.reach > 0 && Math.hypot(o.x - g.lum.x, o.y - g.lum.y) < 80)[0]; t.onInteract(); const l = g.DLG.lines[0]; g.DLG.active = false; return l[0]; });
     check(said === 'Fisherman', 'a walking fisherman should stop and talk: ' + said);
   },
+  async 'uh-night'(p) {
+    // once the day's four talks are done, night falls over Undara: the townsfolk go in, a guard shuts the road to Misty Shores, Amroth suggests the inn
+    const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
+    await g_(() => window.__g.startChapter3(1)); await wait(2600);
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.C3.party = 1; g.C3.uhIn = 1; g.C3.uhRestHint = 1; g.enterUH(); }); await wait(3500);
+    check(await g_(() => window.__g.uhNight() && window.__g.UHN.a > .9), 'the town is dark at night');
+    let am = false; for (let i = 0; i < 12 && !am; i++) { am = await g_(() => { const g = window.__g, ok = (g.DLG.lines || []).some(l => l[0] === 'Amroth' && /inn/.test(l[1])); if (!ok && g.DLG.active) { g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); } return ok; }); if (!am) await wait(500); }
+    check(am, 'Amroth suggests the inn when the party step out into the dark');
+    await g_(() => { const g = window.__g; g.DLG.active = false; const t = g.THINT.find(t => t.door && Math.hypot(t.x - g.lum.x, t.y - g.lum.y) < 200); t.onInteract(); }); await wait(800);
+    check(await g_(() => window.__g.SCENE === 'thorn' && (window.__g.DLG.lines || []).some(l => l[0] === 'Guard')), 'the guard will not let the party leave at night');
+    check(await g_(() => window.__g.THINT.filter(t => t.reach > 0 && !t.door).every(t => true) && !window.__g.uhFree(window.__g.UHX + window.__g.UH_GUARD.x, window.__g.UHY + window.__g.UH_GUARD.y)), 'the guard stands solid at his post');
+    await p.screenshot({ path: path.join(SHOTS, `uh-night-${vp}.png`) });
+    await g_(() => { const g = window.__g; g.DLG.active = false; g.C3.uhMorning = 1; }); await wait(300);
+    check(await g_(() => !window.__g.uhNight()), 'it is day again in the morning');
+  },
   async 'undara-rooms'(p) {
     // Undara Harbor's interiors (26r): every room fills the screen, the townsfolk stand on its floor, the historian's map, the morning at the inn
     const vp = p.viewportSize().width < 600 ? 'phone' : 'desktop', g_ = f => p.evaluate(f);
@@ -2695,7 +2710,7 @@ const CASES = {
     for (let i = 0; i < 10; i++) { if (!await g_(() => window.__g.DLG.active)) break; await g_(() => { const g = window.__g; g.DLG.active = false; const cb = g.DLG.onEnd; g.DLG.onEnd = null; cb && cb(); }); await wait(300); }
     await g_(() => { const g = window.__g; g.DLG.active = false; g.WEVENT.on = false; g.enterUH(); }); await wait(1500);
     for (const [id, nm] of [['inn', 'inn'], ['shop', 'shop'], ['home1', 'cottage'], ['home2', 'cottage2'], ['boat', 'tickets'], ['museum', 'hall']]) {
-      await p.evaluate(id => { const g = window.__g; g.DLG.active = false; g.C3.uhRestHint = 1; g.uhInsideGo(id); }, id); await wait(2600);
+      await p.evaluate(id => { const g = window.__g; g.DLG.active = false; g.C3.uhRestHint = 1; g.uhInsideGo(id); g.C3.uhRestHint = 0; }, id); await wait(2600);
       check(await g_(() => window.__g.SCENE === 'dun'), `the ${nm} door leads inside`);
       await p.screenshot({ path: path.join(SHOTS, `undara-room-${nm}-${vp}.png`) });
     }
