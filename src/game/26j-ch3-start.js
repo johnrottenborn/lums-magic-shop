@@ -14,7 +14,7 @@ const BOY2_H=118;   /* just under Lum's height */
 const sarGrown=()=>CH>=3&&typeof C3!=='undefined'&&!!C3.sarielGrown;
 const C3={st:0,t:0,title:0,amrIn:0,narr:-1,na:0,card:0,fadeIn:0,camMid:0,boy:{x:0,y:0,face:1,mode:'idle',t:0,ph:0}};
 /* where things stand in Amroth's yard (offsets from HOMEX/HOMEY) */
-const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096],cLum:[1590,1112],cAlma:[1662,1214],cAmr:[1738,1192]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
+const C3YARD={tree:[1745,1090],amr:[1200,1120],boy:[1130,1135],swing:[1628,1096],cLum:[1590,1112],cAlma:[1696,1100],cAmr:[1738,1192]};   /* the practice tree stands by the east wall, beside the door to the Verdant Forest; the boy swings at it from its front left, in view of the yard */
 const c3Pt=p=>[HOMEX+p[0],HOMEY+p[1]];
 function startChapter3(noNarr){   /* noNarr (tests): skip the narration and fade, as the chapter started before they were added */
   startChapter2();c2Skip();WB10.st=2;chPlaytestBreezeway();CH=3;
@@ -127,19 +127,19 @@ function c3Commotion(){C3.felled=1;try{sfxCrumble();setTimeout(()=>{try{sfxCrumb
 function c3AlmaTalk(){if(C3.st===3)talk([['Alma',"Amroth has something he'd like to discuss with you, dear. Go on. I'll be right here."]]);else if(C3.st>=5&&C3.st<7)talk([['Alma',"Quickly, Lum! Something's happened outside!"]]);else talk([['Alma',"Sariel is a blessing, Lum. Whatever mysteries surround him, I know there's goodness in his heart."]]);}
 /* outside again: Amroth and Alma come out with Lum and see what he has done */
 function c3OutsideStart(){if(C3.st!==5||C3.out)return;C3.out=1;C3.amrIn=0;HST.amrOut=0;ALMA.on=0;
-  const dx=lum.x,dy=lum.y;AMR.x=dx;AMR.y=dy;AMR.dir='down';AMR.face=1;AMR.moving=0;AMR.a=0;Object.assign(ALMF,{x:dx,y:dy,dir:'down',moving:0,face:1,on:1,a:0,ltx:null});lum.dir='down';   /* Alma and Amroth wait unseen inside the door */
+  const dx=lum.x,dy=lum.y;lum.alpha=0;AMR.x=dx;AMR.y=dy;AMR.dir='down';AMR.face=1;AMR.moving=0;AMR.a=0;Object.assign(ALMF,{x:dx,y:dy,dir:'down',moving:0,face:1,on:1,a:0,ltx:null});lum.dir='down';   /* Alma and Amroth wait unseen inside the door */
   const b=C3.boy;b.mode='idle';[b.x,b.y]=c3Pt([C3YARD.swing[0]+20,C3YARD.swing[1]+40]);
   WEVENT.on=true;lum.state='idle';lum.vx=lum.vy=0;
   /* a little cutscene: Lum, then Alma, then Amroth come out of the front door one after another, step down off the doorstep and walk over to stand round Sariel and the fallen trees, then talk (c3CircleStep) */
-  const mid=[dx+45,dy+95];C3.circ={t:0,lum:c3Pt(C3YARD.cLum),alma:c3Pt(C3YARD.cAlma),amr:c3Pt(C3YARD.cAmr),mid,door:[dx,dy],gone:{lum:0,alma:0,amr:0}};}
-const C3_OUT_T={lum:0,alma:.9,amr:1.8};   /* when each comes through the door */
+  const mid=[dx+45,dy+121];C3.circ={t:0,lum:c3Pt(C3YARD.cLum),alma:c3Pt(C3YARD.cAlma),amr:c3Pt(C3YARD.cAmr),mid,door:[dx,dy],gone:{lum:0,alma:0,amr:0}};}
+const C3_OUT_T={lum:.25,alma:1.15,amr:2.05};   /* when each comes through the door */
 function c3CircleStep(dt){const C=C3.circ;if(!C)return;C.t+=dt;const b=C3.boy;
   const fade=k=>clamp((C.t-C3_OUT_T[k])/.35,0,1),leg=k=>C.gone[k]?C[k]:C.mid;   /* first down off the doorstep, then over to their spot */
   let l=false,m=false,a=false;
-  {const [x,y]=leg('lum');const r=lumWalkTo(x,y,130,dt);if(r&&!C.gone.lum)C.gone.lum=1;else l=r&&C.gone.lum;}
+  lum.alpha=fade('lum');if(C.t<C3_OUT_T.lum){lum.state='idle';}else{const [x,y]=leg('lum');const r=lumWalkTo(x,y,130,dt);if(r&&!C.gone.lum)C.gone.lum=1;else l=r&&C.gone.lum;}
   ALMF.a=fade('alma');if(C.t<C3_OUT_T.alma){ALMF.moving=0;ALMF.ltx=null;}else{const [x,y]=leg('alma'),d=Math.hypot(ALMF.x-x,ALMF.y-y);if(d<3){if(!C.gone.alma){C.gone.alma=1;ALMF.ltx=null;}else{a=true;ALMF.moving=0;}}else stepTo(ALMF,x,y,125,dt);}
   AMR.a=fade('amr');if(C.t<C3_OUT_T.amr)AMR.moving=0;else{const [x,y]=leg('amr'),r=amrWalk(x,y,125,dt);if(r&&!C.gone.amr)C.gone.amr=1;else m=r&&C.gone.amr;}
-  if(!(l&&m&&a)&&C.t<14)return;ALMF.a=1;AMR.a=1;
+  if(!(l&&m&&a)&&C.t<14)return;ALMF.a=1;AMR.a=1;lum.alpha=1;
   C3.circ=null;for(const F of [AMR,ALMF]){F.moving=0;F.dir='side';F.face=F.x<b.x?1:-1;}lum.dir='side';lum.face=lum.x<b.x?1:-1;b.face=-1;
   setTimeout(()=>talk([['Lum',"Oh... my goodness."],
     ['Amroth',"Those trees... He brought them down with a wooden sword."],
@@ -169,8 +169,8 @@ function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy),tmv
 function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun')||(typeof UHBOARD!=='undefined'&&UHBOARD.on&&UHBOARD.line)||(typeof GF!=='undefined'&&GF.ln))return;   /* the barracks scene places the party itself (GF.ln) */
   if(typeof UHMORN!=='undefined'&&UHMORN.on){if(UHMORN.st&&!DLG.active&&UHMORN.talked)UHMORN.on=0;else{if(DLG.active)UHMORN.talked=1;return;}}if(AMRCRUMB.length>80)return;
   for(const [F,dist] of [[ALMF,118],[C3.boy,170]]){const p=trailPt(dist);if(!p){F.moving=0;continue;}const d=Math.hypot(p[0]-F.x,p[1]-F.y);stepTo(F,p[0],p[1],Math.min(260,70+d*3),dt);}}
-function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:stF('alma',an);
-  ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,1,0);ctx.restore();}
+function drawAlmaOW(k,al=1){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:stF('alma',an);
+  ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,al,0);ctx.restore();}
 function c3DunProps(L){if(!C3.party||CH<3)return;const ka=dunH(ALMF.y,ALMF.x)/151,kb=dunH(C3.boy.y,C3.boy.x)/151;L.push([ALMF.y-2,()=>drawAlmaOW(ka)]);L.push([C3.boy.y-3,()=>{ctx.save();ctx.translate(C3.boy.x,C3.boy.y);ctx.scale(kb,kb);ctx.translate(-C3.boy.x,-C3.boy.y);drawBoyOW();ctx.restore();}]);}
 function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel! You've grown so much!"],['Sariel',"Hyah! Hyah!"]],false,()=>{if(b.mode==='practice')b.face=1;});}   /* he turns to Lum while they talk, then back to his tree */
 /* the practice tree and the boy, sorted into the Stranglethorn draw list (22) */

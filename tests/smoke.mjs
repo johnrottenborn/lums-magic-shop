@@ -1552,7 +1552,7 @@ const CASES = {
     check(await g_(() => { const g = window.__g; return g.C3.st === 5 && g.C3.felled && /outside/.test(g.GOAL.text); }), 'after the crash: see what happened outside');
     // outside: the felled trees, and all four set out together
     await g_(() => window.__g.leaveCottage()); await wait(400);
-    check(await g_(() => { const g = window.__g, dx = g.HOMEX + g.HOME.cot.x + g.HOME.cot.door, dy = g.HOMEY + g.HOME.cot.y + 30; return Math.hypot(g.lum.x - dx, g.lum.y - dy) < 70 && Math.hypot(g.AMR.x - dx, g.AMR.y - dy) < 5 && g.AMR.a === 0 && g.ALMF.a < 1; }), 'Lum comes out of the front door first; Alma and Amroth are still inside');
+    check(await g_(() => { const g = window.__g, dx = g.HOMEX + g.HOME.cot.x + g.HOME.cot.door, dy = g.HOMEY + g.HOME.cot.y + 4; return Math.hypot(g.lum.x - dx, g.lum.y - dy) < 70 && Math.hypot(g.AMR.x - dx, g.AMR.y - dy) < 5 && g.AMR.a === 0 && g.ALMF.a < 1; }), 'Lum comes out of the front door first; Alma and Amroth are still inside');
     await p.screenshot({ path: path.join(SHOTS, `ch3-out-door-${vp}.png`) });
     for (let i = 0; i < 40 && !await g_(() => window.__g.AMR.a > 0); i++) await wait(100);
     check(await g_(() => { const g = window.__g; return g.ALMF.a === 1 && g.AMR.a > 0; }), 'then Alma and Amroth come out of the door after her');
