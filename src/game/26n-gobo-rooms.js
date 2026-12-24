@@ -393,12 +393,12 @@ function drawGobo(g){if(g.hide||g.a<=0||g.st==='gone')return;const [sh,ch,fh,aS,
   if(!br){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();}
   if(g.st==='sleep'&&g.look==='goblin')drawGoboPose(g.pose||(g.bed?13:8),g.x,g.y,Hh,g.face<0,g.a);   /* the designer's sleeping gobos */
   else if(g.st==='sleep'){ctx.translate(g.x,g.y);ctx.rotate(g.face*1.35);ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+6*k,Hh*ch/fh,g.face<0,g.a,0);}
-  else if(g.st==='daze'){if(g.look==='goblin')c1Frame(ctx,'goblin','act',5,g.x,g.y,Hh*1.7*250/225,g.face<0,g.a,0);   /* the Patchwork Gobo's dazed sitting frame */
+  else if(g.st==='daze'){if(g.look==='goblin')drawGoboPose(7,g.x,g.y,Hh,g.face<0,g.a);   /* the Patchwork Gobo dazed: the designer's slumped sitting pose, at its true map size (the battle sheet's sitting frame drawn here was 1.7x too big) */
     else{ctx.translate(g.x,g.y);ctx.rotate(g.face*(.32+.06*Math.sin(T*3+g.id)));ctx.translate(-g.x,-g.y);c1Frame(ctx,sh,aS,0,g.x,g.y+4*k,Hh*ch/fh*.92,g.face<0,g.a,0);}}   /* archers and rock throwers have no sitting art: slumped over, swaying */
   else{const an=g.mv?(g.run?aR:aS):aS,n=an===aR?nR:nS,fi=g.look==='goblin'&&an===aS?(g.mv?[2,3][Math.floor(g.ph*5)%2]:3):g.mv?Math.floor(g.ph*(g.run?11:7))%n:stF(sh,an),   /* the patchwork gobo's walk row starts face-on: it walks on its two side frames only */wig=g.st==='trapped'?Math.sin(T*14+g.id)*3*k:0;c1Frame(ctx,sh,an,fi,g.x+wig,g.y,Hh*ch/fh,g.face<0,g.a,0);}
   ctx.restore();const bub=(t,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='#3a2a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(32*k+(br?8:0))}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText(t,g.x,g.y-Hh-10*k);ctx.fillText(t,g.x,g.y-Hh-10*k);ctx.restore();};
   if(g.alert>0)bub('!','#ffd23a');else if(g.st==='inv'&&g.q>0)bub('?','#e8f0ff');
-  if(g.st==='daze')drawDazeStars(g.x,g.y-Hh*(g.look==='goblin'?1.3:1.12),k);
+  if(g.st==='daze')drawDazeStars(g.x,g.y-Hh*(g.look==='goblin'?.86:1.12),k);
   if(g.st==='sleep'){ctx.save();ctx.fillStyle='rgba(235,240,255,.9)';ctx.font=`700 ${Math.round(20*k)}px Georgia,serif`;for(let i=0;i<3;i++){const u=(T*.5+i/3)%1;ctx.globalAlpha=Math.sin(u*Math.PI);ctx.fillText('z',g.x+10*k+u*26*k,g.y-Hh*.7-u*40*k);}ctx.restore();}}
 function drawDazeStars(x,y,k){ctx.save();for(let i=0;i<3;i++){const a=T*3.2+i*TAU/3,sx=x+Math.cos(a)*22*k,sy=y+Math.sin(a)*7*k,r=(7+Math.sin(a)*1.5)*k;   /* little stars circling the head of a knocked-out gobo */
     ctx.globalAlpha=.75+.25*Math.sin(a);ctx.fillStyle='#ffe066';ctx.strokeStyle='#7a5a10';ctx.lineWidth=1.4;ctx.beginPath();
