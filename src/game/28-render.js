@@ -53,7 +53,7 @@ function drawLum(){if(LUMSTONE&&!drawLum.raw){const t0=T;withStone('lumow'+(lum.
   if(PC==='spar'){const st=lum.state,F={x:lum.x,y:lum.y,face:lum.face,dir:st==='walkUp'?'up':st==='walkDown'?'down':'side',moving:st==='walk'||st==='walkUp'||st==='walkDown',ph:(lum.ft||0)*16};drawSparOW(F,lum.alpha);return;}
   const a=ANIM[lum.state]||ANIM.idle;let fr=a.frames[lum.state==='idle'?lum.fi%a.frames.length:lum.fi];if(fr===undefined)fr=a.frames[0];
   if(lum.state==='idle'&&lum.blink>0)fr=a.blink;
-  if(PC!=='cosmic'&&lum.talkSide&&lum.state==='idle')fr=29;
+  if(PC!=='cosmic'&&lum.talkSide&&lum.state==='idle')fr=30;   /* side-on and still: frame 30, the walk's planted-feet pose (29 is mid-stride) */
   const flip=lum.face!==a.native;
   const moving=lum.state==='walk'||lum.state==='walkUp'||lum.state==='walkDown',ph=moving?Math.cos(lum.ft/a.frames.length*TAU*2):0;
   const sw=44*(1+.05*ph-.06*(lum.plant||0)),sa=(lum.wet?.12:.24)+.08*(lum.plant||0);

@@ -24,7 +24,7 @@ const SPAR_H=139,SPAR_BH=164; // overworld / battle draw heights (a head taller 
 function c1Frame(c,sh,anim,i,x,y,h,flip,alpha,flash){const im=IMG[sh],A=C1ATL[sh];if(!ready(im)||!A.rows[anim])return;const [r,n]=A.rows[anim];i=clamp(i|0,0,n-1);const k=h/A.ch;
   c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.globalAlpha*=alpha;if(flash>0)c.filter='brightness(1.8)';c.drawImage(im,i*A.cw,r*A.ch,A.cw,A.ch,-A.cw*k/2,-A.ch*k*.985,A.cw*k,A.ch*k);c.filter='none';c.restore();}
 /* standing frames: the designer's walk rows start mid-stride, so anyone standing still is drawn on the frame where both feet are planted (checked on every sheet's walk rows) */
-const STAND={jak2:{up:2,side:1},boy:{up:1,side:3},boy2:{down:2,up:1,side:1},captain:{up:2,side:3},breeze_girl:{up:2,side:3},breeze_boy:{up:2,side:3},nib:{up:1,side:3},kappa:{down:2,side:4},goblinarcher_map:{up:1,side:3},goblinrock_map:{up:1,side:3},alma:{up:2,side:3},luma:{up:2,side:3},fox:{run:3},fox_forest:{run:3},fox_red:{run:3}};
+const STAND={jak2:{up:2,side:1},boy:{up:1,side:3},boy2:{down:2,up:1,side:1},captain:{up:2,side:3},breeze_girl:{up:2,side:3},breeze_boy:{up:2,side:3},nib:{up:1,side:3},kappa:{down:2,side:4},goblinarcher_map:{up:1,side:3},goblinrock_map:{up:1,side:3},alma:{up:2,side:1},luma:{up:2,side:1},fox:{run:3},fox_forest:{run:3},fox_red:{run:3}};
 function stF(sh,an){const b=STAND[sh]||STAND[String(sh).replace(/_(rose|teal|moss|plum|gold|slate|rust|sky|red|blue|green|stone)$/,'')];return (b&&b[an])||0;}
 const UNDEAD=t=>t==='rskel'||t==='reaper'||t==='skel'||t==='ghost'||t==='glord'||t==='gsnake';
 /* ---------- starting the chapter ---------- */
