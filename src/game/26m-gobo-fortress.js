@@ -75,7 +75,8 @@ const GF_DR_ROUTE=[[940,452],[940,436],[940,420]];   /* into the fortress's main
 const GF_YARD_BODIES=[[760,508,'grock',-1],[948,492,'garcher',1],[628,522,'garcher',1]];
 function drawGoboBody(b){const [x,y,look,face]=b;if((look||'goblin')==='goblin'&&IMG.gobo_sleep5){const k=goboK(x,y);ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,30*k,7*k,0,0,TAU);ctx.fill();ctx.restore();drawGoboPose(((x*7+y*3)|0)%2?5:6,x,y,GOBO_MAPH*k,(face||1)<0);return;}   /* a fallen Patchwork Gobo: the designer's sprawled poses */
   drawHallGobo({x,y,look:look||'goblin',face:face||1,st:'down',a:1,ph:0,z:0});}
-function drawGFBodies(L){const B=DUN.room===42?(C3.gfBodies42||(GF.room===42&&GF.cut===1?GF_YARD_BODIES:null)):DUN.room===43?(C3.gfBodies43||[]).map((b,i)=>[...GFH_SCATTER[i%GFH_SCATTER.length],b[2],b[3]]):DUN.room===44?GF_MESS_BODIES:DUN.room===47?C3.gfBodies47:null;if(B)for(const b of B)L.push([b[1],()=>drawGoboBody(b)]);}   /* the hall's bodies always lie at the scatter spots (older saves had them in a heap) */
+function drawGFBodies(L){const B=DUN.room===42?(C3.gfBodies42||(GF.room===42&&GF.cut===1?GF_YARD_BODIES:null)):DUN.room===43?(C3.gfBodies43||[]).map((b,i)=>[...GFH_SCATTER[i%GFH_SCATTER.length],b[2],b[3]]):DUN.room===44?GF_MESS_BODIES:DUN.room===47?C3.gfBodies47:null;if(B)for(const b of B)L.push([GF_FLOOR+b[1]*1e-4,()=>drawGoboBody(b)]);}
+const GF_FLOOR=-1e6;   /* fallen gobos lie on the floor: drawn before (under) everyone standing, whatever their depth */   /* the hall's bodies always lie at the scatter spots (older saves had them in a heap) */
 function gfYardStart(){GF.room=42;GF.cut=1;GF.t=0;WEVENT.on=true;lum.vx=lum.vy=0;lum.state='idleUp';lum.face=1;GF.s1=GF.s2=GF.s3=0;GF.wi=0;
   GF.dr={x:760,y:455,face:1,ph:0,mv:0,stomp:0,s:1,a:1};GF.fall=[];GF.fly=[];GF.rocks=[];
   GF.gobos=[[700,470,'garcher'],[830,462,'grock'],[905,458,'garcher'],[975,452,'grock'],[660,448,'grock'],[720,446,'garcher'],[690,560,'grock'],[676,630,'garcher']].map(([x,y,look],i)=>({look,x,y,face:i%2?-1:1,ph:i*.3,a:1,mv:0,alert:0}));}
@@ -103,7 +104,7 @@ function updateGFYard(dt){const d=GF.dr;GF.t+=dt;const t=GF.t;d.ph+=dt;d.stomp=M
     ['Alma',"The poor little gobos..."],
     ['Lum',"The rock dragon headed right into that cave..."]],false,()=>hsGoal('Sneak through the gobo fortress'));}}
 function drawGFYard(L){const d=GF.dr;if(!d)return;if(d.a>0)L.push([d.y,()=>drawRockDragonMap(d)]);
-  for(const g of GF.gobos)if(g.down)L.push([g.y,()=>drawGoboBody([g.x,g.y,g.look,g.face])]);else if((g.a??1)>0){const f=GF.fly.find(f=>f.g===g);L.push([f?(f.land?g.y:2000):g.y,()=>{if(f){ctx.save();ctx.translate(g.x,g.y-f.z);ctx.rotate(f.rot*(f.vx>0?1:-1));ctx.translate(-g.x,-g.y);drawGoboMap(g);ctx.restore();}else drawGoboMap(g);}]);}
+  for(const g of GF.gobos)if(g.down)L.push([GF_FLOOR+g.y*1e-4,()=>drawGoboBody([g.x,g.y,g.look,g.face])]);else if((g.a??1)>0){const f=GF.fly.find(f=>f.g===g);L.push([f?(f.land?g.y:2000):g.y,()=>{if(f){ctx.save();ctx.translate(g.x,g.y-f.z);ctx.rotate(f.rot*(f.vx>0?1:-1));ctx.translate(-g.x,-g.y);drawGoboMap(g);ctx.restore();}else drawGoboMap(g);}]);}
   for(const r of GF.fall)L.push([-1,()=>drawBoulder({x:r.x,y:r.y,s:r.s,rot:r.rot,a:r.a})]);
   for(const r of GF.rocks)if(r.a!==0)L.push([r.y,()=>drawBoulder(r)]);}
 function drawGFFires(L){L.push([-2,()=>{for(const [x,y,h] of GF_FIRES)drawFlames(ctx,x,y,h,.95);}]);}
@@ -205,7 +206,7 @@ function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if
   else{const [sh,ch,fh]=GOBO_SH[g.look],run=g.st==='run';c1Frame(ctx,sh,run?'run':'side',run?Math.floor(g.ph*11)%6:stF(sh,'side'),g.x,g.y,Hb*ch/fh,g.face<0,a,0);}
   ctx.restore();}
 function drawGFHallCut(L){const d=GF.dr;if(d&&d.a>0)L.push([d.y,()=>drawRockDragonMap(d)]);
-  for(const g of GF.gobos)if(g.st!=='wait'&&g.st!=='gone')L.push([g.st==='fly'?2000:g.y,()=>drawHallGobo(g)]);
+  for(const g of GF.gobos)if(g.st!=='wait'&&g.st!=='gone')L.push([g.st==='fly'?2000:g.st==='down'&&!(g.z>0)?GF_FLOOR+g.y*1e-4:g.y,()=>drawHallGobo(g)]);
   for(const f of GF.falls){const u=Math.min(1,f.t/(f.max*.82));L.push([f.y-1,()=>{ctx.save();ctx.fillStyle=`rgba(0,0,0,${.12+.25*u})`;ctx.beginPath();ctx.ellipse(f.x,f.y,10+22*u,4+7*u,0,0,TAU);ctx.fill();ctx.restore();}]);
     L.push([f.y,()=>{if(f.t<f.max*.82)drawBoulder({x:f.x,y:f.y,z:(1-u)*520,s:34,rot:f.t*4});else drawBoulder({x:f.x,y:f.y,s:34,a:Math.max(0,1-(f.t-f.max*.82)/1.4)});}]);}
   for(const s_ of GF.sparks)L.push([2001,()=>{const u=s_.t/.3;ctx.save();drawGlow(ctx,s_.x,s_.y,26*(1-u*.5),'255,240,200',.8*(1-u));ctx.strokeStyle=`rgba(255,250,230,${(1-u).toFixed(2)})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const an=i*Math.PI/4+.3;ctx.beginPath();ctx.moveTo(s_.x-Math.cos(an)*14*(1+u),s_.y-Math.sin(an)*14*(1+u));ctx.lineTo(s_.x+Math.cos(an)*14*(1+u),s_.y+Math.sin(an)*14*(1+u));ctx.stroke();}ctx.restore();}]);}   /* blades and rocks glancing off its hide */

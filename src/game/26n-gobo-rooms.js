@@ -433,7 +433,7 @@ function gfRoomDraw(L){const r=DUN.room;if(GF.room!==r)return;
   if(r===45)L.push([9e3+1,drawStewAroma]);
   if(r===49&&GF.wl)L.push([9e3+1,drawWarlordDust]);
   if(r===50&&GF.cut===1&&GF.ph>=1)L.push([-9.5e3,drawGoldFall]);if(r===50&&C3.gf_treasure&&!C3.gf_keys&&!GF.cut)L.push([9e3,drawMapGlint]);   /* the Vault Key glinting in the fallen gold */if(r===46&&GF.cut===1&&GF.ph>=1){L.push([-9.5e3,drawBridgeFall]);if(GF.ph===2)L.push([9e3+3,drawBridgeDust]);}
-  if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([b[1],()=>drawGoboBody(b)]);
+  if(r===46&&C3.gfBodies46)for(const b of C3.gfBodies46)L.push([GF_FLOOR+b[1]*1e-4,()=>drawGoboBody(b)]);
   if(r===52&&C3.gf_nib&&!C3.gfOut&&(C3.gf_wkDrop||C3.gf_rdBeat||GF.drop>0))L.push([C3.gf_rdBeat?(C3.gf_ladder?301:GF_SLAIN.base+2):-5e3,drawLadder]);
   if(r===52)gfThroneDraw(L);
   if(r===52&&C3.gf_nib&&!C3.gfOut)L.push([-6e3,()=>{ctx.save();ctx.beginPath();ctx.moveTo(900,-400);ctx.lineTo(1400,-400);ctx.lineTo(1400,GF_LIP(1400));ctx.lineTo(900,GF_LIP(900));ctx.closePath();ctx.clip();drawNib(GF_WINKL.x,GF_WINKL.y,NIB_H*.86,'stand',1);ctx.restore();}]);   /* Winkl, on his platform, his feet hidden behind the deck's front edge (clipped at GF_LIP) */   /* Winkl, up on the ledge by the ladder */
