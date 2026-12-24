@@ -90,6 +90,7 @@ const DROOMS={
   50:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[150,588],[250,594],[330,576],[420,564],[662,564],[702,552],[760,576],[900,590],[990,587],[995,640],[975,768],[365,768],[350,650],[250,605]],   /* the designer's second treasure room painting: the open floor in front of the vault door, the barrels and bench (never on the bench or the barrels), the great heap of gold and the crates */
      block:[{x0:360,y0:690,x1:445,y1:768}]},
   51:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[150,560],[262,600],[372,520],[382,442],[548,442],[555,500],[650,470],[820,470],[950,500],[1060,520],[1100,600],[1080,680],[960,768],[260,768],[180,680]],
+     floorB:[[178,665],[300,596],[372,520],[382,442],[548,442],[555,500],[650,470],[820,470],[950,500],[1060,520],[1100,600],[1080,680],[960,768],[260,768],[182,700]],   /* once both cells are shut, the floor stops in front of the big cell's closed door */
      block:[{x:740,y:478,rx:38,ry:16}],
      fg:[{y:505,poly:[[365,215],[386,215],[386,503],[365,503]]}],fgB:[]},   /* only the open cell's left post, so whoever steps inside shows */   /* once the cell is shut, the jailer shows through its bars instead (drawCellShut) */
   52:{name:'',dark:0,wide:1,hk:.95,hd:.37,floor:[[240,605],[420,570],[452,532],[568,530],[575,578],[965,582],[1010,560],[1060,550],[1158,550],[1166,600],[1150,648],[1250,640],[1268,700],[1250,768],[250,768],[236,700]],   /* the designer's third painting: the war horn on its stand, the throne on its steps, Winkl's platform on the right */

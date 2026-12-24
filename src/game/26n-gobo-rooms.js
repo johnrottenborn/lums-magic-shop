@@ -137,7 +137,7 @@ function drawGFBtn(){if(!gfPebOn()||MENU.open)return;const b=gfBtn(),im=mtImg('c
   ctx.restore();}
 
 /* ---- the update for rooms 44–52 ---- */
-function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AMR,ALMF,C3.boy])if(F&&F.x>GF_CELL.x0-14&&F.x<GF_CELL.x1+14&&F.y<GF_CELL.y1+8)F.y=GF_CELL.y1+16;   /* anyone left in the doorway steps out as the door shuts */if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);gfCrackleStep(dt);
+function gfRoomUpdate(dt){if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AMR,ALMF,C3.boy])if(F&&F.x>GF_CELL.x0-14&&F.x<GF_CELL.x1+14&&F.y<GF_CELL.y1+8)F.y=GF_CELL.y1+16;   /* anyone left in the doorway steps out as the door shuts */if(DUN.room===51&&C3.gf_dungeon)for(const F of [lum,AMR,ALMF,C3.boy])if(F&&F.x<310){const e=672-(F.x-178)*.56;if(F.y<e)F.y=e;}   /* and off the big cell's closed door */if(GF.room!==DUN.room)gfRoomStart();const r=DUN.room,free=gfFree();GF.t+=dt;gfPebStep(dt);gfCrackleStep(dt);
   lum.alpha=gfHidden()?.55:1;
   if(GF.gobos.some(g=>g.fought&&!g.gone)&&GF.t-GF.fightT>1.5&&!BATTLE.on&&!BATTLE.pending&&!FADE.dir){for(const g of GF.gobos)g.fought=0;if(free){const [ex,ey]=GFR[r].entry;lum.x=ex;lum.y=ey;lum.vx=lum.vy=0;gfRoomStart();return;}}
   for(const g of GF.gobos)if(g.gone)gfReturn(g);   /* a gobo beaten in battle picks itself up and goes back to its post: only the room's puzzle gets rid of them */
