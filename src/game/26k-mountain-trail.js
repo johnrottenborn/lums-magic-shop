@@ -157,7 +157,7 @@ function mtList(L){if(!inMT()||SCENE!=='thorn')return;if(!C3.mtFalls&&!MTG.g)MTG
   if(!(MTG.on===1||(!C3.mtFalls&&MTG.on===0))||!MTG.g)return;const g=MTG.g;if(MTG.on===0)g.ph+=1/60;L.push([g.mode==='walk'?g.y:MTY+808,{t:'mt',k:'gobo1',x:g.x,y:g.y,w:60,solid:1}]);}
 function drawMTGobo1(){const g=MTG.g;if(!g||g.a<=0)return;const [sh,ch,fh]=GOBO_SH.grock,h=80*GOBO_MAPH/88*ch/fh,y=g.y-(g.hop||0);ctx.save();ctx.globalAlpha=g.a;
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(g.x,g.y,20*(1-(g.hop||0)/80),5,0,0,TAU);ctx.fill();
-  const anim=g.mode==='walk'?'side':'side',fr=g.mode==='walk'?Math.floor(g.ph*8)%4:g.mode==='jump'?1:0;c1Frame(ctx,sh,anim,fr,g.x,y+(g.mode==='stand'?Math.sin(g.ph*2.4)*1.2:0),h,g.face<0,g.a,0);ctx.restore();}
+  const anim=g.mode==='walk'?'side':'side',fr=g.mode==='walk'?Math.floor(g.ph*8)%4:g.mode==='jump'?1:stF(sh,'side');c1Frame(ctx,sh,anim,fr,g.x,y+(g.mode==='stand'?Math.sin(g.ph*2.4)*1.2:0),h,g.face<0,g.a,0);ctx.restore();}
 function drawMTGobos(){}   /* the old three-gobo run was replaced by the lone gobo on the rock (drawn through mtList) */
 function enterMT(fromFalls){SCENE='thorn';if(fromFalls){lum.x=MTX+MT_DOOR.x-30;lum.y=MTY+MT_DOOR.y+18;lum.dir='down';lum.face=-1;}else{lum.x=MTX+MT_IN.x+80;lum.y=MTY+MT_IN.y;lum.dir='side';lum.face=1;}lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;MTT.t=fromFalls?99:0;MTS.t=0;}
 function enterHomeFromMT(){SCENE='thorn';lum.x=HOMEX+C3EAST[0]-80;lum.y=HOMEY+C3EAST[1];lum.face=-1;lum.dir='side';lum.state='idle';lum.vx=lum.vy=0;cam.x=lum.x;cam.y=lum.y-50;THORN.t=99;}

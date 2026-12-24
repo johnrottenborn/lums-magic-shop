@@ -211,7 +211,7 @@ C1ATL.folk_fisher={"cw":320,"ch":300,"rows":{"up":[0,5],"down":[1,2],"side":[2,2
 C1ATL.folk_sitter={"cw":200,"ch":229,"rows":{"up":[0,5],"side":[1,4],"turn":[2,6],"sit":[3,6]}};
 const CAPTAIN_H=120;   /* his height on a map at full size, hat to boots: Amroth's height (the designer's call) */
 function drawCaptain(x,y,h,anim,face,i,a){const A=C1ATL.captain,n=(A.rows[anim]||A.rows.down)[1];
-  i=i??(anim==='spy'?0:Math.floor(T*(anim==='run'?12:7))%n);c1Frame(ctx,'captain',A.rows[anim]?anim:'down',i,x,y,h*232/224,face<0&&anim!=='up'&&anim!=='down',a??1,0);}
+  if(i===0&&anim!=='spy')i=stF('captain',A.rows[anim]?anim:'down');i=i??(anim==='spy'?0:Math.floor(T*(anim==='run'?12:7))%n);c1Frame(ctx,'captain',A.rows[anim]?anim:'down',i,x,y,h*232/224,face<0&&anim!=='up'&&anim!=='down',a??1,0);}
 function folkSheet(base,look){const key=base+'_'+look;if(IMG[key])return key;const L=FOLK_LOOKS[look],src=IMG[base];if(!L||!ready(src))return base;
   const cv=document.createElement('canvas');cv.width=src.naturalWidth;cv.height=src.naturalHeight;const g=cv.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,cv.width,cv.height),px=d.data;
   for(let i=0;i<px.length;i+=4){if(px[i+3]<8)continue;let r=px[i]/255,gg=px[i+1]/255,b=px[i+2]/255;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dl=mx-mn;if(dl<.06)continue;
@@ -221,7 +221,7 @@ function folkSheet(base,look){const key=base+'_'+look;if(IMG[key])return key;con
     const [R,G,B]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];px[i]=(R+m)*255;px[i+1]=(G+m)*255;px[i+2]=(B+m)*255;}
   g.putImageData(d,0,0);const im=new Image();im.src=cv.toDataURL();IMG[key]=im;C1ATL[key]=C1ATL[base];return key;}
 function drawBVNpc(n){const k=dunH(n.y)/151,face=lum.x>n.x;ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(n.x,n.y,22*k,7*k,0,0,TAU);ctx.fill();ctx.restore();
-  const talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),an=n.walk?'side':talking?(Math.abs(lum.x-n.x)>24?'side':lum.y<n.y?'up':'down'):n.back?'up':'down';   /* faces Lum for the whole conversation; back: stands facing north otherwise */ctx.save();ctx.translate(n.x,0);ctx.scale(n.slim?1:.86,1);ctx.translate(-n.x,0);c1Frame(ctx,n.atlas,an==='down'&&n.idle?'idle':an,n.walk?Math.floor(T*8)%((C1ATL[n.atlas].rows.side||[0,1])[1]||1):0,n.x,n.y,n.h||BVFOLK_H*k*(n.sc||1),an==='side'&&(n.walk?!!n.sideR:(n.sideR?!face:face)),1,0);ctx.restore();}   /* townsfolk: a little taller than Lum, slim */
+  const talking=DLG.active&&DLG.lines&&DLG.lines.some(l=>l&&l[0]===n.name),an=n.walk?'side':talking?(Math.abs(lum.x-n.x)>24?'side':lum.y<n.y?'up':'down'):n.back?'up':'down';   /* faces Lum for the whole conversation; back: stands facing north otherwise */ctx.save();ctx.translate(n.x,0);ctx.scale(n.slim?1:.86,1);ctx.translate(-n.x,0);c1Frame(ctx,n.atlas,an==='down'&&n.idle?'idle':an,n.walk?Math.floor(T*8)%((C1ATL[n.atlas].rows.side||[0,1])[1]||1):stF(n.atlas,an==='down'&&n.idle?'idle':an),n.x,n.y,n.h||BVFOLK_H*k*(n.sc||1),an==='side'&&(n.walk?!!n.sideR:(n.sideR?!face:face)),1,0);ctx.restore();}   /* townsfolk: a little taller than Lum, slim */
 /* the Breezevale Merchant's trades */
 function bvTakeMat(id,n){MATS[id]-=n;if(MATS[id]<=0){MATS[id]=0;const i=BAG.indexOf(id);if(i>=0)BAG.splice(i,1);}}
 function bvMerchant(intro){const have=id=>MATS[id]||0,M=[['Fox Tail','foxtail',1,'potion','Healing Potion'],['Wisp Silk','wispsilk',1,'antidote','Antidote'],['Sea Gem','seagem',2,'seabait','Sea Bait']].filter(r=>CH<3||r[3]!=='seabait');   /* Chapter 3: no Sea Bait or Snake Slippers */
@@ -287,7 +287,7 @@ function updateJak2Follow(dt){if(!jak2In()||(SCENE!=='thorn'&&SCENE!=='dun'))ret
   const dx=tx-JK2.x,dy=ty-JK2.y,d=Math.hypot(dx,dy);if(d<=2){JK2.moving=0;return;}const m=Math.min(d,Math.min(260,70+d*3)*dt);JK2.x+=dx/d*m;JK2.y+=dy/d*m;JK2.ph+=m;JK2.moving=1;
   if(Math.abs(dy)>Math.abs(dx)*1.2)JK2.dir=dy>0?'down':'up';else{JK2.dir='side';JK2.face=dx<0?-1:1;}}
 function drawJak2OW(){if(CAPTURE.on)return;const vert=JK2.dir==='up'||JK2.dir==='down',an=vert?JK2.dir:'side',n=C1ATL.jak2.rows[an][1];ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(JK2.x,JK2.y+2,30,8,0,0,TAU);ctx.fill();
-  c1Frame(ctx,'jak2',an,JK2.moving?Math.floor(JK2.ph/16)%n:0,JK2.x,JK2.y+3,JAK2_H,!vert&&JK2.face<0,1,0);}   /* his side rows face right */
+  c1Frame(ctx,'jak2',an,JK2.moving?Math.floor(JK2.ph/16)%n:stF('jak2',an),JK2.x,JK2.y+3,JAK2_H,!vert&&JK2.face<0,1,0);}   /* his side rows face right */
 /* Sage Luma in the Sanctuary's altar chamber: she knew Lum would come; the ruins to the west hold someone who can tell her about Fokalur */
 /* the end of Chapter 2: Lum returns to Sage Luma with Mai within her (placeholder lines, for the designer to revise) */
 function lumaEnding(){WEVENT.on=true;talk([['Sage Luma',"You've returned. And you carry another presence within you."],['Sage Luma',"Mai has found her rest at last."],

@@ -13,7 +13,7 @@ const GOBO_SH={garcher:['goblinarcher_map',240,206],grock:['goblinrock_map',250,
 function goboK(x,y){return dunH(y,x)/151;}
 const GOBO_MAPH=98,NIB_H=109;   /* Winkl stands exactly as tall as Lum (her figure: 213 of her 280-px frame x SPR x LUMK) */
    /* every gobo on a map (and Winkl) stands this tall at full size */
-function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=GOBO_MAPH*k,mv=g.mv,an=mv?(g.run?'run':'side'):'side',n=an==='run'?6:4,fi=mv?Math.floor(g.ph*(g.run?11:7))%n:0;
+function drawGoboMap(g){const k=goboK(g.x,g.y),[sh,ch,fh]=GOBO_SH[g.look],H=GOBO_MAPH*k,mv=g.mv,an=mv?(g.run?'run':'side'):'side',n=an==='run'?6:4,fi=mv?Math.floor(g.ph*(g.run?11:7))%n:stF(sh,an);
   ctx.save();ctx.globalAlpha=g.a??1;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.y,24*k,6*k,0,0,TAU);ctx.fill();
   c1Frame(ctx,sh,an,fi,g.x,g.y,H*ch/fh,g.face<0,g.a??1,0);ctx.restore();
   if(g.alert>0){ctx.save();ctx.fillStyle='#ffd23a';ctx.strokeStyle='#5a3a10';ctx.lineWidth=3;ctx.font=`900 ${Math.round(34*k)}px Georgia,serif`;ctx.textAlign='center';ctx.strokeText('!',g.x,g.y-H-10*k);ctx.fillText('!',g.x,g.y-H-10*k);ctx.restore();}}
@@ -202,7 +202,7 @@ function drawHallGobo(g){const k=goboK(g.x,g.y),Hb=GOBO_MAPH*k,a=g.a,z=g.z||0;if
   ctx.translate(g.x,g.y-z);if(g.st==='fly')ctx.rotate(g.rot);if(g.st==='down'&&g.look!=='goblin')ctx.rotate((g.face<0?1:-1)*1.45);ctx.translate(-g.x,-g.y);
   if(g.look==='goblin'){const an=g.st==='run'?'run':'act',fi=g.st==='run'?Math.floor(g.ph*11)%4:g.st==='atk'?Math.floor(g.ph*9)%4:g.st==='fly'?4:5;c1Frame(ctx,'goblin',an,fi,g.x,g.y,Hb*250/236,g.face<0,a,0);}
   else if(g.st==='atk'){const fi=Math.floor(g.ph*7)%6;if(g.look==='garcher')c1Frame(ctx,'goblinarcher','shoot',fi,g.x,g.y,Hb*380/345,g.face<0,a,0);else{const hs=Hb*380/300;c1Frame(ctx,'goblinrock','throw',fi,g.x+(g.face<0?72:-72)*hs/380,g.y,hs,g.face<0,a,0);}}
-  else{const [sh,ch,fh]=GOBO_SH[g.look],run=g.st==='run';c1Frame(ctx,sh,run?'run':'side',run?Math.floor(g.ph*11)%6:0,g.x,g.y,Hb*ch/fh,g.face<0,a,0);}
+  else{const [sh,ch,fh]=GOBO_SH[g.look],run=g.st==='run';c1Frame(ctx,sh,run?'run':'side',run?Math.floor(g.ph*11)%6:stF(sh,'side'),g.x,g.y,Hb*ch/fh,g.face<0,a,0);}
   ctx.restore();}
 function drawGFHallCut(L){const d=GF.dr;if(d&&d.a>0)L.push([d.y,()=>drawRockDragonMap(d)]);
   for(const g of GF.gobos)if(g.st!=='wait'&&g.st!=='gone')L.push([g.st==='fly'?2000:g.y,()=>drawHallGobo(g)]);

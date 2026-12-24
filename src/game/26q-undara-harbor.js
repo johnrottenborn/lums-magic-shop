@@ -165,7 +165,7 @@ function drawUHProp(o,alpha){
   if(o.k==='bld'){const b=o.b,im=uhImg(b);if(!im)return;const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,h=b.w*ih/iw;
     const by=UHY+b.by;ctx.save();ctx.fillStyle='rgba(20,30,20,.22)';ctx.beginPath();ctx.ellipse(o.x,by-6,b.w*.48,18,0,0,TAU);ctx.fill();ctx.restore();
     if(b.flip){ctx.save();ctx.translate(o.x,0);ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,by-h,b.w,h);ctx.restore();}else ctx.drawImage(im,o.x-b.w/2,by-h,b.w,h);return;}
-  if(o.k==='folk'){const w=uhWalker(),talking=UHW_.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):w.dir==='idle'?'idle':w.dir,fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%(an==='down'?6:an==='up'?5:4);
+  if(o.k==='folk'){const w=uhWalker(),talking=UHW_.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):w.dir==='idle'?'idle':w.dir,fi=an==='idle'?0:talking?stF('breeze_girl',an):Math.floor(T*7)%(an==='down'?6:an==='up'?5:4);
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_girl','teal'),an,fi,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();return;}
   if(o.k==='rowb'){const b=o.b,im=IMG[b.water?'harbor_rowboat_water':'harbor_rowboat'];if(!ready(im))return;const h=b.w*im.naturalHeight/im.naturalWidth,bx=UHX+b.x,by=UHY+b.y,ph=T*1.3+b.x*.01;
@@ -173,7 +173,7 @@ function drawUHProp(o,alpha){
     ctx.save();ctx.translate(bx,by+(b.water?Math.sin(ph)*2.5:0));if(b.water)ctx.rotate(Math.sin(ph*.8)*.025);if(b.flip)ctx.scale(-1,1);ctx.drawImage(im,-b.w/2,-h*(b.water?.86:.96),b.w,h);ctx.restore();return;}
   if(o.k==='cargo'){const c=o.c,im=IMG[c.k==='crate'?'harbor_rope_crate':'harbor_fish_barrel'];if(!ready(im))return;const h=c.w*im.naturalHeight/im.naturalWidth;
     ctx.save();ctx.translate(o.x,o.y);if(c.flip)ctx.scale(-1,1);ctx.drawImage(im,-c.w/2,-h*.94,c.w,h);ctx.restore();return;}   /* the art's own soft shadow sits at its foot */
-  if(o.k==='fwalk'){const f=o.f,p=uhFWalk(f),talking=f.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):p.dir?'side':'idle',fi=an==='idle'?Math.floor(T*4)%6:Math.floor(T*7)%4,
+  if(o.k==='fwalk'){const f=o.f,p=uhFWalk(f),talking=f.talk&&DLG.active,an=talking?(Math.abs(lum.x-o.x)>30?'side':(lum.y<o.y?'up':'down')):p.dir?'side':'idle',fi=an==='idle'?0:talking?stF('breeze_boy',an):Math.floor(T*7)%4,
       fl=an==='side'&&(talking?lum.x>o.x:f.face>0);   /* the townsfolk sheets' side frames face left */
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy',f.look),an,fi,o.x,o.y,BVFOLK_H,fl,1,0);ctx.restore();return;}

@@ -103,10 +103,10 @@ function drawUHNpc(o){const n=o.n,talking=DLG.active&&DLG.lines&&DLG.lines.some(
   const an=talking?(side?'side':lum.y<o.y?'up':'down'):'down';
   ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);
   if(n.id==='jak'){if(!talking&&JKR.mv){const a=JKR.dir,nf=C1ATL.jak2.rows[a][1];c1Frame(ctx,'jak2',a,Math.floor(JKR.ph*7)%nf,o.x,o.y,BVFOLK_H*.97,a==='side'&&JKR.face<0,1,0);}   /* walking: side frames face right */
-    else c1Frame(ctx,'jak2',an,0,o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);}
+    else c1Frame(ctx,'jak2',an,stF('jak2',an),o.x,o.y,BVFOLK_H*.97,an==='side'&&lum.x<o.x,1,0);}
   else{   /* both townsfolk sheets' side frames face left: flip to face right */
-    if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',0,o.x,o.y,BVFOLK_H,n.face>0,1,0);   /* the couple face each other at rest */
-    else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);}ctx.restore();}
+    if(n.face&&!talking)c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),'side',stF(n.base||'breeze_boy','side'),o.x,o.y,BVFOLK_H,n.face>0,1,0);   /* the couple face each other at rest */
+    else c1Frame(ctx,folkSheet(n.base||'breeze_boy',n.look),an,stF(n.base||'breeze_boy',an),o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);}ctx.restore();}
 for(const n of UH_NPC)THINT.push({get x(){return UHX+n.x;},get y(){return UHY+n.y+10;},get reach(){return inUH()&&SCENE==='thorn'?85:-1;},onInteract:()=>{lum.face=lum.x<UHX+n.x?1:-1;
   if(n.id==='cap')uhCapTalk();else if(n.id==='jak')uhJakTalk();else if(n.clue)uhClueTalk(n);else if(UH_SAY[n.id])uhSay(n.id,n.name);else{n.i=(n.i||0)+1;talk(n.lines[(n.i-1)%n.lines.length].map(l=>[n.name,l]));}}});
 /* ---- the story ---- */
@@ -291,7 +291,7 @@ function drawUKP(o){if(!ukpOn()||UKP.st===4||UKP.st===6)return;const x=o.x,y=o.y
     ctx.save();ctx.strokeStyle=`rgba(220,240,255,${.14+.4*k})`;ctx.lineWidth=2;for(let r=0;r<2;r++){const p=(T*.5+r*.5)%1;ctx.beginPath();ctx.ellipse(x,wl,(40+p*40),(9+p*8),0,0,TAU);ctx.stroke();}ctx.restore();}
   else{const g=UKP.st===2?1-Math.sin(Math.PI*Math.min(1,UKP.t/.85))*.5:1;
     ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(x,y,46*g,13*g,0,0,TAU);ctx.fill();ctx.restore();
-    c1Frame(ctx,'kappa_green',UKP.st===2?'run':'down',UKP.st===2?3:Math.floor(T*5)%6,x,y+UKP.dy,h,UKP.st===2&&UKP.tx<UKP.sx,1,0);}
+    c1Frame(ctx,'kappa_green',UKP.st===2?'run':'down',UKP.st===2?3:stF('kappa','down'),x,y+UKP.dy,h,UKP.st===2&&UKP.tx<UKP.sx,1,0);}
   if(UKP.sp>0){const k=1-UKP.sp,sy=UKP.st===1?y-60:y;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${UKP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x,sy,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
     ctx.fillStyle=`rgba(235,245,255,${UKP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(x+Math.cos(a)*d*(n%2?1:-1),sy-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}}   /* the splash */
 

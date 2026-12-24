@@ -331,7 +331,7 @@ function drawERKappa(o){if(KAP.a<=0)return;const y=o.y+KAP.dy,g=KAP.st===1?Math.
   ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(o.x,o.y,46*(.4+.6*g),13*(.4+.6*g),0,0,TAU);ctx.fill();ctx.restore();   /* its shadow grows as it falls */
   if(KAP.sp>0){const k=1-KAP.sp;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${KAP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(o.x,o.y,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
     ctx.fillStyle=`rgba(235,245,255,${KAP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(o.x+Math.cos(a)*d*(n%2?1:-1),o.y-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}   /* the splash */
-  c1Frame(ctx,'kappa',KAP.st===1?'run':KAP.st===2?'side':'down',KAP.st===1?3:0,o.x,y,KAPPA_MAPH,(KAP.st<=2&&KAP.st!==1.5)?KAP.face<0:false,KAP.a,0);}
+  c1Frame(ctx,'kappa',KAP.st===1?'run':KAP.st===2?'side':'down',KAP.st===1?3:stF('kappa',KAP.st===2?'side':'down'),o.x,y,KAPPA_MAPH,(KAP.st<=2&&KAP.st!==1.5)?KAP.face<0:false,KAP.a,0);}
 
 /* ---- the stone Kappa on the river's south bank, east of the pond (KST; Chapter 3, once the party has formed): a Kappa turned to stone, looking
    down (the sheet's front frame washed to grey, kappa_stone). Inspected, the party marvel at how lifelike it is and Amroth wonders about using a
@@ -359,7 +359,7 @@ function kstatFight(){KST.st=5;BATTLE.kappaBlue=1;BATTLE.kappaGreen=0;startEncou
 function drawKStat(o){const x=o.x,y=o.y,h=KAPPA_MAPH,k=KST.st===2?clamp((KST.t-.6)/1.6,0,1):KST.st>=3?1:0;
   ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(x,y,48,14,0,0,TAU);ctx.fill();ctx.restore();
   if(k<1&&ready(IMG.kappa_stone)){const w=h*200/262;ctx.save();ctx.globalAlpha*=1-k;ctx.drawImage(IMG.kappa_stone,x-w/2,y-h*.985,w,h);ctx.restore();}
-  if(k>0)c1Frame(ctx,'kappa_blue','down',KST.st>=3?Math.floor(T*5)%6:0,x,y,h,false,k,0);
+  if(k>0)c1Frame(ctx,'kappa_blue','down',stF('kappa','down'),x,y,h,false,k,0);
   if(KST.st===2){const g=Math.min(1,KST.t/.6)*(1-clamp((KST.t-2)/.6,0,1));ctx.save();ctx.globalCompositeOperation='lighter';
     const rg=ctx.createRadialGradient(x,y-100,6,x,y-100,170);rg.addColorStop(0,`rgba(170,220,255,${.55*g})`);rg.addColorStop(1,'rgba(170,220,255,0)');ctx.fillStyle=rg;ctx.fillRect(x-190,y-280,380,380);
     for(let i=0;i<14;i++){const a=i*2.4+KST.t*2,r=30+((i*17+KST.t*60)%50);ctx.fillStyle=`rgba(220,240,255,${.8*g})`;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*1.3,y-100+Math.sin(a)*r*1.8-KST.t*14%40,2.5,0,TAU);ctx.fill();}ctx.restore();}}   /* the elixir's light */

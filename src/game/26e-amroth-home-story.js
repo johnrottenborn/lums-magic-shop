@@ -16,7 +16,7 @@ const ALMASEAT={x:1000,y:690,fx:986,fy:662};   /* the armchair by the fire: wher
 function drawAlmaSeated(){const k=dunH(ALMASEAT.fy)/151,talking=DLG.active&&DLG.lines&&DLG.lines[DLG.i||0]&&DLG.lines[DLG.i||0][0]==='Alma',near=Math.hypot(lum.x-ALMA.x,lum.y-ALMA.y)<230;
   const fi=talking?0:near?1:3;c1Frame(ctx,'alma_sit','sitchair',fi,ALMASEAT.fx,ALMASEAT.fy,ALMA_H*240/250*k*1.1,false,1,0);}
 function drawAlmaRoom(){if(!ALMA.on)return;if(ALMA.sit){drawAlmaSeated();return;}const k=dunH(ALMA.y)/151,an=ALMA.moving?(ALMA.dir==='side'?'side':ALMA.dir):(ALMA.dir==='up'?'up':ALMA.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],
-    fi=ALMA.moving?Math.floor(ALMA.ph/16)%n:an==='side'?3:0;   /* standing still: one still frame, no stepping on the spot */
+    fi=ALMA.moving?Math.floor(ALMA.ph/16)%n:stF('alma',an);   /* standing still: one still frame, no stepping on the spot */
   ctx.save();ctx.translate(ALMA.x,ALMA.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,28,8,0,0,TAU);ctx.fill();
   c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&ALMA.face<0,1,0);   /* her side rows face right */
   ctx.restore();}

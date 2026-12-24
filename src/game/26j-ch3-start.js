@@ -169,7 +169,7 @@ function stepTo(F,tx,ty,sp,dt){const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy),tmv
 function updateC3Follow(dt){if(!C3.party||(SCENE!=='thorn'&&SCENE!=='dun')||(typeof UHBOARD!=='undefined'&&UHBOARD.on&&UHBOARD.line)||(typeof GF!=='undefined'&&GF.ln))return;   /* the barracks scene places the party itself (GF.ln) */
   if(typeof UHMORN!=='undefined'&&UHMORN.on){if(UHMORN.st&&!DLG.active&&UHMORN.talked)UHMORN.on=0;else{if(DLG.active)UHMORN.talked=1;return;}}if(AMRCRUMB.length>80)return;
   for(const [F,dist] of [[ALMF,118],[C3.boy,170]]){const p=trailPt(dist);if(!p){F.moving=0;continue;}const d=Math.hypot(p[0]-F.x,p[1]-F.y);stepTo(F,p[0],p[1],Math.min(260,70+d*3),dt);}}
-function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:an==='side'?3:0;
+function drawAlmaOW(k){const F=ALMF,an=F.moving?(F.dir==='side'?'side':F.dir):(F.dir==='up'?'up':F.dir==='side'?'side':'idle'),n=C1ATL.alma.rows[an][1],fi=F.moving?Math.floor(F.ph/16)%n:stF('alma',an);
   ctx.save();ctx.translate(F.x,F.y);ctx.scale(k,k);ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(0,2,26,8,0,0,TAU);ctx.fill();c1Frame(ctx,'alma',an,fi,0,0,ALMA_H,an==='side'&&F.face<0,1,0);ctx.restore();}
 function c3DunProps(L){if(!C3.party||CH<3)return;const ka=dunH(ALMF.y,ALMF.x)/151,kb=dunH(C3.boy.y,C3.boy.x)/151;L.push([ALMF.y-2,()=>drawAlmaOW(ka)]);L.push([C3.boy.y-3,()=>{ctx.save();ctx.translate(C3.boy.x,C3.boy.y);ctx.scale(kb,kb);ctx.translate(-C3.boy.x,-C3.boy.y);drawBoyOW();ctx.restore();}]);}
 function c3BoyTalk(){const b=C3.boy;b.face=lum.x<b.x?-1:1;talk([['Lum',"Hello, Sariel! You've grown so much!"],['Sariel',"Hyah! Hyah!"]],false,()=>{if(b.mode==='practice')b.face=1;});}   /* he turns to Lum while they talk, then back to his tree */
@@ -185,11 +185,11 @@ function drawFelled(o){const im=IMG.hfir;if(!ready(im))return;const w=o.w*.82,h=
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,22,7,0,0,TAU);ctx.fill();ctx.fillStyle='#6a4a30';ctx.fillRect(o.x-12,o.y-18,24,20);
   ctx.fillStyle='#c8a070';ctx.beginPath();ctx.ellipse(o.x,o.y-18,12,4.5,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(120,80,40,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(o.x,o.y-18,7,2.6,0,0,TAU);ctx.stroke();ctx.restore();}
 function drawBoyOW(){const b=C3.boy;let an='down',i=0;const fps=9;
-  if(b.mode==='follow'){an=b.moving?(b.dir==='side'?'run':b.dir==='up'?'up':'down'):(b.dir==='up'?'up':b.dir==='side'?'side':'down');i=b.moving?Math.floor(b.ph/(an==='run'?14:16))%C1ATL[sarGrown()?'boy2':'boy'].rows[an][1]:0;}
+  if(b.mode==='follow'){an=b.moving?(b.dir==='side'?'run':b.dir==='up'?'up':'down'):(b.dir==='up'?'up':b.dir==='side'?'side':'down');i=b.moving?Math.floor(b.ph/(an==='run'?14:16))%C1ATL[sarGrown()?'boy2':'boy'].rows[an][1]:stF(sarGrown()?'boy2':'boy',an);}
   else if(b.mode==='run'){an='run';i=Math.floor(b.ph/14)%6;}
   else if(b.mode==='show'){an='swingf';i=Math.floor(b.t*fps)%6;}   /* showing off with the sword, facing Lum */
   else if(b.mode==='practice'){const c=b.t%1.3;an='swing';i=c<6/fps?Math.floor(c*fps):0;}   /* a swing at the tree, a breath, another */
-  else{an='down';i=0;}
+  else{an='down';i=stF(sarGrown()?'boy2':'boy','down');}
   ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(b.x,b.y,18,6,0,0,TAU);ctx.fill();ctx.restore();
   if(sarGrown()){const a2=C1ATL.boy2.rows[an]?an:'down';c1Frame(ctx,'boy2',a2,a2===an?i:0,b.x,b.y,BOY2_H,(a2==='run'||a2==='side')&&b.face<0,1,0);return;}   /* grown: no sword-swing art yet, so he stands */
   c1Frame(ctx,'boy',an,i,b.x,b.y,BOY_H,(an==='swing'||an==='run'||an==='side')&&b.face<0,1,0);}

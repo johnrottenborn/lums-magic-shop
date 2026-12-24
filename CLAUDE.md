@@ -72,6 +72,7 @@ To find something, grep `src/game` for the function or constant name. Don't read
 - **Shipping:** commit and push to `main`. Vercel builds (`node build.mjs`, see `vercel.json`) and deploys to the live link on its own. Keep the live URL the same.
 - Make small edits in place. Never rewrite a whole file.
 - Sprites are drawn from atlases with `c1Frame(c, sheet, anim, i, x, y, h, flip, alpha, flash)`, using the frame data in `C1ATL`.
+- **Standing still is never a walking pose.** The designer's walk rows start mid-stride, so anyone not moving is drawn on the row's planted-feet frame from `STAND`/`stF(sheet, anim)` (20; recoloured copies such as `breeze_girl_teal` or `kappa_red` use their base sheet's entry). Use `stF` wherever a sheet's walk row is drawn while standing, never frame 0 or a looping walk. A new sheet gets a `STAND` entry once its frames are checked.
 
 ## Standing rules from the game's designer (always follow)
 

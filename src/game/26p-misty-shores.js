@@ -118,7 +118,7 @@ function drawMSProp(o,alpha){
   if(o.k==='mkp'){drawMKP(o);return;}
   if(o.k==='man'){const M=MS_MAN,talking=DLG.active&&M.talking,an=talking&&Math.abs(lum.x-o.x)>30?'side':'down';
     ctx.save();ctx.fillStyle='rgba(10,10,20,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,22,7,0,0,TAU);ctx.fill();ctx.restore();
-    ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy','gold'),an,0,o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();if(!DLG.active)M.talking=0;}}
+    ctx.save();ctx.translate(o.x,0);ctx.scale(.86,1);ctx.translate(-o.x,0);c1Frame(ctx,folkSheet('breeze_boy','gold'),an,stF('breeze_boy',an),o.x,o.y,BVFOLK_H,an==='side'&&lum.x>o.x,1,0);ctx.restore();if(!DLG.active)M.talking=0;}}
 /* the sand, with a soft edge where it meets the grass: its shape is baked once at half size into a feathered mask, and each frame
    the designer's sand tile is laid over the screen and cut to it */
 const MSS={mask:null,tmp:null,strip:null};
@@ -232,6 +232,6 @@ function drawMKP(o){if(!mkpOn()||MKP.st===0||MKP.st===4||MKP.st===6)return;const
     ctx.restore();}
   else{const g=MKP.st===3?1-Math.sin(Math.PI*Math.min(1,MKP.t/.85))*.5:1;
     ctx.save();ctx.globalAlpha=.25*g;ctx.fillStyle='#0a0a14';ctx.beginPath();ctx.ellipse(x,y,46*g,13*g,0,0,TAU);ctx.fill();ctx.restore();
-    c1Frame(ctx,'kappa_red',MKP.st===3?'run':'down',MKP.st===3?3:Math.floor(T*5)%6,x,y+MKP.dy,h,MKP.st===3&&MKP.tx<MKP.sx,1,0);}
+    c1Frame(ctx,'kappa_red',MKP.st===3?'run':'down',MKP.st===3?3:stF('kappa','down'),x,y+MKP.dy,h,MKP.st===3&&MKP.tx<MKP.sx,1,0);}
   if(MKP.sp>0){const k=1-MKP.sp;ctx.save();ctx.strokeStyle=`rgba(225,240,255,${MKP.sp*.8})`;ctx.lineWidth=3;for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x,y,(30+r*26)*(.4+k),(9+r*7)*(.4+k),0,0,TAU);ctx.stroke();}
     ctx.fillStyle=`rgba(235,245,255,${MKP.sp*.9})`;for(let n=0;n<14;n++){const a=n/14*Math.PI,d=k*90;ctx.beginPath();ctx.arc(x+Math.cos(a)*d*(n%2?1:-1),y-Math.sin(a)*d*.9+k*k*60,3,0,TAU);ctx.fill();}ctx.restore();}}
